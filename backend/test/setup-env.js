@@ -11,6 +11,7 @@ Object.assign(process.env, {
   AI_PROVIDER_FALLBACK: '',
   RUN_WORKER_IN_API: 'true',
   RATE_LIMIT_PER_MINUTE: '100000',
+  SESSIONS_PER_IP_PER_HOUR: '100000',
   UPLOAD_DIR: 'uploads-test',
 });
 process.chdir(path.resolve(__dirname, '..'));

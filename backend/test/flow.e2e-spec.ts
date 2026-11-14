@@ -132,6 +132,13 @@ describe('conversation with a scripted model, market from stored offers, report'
     expect(events[1].data.code).toBe('AI_UNAVAILABLE');
   });
 
+  it('finishes the turn with the next question when the model fails after its tools ran but before it spoke', async () => {
+    api.fake.enqueueChat([{ tool: 'get_calculation', input: {} }, { tool: 'no_such_tool', input: {} }]);
+    const events = await api.chat(productId, 'hisoblab ber');
+    expect(names(events)).toEqual(['token', 'done']);
+    expect(events[0].data.text).toContain('57 000');
+  });
+
   it('answers market analysis instantly from stored offers', async () => {
     await seedListings(api, 'tort', [110_000, 130_000, 150_000, 150_000, 170_000, 220_000, 9_000_000]);
     await seedListings(api, 'tort', [60_000], { isWholesale: true });

@@ -11,6 +11,13 @@ const schema = z.object({
   QUEUE_PREFIX: z.string().default('smp'),
   CORS_ORIGIN: z.string().default('*'),
   RATE_LIMIT_PER_MINUTE: z.coerce.number().int().default(240),
+  /** New anonymous sessions one IP address may open per hour; stops scripted session churn from draining AI credits. */
+  SESSIONS_PER_IP_PER_HOUR: z.coerce.number().int().default(120),
+  /** Set to true behind a reverse proxy (Caddy, nginx) so the client IP is read from X-Forwarded-For. */
+  TRUST_PROXY: z
+    .string()
+    .default('false')
+    .transform((v) => v === 'true'),
   /** Run queue processors inside the API process (single-process dev / tests). */
   RUN_WORKER_IN_API: z
     .string()
@@ -25,6 +32,8 @@ const schema = z.object({
   ANTHROPIC_MODEL_MAIN: z.string().default('claude-opus-5-5'),
   ANTHROPIC_MODEL_FAST: z.string().default('claude-haiku-5-5'),
   GEMINI_API_KEY: z.string().optional(),
+  /** Comma-separated, tried in order when a model is busy or out of quota. */
+  /** Comma-separated, tried in order when a model is busy or out of quota. */
   GEMINI_MODEL_MAIN: z.string().optional(),
   GEMINI_MODEL_FAST: z.string().optional(),
   AI_TIMEOUT_MS: z.coerce.number().int().default(30_000),

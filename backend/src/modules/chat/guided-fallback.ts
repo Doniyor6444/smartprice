@@ -141,22 +141,23 @@ export function reply(message: string, action: GuideAction, before: GuideState, 
     if (topic === 'market') return `${text.offTopic} ${text.ready(after.unitCost)}`;
   }
 
-  switch (currentTopic(after)) {
-    case 'unit':
-      parts.push(text.unit);
-      break;
-    case 'volume':
-      parts.push(text.volume);
-      break;
-    case 'suggestions':
-      parts.push(text.suggestions);
-      break;
-    case 'cost':
-      parts.push(after.pending[0].question);
-      break;
-    case 'market':
-      parts.push(after.stage === 'ready_for_market' ? text.ready(after.unitCost) : text.done);
-      break;
-  }
+  parts.push(nextStep(after, locale));
   return parts.join(' ');
+}
+
+/** What the assistant asks next, given only the current state. Also closes a turn a model started but could not finish. */
+export function nextStep(state: GuideState, locale: Locale): string {
+  const text = TEXT[locale];
+  switch (currentTopic(state)) {
+    case 'unit':
+      return text.unit;
+    case 'volume':
+      return text.volume;
+    case 'suggestions':
+      return text.suggestions;
+    case 'cost':
+      return state.pending[0].question;
+    case 'market':
+      return state.stage === 'ready_for_market' ? text.ready(state.unitCost) : text.done;
+  }
 }

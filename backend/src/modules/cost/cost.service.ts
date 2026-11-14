@@ -85,11 +85,33 @@ export class CostService {
 
   /** Costs proposed by the assistant or read from a file: not counted until the user ticks them. */
   async addSuggested(productId: string, inputs: CostShape[], source: 'ai' | 'file'): Promise<CostDto[]> {
-    const rows = inputs.map((input) => ({ ...toRow(input), id: newId('cst'), productId, source, status: 'suggested' }));
+    // A model asked twice "what did I forget?" proposes the same things again; keep one checkbox per cost.
+    const existing = await this.prisma.cost.findMany({ where: { productId, status: { not: 'rejected' } }, select: { name: true, category: true } });
+    const seen = new Set(existing.map((cost) => costKey(cost)));
+    const fresh = inputs.filter((input) => {
+      const key = costKey(input);
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+    if (fresh.length === 0) return [];
+
+    // Rows inserted together would share one timestamp; space them a millisecond apart so every listing keeps their order.
+    const now = Date.now();
+    const rows = fresh.map((input, index) => ({
+      ...toRow(input),
+      id: newId('cst'),
+      productId,
+      source,
+      status: 'suggested',
+      createdAt: new Date(now + index),
+    }));
     await this.prisma.cost.createMany({ data: rows });
     await this.products.refreshStage(productId);
-    const created = await this.prisma.cost.findMany({ where: { id: { in: rows.map((r) => r.id) } }, orderBy: { createdAt: 'asc' } });
-    return created.map(toCostDto);
+    // One insert gives every row the same timestamp, so keep the order the suggestions were given in.
+    const created = await this.prisma.cost.findMany({ where: { id: { in: rows.map((r) => r.id) } } });
+    const byId = new Map(created.map((cost) => [cost.id, cost]));
+    return rows.flatMap((row) => byId.get(row.id) ?? []).map(toCostDto);
   }
 
   async confirm(productId: string, input: z.infer<typeof confirmCostsSchema>) {
@@ -155,4 +177,9 @@ function toRow(input: CostShape) {
     batchSize: input.per === 'batch' ? (input.batchSize ?? null) : null,
     hint: input.hint ?? null,
   };
+}
+
+/** Two costs are the same entry when they share a category and a name, ignoring case and spacing. */
+function costKey(cost: { name: string; category: string }): string {
+  return `${cost.category}:${cost.name.trim().toLowerCase().replace(/\s+/g, ' ')}`;
 }

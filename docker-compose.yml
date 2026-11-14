@@ -1,23 +1,42 @@
-# Hammasini bitta buyruq bilan ko'tarish:  docker compose up --build
-# AI kalitlari backend/.env faylidan olinadi (namuna: backend/.env.example).
+# Hammasini bitta buyruq bilan ko'tarish:  docker compose up -d --build
+# Sozlamalar ikki faylda:
+#   .env          - shu papkada: POSTGRES_PASSWORD, DOMAIN, API_PORT (namuna: .env.example)
+#   backend/.env  - AI kalitlari va ilova sozlamalari (namuna: backend/.env.example)
+# HTTPS bilan (domen kerak):  docker compose --profile https up -d --build
+x-backend: &backend
+  build: ./backend
+  env_file: ./backend/.env
+  restart: unless-stopped
+  environment: &backend-env
+    NODE_ENV: production
+    DATABASE_URL: postgresql://smp:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD ni .env ga yozing}@db:5432/smp
+    REDIS_URL: redis://redis:6379/0
+    RUN_WORKER_IN_API: "false"
+    PORT: "4000"
+    TRUST_PROXY: "true"
+  volumes:
+    - uploads:/app/uploads   # API yuklangan fayllarni saqlaydi, worker o'qiydi
+
 services:
   db:
     image: postgres:17
+    restart: unless-stopped
     environment:
       POSTGRES_USER: smp
-      POSTGRES_PASSWORD: smp
-      POSTGRES_DB: smp_dev
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD ni .env ga yozing}
+      POSTGRES_DB: smp
     volumes:
       - pgdata:/var/lib/postgresql/data
       - ./docker/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U smp -d smp_dev"]
+      test: ["CMD-SHELL", "pg_isready -U smp -d smp"]
       interval: 3s
       timeout: 3s
       retries: 20
 
   redis:
     image: redis:7-alpine
+    restart: unless-stopped
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 3s
@@ -25,34 +44,46 @@ services:
       retries: 20
 
   api:
-    build: ./backend
-    env_file: ./backend/.env
-    environment:
-      DATABASE_URL: postgresql://smp:smp@db:5432/smp_dev
-      REDIS_URL: redis://redis:6379/0
-      RUN_WORKER_IN_API: "false"
-      PORT: "4000"
+    <<: *backend
     command: sh -c "npx prisma migrate deploy && node dist/main.js"
-    volumes:
-      - uploads:/app/uploads   # the API stores uploaded files, the worker reads them
     ports:
-      - "${API_PORT:-4000}:4000"
+      # Faqat serverning o'zidan ochiq; tashqariga Caddy (https profili) yoki o'z nginx'ingiz orqali chiqadi.
+      # Proksisiz to'g'ridan-to'g'ri ochish uchun .env da API_BIND=0.0.0.0 qiling.
+      - "${API_BIND:-127.0.0.1}:${API_PORT:-4000}:4000"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4000/api/v1/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 20s
     depends_on:
       db: { condition: service_healthy }
       redis: { condition: service_healthy }
 
   worker:
-    build: ./backend
-    env_file: ./backend/.env
-    environment:
-      DATABASE_URL: postgresql://smp:smp@db:5432/smp_dev
-      REDIS_URL: redis://redis:6379/0
+    <<: *backend
     command: node dist/worker.js
-    volumes:
-      - uploads:/app/uploads
     depends_on:
-      api: { condition: service_started }
+      api: { condition: service_healthy }   # migratsiyalar API ishga tushganda qo'llanadi
+
+  caddy:
+    image: caddy:2-alpine
+    profiles: ["https"]
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN:-localhost}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./docker/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      api: { condition: service_healthy }
 
 volumes:
   pgdata:
   uploads:
+  caddy_data:
+  caddy_config:

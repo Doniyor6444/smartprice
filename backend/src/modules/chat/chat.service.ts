@@ -13,7 +13,7 @@ import { CostService } from '../cost/cost.service';
 import { KnowledgeService } from '../knowledge/knowledge.service';
 import { MarketService } from '../market/market.service';
 import { ProductService, toProductDto } from '../product/product.service';
-import { decide, GuideState, reply as guideReply } from './guided-fallback';
+import { decide, GuideState, nextStep, reply as guideReply } from './guided-fallback';
 import { buildSystemPrompt } from './prompt';
 
 export const chatSchema = z.object({ message: z.string().trim().min(1).max(2000) });
@@ -71,6 +71,7 @@ export class ChatService {
 
     let text = '';
     let acted = false;
+    let spoke = false;
     try {
       if (!this.ai.available) throw new Error('no AI provider is configured');
       text = await this.ai.chat({
@@ -79,7 +80,7 @@ export class ChatService {
         messages: await this.recentMessages(product.id),
         tools: TOOLS,
         onText: (delta) => {
-          acted = true;
+          spoke = true;
           emit('token', { text: delta });
         },
         runTool: (name, input) => {
@@ -89,12 +90,19 @@ export class ChatService {
       });
     } catch (error) {
       if (this.ai.available) this.logger.warn(`chat turn failed for ${product.id}: ${(error as Error).message}`);
-      if (acted) {
+      if (spoke) {
         // Part of an answer already reached the user; do not start a second, different one.
         emit('error', { code: 'AI_UNAVAILABLE', message: t('AI_UNAVAILABLE', locale) });
         return;
       }
-      text = await this.guidedTurn(product.id, message, locale, emit);
+      if (acted) {
+        // The model's tools already recorded what the user said but it never got to speak:
+        // do not record anything twice, just ask the next question.
+        text = nextStep(await this.guideState(product.id, locale), locale);
+        emit('token', { text });
+      } else {
+        text = await this.guidedTurn(product.id, message, locale, emit);
+      }
     }
 
     const reply = await this.prisma.message.create({ data: { id: newId('msg'), productId: product.id, role: 'assistant', content: text } });
@@ -188,6 +196,7 @@ export class ChatService {
         }
         case 'suggest_costs': {
           const items = await this.costs.addSuggested(productId, (input as z.infer<typeof suggestInput>).items, 'ai');
+          if (items.length === 0) return JSON.stringify({ ok: true, shownToUser: 0, note: 'All of these are already on the user\'s list. Do not suggest them again.' });
           emit('suggestions', { items });
           return JSON.stringify({ ok: true, shownToUser: items.length, note: 'The user now sees these as checkboxes. Ask them to tick what applies and adjust the amounts.' });
         }

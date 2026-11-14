@@ -12,7 +12,7 @@ export const API_PREFIX = 'api/v1';
 
 /** Builds the HTTP application; shared by the server entry point and the end-to-end tests. */
 export async function createApp(): Promise<NestFastifyApplication> {
-  const app = await NestFactory.create<NestFastifyApplication>(AppModule, new FastifyAdapter({ bodyLimit: 1024 * 1024 }), {
+  const app = await NestFactory.create<NestFastifyApplication>(AppModule, new FastifyAdapter({ bodyLimit: 1024 * 1024, trustProxy: process.env.TRUST_PROXY === 'true' }), {
     bodyParser: false, // replaced below by a JSON parser that tolerates empty bodies
     logger: process.env.NODE_ENV === 'test' ? ['error'] : ['log', 'warn', 'error'],
   });
