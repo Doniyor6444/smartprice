@@ -7,6 +7,7 @@ Tadbirkorga mahsulot tannarxini to'liq hisoblab, bozor narxlariga qarab sotuv na
 | `FRONTEND_API.md` | Frontend jamoasi: har endpointning input/output namunasi |
 | `ARCHITECTURE.md` | Backend: tuzilma, AI agentlar, formulalar |
 | `PROGRESS.md` | Joriy holat, tekshiruv natijalari, ochiq ishlar |
+| `DEPLOY.md` | Serverga qo'yish (Docker Compose yoki systemd) |
 | `fixtures/` | Real API dan yozib olingan namuna javoblar |
 
 ## Talablar
@@ -33,9 +34,12 @@ Ishlab chiqish rejimi (kod o'zgarsa qayta yuklanadi): `npm run start:dev`.
 ## Ishga tushirish (Docker)
 
 ```bash
+cp .env.example .env                    # POSTGRES_PASSWORD ni yozing
 cp backend/.env.example backend/.env    # AI kalitlarini to'ldiring
-docker compose up --build               # db, redis, api, worker
+docker compose up -d --build            # db, redis, api, worker
 ```
+
+Serverga qo'yish va HTTPS: `DEPLOY.md`.
 
 ## AI kalitlari
 
@@ -48,7 +52,7 @@ ANTHROPIC_API_KEY=...
 GEMINI_API_KEY=...
 ```
 
-Bittasi ham yetadi. Kalit umuman bo'lmasa tizim zaxira rejimida ishlaydi: chat checklist bo'yicha savol beradi, e'lonlardagi narxlar qoidalar bilan o'qiladi. `GET /api/v1/health` javobidagi `ai` maydoni qaysi rejim ishlayotganini ko'rsatadi.
+Bittasi ham yetadi. Gemini uchun `GEMINI_MODEL_MAIN` va `GEMINI_MODEL_FAST` vergul bilan ajratilgan ro'yxat: birinchi model band yoki limiti tugagan bo'lsa keyingisi sinaladi. Kalit umuman bo'lmasa tizim zaxira rejimida ishlaydi: chat checklist bo'yicha savol beradi, e'lonlardagi narxlar qoidalar bilan o'qiladi. `GET /api/v1/health` javobidagi `ai` maydoni qaysi rejim ishlayotganini ko'rsatadi.
 
 ## Bozor narxlarini oldindan yig'ish
 
@@ -66,6 +70,6 @@ Manbalar `backend/data/sources.json` da (OLX va ochiq Telegram kanallar). Kanal 
 | `npm run lint` | ESLint |
 | `npm test` | Unit testlar |
 | `npm run test:e2e` | API testlari (alohida test bazasida) |
-| `npm run loadtest` | Ishlab turgan API ga 50 parallel foydalanuvchi |
+| `npm run loadtest` | Ishlab turgan API ga 50 parallel foydalanuvchi. AI kalitisiz ishga tushiring: kunlik limitni tugatadi |
 | `npm run fixtures` | `fixtures/` ni ishlab turgan API dan qayta yozib oladi |
 | `npm run collect` | Bazani real e'lonlar bilan to'ldiradi |

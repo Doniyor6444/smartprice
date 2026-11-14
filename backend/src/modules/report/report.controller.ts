@@ -49,7 +49,8 @@ export class ReportController {
   @Get('market')
   async marketView(@SessionId() sessionId: string, @Lang() locale: Locale, @Param('id') id: string) {
     const product = await this.products.getOwned(sessionId, id);
-    const [calc, snapshot] = await Promise.all([this.calculations.forProduct(product), this.market.snapshot(product)]);
+    const calc = await this.calculations.forProduct(product);
+    const snapshot = await this.market.snapshot(product, calc.unitCost);
     return this.market.view(snapshot, await this.reports.recommendedPrice(product, calc, snapshot), locale);
   }
 

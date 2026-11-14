@@ -11,7 +11,7 @@ import type { JudgedListing } from '../collector/listing-judge';
 import { JobService } from '../job/job.service';
 import { ProductNormalizer } from '../product/product-normalizer';
 import { ProductService } from '../product/product.service';
-import { computeStats, dedupeOffers, MarketStats, MIN_OFFERS, rankOf, removeOutliers } from './stats';
+import { computeStats, dedupeOffers, MarketStats, MIN_OFFERS, rankOf, removeOutliers, withinCostBand } from './stats';
 
 export type MarketStatus = 'ready' | 'collecting' | 'insufficient' | 'not_started';
 
@@ -75,12 +75,14 @@ export class MarketService {
     return this.jobs.enqueue(product.id, 'market');
   }
 
-  async snapshot(product: Product): Promise<MarketSnapshot> {
+  /** `unitCost`, when known, lets offers for a different kind of product be recognised by their price. */
+  async snapshot(product: Product, unitCost?: number | null): Promise<MarketSnapshot> {
     const result = await this.prisma.marketResult.findUnique({ where: { productId: product.id } });
     if (!result) return { status: product.stage === 'analyzing_market' ? 'collecting' : 'not_started', stats: null, offers: [] };
 
     const listings = await this.prisma.listing.findMany({ where: { id: { in: result.listingIds }, isWholesale: false } });
-    const offers = removeOutliers(dedupeOffers(listings.map((l) => ({ ...l, price: Number(l.price) }))))
+    // Quartile filter first: applied after the band it would also trim genuine offers from a small, tight set.
+    const offers = withinCostBand(removeOutliers(dedupeOffers(listings.map((l) => ({ ...l, price: Number(l.price) })))), unitCost)
       .sort((a, b) => a.price - b.price)
       .map((o) => listings.find((l) => l.id === o.id) as Listing);
     if (offers.length < MIN_OFFERS) return { status: 'insufficient', stats: null, offers: [] };

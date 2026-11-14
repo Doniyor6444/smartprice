@@ -101,6 +101,8 @@ export class ProductService {
     };
     assertValidRates(nextRates);
     await this.prisma.product.update({ where: { id: product.id }, data: { ...fields, ...nextRates } });
+    // A tax given as a share of the price answers the checklist's tax question; do not ask for it again as a monthly sum.
+    if (rates?.taxPercent !== undefined) await this.markAddressed(product.id, ['tax']);
     return this.refreshStage(product.id);
   }
 

@@ -1,4 +1,4 @@
-import { cheaperThanPercent, computeStats, dedupeOffers, positionOf, rankOf, removeOutliers } from './stats';
+import { cheaperThanPercent, computeStats, dedupeOffers, positionOf, rankOf, removeOutliers, withinCostBand } from './stats';
 
 const offer = (id: string, shopName: string, price: number, url = `https://x/${id}`) => ({ id, shopName, price, url });
 
@@ -72,5 +72,24 @@ describe('position, rank and share', () => {
     expect(rankOf(100_000, prices)).toBe(1);
     expect(rankOf(145_000, prices)).toBe(3);
     expect(rankOf(999_000, prices)).toBe(6);
+  });
+});
+
+describe('withinCostBand', () => {
+  // Real result of searching "somsa": two offers of the food, the rest ovens and a bakery for rent.
+  const somsa = [1_500, 12_000, 15_000, 150_000, 620_000, 1_000_000, 4_811_440].map((price) => ({ price }));
+
+  it('keeps only offers within ten times the unit cost, either way', () => {
+    expect(withinCostBand(somsa, 6_667).map((o) => o.price)).toEqual([1_500, 12_000, 15_000]);
+    expect(withinCostBand([{ price: 500 }, { price: 6_000 }], 6_667).map((o) => o.price)).toEqual([6_000]);
+  });
+
+  it('keeps the boundaries', () => {
+    expect(withinCostBand([{ price: 1_000 }, { price: 100_000 }], 10_000)).toHaveLength(2);
+  });
+
+  it('leaves the offers alone when the unit cost is not known yet', () => {
+    expect(withinCostBand(somsa, null)).toHaveLength(somsa.length);
+    expect(withinCostBand(somsa, 0)).toHaveLength(somsa.length);
   });
 });

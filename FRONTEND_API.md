@@ -34,7 +34,7 @@ const report = await fetch(`${API}/products/${product.id}/report`, { headers }).
 | Sana | ISO 8601, UTC (`2026-11-14T21:01:09.477Z`). |
 | `null` | "Ma'lumot yo'q" degani (masalan, bozor topilmasa `position: null`). Har doim tekshiring. |
 | CORS | Ruxsat etilgan sarlavhalar: `Content-Type`, `X-Session-Id`, `Accept-Language`. |
-| Cheklov | Bitta sessiyaga daqiqada 240 so'rov; oshsa `429`. |
+| Cheklov | Bitta sessiyaga daqiqada 240 so'rov; bitta IP dan soatiga 120 ta yangi sessiya. Oshsa `429` (`RATE_LIMITED`). Sessiyani bir marta oching va `localStorage` da saqlang, har sahifa yuklanishida yangisini ochmang. |
 
 ### Xato formati
 

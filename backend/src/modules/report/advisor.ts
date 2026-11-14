@@ -22,6 +22,8 @@ export interface AdviceFacts {
 const LANGUAGE: Record<Locale, string> = { uz: 'Uzbek (Latin script)', 'uz-Cyrl': 'Uzbek (Cyrillic script)', ru: 'Russian' };
 const schema = z.object({ summary: z.string() });
 
+const CURRENCY: Record<Locale, string> = { uz: "so'm", 'uz-Cyrl': 'сўм', ru: 'сум' };
+
 const SYSTEM = `You are a pricing advisor for small-business owners in Uzbekistan.
 Write a short recommendation (2-3 sentences, plain words, no markdown) from the facts given.
 Use ONLY the numbers in the facts, exactly as given; do not calculate, round or estimate anything new.
@@ -96,7 +98,7 @@ export class Advisor {
         task: 'advise',
         tier: 'main',
         system: SYSTEM,
-        prompt: `Write in ${LANGUAGE[locale]}. Money is in so'm.\nFacts:\n${JSON.stringify(facts)}`,
+        prompt: `Write in ${LANGUAGE[locale]}. Money is in Uzbek so'm; write the currency as "${CURRENCY[locale]}" and group thousands with a space (87 500).\nFacts:\n${JSON.stringify(facts)}`,
         schema,
         signal: AbortSignal.timeout(timeoutMs),
       });

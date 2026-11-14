@@ -23,12 +23,14 @@ export class ReportService {
 
   /** Instant "what if I charge this much" answer for the price slider; never calls AI. */
   async priceCheck(product: Product, price: number) {
-    const [calc, snapshot] = await Promise.all([this.calculations.forProduct(product), this.market.snapshot(product)]);
+    const calc = await this.calculations.forProduct(product);
+    const snapshot = await this.market.snapshot(product, calc.unitCost);
     return { ...checkPrice(calc, price), ...this.marketPosition(price, snapshot) };
   }
 
   async build(product: Product, locale: Locale) {
-    const [calc, snapshot] = await Promise.all([this.calculations.forProduct(product), this.market.snapshot(product)]);
+    const calc = await this.calculations.forProduct(product);
+    const snapshot = await this.market.snapshot(product, calc.unitCost);
     const warnings: WarningDto[] = [];
     if (snapshot.status === 'insufficient') warnings.push(warning('MARKET_INSUFFICIENT', locale));
 

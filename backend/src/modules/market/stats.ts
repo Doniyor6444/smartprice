@@ -47,6 +47,19 @@ export function removeOutliers<T extends { price: number }>(offers: T[]): T[] {
   return offers.filter((o) => o.price >= low && o.price <= high);
 }
 
+/** An offer priced this many times above or below the seller's own unit cost is taken to be a different kind of product. */
+export const COST_BAND_FACTOR = 10;
+
+/**
+ * Drops offers that cannot be the same product because their price is an order of magnitude away from what
+ * the product costs to make: a search for "somsa" also returns somsa ovens and bakery rentals, and when such
+ * offers are the majority the quartile filter cannot tell them from the real ones.
+ */
+export function withinCostBand<T extends { price: number }>(offers: T[], unitCost: number | null | undefined): T[] {
+  if (!unitCost || unitCost <= 0) return offers;
+  return offers.filter((o) => o.price <= unitCost * COST_BAND_FACTOR && o.price >= unitCost / COST_BAND_FACTOR);
+}
+
 export function computeStats(prices: number[]): MarketStats | null {
   if (prices.length === 0) return null;
   const sorted = [...prices].sort((a, b) => a - b);

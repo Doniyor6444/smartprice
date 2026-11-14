@@ -17,8 +17,10 @@ const DEFAULT_MODELS: Record<AiTier, string[]> = {
 const THINKING = { thinkingLevel: ThinkingLevel.LOW };
 /** How long a model that answered "busy" or "quota exceeded" is skipped. */
 const COOLDOWN_MS = 120_000;
-/** A model that has not started answering by then is treated as busy. */
-const FIRST_RESPONSE_TIMEOUT_MS = 7_000;
+/** The free tier also has a per-day allowance; once it is spent the model stays unusable for hours. */
+const DAILY_QUOTA_COOLDOWN_MS = 3_600_000;
+/** A model that has not started answering by then is treated as busy. The free tier was measured taking 9-12 s to the first chunk. */
+const FIRST_RESPONSE_TIMEOUT_MS = 15_000;
 
 export class GeminiProvider implements AiProvider {
   readonly name = 'gemini';
@@ -38,7 +40,7 @@ export class GeminiProvider implements AiProvider {
     return this.client;
   }
 
-  /** Configured models for the tier, the ones that recently reported being busy moved to the back. */
+  /** Configured models for the tier, without the ones that recently reported being busy or out of quota. */
   private models(tier: AiTier): string[] {
     const configured = (tier === 'main' ? this.config.GEMINI_MODEL_MAIN : this.config.GEMINI_MODEL_FAST)
       ?.split(',')
@@ -46,8 +48,7 @@ export class GeminiProvider implements AiProvider {
       .filter(Boolean);
     const all = configured?.length ? configured : DEFAULT_MODELS[tier];
     const now = Date.now();
-    const ready = all.filter((m) => (this.coolingUntil.get(m) ?? 0) <= now);
-    return [...ready, ...all.filter((m) => !ready.includes(m))];
+    return all.filter((m) => (this.coolingUntil.get(m) ?? 0) <= now);
   }
 
   /**
@@ -61,7 +62,8 @@ export class GeminiProvider implements AiProvider {
     attempt: (model: string, signal: AbortSignal, started: () => void) => Promise<T>,
     prefer?: string,
   ): Promise<T> {
-    let lastError: unknown;
+    // With every model cooling down this fails at once, so callers fall back to their rule-based path without a wait.
+    let lastError: unknown = new AiError('every configured model is busy or out of quota', this.name);
     const models = this.models(tier);
     for (const model of prefer ? [prefer, ...models.filter((m) => m !== prefer)] : models) {
       const slow = new AbortController();
@@ -72,7 +74,7 @@ export class GeminiProvider implements AiProvider {
         lastError = slow.signal.aborted ? slow.signal.reason : error;
         this.logger.warn(`${model}: ${shortMessage(lastError)}`);
         if (signal?.aborted) break; // the caller's own deadline: no time left for another model
-        if (slow.signal.aborted || isBusy(error)) this.coolingUntil.set(model, Date.now() + COOLDOWN_MS);
+        if (slow.signal.aborted || isBusy(error)) this.coolingUntil.set(model, Date.now() + (isDailyQuota(error) ? DAILY_QUOTA_COOLDOWN_MS : COOLDOWN_MS));
         if (!mayRetry()) break;
       } finally {
         clearTimeout(timer);
@@ -159,8 +161,9 @@ export class GeminiProvider implements AiProvider {
     parts.push({ text: params.prompt });
 
     try {
-      const response = await this.withModels(params.tier, params.signal, () => true, (model, signal) =>
-        this.api.models.generateContent({
+      // An empty or malformed answer from one model is a reason to ask the next, exactly like an outage.
+      return await this.withModels(params.tier, params.signal, () => true, async (model, signal) => {
+        const response = await this.api.models.generateContent({
           model,
           contents: [{ role: 'user', parts }],
           config: {
@@ -170,11 +173,11 @@ export class GeminiProvider implements AiProvider {
             responseJsonSchema: jsonSchemaOf(params.schema),
             abortSignal: signal,
           },
-        }),
-      );
-      const raw = response.text;
-      if (!raw) throw new AiError('model returned no output', this.name);
-      return params.schema.parse(JSON.parse(raw));
+        });
+        const raw = response.text;
+        if (!raw) throw new AiError(`model returned no output (finish reason: ${response.candidates?.[0]?.finishReason ?? 'unknown'})`, this.name);
+        return params.schema.parse(JSON.parse(raw));
+      });
     } catch (error) {
       throw toAiError(error, this.name);
     }
@@ -188,6 +191,10 @@ function isBusy(error: unknown): boolean {
   return /"code":\s*(429|5\d\d)/.test(error instanceof Error ? error.message : String(error));
 }
 
+function isDailyQuota(error: unknown): boolean {
+  return /PerDay/.test(error instanceof Error ? error.message : String(error));
+}
+
 function toAiError(error: unknown, provider: string): AiError {
   if (error instanceof AiError) return error;
   return new AiError(shortMessage(error), provider, error);
@@ -197,7 +204,7 @@ function toAiError(error: unknown, provider: string): AiError {
 function shortMessage(error: unknown): string {
   const raw = error instanceof Error ? error.message : String(error);
   const code = /"code":\s*(\d+)/.exec(raw)?.[1];
-  const message = /"message":\s*"([^"\\]*)/.exec(raw)?.[1];
-  if (code && message) return `${code}: ${message.slice(0, 160)}`;
+  const status = /"status":\s*"([A-Z_]+)"/.exec(raw)?.[1] ?? /"status":\s*"([^"]+)"/.exec(raw)?.[1];
+  if (code) return `${code} ${status ?? ''}`.trim();
   return raw.replace(/\s+/g, ' ').slice(0, 200);
 }
