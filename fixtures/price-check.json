@@ -1,0 +1,11 @@
+{
+  "price": 95000,
+  "marginPercent": 38.9,
+  "profitPerUnit": 37000,
+  "profitPerMonth": 7400000,
+  "breakEvenVolume": 43,
+  "isLoss": false,
+  "position": "above_average",
+  "cheaperThanPercent": 46,
+  "rank": 30
+}

@@ -1,0 +1,54 @@
+import { Body, Controller, Get, Param, Post, Req, Res, UseGuards } from '@nestjs/common';
+import { ApiBody, ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
+import type { FastifyReply, FastifyRequest } from 'fastify';
+import { Locale, t } from '../../common/i18n';
+import { Lang, SessionGuard, SessionId } from '../../common/request-context';
+import { openSse } from '../../common/sse';
+import { jsonSchemaOf, parseInput } from '../../common/zod';
+import { ProductService } from '../product/product.service';
+import { chatSchema, ChatService } from './chat.service';
+
+@ApiTags('chat')
+@ApiHeader({ name: 'X-Session-Id', required: true })
+@UseGuards(SessionGuard)
+@Controller('products/:id')
+export class ChatController {
+  constructor(
+    private readonly chat: ChatService,
+    private readonly products: ProductService,
+  ) {}
+
+  @Post('chat')
+  @ApiOperation({
+    summary: 'Send a message; the answer is a server-sent-event stream',
+    description: 'Events: token, cost_added, suggestions, product_updated, stage, market_started, done, error. See FRONTEND_API.md.',
+  })
+  @ApiBody({ schema: jsonSchemaOf(chatSchema) })
+  async send(
+    @SessionId() sessionId: string,
+    @Lang() locale: Locale,
+    @Param('id') id: string,
+    @Body() body: unknown,
+    @Req() request: FastifyRequest,
+    @Res() reply: FastifyReply,
+  ): Promise<void> {
+    // Validation and ownership errors are returned as ordinary JSON before the stream opens.
+    const { message } = parseInput(chatSchema, body);
+    const product = await this.products.getOwned(sessionId, id);
+
+    const sse = openSse(request, reply);
+    try {
+      await this.chat.handle(product, message, locale, (event, data) => sse.send(event, data));
+    } catch {
+      sse.send('error', { code: 'INTERNAL_ERROR', message: t('INTERNAL_ERROR', locale) });
+    } finally {
+      sse.end();
+    }
+  }
+
+  @Get('messages')
+  async messages(@SessionId() sessionId: string, @Param('id') id: string) {
+    await this.products.getOwned(sessionId, id);
+    return this.chat.history(id);
+  }
+}

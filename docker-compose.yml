@@ -1,0 +1,58 @@
+# Hammasini bitta buyruq bilan ko'tarish:  docker compose up --build
+# AI kalitlari backend/.env faylidan olinadi (namuna: backend/.env.example).
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: smp
+      POSTGRES_PASSWORD: smp
+      POSTGRES_DB: smp_dev
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./docker/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U smp -d smp_dev"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build: ./backend
+    env_file: ./backend/.env
+    environment:
+      DATABASE_URL: postgresql://smp:smp@db:5432/smp_dev
+      REDIS_URL: redis://redis:6379/0
+      RUN_WORKER_IN_API: "false"
+      PORT: "4000"
+    command: sh -c "npx prisma migrate deploy && node dist/main.js"
+    volumes:
+      - uploads:/app/uploads   # the API stores uploaded files, the worker reads them
+    ports:
+      - "${API_PORT:-4000}:4000"
+    depends_on:
+      db: { condition: service_healthy }
+      redis: { condition: service_healthy }
+
+  worker:
+    build: ./backend
+    env_file: ./backend/.env
+    environment:
+      DATABASE_URL: postgresql://smp:smp@db:5432/smp_dev
+      REDIS_URL: redis://redis:6379/0
+    command: node dist/worker.js
+    volumes:
+      - uploads:/app/uploads
+    depends_on:
+      api: { condition: service_started }
+
+volumes:
+  pgdata:
+  uploads:

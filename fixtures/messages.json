@@ -1,0 +1,70 @@
+{
+  "messages": [
+    {
+      "id": "msg_13bj4lzz8hg19",
+      "role": "assistant",
+      "content": "Mahsulotingizni qanday o'lchovda sotasiz? Masalan: dona, kg, litr.",
+      "createdAt": "2026-11-14T21:09:24.931Z"
+    },
+    {
+      "id": "msg_1fls9ozbwfl1u",
+      "role": "user",
+      "content": "dona",
+      "createdAt": "2026-11-14T21:09:24.943Z"
+    },
+    {
+      "id": "msg_2vn0tw68ze02j",
+      "role": "assistant",
+      "content": "Oyiga taxminan nechta sotasiz (yoki sotishni rejalashtiryapsiz)? Faqat sonini yozing.",
+      "createdAt": "2026-11-14T21:09:24.979Z"
+    },
+    {
+      "id": "msg_06cbuy2p4xwqw",
+      "role": "user",
+      "content": "200 ta",
+      "createdAt": "2026-11-14T21:09:24.993Z"
+    },
+    {
+      "id": "msg_1qg77nfjn2jb9",
+      "role": "assistant",
+      "content": "Bir dona tovarni yetkazib beruvchidan necha so'mga sotib olasiz?",
+      "createdAt": "2026-11-14T21:09:25.011Z"
+    },
+    {
+      "id": "msg_3vlvz0fjyr5br",
+      "role": "user",
+      "content": "45 ming",
+      "createdAt": "2026-11-14T21:09:25.022Z"
+    },
+    {
+      "id": "msg_1uiv4c729g2dr",
+      "role": "assistant",
+      "content": "Rahmat, yozib oldim: Tovarning xarid narxi — 45 000 so'm. Bir partiya tovarni yetkazib beruvchidan olib kelish, bojxona va rasmiylashtirish uchun jami necha so'm to'laysiz?",
+      "createdAt": "2026-11-14T21:09:25.044Z"
+    },
+    {
+      "id": "msg_0ktdq8suvxous",
+      "role": "user",
+      "content": "bilmayman",
+      "createdAt": "2026-11-14T21:09:25.054Z"
+    },
+    {
+      "id": "msg_2dibegyxu618x",
+      "role": "assistant",
+      "content": "Yuk tashish, bojxona to'lovlari, vositachi haqi va yuk tushirish xarajatlari xarid narxidan alohida bo'lgani uchun ko'pincha unutiladi. Aniq bilmasangiz, taxminiy summani yozing, keyin tuzatish mumkin.",
+      "createdAt": "2026-11-14T21:09:25.062Z"
+    },
+    {
+      "id": "msg_3g1y132qdydx7",
+      "role": "user",
+      "content": "600 ming",
+      "createdAt": "2026-11-14T21:09:25.073Z"
+    },
+    {
+      "id": "msg_1o1o2ap9tedcb",
+      "role": "assistant",
+      "content": "Rahmat, yozib oldim: Olib kelish va bojxona — 600 000 so'm. Do'kon, savdo joyi yoki ombor uchun oyiga necha so'm ijara to'laysiz?",
+      "createdAt": "2026-11-14T21:09:25.091Z"
+    }
+  ]
+}

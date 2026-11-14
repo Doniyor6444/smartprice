@@ -1,0 +1,235 @@
+import { Injectable, Logger } from '@nestjs/common';
+import type { Product } from '@prisma/client';
+import { z } from 'zod';
+import { BUSINESS_TYPES, COST_CATEGORIES, costShape, percent } from '../../common/domain';
+import { AppError } from '../../common/errors';
+import { newId } from '../../common/ids';
+import { Locale, t } from '../../common/i18n';
+import { PrismaService } from '../../common/prisma.service';
+import { AiService } from '../ai/ai.service';
+import type { AiToolDef } from '../ai/types';
+import { CalculationService } from '../calculation/calculation.service';
+import { CostService } from '../cost/cost.service';
+import { KnowledgeService } from '../knowledge/knowledge.service';
+import { MarketService } from '../market/market.service';
+import { ProductService, toProductDto } from '../product/product.service';
+import { decide, GuideState, reply as guideReply } from './guided-fallback';
+import { buildSystemPrompt } from './prompt';
+
+export const chatSchema = z.object({ message: z.string().trim().min(1).max(2000) });
+
+export type ChatEvent = 'token' | 'cost_added' | 'suggestions' | 'product_updated' | 'stage' | 'market_started' | 'done' | 'error';
+export type Emit = (event: ChatEvent, data: unknown) => void;
+
+const HISTORY_LIMIT = 40;
+
+const detailsInput = z.object({
+  businessType: z.enum(BUSINESS_TYPES).optional(),
+  unit: z.string().trim().min(1).max(30).optional().describe('Unit the product is sold in, e.g. "dona", "kg", "xizmat"'),
+  monthlyVolume: z.number().int().min(1).max(100_000_000).optional().describe('Units sold per month'),
+  region: z.string().trim().min(1).max(60).optional(),
+  taxPercent: percent.optional().describe('Tax as a percentage of the selling price'),
+  commissionPercent: percent.optional().describe('Marketplace or payment commission as a percentage of the selling price'),
+  defectPercent: percent.optional().describe('Share of units lost to defects, spoilage or returns'),
+});
+const suggestInput = z.object({ items: z.array(costShape).min(1).max(6) });
+const skipInput = z.object({ category: z.enum(COST_CATEGORIES) });
+const noInput = z.object({});
+
+const TOOLS: AiToolDef[] = [
+  { name: 'set_product_details', description: 'Save facts about the product and business once the user states them.', schema: detailsInput },
+  { name: 'add_cost', description: "Record a cost the user stated, in whole so'm. Use only for amounts the user gave, never for your own estimates.", schema: costShape },
+  { name: 'suggest_costs', description: 'Propose costs with estimated amounts for the user to tick and edit. Use when the user does not know an amount or is likely to have forgotten a cost. Give each item a short hint.', schema: suggestInput },
+  { name: 'skip_cost_category', description: 'Mark a cost category as not applicable after the user says they have no such cost.', schema: skipInput },
+  { name: 'get_calculation', description: 'Get the current unit cost and its breakdown, computed by the application from confirmed costs.', schema: noInput },
+  { name: 'start_market_analysis', description: 'Start collecting competitor prices. Only works once every required cost is covered and the user agreed.', schema: noInput },
+];
+
+/** One conversational turn: the model talks and acts through tools; every state change is done and validated here. */
+@Injectable()
+export class ChatService {
+  private readonly logger = new Logger(ChatService.name);
+
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly ai: AiService,
+    private readonly products: ProductService,
+    private readonly costs: CostService,
+    private readonly calculations: CalculationService,
+    private readonly knowledge: KnowledgeService,
+    private readonly market: MarketService,
+  ) {}
+
+  async history(productId: string) {
+    const messages = await this.prisma.message.findMany({ where: { productId }, orderBy: { createdAt: 'asc' } });
+    return { messages: messages.map((m) => ({ id: m.id, role: m.role, content: m.content, createdAt: m.createdAt.toISOString() })) };
+  }
+
+  async handle(product: Product, message: string, locale: Locale, emit: Emit): Promise<void> {
+    await this.prisma.message.create({ data: { id: newId('msg'), productId: product.id, role: 'user', content: message } });
+    const stageBefore = product.stage;
+
+    let text = '';
+    let acted = false;
+    try {
+      if (!this.ai.available) throw new Error('no AI provider is configured');
+      text = await this.ai.chat({
+        tier: 'main',
+        system: await this.systemPrompt(product.id, locale),
+        messages: await this.recentMessages(product.id),
+        tools: TOOLS,
+        onText: (delta) => {
+          acted = true;
+          emit('token', { text: delta });
+        },
+        runTool: (name, input) => {
+          acted = true;
+          return this.runTool(product.id, name, input, locale, emit);
+        },
+      });
+    } catch (error) {
+      if (this.ai.available) this.logger.warn(`chat turn failed for ${product.id}: ${(error as Error).message}`);
+      if (acted) {
+        // Part of an answer already reached the user; do not start a second, different one.
+        emit('error', { code: 'AI_UNAVAILABLE', message: t('AI_UNAVAILABLE', locale) });
+        return;
+      }
+      text = await this.guidedTurn(product.id, message, locale, emit);
+    }
+
+    const reply = await this.prisma.message.create({ data: { id: newId('msg'), productId: product.id, role: 'assistant', content: text } });
+    const after = await this.prisma.product.findUniqueOrThrow({ where: { id: product.id } });
+    if (after.stage !== stageBefore) emit('stage', { stage: after.stage });
+    emit('done', { messageId: reply.id });
+  }
+
+  /** A turn answered by the rule-based guide instead of a model. Same checklist, same tools, same events. */
+  private async guidedTurn(productId: string, message: string, locale: Locale, emit: Emit): Promise<string> {
+    const before = await this.guideState(productId, locale);
+    const action = decide(message, before);
+    switch (action.type) {
+      case 'set_unit':
+        await this.runTool(productId, 'set_product_details', { unit: action.unit }, locale, emit);
+        break;
+      case 'set_volume':
+        await this.runTool(productId, 'set_product_details', { monthlyVolume: action.monthlyVolume }, locale, emit);
+        break;
+      case 'add_cost': {
+        // The guide cannot ask a follow-up about batch size, so a batch is taken to be one month's volume.
+        const batchSize = action.item.per === 'batch' ? (before.monthlyVolume ?? 1) : undefined;
+        await this.runTool(productId, 'add_cost', { name: action.item.name, category: action.item.category, type: action.item.type, amount: action.amount, per: action.item.per, batchSize }, locale, emit);
+        break;
+      }
+      case 'skip':
+        await this.runTool(productId, 'skip_cost_category', { category: action.item.category }, locale, emit);
+        break;
+      case 'start_market':
+        await this.runTool(productId, 'start_market_analysis', {}, locale, emit);
+        break;
+      case 'none':
+        break;
+    }
+    const text = guideReply(message, action, before, await this.guideState(productId, locale), locale);
+    emit('token', { text });
+    return text;
+  }
+
+  private async guideState(productId: string, locale: Locale): Promise<GuideState> {
+    const product = await this.products.refreshStage(productId);
+    const [calc, costs] = await Promise.all([this.calculations.forProduct(product), this.costs.list(productId)]);
+    return {
+      unit: product.unit,
+      monthlyVolume: product.monthlyVolume,
+      stage: product.stage,
+      unitCost: calc.unitCost,
+      pending: this.knowledge.pending(product.businessType, product.addressedCategories, locale).filter((item) => item.required),
+      awaitingSuggestions: costs.suggested.length,
+    };
+  }
+
+  private async systemPrompt(productId: string, locale: Locale): Promise<string> {
+    const [product, costs] = await Promise.all([this.prisma.product.findUniqueOrThrow({ where: { id: productId } }), this.costs.list(productId)]);
+    return buildSystemPrompt(
+      {
+        product: toProductDto(product),
+        confirmed: costs.confirmed,
+        suggested: costs.suggested,
+        pending: this.knowledge.pending(product.businessType, product.addressedCategories, locale),
+      },
+      locale,
+    );
+  }
+
+  private async recentMessages(productId: string) {
+    const rows = await this.prisma.message.findMany({ where: { productId }, orderBy: { createdAt: 'desc' }, take: HISTORY_LIMIT });
+    const messages = rows.reverse().map((m) => ({ role: m.role as 'user' | 'assistant', content: m.content }));
+    // The API requires the conversation to open with the user; the stored greeting is already reflected in the state.
+    while (messages.length && messages[0].role !== 'user') messages.shift();
+    return messages.filter((m) => m.content.trim().length > 0);
+  }
+
+  /** Executes a tool call and returns what the model should know next. Failures are reported to the model, not thrown. */
+  private async runTool(productId: string, name: string, input: unknown, locale: Locale, emit: Emit): Promise<string> {
+    try {
+      switch (name) {
+        case 'set_product_details': {
+          const { taxPercent, commissionPercent, defectPercent, ...fields } = input as z.infer<typeof detailsInput>;
+          const product = await this.prisma.product.findUniqueOrThrow({ where: { id: productId } });
+          const rates = { taxPercent, commissionPercent, defectPercent };
+          const hasRates = Object.values(rates).some((v) => v !== undefined);
+          const updated = await this.products.update(product, { ...fields, ...(hasRates ? { rates } : {}) });
+          emit('product_updated', { product: toProductDto(updated) });
+          return this.progressNote(productId, locale);
+        }
+        case 'add_cost': {
+          const cost = await this.costs.addConfirmed(productId, input as z.infer<typeof costShape>, 'ai');
+          emit('cost_added', { cost });
+          return this.progressNote(productId, locale);
+        }
+        case 'suggest_costs': {
+          const items = await this.costs.addSuggested(productId, (input as z.infer<typeof suggestInput>).items, 'ai');
+          emit('suggestions', { items });
+          return JSON.stringify({ ok: true, shownToUser: items.length, note: 'The user now sees these as checkboxes. Ask them to tick what applies and adjust the amounts.' });
+        }
+        case 'skip_cost_category': {
+          await this.products.markAddressed(productId, [(input as z.infer<typeof skipInput>).category]);
+          await this.products.refreshStage(productId);
+          return this.progressNote(productId, locale);
+        }
+        case 'get_calculation': {
+          const product = await this.prisma.product.findUniqueOrThrow({ where: { id: productId } });
+          const calc = await this.calculations.forProduct(product);
+          return JSON.stringify({ unitCost: calc.unitCost, variablePerUnit: calc.variablePerUnit, fixedPerUnit: calc.fixedPerUnit, breakdown: calc.breakdown, warnings: calc.warnings });
+        }
+        case 'start_market_analysis': {
+          const product = await this.products.refreshStage(productId);
+          if (product.stage === 'collecting_costs') return this.progressNote(productId, locale, 'Not ready: cover what is listed below first.');
+          const job = await this.market.analyze(product);
+          emit('market_started', { jobId: job.id });
+          return JSON.stringify({ ok: true, started: true });
+        }
+        default:
+          return JSON.stringify({ ok: false, error: `unknown tool ${name}` });
+      }
+    } catch (error) {
+      const reason = error instanceof AppError ? error.code : (error as Error).message;
+      this.logger.warn(`tool ${name} failed: ${reason}`);
+      return JSON.stringify({ ok: false, error: reason });
+    }
+  }
+
+  /** Short status for the model after a state change: the stage and what to ask next. */
+  private async progressNote(productId: string, locale: Locale, note?: string): Promise<string> {
+    const product = await this.prisma.product.findUniqueOrThrow({ where: { id: productId }, include: { costs: { where: { status: 'suggested' }, select: { id: true } } } });
+    const pending = this.knowledge.pending(product.businessType, product.addressedCategories, locale);
+    return JSON.stringify({
+      ok: true,
+      ...(note ? { note } : {}),
+      stage: product.stage,
+      missingDetails: [!product.unit && 'unit', !product.monthlyVolume && 'monthlyVolume'].filter(Boolean),
+      suggestionsAwaitingUser: product.costs.length,
+      requiredStillPending: pending.filter((i) => i.required).map((i) => ({ category: i.category, name: i.name })),
+      nextToAsk: pending.slice(0, 2).map((i) => ({ category: i.category, name: i.name, required: i.required, question: i.question })),
+    });
+  }
+}

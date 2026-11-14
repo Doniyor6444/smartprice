@@ -1,0 +1,51 @@
+### USER: dona
+event: product_updated
+data: {"product":{"id":"prd_3uqzentqgwne0","name":"Futbolka","category":null,"businessType":"trade","unit":"dona","monthlyVolume":null,"region":null,"stage":"collecting_costs","rates":{"taxPercent":0,"commissionPercent":0,"defectPercent":0}}}
+
+event: token
+data: {"text":"Oyiga taxminan nechta sotasiz (yoki sotishni rejalashtiryapsiz)? Faqat sonini yozing."}
+
+event: done
+data: {"messageId":"msg_2vn0tw68ze02j"}
+
+
+### USER: 200 ta
+event: product_updated
+data: {"product":{"id":"prd_3uqzentqgwne0","name":"Futbolka","category":null,"businessType":"trade","unit":"dona","monthlyVolume":200,"region":null,"stage":"collecting_costs","rates":{"taxPercent":0,"commissionPercent":0,"defectPercent":0}}}
+
+event: token
+data: {"text":"Bir dona tovarni yetkazib beruvchidan necha so'mga sotib olasiz?"}
+
+event: done
+data: {"messageId":"msg_1qg77nfjn2jb9"}
+
+
+### USER: 45 ming
+event: cost_added
+data: {"cost":{"id":"cst_1v6pmxdhbofq7","name":"Tovarning xarid narxi","category":"material","type":"variable","amount":45000,"per":"unit","batchSize":null,"source":"ai","status":"confirmed","hint":null}}
+
+event: token
+data: {"text":"Rahmat, yozib oldim: Tovarning xarid narxi — 45 000 so'm. Bir partiya tovarni yetkazib beruvchidan olib kelish, bojxona va rasmiylashtirish uchun jami necha so'm to'laysiz?"}
+
+event: done
+data: {"messageId":"msg_1uiv4c729g2dr"}
+
+
+### USER: bilmayman
+event: token
+data: {"text":"Yuk tashish, bojxona to'lovlari, vositachi haqi va yuk tushirish xarajatlari xarid narxidan alohida bo'lgani uchun ko'pincha unutiladi. Aniq bilmasangiz, taxminiy summani yozing, keyin tuzatish mumkin."}
+
+event: done
+data: {"messageId":"msg_2dibegyxu618x"}
+
+
+### USER: 600 ming
+event: cost_added
+data: {"cost":{"id":"cst_1r3d2d08lt9og","name":"Olib kelish va bojxona","category":"logistics","type":"variable","amount":600000,"per":"batch","batchSize":200,"source":"ai","status":"confirmed","hint":null}}
+
+event: token
+data: {"text":"Rahmat, yozib oldim: Olib kelish va bojxona — 600 000 so'm. Do'kon, savdo joyi yoki ombor uchun oyiga necha so'm ijara to'laysiz?"}
+
+event: done
+data: {"messageId":"msg_1o1o2ap9tedcb"}
+

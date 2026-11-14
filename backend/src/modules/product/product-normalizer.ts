@@ -1,0 +1,62 @@
+import { Injectable, Logger } from '@nestjs/common';
+import { z } from 'zod';
+import { hasCyrillic, latinToCyrillic, normalizeName } from '../../common/translit';
+import { AiService } from '../ai/ai.service';
+
+const schema = z.object({
+  normalizedName: z.string().describe('Short canonical product name in Uzbek Latin, lower case, without brand, size or adjectives. Example: "tort"'),
+  category: z.string().describe('Product category in the language of the input, one or two words. Example: "Qandolat"'),
+  searchQueries: z
+    .array(z.string())
+    .describe('3 to 6 short search phrases a buyer would type to find this product on Uzbek marketplaces and Telegram channels: Uzbek Latin, Uzbek Cyrillic and Russian variants'),
+});
+
+export type NormalizedProduct = z.infer<typeof schema>;
+
+const SYSTEM = `You normalize product names typed by small-business owners in Uzbekistan so that competitor offers can be searched for.
+The name may be in Uzbek (Latin or Cyrillic) or Russian and may contain sizes, typos or filler words.
+Return only what the schema asks for. Do not invent a different product.`;
+
+/** Turns a free-text product name into a matching key, a category and search phrases. */
+@Injectable()
+export class ProductNormalizer {
+  private readonly logger = new Logger(ProductNormalizer.name);
+
+  constructor(private readonly ai: AiService) {}
+
+  async normalize(name: string, timeoutMs = 5_000): Promise<NormalizedProduct & { byAi: boolean }> {
+    if (this.ai.available) {
+      try {
+        const result = await this.ai.extract({
+          task: 'normalize_product',
+          tier: 'fast',
+          system: SYSTEM,
+          prompt: `Product name: ${JSON.stringify(name)}`,
+          schema,
+          signal: AbortSignal.timeout(timeoutMs),
+        });
+        const queries = dedupe([...result.searchQueries, name].map((q) => q.trim()).filter(Boolean)).slice(0, 6);
+        return { normalizedName: normalizeName(result.normalizedName) || normalizeName(name), category: result.category, searchQueries: queries, byAi: true };
+      } catch (error) {
+        this.logger.warn(`AI normalization failed, using heuristic: ${(error as Error).message}`);
+      }
+    }
+    return { ...heuristicNormalize(name), byAi: false };
+  }
+}
+
+/** Fallback without AI: drop sizes and filler, keep the head words, add a Cyrillic variant. */
+export function heuristicNormalize(name: string): NormalizedProduct {
+  const cleaned = normalizeName(name)
+    .replace(/\b\d+([.,]\d+)?\s*(kg|g|gr|l|ml|sm|cm|m|dona|ta|шт|кг|г|л|мл|см|м|дона|та)?\b/gu, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  const normalizedName = cleaned || normalizeName(name);
+  const queries = [normalizedName];
+  if (!hasCyrillic(normalizedName)) queries.push(latinToCyrillic(normalizedName));
+  return { normalizedName, category: '', searchQueries: dedupe(queries) };
+}
+
+function dedupe(values: string[]): string[] {
+  return [...new Set(values)];
+}

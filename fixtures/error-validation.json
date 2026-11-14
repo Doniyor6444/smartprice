@@ -1,0 +1,28 @@
+{
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "Kiritilgan ma'lumot noto'g'ri",
+    "details": [
+      {
+        "field": "name",
+        "message": "Too small: expected string to have >=1 characters"
+      },
+      {
+        "field": "category",
+        "message": "Invalid option: expected one of \"material\"|\"packaging\"|\"labor\"|\"logistics\"|\"rent\"|\"utilities\"|\"marketing\"|\"equipment\"|\"tax\"|\"commission\"|\"other\""
+      },
+      {
+        "field": "type",
+        "message": "Invalid option: expected one of \"variable\"|\"fixed\""
+      },
+      {
+        "field": "amount",
+        "message": "Too small: expected number to be >=0"
+      },
+      {
+        "field": "per",
+        "message": "Invalid option: expected one of \"unit\"|\"batch\"|\"month\""
+      }
+    ]
+  }
+}

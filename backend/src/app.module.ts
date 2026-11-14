@@ -1,0 +1,46 @@
+import { Module } from '@nestjs/common';
+import { CommonModule } from './common/common.module';
+import { HealthController } from './health.controller';
+import { AiModule } from './modules/ai/ai.module';
+import { CalculationService } from './modules/calculation/calculation.service';
+import { ChatController } from './modules/chat/chat.controller';
+import { ChatService } from './modules/chat/chat.service';
+import { CollectorService } from './modules/collector/collector.service';
+import { ListingJudge } from './modules/collector/listing-judge';
+import { CostController } from './modules/cost/cost.controller';
+import { CostService } from './modules/cost/cost.service';
+import { JobModule } from './modules/job/job.module';
+import { KnowledgeModule } from './modules/knowledge/knowledge.module';
+import { MarketService } from './modules/market/market.service';
+import { ProductNormalizer } from './modules/product/product-normalizer';
+import { ProductController } from './modules/product/product.controller';
+import { ProductService } from './modules/product/product.service';
+import { Advisor } from './modules/report/advisor';
+import { ReportController } from './modules/report/report.controller';
+import { ReportService } from './modules/report/report.service';
+import { SessionController } from './modules/session/session.controller';
+import { UploadController } from './modules/upload/upload.controller';
+import { UploadService } from './modules/upload/upload.service';
+
+/**
+ * A modular monolith: infrastructure (config, database, cache, AI, knowledge, jobs) is provided by
+ * global modules; the feature services below depend on each other directly and share one container.
+ */
+@Module({
+  imports: [CommonModule, AiModule, KnowledgeModule, JobModule],
+  controllers: [HealthController, SessionController, ProductController, CostController, ChatController, ReportController, UploadController],
+  providers: [
+    ProductNormalizer,
+    ProductService,
+    CostService,
+    CalculationService,
+    ListingJudge,
+    CollectorService,
+    MarketService,
+    Advisor,
+    ReportService,
+    ChatService,
+    UploadService,
+  ],
+})
+export class AppModule {}

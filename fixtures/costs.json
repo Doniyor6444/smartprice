@@ -1,0 +1,46 @@
+{
+  "confirmed": [
+    {
+      "id": "cst_1v6pmxdhbofq7",
+      "name": "Tovarning xarid narxi",
+      "category": "material",
+      "type": "variable",
+      "amount": 45000,
+      "per": "unit",
+      "batchSize": null,
+      "source": "ai",
+      "status": "confirmed",
+      "hint": null
+    },
+    {
+      "id": "cst_1r3d2d08lt9og",
+      "name": "Olib kelish va bojxona",
+      "category": "logistics",
+      "type": "variable",
+      "amount": 600000,
+      "per": "batch",
+      "batchSize": 200,
+      "source": "ai",
+      "status": "confirmed",
+      "hint": null
+    },
+    {
+      "id": "cst_25znb94v59ifa",
+      "name": "Do'kon ijarasi",
+      "category": "rent",
+      "type": "fixed",
+      "amount": 2000000,
+      "per": "month",
+      "batchSize": null,
+      "source": "user",
+      "status": "confirmed",
+      "hint": null
+    }
+  ],
+  "suggested": [],
+  "missingCategories": [
+    "labor",
+    "tax",
+    "other"
+  ]
+}

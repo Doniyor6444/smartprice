@@ -1,0 +1,573 @@
+# SmartPrice AI — frontend uchun API
+
+Bu hujjat ishlab turgan backenddan olingan javoblarga mos. Har bir endpoint avtomatik testdan o'tgan.
+
+- **Asosiy manzil:** `http://localhost:4000/api/v1`
+- **Swagger (jonli hujjat):** `http://localhost:4000/docs`
+- **Tayyor namuna javoblar:** `fixtures/` papkasi (real API dan olingan, MSW uchun)
+
+## Tez boshlash
+
+```js
+const API = 'http://localhost:4000/api/v1';
+
+// 1. Sessiya (bir marta, keyin localStorage da saqlang)
+const { sessionId, greeting } = await fetch(`${API}/sessions`, { method: 'POST' }).then((r) => r.json());
+const headers = { 'Content-Type': 'application/json', 'X-Session-Id': sessionId, 'Accept-Language': 'uz' };
+
+// 2. Mahsulot
+const product = await fetch(`${API}/products`, { method: 'POST', headers, body: JSON.stringify({ name: 'Futbolka' }) }).then((r) => r.json());
+
+// 3. Suhbat (SSE) — pastdagi "Suhbat" bo'limiga qarang
+// 4. Natija
+const report = await fetch(`${API}/products/${product.id}/report`, { headers }).then((r) => r.json());
+```
+
+## Umumiy qoidalar
+
+| Mavzu | Qoida |
+|---|---|
+| Sessiya | `POST /sessions` dan olingan `sessionId` har so'rovda `X-Session-Id` sarlavhasida yuboriladi. Login yo'q. |
+| Til | `Accept-Language: uz` (standart), `uz-Cyrl` yoki `ru`. Xabarlar, yorliqlar va chat javoblari shu tilda qaytadi. |
+| Pul | So'm, **butun son** (`125000`). `125 000 so'm` ko'rinishiga frontend keltiradi. |
+| Foiz | Son: `25` = 25%. |
+| Sana | ISO 8601, UTC (`2026-11-14T21:01:09.477Z`). |
+| `null` | "Ma'lumot yo'q" degani (masalan, bozor topilmasa `position: null`). Har doim tekshiring. |
+| CORS | Ruxsat etilgan sarlavhalar: `Content-Type`, `X-Session-Id`, `Accept-Language`. |
+| Cheklov | Bitta sessiyaga daqiqada 240 so'rov; oshsa `429`. |
+
+### Xato formati
+
+Hamma endpointda bir xil:
+
+```json
+{ "error": { "code": "PRODUCT_NOT_FOUND", "message": "Mahsulot topilmadi" } }
+```
+
+Validatsiya xatosida maydonlar ro'yxati ham keladi:
+
+```json
+{
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "Kiritilgan ma'lumot noto'g'ri",
+    "details": [{ "field": "amount", "message": "Too small: expected number to be >=0" }]
+  }
+}
+```
+
+| HTTP | `code` | Qachon |
+|---|---|---|
+| 400 | `VALIDATION_ERROR` | Kiritilgan ma'lumot noto'g'ri (`details` bilan) |
+| 400 | `RATES_TOO_HIGH` | Soliq + komissiya 100% ga yetdi |
+| 400 | `FILE_REQUIRED`, `FILE_TYPE_NOT_ALLOWED` | Fayl yuklashda |
+| 401 | `SESSION_REQUIRED`, `SESSION_INVALID` | Sarlavha yo'q yoki sessiya topilmadi → yangi sessiya oching |
+| 404 | `PRODUCT_NOT_FOUND`, `COST_NOT_FOUND`, `JOB_NOT_FOUND` | Topilmadi yoki boshqa sessiyaniki |
+| 409 | `MARKET_NOT_READY` | Bitta ham tasdiqlangan xarajat yo'q |
+| 413 | `FILE_TOO_LARGE` | Fayl 10 MB dan katta |
+| 429 | `RATE_LIMITED` | Juda ko'p so'rov |
+| 500 | `INTERNAL_ERROR` | Server xatosi |
+
+`message` ni foydalanuvchiga to'g'ridan-to'g'ri ko'rsatish mumkin, mantiq uchun `code` dan foydalaning.
+
+## Ekranlar va endpointlar
+
+| Ekran | Endpointlar |
+|---|---|
+| Kirish | `POST /sessions` |
+| Mahsulot kiritish | `POST /products` |
+| Suhbat | `POST /products/:id/chat` (SSE), `GET /products/:id/messages` |
+| Xarajatlar paneli | `GET /products/:id/costs`, `POST .../costs`, `POST .../costs/confirm`, `POST .../costs/skip`, `PATCH/DELETE /costs/:costId`, `GET .../calculation` |
+| Fayl yuklash | `POST /products/:id/upload`, `GET /jobs/:jobId` |
+| Bozor tahlili (kutish) | `POST /products/:id/market/analyze`, `GET /jobs/:jobId` yoki `/jobs/:jobId/stream` |
+| Natija | `GET /products/:id/report`, `POST /products/:id/price-check` |
+
+---
+
+## 1. Sessiya
+
+### `POST /sessions`
+
+Input: yo'q. Output `201`:
+
+```json
+{
+  "sessionId": "ses_38yq6gkoxwciv",
+  "greeting": "Assalomu alaykum! Men SmartPrice AI man. Qaysi mahsulot narxini hisoblaymiz?",
+  "examples": ["Uy sharoitida tort", "Erkaklar futbolkasi", "Somsa"]
+}
+```
+
+`greeting` — kirish ekranidagi yozuv, `examples` — input ostidagi tezkor tugmalar.
+
+---
+
+## 2. Mahsulot
+
+### `Product` obyekti
+
+```json
+{
+  "id": "prd_3uqzentqgwne0",
+  "name": "Futbolka",
+  "category": "Kiyim",
+  "businessType": "trade",
+  "unit": "dona",
+  "monthlyVolume": 200,
+  "region": "Toshkent",
+  "stage": "collecting_costs",
+  "rates": { "taxPercent": 0, "commissionPercent": 0, "defectPercent": 0 }
+}
+```
+
+| Maydon | Izoh |
+|---|---|
+| `category` | AI aniqlaydi; aniqlanmasa `null` |
+| `businessType` | `production` (ishlab chiqaradi), `trade` (sotib olib sotadi), `service` (xizmat), `contract` (shartnoma asosida) yoki `null` |
+| `unit`, `monthlyVolume`, `region` | Kiritilmagan bo'lsa `null`; chat so'rab oladi |
+| `stage` | `collecting_costs` → `ready_for_market` → `analyzing_market` → `done` |
+| `rates` | Soliq va komissiya — sotuv narxidan foiz; `defectPercent` — brak ulushi |
+
+### `POST /products`
+
+Input (faqat `name` majburiy, 2–120 belgi):
+
+```json
+{ "name": "Futbolka", "businessType": "trade", "unit": "dona", "monthlyVolume": 200, "region": "Toshkent" }
+```
+
+Output `201`: `Product` + chatning birinchi savoli:
+
+```json
+{ "id": "prd_3uqzentqgwne0", "name": "Futbolka", "...": "...", "firstMessage": "Mahsulotingizni qanday o'lchovda sotasiz? Masalan: dona, kg, litr." }
+```
+
+`firstMessage` ni chat oynasida assistentning birinchi xabari sifatida ko'rsating.
+
+### `GET /products/:id`
+
+Output `200`: `Product`.
+
+### `PATCH /products/:id`
+
+Input (hammasi ixtiyoriy):
+
+```json
+{ "unit": "dona", "monthlyVolume": 250, "region": "Samarqand", "businessType": "trade", "rates": { "taxPercent": 4, "commissionPercent": 10, "defectPercent": 3 } }
+```
+
+Output `200`: yangilangan `Product`.
+
+---
+
+## 3. Suhbat
+
+### `POST /products/:id/chat` — SSE oqim
+
+Input:
+
+```json
+{ "message": "Xomashyoga 45 ming ketadi" }
+```
+
+`message`: 1–2000 belgi. Noto'g'ri bo'lsa oqim ochilmaydi, oddiy JSON xato (`400`) qaytadi.
+
+Javob: `Content-Type: text/event-stream`. Har hodisa `event:` va `data:` (JSON) qatorlaridan iborat, hodisalar bo'sh qator bilan ajratiladi.
+
+| `event` | `data` | Frontend nima qiladi |
+|---|---|---|
+| `token` | `{ "text": "Rahmat, " }` | Matnni joriy xabar pufagiga qo'shadi |
+| `cost_added` | `{ "cost": Cost }` | Xarajatlar ro'yxatiga qo'shadi, `GET /calculation` ni yangilaydi |
+| `suggestions` | `{ "items": Cost[] }` | Checkbox kartasini ko'rsatadi |
+| `product_updated` | `{ "product": Product }` | Mahsulot ma'lumotini yangilaydi |
+| `stage` | `{ "stage": "ready_for_market" }` | "Bozorni tahlil qilish" tugmasini ajratib ko'rsatadi |
+| `market_started` | `{ "jobId": "job_..." }` | Kutish ekraniga o'tadi, vazifani kuzatadi |
+| `done` | `{ "messageId": "msg_..." }` | Oqim tugadi, inputni ochadi |
+| `error` | `{ "code": "AI_UNAVAILABLE", "message": "..." }` | Xabarni ko'rsatadi, "Qayta yuborish" tugmasi. `error` dan keyin `done` kelmaydi |
+
+Namuna (`fixtures/chat-stream.txt` da to'liq suhbat bor):
+
+```
+event: cost_added
+data: {"cost":{"id":"cst_1v6pmxdhbofq7","name":"Tovarning xarid narxi","category":"material","type":"variable","amount":45000,"per":"unit","batchSize":null,"source":"ai","status":"confirmed","hint":null}}
+
+event: token
+data: {"text":"Rahmat, yozib oldim: Tovarning xarid narxi — 45 000 so'm. "}
+
+event: done
+data: {"messageId":"msg_2vn0tw68ze02j"}
+```
+
+O'qish (`EventSource` POST ni qo'llamaydi, `fetch` ishlating):
+
+```js
+async function sendMessage(productId, message, onEvent) {
+  const response = await fetch(`${API}/products/${productId}/chat`, { method: 'POST', headers, body: JSON.stringify({ message }) });
+  if (!response.ok) throw (await response.json()).error;
+
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = '';
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    const blocks = buffer.split('\n\n');
+    buffer = blocks.pop();
+    for (const block of blocks) {
+      const event = /^event: (.*)$/m.exec(block)?.[1];
+      const data = /^data: (.*)$/m.exec(block)?.[1];
+      if (event && data) onEvent(event, JSON.parse(data));
+    }
+  }
+}
+```
+
+Chat qanday ishlaydi:
+
+- AI muloyim ohangda, bittadan savol beradi va faqat xarajat, tannarx va narx mavzusida gaplashadi. Boshqa mavzudagi savolga qisqa rad javobi berib, navbatdagi savolga qaytadi.
+- AI kaliti sozlanmagan yoki AI xizmati ishlamay qolgan bo'lsa, backend avtomatik ravishda qoidaga asoslangan zaxira rejimiga o'tadi. Hodisalar va format o'zgarmaydi, frontend farqni sezmaydi.
+- Foydalanuvchi summani bilmasa, AI taxminiy summalar bilan taklif (`suggestions`) beradi. Taklif tasdiqlanmaguncha hisobga kirmaydi.
+
+### `GET /products/:id/messages`
+
+Sahifa yangilanganda suhbatni tiklash uchun. Output `200`:
+
+```json
+{
+  "messages": [
+    { "id": "msg_1", "role": "assistant", "content": "Mahsulotingizni qanday o'lchovda sotasiz?", "createdAt": "2026-11-14T21:01:20.000Z" },
+    { "id": "msg_2", "role": "user", "content": "dona", "createdAt": "2026-11-14T21:01:31.000Z" }
+  ]
+}
+```
+
+---
+
+## 4. Xarajatlar
+
+### `Cost` obyekti
+
+```json
+{
+  "id": "cst_2wypb1dhtuje4",
+  "name": "Yetkazib berish",
+  "category": "logistics",
+  "type": "variable",
+  "amount": 600000,
+  "per": "batch",
+  "batchSize": 200,
+  "source": "user",
+  "status": "confirmed",
+  "hint": null
+}
+```
+
+| Maydon | Qiymatlar |
+|---|---|
+| `category` | `material`, `packaging`, `labor`, `logistics`, `rent`, `utilities`, `marketing`, `equipment`, `tax`, `commission`, `other` |
+| `type` | `variable` (mahsulotga bog'liq) / `fixed` (oylik doimiy) |
+| `per` | `unit` (1 donaga), `batch` (partiyaga — `batchSize` majburiy), `month` (oyiga) |
+| `source` | `user` (qo'lda), `ai` (chat orqali), `file` (fayldan) |
+| `status` | `suggested` (taklif, hisobga kirmaydi), `confirmed` (hisobda) |
+| `hint` | Taklif nima uchun berilgani (checkbox ostida ko'rsatish uchun) yoki `null` |
+
+Qoida: `type: "fixed"` faqat `per: "month"` bilan, `type: "variable"` faqat `unit` yoki `batch` bilan. Aks holda `400`.
+
+### `GET /products/:id/costs`
+
+Output `200`:
+
+```json
+{
+  "confirmed": [Cost, Cost],
+  "suggested": [Cost],
+  "missingCategories": ["labor", "tax"]
+}
+```
+
+`missingCategories` — hali so'ralmagan majburiy kategoriyalar. Bo'sh bo'lganda (va birlik, oylik hajm kiritilgan, kutilayotgan taklif yo'q bo'lsa) mahsulot `ready_for_market` bosqichiga o'tadi.
+
+### `POST /products/:id/costs` — qo'lda qo'shish
+
+Input:
+
+```json
+{ "name": "Quti", "category": "packaging", "type": "variable", "amount": 6000, "per": "unit" }
+```
+
+Partiya uchun: `{ "name": "Yetkazish", "category": "logistics", "type": "variable", "amount": 600000, "per": "batch", "batchSize": 200 }`
+
+Output `201`: `Cost` (`source: "user"`, `status: "confirmed"`).
+
+### `POST /products/:id/costs/confirm` — checkboxlarni tasdiqlash
+
+Input:
+
+```json
+{
+  "items": [
+    { "id": "cst_4", "accepted": true, "amount": 12000 },
+    { "id": "cst_5", "accepted": true },
+    { "id": "cst_6", "accepted": false }
+  ]
+}
+```
+
+`amount` ixtiyoriy: foydalanuvchi taklif qilingan summani tuzatgan bo'lsa. `accepted: false` — taklif rad etiladi va ro'yxatdan yo'qoladi.
+
+Output `200`: `GET /products/:id/costs` bilan bir xil. Begona `id` bo'lsa `404 COST_NOT_FOUND`.
+
+### `POST /products/:id/costs/skip` — "bunday xarajatim yo'q"
+
+Input: `{ "category": "marketing" }`. Output `200`: `GET /products/:id/costs` bilan bir xil (kategoriya `missingCategories` dan chiqadi).
+
+### `PATCH /costs/:costId`
+
+Input: o'zgaradigan maydonlar (`name`, `category`, `type`, `amount`, `per`, `batchSize`), masalan `{ "amount": 7000 }`. Output `200`: `Cost`.
+
+### `DELETE /costs/:costId`
+
+Output `204` (tanasiz).
+
+---
+
+## 5. Hisoblash
+
+### `GET /products/:id/calculation`
+
+Faqat `confirmed` xarajatlar hisobga olinadi. Output `200`:
+
+```json
+{
+  "unitCost": 58000,
+  "variablePerUnit": 48000,
+  "fixedPerUnit": 10000,
+  "fixedPerMonth": 2000000,
+  "monthlyVolume": 200,
+  "breakdown": [
+    { "category": "material", "amountPerUnit": 45000, "percent": 77.6, "label": "Xomashyo" },
+    { "category": "rent", "amountPerUnit": 10000, "percent": 17.2, "label": "Ijara" },
+    { "category": "logistics", "amountPerUnit": 3000, "percent": 5.2, "label": "Logistika" }
+  ],
+  "rates": { "taxPercent": 0, "commissionPercent": 0, "defectPercent": 0 },
+  "warnings": [{ "code": "NO_LABOR_COST", "message": "O'z mehnatingiz narxi kiritilmagan" }]
+}
+```
+
+- `unitCost` — 1 dona tannarx. `breakdown` — diagramma uchun, kattadan kichikka tartiblangan.
+- `monthlyVolume: null` bo'lsa doimiy xarajatlar donaga bo'linmaydi va `NO_MONTHLY_VOLUME` ogohlantirishi chiqadi.
+- `warnings` kodlari: `NO_COSTS`, `NO_LABOR_COST`, `NO_LOGISTICS_COST`, `NO_MONTHLY_VOLUME`.
+
+---
+
+## 6. Bozor tahlili
+
+### `POST /products/:id/market/analyze`
+
+Input: yo'q. Kamida bitta tasdiqlangan xarajat bo'lishi kerak, aks holda `409 MARKET_NOT_READY`.
+
+Output `202`:
+
+```json
+{ "jobId": "job_3ubqxjmq02jby", "status": "done" }
+```
+
+- `status: "done"` — narxlar bazada tayyor edi, darhol `GET /report` ni chaqiring.
+- `status: "queued"` — jonli qidiruv boshlandi (odatda 5–40 soniya), vazifani kuzating.
+
+Chat orqali boshlansa (`market_started` hodisasi), bu endpointni chaqirish shart emas.
+
+### `GET /jobs/:jobId`
+
+Har 1–1,5 soniyada so'rang. Output `200`:
+
+```json
+{ "id": "job_3ubqxjmq02jby", "type": "market", "status": "running", "progress": 45, "step": "E'lonlardan narxlar ajratilmoqda", "found": 61 }
+```
+
+| Maydon | Izoh |
+|---|---|
+| `type` | `market` yoki `upload` |
+| `status` | `queued` → `running` → `done` yoki `failed` |
+| `progress` | 0–100, progress bar uchun |
+| `step` | Foydalanuvchiga ko'rsatiladigan matn (tanlangan tilda) |
+| `found` | Topilgan e'lonlar (yoki fayldan o'qilgan xarajatlar) soni |
+| `error` | Faqat `failed` holatida |
+
+### `GET /jobs/:jobId/stream` — SSE (so'rab turish o'rniga)
+
+Holat o'zgarganda `progress` hodisasi, oxirida `done` yoki `failed` keladi. `data` — yuqoridagi obyekt.
+
+### `GET /products/:id/market`
+
+Output `200`:
+
+```json
+{
+  "status": "ready",
+  "stats": { "min": 5000, "median": 90000, "average": 110215, "max": 332800, "count": 54 },
+  "shops": [
+    {
+      "rank": 1,
+      "name": "Optim 1chi qo'l",
+      "title": "2-3 yosh futbolka",
+      "price": 5000,
+      "unit": null,
+      "source": "telegram",
+      "sourceName": "@qoqon_ishlab_chiqarish_bozor",
+      "url": "https://t.me/Qoqon_ishlab_chiqarish_bozor/56644",
+      "collectedAt": "2026-11-14T21:01:09.477Z",
+      "isYou": false
+    },
+    { "rank": 27, "name": "Siz", "price": 87500, "isYou": true }
+  ],
+  "collectedFrom": "2026-11-14T21:01:09.323Z",
+  "collectedTo": "2026-11-14T21:01:09.502Z"
+}
+```
+
+| `status` | Ma'nosi | `stats` | `shops` |
+|---|---|---|---|
+| `not_started` | Tahlil hali boshlanmagan | `null` | `[]` |
+| `collecting` | Jonli qidiruv ketmoqda | `null` | `[]` |
+| `ready` | Narxlar tayyor | to'ldirilgan | to'ldirilgan |
+| `insufficient` | 3 tadan kam e'lon topildi | `null` | `[]` |
+
+- `shops` narx bo'yicha o'sish tartibida. `isYou: true` qatori — tavsiya narx bilan sizning o'rningiz (faqat `rank`, `name`, `price`, `isYou` maydonlari bor).
+- `source`: `telegram` yoki `site`. `url` — e'lonning o'ziga havola.
+- Bu **sotuv narxlari** (raqobatchi tannarxini bilib bo'lmaydi). Ulgurji narxlar va bozordan keskin chetga chiqqan narxlar jadvalga kiritilmaydi.
+
+---
+
+## 7. Yakuniy hisobot
+
+### `GET /products/:id/report`
+
+Natija ekrani uchun hammasi bitta so'rovda. Bozor tahlilisiz ham ishlaydi. Output `200`:
+
+```json
+{
+  "product": Product,
+  "calculation": { "...": "5-bo'limdagi obyekt" },
+  "market": { "...": "6-bo'limdagi obyekt" },
+  "recommendation": {
+    "price": 87500,
+    "marginPercent": 33.7,
+    "profitPerUnit": 29500,
+    "profitPerMonth": 5900000,
+    "breakEvenVolume": 51,
+    "position": "average",
+    "cheaperThanPercent": 52,
+    "summary": "Bozorda o'rtacha narx 90 000 so'm. 87 500 so'mdan sotsangiz, donasiga 29 500 so'm, oyiga 5 900 000 so'm foyda qoladi."
+  },
+  "scenarios": [
+    { "label": "Arzon", "price": 64500, "marginPercent": 10.1, "profitPerUnit": 6500, "profitPerMonth": 1300000, "breakEvenVolume": 122, "isLoss": false, "cheaperThanPercent": 63 },
+    { "label": "Tavsiya", "price": 87500, "marginPercent": 33.7, "profitPerUnit": 29500, "profitPerMonth": 5900000, "breakEvenVolume": 51, "isLoss": false, "cheaperThanPercent": 52 },
+    { "label": "Bozor o'rtachasi", "price": 90000, "marginPercent": 35.6, "profitPerUnit": 32000, "profitPerMonth": 6400000, "breakEvenVolume": 48, "isLoss": false, "cheaperThanPercent": 48 },
+    { "label": "Premium", "price": 211000, "marginPercent": 72.5, "profitPerUnit": 153000, "profitPerMonth": 30600000, "breakEvenVolume": 13, "isLoss": false, "cheaperThanPercent": 15 }
+  ],
+  "warnings": []
+}
+```
+
+`recommendation`:
+
+| Maydon | Izoh |
+|---|---|
+| `price` | Tavsiya narx. Bozor bor bo'lsa — o'rtacha narxdan biroz past; har doim tannarxdan kamida 10% marja bilan yuqori |
+| `marginPercent` | Narxning necha foizi foyda |
+| `profitPerUnit`, `profitPerMonth` | Soliq va komissiyadan keyingi sof foyda. `profitPerMonth` oylik hajm noma'lum bo'lsa `null` |
+| `breakEvenVolume` | Zararsiz ishlash uchun oyiga nechta sotish kerak. Bu narxda qoplab bo'lmasa `null` |
+| `position` | `below_min`, `below_average`, `average`, `above_average`, `above_max`; bozor yo'q bo'lsa `null` |
+| `cheaperThanPercent` | Raqobatchilarning necha foizi sizdan qimmat sotadi; bozor yo'q bo'lsa `null` |
+| `summary` | Foydalanuvchiga ko'rsatiladigan tayyor xulosa matni |
+
+Maxsus holatlar:
+
+- **Xarajat kiritilmagan:** `recommendation: null`, `scenarios: []`.
+- **Bozor topilmagan:** `market.status: "insufficient"`, `warnings` da `MARKET_INSUFFICIENT`, narx faqat tannarx asosida, stsenariylar uchta: Arzon, Tavsiya, Premium.
+- **Tannarx bozordan yuqori:** `warnings` da `COST_ABOVE_MARKET`; bozor narxidagi stsenariylarda `isLoss: true` (qizil bilan ko'rsating).
+- Bir xil narxga tushgan stsenariylar birlashtiriladi, shuning uchun soni 2–4 ta bo'lishi mumkin.
+
+`warnings` kodlari: `MARKET_INSUFFICIENT`, `COST_ABOVE_MARKET`.
+
+### `POST /products/:id/price-check` — narx slayderi uchun
+
+Tez endpoint (AI chaqirilmaydi, ~30 ms). Slayder surilganda 150–200 ms debounce bilan chaqiring.
+
+Input: `{ "price": 95000 }`. Output `200`:
+
+```json
+{
+  "price": 95000,
+  "marginPercent": 38.9,
+  "profitPerUnit": 37000,
+  "profitPerMonth": 7400000,
+  "breakEvenVolume": 43,
+  "isLoss": false,
+  "position": "above_average",
+  "cheaperThanPercent": 46,
+  "rank": 30
+}
+```
+
+`rank` — bu narx bilan do'konlar jadvalidagi o'rin. Bozor ma'lumoti bo'lmasa `position`, `cheaperThanPercent`, `rank` — `null`.
+
+---
+
+## 8. Fayl yuklash
+
+### `POST /products/:id/upload`
+
+Input: `multipart/form-data`, maydon nomi `file`. Turlari: `xlsx`, `csv`, `pdf`, `jpg`, `png`. Hajm: 10 MB gacha.
+
+```js
+const form = new FormData();
+form.append('file', fileInput.files[0]);
+// Content-Type ni qo'lda qo'ymang, brauzer o'zi belgilaydi
+const { jobId } = await fetch(`${API}/products/${id}/upload`, { method: 'POST', headers: { 'X-Session-Id': sessionId }, body: form }).then((r) => r.json());
+```
+
+Output `202`: `{ "jobId": "job_...", "status": "queued" }`
+
+Keyin `GET /jobs/:jobId` ni kuzating. `done` bo'lgach `GET /products/:id/costs` ni chaqiring: fayldan o'qilgan xarajatlar `suggested` ro'yxatida (`source: "file"`) chiqadi va odatdagi checkbox orqali tasdiqlanadi. `found` — nechta xarajat topilgani.
+
+Eslatma: `xlsx` va `csv` AI siz ham o'qiladi. `pdf` va rasmlar uchun AI kaliti kerak; kalit bo'lmasa vazifa `failed` bo'ladi.
+
+---
+
+## 9. Xizmat endpointlari
+
+- `GET /health` → `{ "status": "ok", "database": true, "redis": true, "ai": true }`. `ai: false` — AI kaliti sozlanmagan, zaxira rejim ishlayapti.
+- `GET /docs` (prefikssiz: `http://localhost:4000/docs`) — Swagger.
+
+---
+
+## 10. Tavsiya etilgan oqim
+
+1. **Kirish:** `POST /sessions` → `greeting` va input. `sessionId` ni saqlang; `401` kelsa yangisini oching.
+2. **Mahsulot:** foydalanuvchi nom yozadi → `POST /products` → `firstMessage` chatda chiqadi.
+3. **Suhbat:** har xabar `POST /chat`. `cost_added` va `suggestions` hodisalarida o'ng paneldagi xarajatlar va tannarxni yangilang (`GET /calculation`).
+4. **Checkbox kartasi:** `suggestions` kelganda ko'rsating. "Tasdiqlash" → `POST /costs/confirm`. Keyin foydalanuvchi suhbatni davom ettiradi.
+5. **Bozor:** `stage: ready_for_market` kelganda tugmani ajratib ko'rsating. Tugma → `POST /market/analyze` (yoki foydalanuvchi chatda "ha" deydi → `market_started`).
+6. **Kutish:** `status: "queued"` bo'lsa `GET /jobs/:id` bilan progress bar.
+7. **Natija:** `GET /report` → tannarx diagrammasi, do'konlar jadvali (`isYou` qatorini ajrating), stsenariylar, `summary`. Slayder → `POST /price-check`.
+
+## 11. `fixtures/` papkasi
+
+Real API dan yozib olingan javoblar (mahsulot: "Futbolka", 54 ta real e'lon):
+
+| Fayl | Endpoint |
+|---|---|
+| `session.json` | `POST /sessions` |
+| `product-created.json`, `product.json` | `POST /products`, `GET /products/:id` |
+| `chat-stream.txt` | `POST /chat` — 5 ta xabarning SSE oqimi |
+| `messages.json` | `GET /messages` |
+| `cost-created.json`, `costs.json` | `POST /costs`, `GET /costs` |
+| `calculation.json` | `GET /calculation` |
+| `market-analyze.json`, `job.json` | `POST /market/analyze`, `GET /jobs/:id` |
+| `market.json` | `GET /market` |
+| `report.json` | `GET /report` |
+| `price-check.json` | `POST /price-check` |
+| `error-validation.json`, `error-not-found.json` | Xato namunalari |

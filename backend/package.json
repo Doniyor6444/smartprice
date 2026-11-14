@@ -1,0 +1,61 @@
+{
+  "name": "smartprice-backend",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "build": "nest build",
+    "start": "node dist/main.js",
+    "start:dev": "nest start --watch",
+    "start:worker": "node dist/worker.js",
+    "worker:dev": "nest start --watch --entryFile worker",
+    "dev": "concurrently -n api,worker \"npm run start:dev\" \"npm run worker:dev\"",
+    "lint": "eslint src test",
+    "test": "jest",
+    "test:e2e": "jest --config test/jest-e2e.config.js --runInBand",
+    "migrate": "prisma migrate deploy",
+    "collect": "node dist/scripts/collect.js",
+    "loadtest": "node dist/scripts/loadtest.js",
+    "fixtures": "node dist/scripts/capture-fixtures.js"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "@nestjs/cli": "^11.0.24",
+    "@nestjs/testing": "^11.2.10",
+    "@types/jest": "^29.5.14",
+    "@types/node": "^22.20.5",
+    "concurrently": "^10.0.7",
+    "eslint": "^9.39.5",
+    "jest": "^29.7.0",
+    "jest-util": "^29.7.0",
+    "prettier": "^3.10.1",
+    "prisma": "^6.19.3",
+    "ts-jest": "^29.4.15",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.72.2"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.8.0",
+    "@fastify/cors": "^11.4.3",
+    "@fastify/multipart": "^10.1.8",
+    "@fastify/static": "^10.1.11",
+    "@google/genai": "^3.3.0",
+    "@nestjs/common": "^11.2.10",
+    "@nestjs/core": "^11.2.10",
+    "@nestjs/platform-fastify": "^11.2.10",
+    "@nestjs/swagger": "^11.4.8",
+    "@prisma/client": "^6.19.3",
+    "bullmq": "^6.7.6",
+    "cheerio": "^1.2.0",
+    "dotenv": "^18.0.10",
+    "exceljs": "^4.4.0",
+    "ioredis": "^6.0.0",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2",
+    "zod": "^4.6.7"
+  },
+  "allowScripts": {
+    "prisma@6.19.3": true,
+    "@prisma/engines@6.19.3": true,
+    "@prisma/client@6.19.3": true
+  }
+}

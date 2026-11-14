@@ -1,0 +1,12 @@
+{
+  "id": "cst_25znb94v59ifa",
+  "name": "Do'kon ijarasi",
+  "category": "rent",
+  "type": "fixed",
+  "amount": 2000000,
+  "per": "month",
+  "batchSize": null,
+  "source": "user",
+  "status": "confirmed",
+  "hint": null
+}

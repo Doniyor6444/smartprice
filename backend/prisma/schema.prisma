@@ -1,0 +1,125 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Session {
+  id        String    @id
+  createdAt DateTime  @default(now()) @map("created_at")
+  products  Product[]
+
+  @@map("sessions")
+}
+
+model Product {
+  id                  String   @id
+  sessionId           String   @map("session_id")
+  name                String
+  normalizedName      String?  @map("normalized_name")
+  category            String?
+  searchQueries       String[] @default([]) @map("search_queries")
+  businessType        String?  @map("business_type")
+  unit                String?
+  monthlyVolume       Int?     @map("monthly_volume")
+  region              String?
+  stage               String   @default("collecting_costs")
+  taxPercent          Float    @default(0) @map("tax_percent")
+  commissionPercent   Float    @default(0) @map("commission_percent")
+  defectPercent       Float    @default(0) @map("defect_percent")
+  addressedCategories String[] @default([]) @map("addressed_categories")
+  createdAt           DateTime @default(now()) @map("created_at")
+
+  session      Session       @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  costs        Cost[]
+  messages     Message[]
+  jobs         Job[]
+  marketResult MarketResult?
+
+  @@index([sessionId])
+  @@map("products")
+}
+
+model Cost {
+  id        String   @id
+  productId String   @map("product_id")
+  name      String
+  category  String
+  type      String
+  amount    BigInt
+  per       String
+  batchSize Int?     @map("batch_size")
+  source    String   @default("user")
+  status    String   @default("confirmed")
+  hint      String?
+  createdAt DateTime @default(now()) @map("created_at")
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId])
+  @@map("costs")
+}
+
+model Message {
+  id        String   @id
+  productId String   @map("product_id")
+  role      String
+  content   String
+  createdAt DateTime @default(now()) @map("created_at")
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId, createdAt])
+  @@map("messages")
+}
+
+/// A competitor offer collected from a marketplace or a public Telegram channel.
+model Listing {
+  id          String   @id
+  productKey  String   @map("product_key")
+  sourceType  String   @map("source_type")
+  sourceName  String   @map("source_name")
+  shopName    String   @map("shop_name")
+  title       String
+  price       BigInt
+  unit        String?
+  isWholesale Boolean  @default(false) @map("is_wholesale")
+  url         String   @unique
+  region      String?
+  collectedAt DateTime @default(now()) @map("collected_at")
+
+  @@index([productKey])
+  @@map("listings")
+}
+
+model MarketResult {
+  productId  String   @id @map("product_id")
+  status     String
+  listingIds String[] @map("listing_ids")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@map("market_results")
+}
+
+model Job {
+  id        String   @id
+  productId String   @map("product_id")
+  type      String
+  status    String   @default("queued")
+  progress  Int      @default(0)
+  step      String?
+  found     Int      @default(0)
+  error     String?
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId])
+  @@map("jobs")
+}

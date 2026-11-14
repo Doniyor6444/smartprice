@@ -1,0 +1,15 @@
+{
+  "id": "prd_3uqzentqgwne0",
+  "name": "Futbolka",
+  "category": null,
+  "businessType": "trade",
+  "unit": "dona",
+  "monthlyVolume": 200,
+  "region": null,
+  "stage": "done",
+  "rates": {
+    "taxPercent": 0,
+    "commissionPercent": 0,
+    "defectPercent": 0
+  }
+}

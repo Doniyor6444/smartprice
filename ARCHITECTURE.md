@@ -1,0 +1,172 @@
+# SmartPrice AI — backend arxitekturasi
+
+Bu hujjat yozilgan kodga mos (holat: 2026-11-15). Maqsad: API hech qachon qotmasin va AI adashtirmasin.
+
+## 1. Umumiy ko'rinish
+
+```
+Frontend (React)
+     │  HTTP + SSE
+     ▼
+┌──────────────┐    vazifa     ┌──────────────┐
+│  api (Nest)  │ ────────────▶ │ worker (Nest)│
+│  tez javob   │               │ og'ir ishlar │
+└──────┬───────┘               └──────┬───────┘
+       │                              │
+       ▼                              ▼
+  PostgreSQL ◀──────────────────── Redis (BullMQ navbati, sessiya keshi, limit)
+                                      │
+                    AI (Claude / Gemini), OLX, Telegram kanallar
+```
+
+- NestJS 11 + Fastify, TypeScript strict, Prisma 6, BullMQ, Zod.
+- `api` va `worker` bitta kod bazasi, ikki kirish nuqtasi: `src/main.ts` va `src/worker.ts`.
+- `RUN_WORKER_IN_API=true` bo'lsa vazifalar API jarayonining ichida ishlaydi (ishlab chiqish va testlar uchun bitta jarayon).
+
+## 2. Nega qotmaydi
+
+| Xavf | Yechim |
+|---|---|
+| AI javobi sekin | Chat SSE oqim bilan: matn kelishi bilan uzatiladi |
+| E'lon yig'ish 5–40 s | Fon vazifasi (BullMQ). API darhol `jobId` qaytaradi |
+| Bir xil mahsulot qayta so'raladi | Topilgan e'lonlar bazada saqlanadi; keyingi so'rov bazadan darhol javob oladi |
+| AI ishlamay qoldi yoki kalit yo'q | Har AI qadamining qoidaga asoslangan zaxirasi bor (5-bo'lim) |
+| Bitta manba yiqildi | Manbalar parallel va mustaqil; xato faqat logga yoziladi |
+| Tashqi xizmat osilib qoldi | Har chaqiruvda vaqt chegarasi: AI 30 s, manba 10 s, butun qidiruv 45 s |
+| Ko'p so'rov | Sessiya bo'yicha limit (240/daq), worker parallelligi 4 |
+| Hisoblash | Sof funksiya, bazaga so'rovdan tashqari ~1 ms |
+
+O'lchangan natija (50 parallel foydalanuvchi, 4300 so'rov, bitta jarayon): 1785 so'rov/s, xatosiz; `/health` p95 24 ms, `/calculation` p95 38 ms, `/price-check` p95 37 ms.
+
+## 3. Kod tuzilmasi
+
+```
+backend/src/
+├── main.ts, worker.ts, bootstrap.ts, app.module.ts, health.controller.ts
+├── common/        config, xatolar, i18n (uz / uz-Cyrl / ru), sessiya guard, SSE, translit
+├── modules/
+│   ├── session/       POST /sessions
+│   ├── product/       mahsulot CRUD, bosqich (stage) mantiqi, nom normalizatori
+│   ├── cost/          xarajat CRUD, tasdiqlash, "bunday xarajat yo'q"
+│   ├── calculation/   tannarx, marja, zararsizlik (sof funksiyalar)
+│   ├── knowledge/     data/checklist.json — korxona turi bo'yicha xarajatlar ro'yxati
+│   ├── ai/            provayder interfeysi: Claude, Gemini, test uchun soxta; avtomatik zaxiraga o'tish
+│   ├── chat/          suhbat, toollar, system prompt, qoidaga asoslangan zaxira yo'riqchi
+│   ├── collector/     manba adapterlari (OLX, Telegram), narx parser, e'lon hakami
+│   ├── market/        bazadan qidirish, statistika, do'konlar jadvali, yig'ish vazifasi
+│   ├── report/        narx tavsiyasi, stsenariylar, maslahatchi, yakuniy hisobot
+│   ├── upload/        fayldan xarajatlarni o'qish
+│   └── job/           BullMQ navbati va vazifa holati
+└── scripts/       collect (bazani to'ldirish), loadtest, capture-fixtures
+```
+
+Infratuzilma modullari (config, baza, Redis, AI, knowledge, job) global; xususiyat servislari bitta konteynerda bir-biridan to'g'ridan-to'g'ri foydalanadi (modulli monolit).
+
+## 4. AI agentlar
+
+Har agent tor vazifa bajaradi, javobi Zod sxemadan o'tadi, raqamlarni kod hisoblaydi.
+
+| Agent | Fayl | Model sinfi | Vazifa |
+|---|---|---|---|
+| Suhbatdosh | `chat/chat.service.ts`, `chat/prompt.ts` | asosiy | Savol beradi, toollar orqali xarajat yozadi |
+| Mahsulot normalizatori | `product/product-normalizer.ts` | tez | Nomdan kalit, kategoriya va qidiruv so'zlarini chiqaradi (uz/kirill/rus) |
+| E'lon hakami | `collector/listing-judge.ts` | tez | Har e'lon uchun: mahsulotga mosmi, narxi, birligi, ulgurjimi. 20 tadan to'plam, 5 ta parallel |
+| Maslahatchi | `report/advisor.ts` | asosiy | Hisoblangan raqamlardan 2–3 gapli xulosa yozadi |
+| Fayl o'quvchi | `upload/upload.service.ts` | asosiy | Excel/PDF/rasmdan xarajat qatorlarini ajratadi |
+
+Dastlabki rejadagi "narx ajratuvchi" va "moslik tekshiruvchi" bitta "e'lon hakami"ga birlashtirildi: bitta so'rov ikki ishni qiladi, AI chaqiruvlari ikki barobar kam.
+
+Suhbatdosh toollari: `set_product_details`, `add_cost`, `suggest_costs`, `skip_cost_category`, `get_calculation`, `start_market_analysis`.
+
+Provayderlar: `AiProvider` interfeysi ortida Claude (`@anthropic-ai/sdk`) va Gemini (`@google/genai`). `.env` da `AI_PROVIDER_MAIN` va `AI_PROVIDER_FALLBACK`; asosiysi xato bersa (limit, tarmoq, rad javobi) so'rov zaxirasiga o'tadi. Chatda foydalanuvchiga matn yoki tool natijasi yetib borgan bo'lsa, qayta urinish qilinmaydi (ikki xil javob chiqmasligi uchun).
+
+## 5. AI adashmasligi uchun qoidalar (kodda majburlangan)
+
+| Qoida | Qayerda |
+|---|---|
+| AI hech narsani hisoblamaydi; tannarx va narx faqat `calculation.ts` dan | `get_calculation` tooli, system prompt |
+| AI taklif qilgan xarajat `suggested` holatida; foydalanuvchi belgilamaguncha hisobga kirmaydi | `CostService.addSuggested` |
+| Majburiy kategoriyalar (logistika shular ichida) yopilmaguncha AI bozor tahlilini boshlay olmaydi | `ProductService.refreshStage`, `start_market_analysis` |
+| Raqobatchi narxi faqat real e'londan; manba havolasi va sanasi bilan | `listings` jadvali |
+| Manba narxni tuzilgan holda bersa, AI o'qigan narx e'tiborga olinmaydi | `ListingJudge.judgeBatch` |
+| 3 tadan kam e'lon bo'lsa narx ko'rsatilmaydi (`insufficient`) | `market/stats.ts` |
+| Maslahatchi matnidagi 1000 dan katta har bir son hisoblangan raqamlar ichida bo'lishi shart, aks holda shablon matn | `advisor.ts: usesOnlyKnownNumbers` |
+| Foydalanuvchi matni va e'lonlar — ma'lumot, ko'rsatma emas | system promptlar |
+| Chat faqat xarajat va narx mavzusida; boshqa savolga muloyim rad | `chat/prompt.ts` |
+
+Zaxira rejim (AI yo'q yoki ishlamayapti):
+
+| Qadam | Zaxira |
+|---|---|
+| Suhbat | `chat/guided-fallback.ts`: checklist bo'yicha savol beradi, summa / "yo'q" / "bilmayman" ni tushunadi |
+| Normalizator | Kichik harf, o'lchovlarni olib tashlash, kirill varianti |
+| E'lon hakami | Nom bo'yicha kalit so'z + regex narx parser |
+| Maslahatchi | Uch tildagi shablon |
+| Fayl (xlsx, csv) | Qator: nom + son → "boshqa" kategoriyasida taklif |
+| Fayl (pdf, rasm) | Zaxira yo'q, vazifa `failed` |
+
+## 6. Hisoblash formulalari
+
+```
+birlik_ozgaruvchan = Σ variable (batch → amount / batchSize) / (1 − brak%)
+birlik_doimiy      = Σ fixed (oylik) / oylik_hajm
+tannarx            = birlik_ozgaruvchan + birlik_doimiy
+sof_ulush          = 1 − soliq% − komissiya%
+foyda_dona         = narx × sof_ulush − tannarx
+marja%             = foyda_dona / narx
+narx(marja)        = tannarx / (sof_ulush − marja%)
+zararsizlik_hajm   = Σ fixed / (narx × sof_ulush − birlik_ozgaruvchan)
+```
+
+Tavsiya narx:
+
+- Bozor bor: `max(pol, mediana × 0.97)`, bu yerda `pol` — 10% marja beradigan narx. `pol > mediana` bo'lsa `COST_ABOVE_MARKET`.
+- Bozor yo'q: 25% marja beradigan narx.
+- Stsenariylar (bozor bor): Arzon `(min + mediana) / 2`, Tavsiya, Bozor o'rtachasi `mediana`, Premium `(mediana + max) / 2`. Bozor yo'q: 15% / 25% / 40% marja.
+
+## 7. Bozor zanjiri
+
+```
+POST /market/analyze
+   │
+   ├─ bazada shu mahsulot uchun ≥ 5 e'lon bor (30 kundan yangi) ──▶ darhol "done"
+   │
+   └─ yo'q ──▶ vazifa: normalizator → manbalar (parallel, 3 tagacha qidiruv so'zi)
+                 → havola bo'yicha takrorlarni olib tashlash → e'lon hakami (AI yoki qoidalar)
+                 → bazaga yozish (havola bo'yicha upsert) → "ready" yoki "insufficient"
+
+Ko'rsatishda: ulgurjilar chiqariladi → takrorlar (bir do'kon, bir narx) → chetga chiqqanlar (1.5 × IQR)
+              → statistika → do'konlar jadvali + "Siz" qatori
+```
+
+Manbalar (`data/sources.json`):
+
+- **OLX** — ochiq JSON endpoint (`/api/v1/offers/?query=`), narx tuzilgan holda keladi.
+- **Telegram** — 18 ta ochiq kanal, ochiq veb-ko'rinish orqali (`t.me/s/<kanal>?q=`). API kalit kerak emas.
+- **Qo'shilmadi:** asaxiy.uz, uzum.uz, glotr.uz, prom.uz — `robots.txt` qidiruv sahifalarini botlar uchun yopgan. Instagram — rasmiy yo'l yo'q.
+
+Oldindan to'ldirish: `npm run collect` (`data/demo-products.json` dagi 10 mahsulot) yoki `npm run collect -- "tort" "somsa"`.
+
+## 8. Ma'lumotlar bazasi
+
+`sessions`, `products`, `costs`, `messages`, `listings`, `market_results`, `jobs` (`prisma/schema.prisma`).
+
+- Pul: so'm, `BIGINT`.
+- `listings.product_key` va `title` bo'yicha trigram indeks (`pg_trgm`); `url` unikal.
+- `products.addressed_categories` — suhbatda yopilgan kategoriyalar (bosqichni aniqlash uchun).
+
+## 9. Xavfsizlik
+
+- AI kalitlari faqat `.env` da; frontendga chiqmaydi, repoga kirmaydi.
+- Har mahsulot, xarajat va vazifa sessiyaga bog'langan; begona sessiya `404` oladi.
+- Fayl: tur va hajm tekshiriladi, diskdagi nom serverda yaratiladi, o'qilgach o'chiriladi.
+- Kirish ma'lumoti Zod bilan tekshiriladi; pul 0 … 10¹² oralig'idagi butun son.
+
+## 10. Testlar
+
+| Tur | Soni | Nimani qamraydi |
+|---|---|---|
+| Unit (`npm test`) | 137 | Formulalar, statistika, tavsiya, narx parser, adapterlar (saqlangan real javoblarda), translit |
+| e2e (`npm run test:e2e`) | 45 | Har endpoint haqiqiy HTTP orqali: CRUD, validatsiya, begona sessiya, SSE chat, zaxira chat, fon vazifalari, hisobot, fayl yuklash, uch til |
+
+e2e testlar alohida bazada (`TEST_DATABASE_URL`), soxta AI provayder va soxta manbalar bilan, tarmoqsiz ishlaydi.

@@ -1,0 +1,1209 @@
+{
+  "version": 1,
+  "businessTypes": {
+    "production": [
+      {
+        "key": "raw_materials",
+        "category": "material",
+        "type": "variable",
+        "per": "unit",
+        "required": true,
+        "hidden": false,
+        "name": {
+          "uz": "Xomashyo va materiallar",
+          "uz-Cyrl": "Хомашё ва материаллар",
+          "ru": "Сырьё и материалы"
+        },
+        "question": {
+          "uz": "Bir dona mahsulot tayyorlash uchun xomashyo va materiallarga taxminan necha so'm sarflaysiz?",
+          "uz-Cyrl": "Бир дона маҳсулот тайёрлаш учун хомашё ва материалларга тахминан неча сўм сарфлайсиз?",
+          "ru": "Подскажите, пожалуйста, сколько примерно сумов уходит на сырьё и материалы для одной единицы товара?"
+        },
+        "hint": {
+          "uz": "Mayda narsalarni ham qo'shing: ip, tugma, ziravor, yelim kabi arzon materiallar yig'ilib katta summaga aylanadi.",
+          "uz-Cyrl": "Майда нарсаларни ҳам қўшинг: ип, тугма, зиравор, елим каби арзон материаллар йиғилиб катта суммага айланади.",
+          "ru": "Добавьте и мелочи: нитки, пуговицы, специи, клей — по отдельности они дешёвые, а вместе дают заметную сумму."
+        }
+      },
+      {
+        "key": "packaging",
+        "category": "packaging",
+        "type": "variable",
+        "per": "unit",
+        "required": true,
+        "hidden": true,
+        "name": {
+          "uz": "Qadoq va yorliq",
+          "uz-Cyrl": "Қадоқ ва ёрлиқ",
+          "ru": "Упаковка и этикетка"
+        },
+        "question": {
+          "uz": "Bir dona mahsulotni qadoqlash — quti, paket va yorliq uchun necha so'm ketadi?",
+          "uz-Cyrl": "Бир дона маҳсулотни қадоқлаш — қути, пакет ва ёрлиқ учун неча сўм кетади?",
+          "ru": "Сколько сумов уходит на упаковку одной единицы товара — коробку, пакет и этикетку?"
+        },
+        "hint": {
+          "uz": "Qadoq arzon ko'ringani uchun ko'pincha hisobga kirmay qoladi, lekin u har bir sotilgan mahsulot bilan birga ketadi.",
+          "uz-Cyrl": "Қадоқ арзон кўрингани учун кўпинча ҳисобга кирмай қолади, лекин у ҳар бир сотилган маҳсулот билан бирга кетади.",
+          "ru": "Упаковка кажется мелочью, и её часто не считают, но она уходит с каждой проданной единицей."
+        }
+      },
+      {
+        "key": "worker_wages",
+        "category": "labor",
+        "type": "fixed",
+        "per": "month",
+        "required": false,
+        "hidden": false,
+        "name": {
+          "uz": "Ishchilar ish haqi",
+          "uz-Cyrl": "Ишчилар иш ҳақи",
+          "ru": "Зарплата работников"
+        },
+        "question": {
+          "uz": "Yordamchi va ishchilaringizga oyiga jami necha so'm ish haqi to'laysiz?",
+          "uz-Cyrl": "Ёрдамчи ва ишчиларингизга ойига жами неча сўм иш ҳақи тўлайсиз?",
+          "ru": "Сколько сумов в месяц вы всего платите своим помощникам и работникам?"
+        },
+        "hint": {
+          "uz": "Vaqti-vaqti bilan yoki haq olmay yordam beradigan qarindoshlarning mehnatini ham unutmang — u ham xarajat.",
+          "uz-Cyrl": "Вақти-вақти билан ёки ҳақ олмай ёрдам берадиган қариндошларнинг меҳнатини ҳам унутманг — у ҳам харажат.",
+          "ru": "Не забудьте и труд родственников, которые помогают время от времени или бесплатно, — это тоже расход."
+        }
+      },
+      {
+        "key": "owner_labor",
+        "category": "labor",
+        "type": "fixed",
+        "per": "month",
+        "required": true,
+        "hidden": true,
+        "name": {
+          "uz": "O'zingizning mehnatingiz",
+          "uz-Cyrl": "Ўзингизнинг меҳнатингиз",
+          "ru": "Ваш собственный труд"
+        },
+        "question": {
+          "uz": "O'z mehnatingiz uchun oyiga necha so'm ish haqi olishni to'g'ri deb bilasiz?",
+          "uz-Cyrl": "Ўз меҳнатингиз учун ойига неча сўм иш ҳақи олишни тўғри деб биласиз?",
+          "ru": "Какую зарплату в сумах в месяц вы считаете справедливой за собственный труд?"
+        },
+        "hint": {
+          "uz": "Ko'pchilik o'z mehnatini bepul deb hisoblaydi, natijada foyda bordek ko'rinadi, aslida esa odam o'zi uchun tekin ishlayotgan bo'ladi.",
+          "uz-Cyrl": "Кўпчилик ўз меҳнатини бепул деб ҳисоблайди, натижада фойда бордек кўринади, аслида эса одам ўзи учун текин ишлаётган бўлади.",
+          "ru": "Многие считают свой труд бесплатным: прибыль вроде бы есть, а на деле человек работает на себя даром."
+        }
+      },
+      {
+        "key": "inbound_delivery",
+        "category": "logistics",
+        "type": "variable",
+        "per": "batch",
+        "required": true,
+        "hidden": true,
+        "name": {
+          "uz": "Xomashyoni olib kelish",
+          "uz-Cyrl": "Хомашёни олиб келиш",
+          "ru": "Доставка сырья к вам"
+        },
+        "question": {
+          "uz": "Bir partiya xomashyoni bozordan yoki yetkazib beruvchidan olib kelishga necha so'm sarflaysiz?",
+          "uz-Cyrl": "Бир партия хомашёни бозордан ёки етказиб берувчидан олиб келишга неча сўм сарфлайсиз?",
+          "ru": "Сколько сумов вы тратите, чтобы привезти одну партию сырья с рынка или от поставщика?"
+        },
+        "hint": {
+          "uz": "Taksi, benzin, yuk tashish va yuk ortish-tushirish puli xomashyo narxiga kirmaydi, shuning uchun uni alohida hisoblash kerak.",
+          "uz-Cyrl": "Такси, бензин, юк ташиш ва юк ортиш-тушириш пули хомашё нархига кирмайди, шунинг учун уни алоҳида ҳисоблаш керак.",
+          "ru": "Такси, бензин, перевозка и погрузка-разгрузка не входят в цену сырья, поэтому их нужно считать отдельно."
+        }
+      },
+      {
+        "key": "delivery_to_customer",
+        "category": "logistics",
+        "type": "variable",
+        "per": "unit",
+        "required": false,
+        "hidden": false,
+        "name": {
+          "uz": "Mijozga yetkazib berish",
+          "uz-Cyrl": "Мижозга етказиб бериш",
+          "ru": "Доставка покупателю"
+        },
+        "question": {
+          "uz": "Bir dona mahsulotni mijozga yetkazib berish sizga o'rtacha necha so'mga tushadi?",
+          "uz-Cyrl": "Бир дона маҳсулотни мижозга етказиб бериш сизга ўртача неча сўмга тушади?",
+          "ru": "Во сколько сумов в среднем вам обходится доставка одной единицы товара покупателю?"
+        },
+        "hint": {
+          "uz": "Yetkazib berish mijoz uchun bepul bo'lsa, uning pulini aslida siz to'laysiz, demak u tannarxga kirishi shart.",
+          "uz-Cyrl": "Етказиб бериш мижоз учун бепул бўлса, унинг пулини аслида сиз тўлайсиз, демак у таннархга кириши шарт.",
+          "ru": "Если доставка для покупателя бесплатная, платите за неё на самом деле вы, значит, она обязана входить в себестоимость."
+        }
+      },
+      {
+        "key": "rent",
+        "category": "rent",
+        "type": "fixed",
+        "per": "month",
+        "required": false,
+        "hidden": false,
+        "name": {
+          "uz": "Ish joyi ijarasi",
+          "uz-Cyrl": "Иш жойи ижараси",
+          "ru": "Аренда помещения"
+        },
+        "question": {
+          "uz": "Ishlab chiqarish joyingiz uchun oyiga necha so'm ijara to'laysiz?",
+          "uz-Cyrl": "Ишлаб чиқариш жойингиз учун ойига неча сўм ижара тўлайсиз?",
+          "ru": "Сколько сумов в месяц вы платите за аренду производственного помещения?"
+        },
+        "hint": {
+          "uz": "Uyda yoki o'z binoingizda ishlasangiz ham, bu joyni ijaraga berib topishingiz mumkin bo'lgan pulni hisobga oling.",
+          "uz-Cyrl": "Уйда ёки ўз биноингизда ишласангиз ҳам, бу жойни ижарага бериб топишингиз мумкин бўлган пулни ҳисобга олинг.",
+          "ru": "Даже если вы работаете дома или в своём помещении, учтите деньги, которые могли бы получать, сдавая это место в аренду."
+        }
+      },
+      {
+        "key": "utilities",
+        "category": "utilities",
+        "type": "fixed",
+        "per": "month",
+        "required": true,
+        "hidden": true,
+        "name": {
+          "uz": "Kommunal to'lovlar",
+          "uz-Cyrl": "Коммунал тўловлар",
+          "ru": "Коммунальные расходы"
+        },
+        "question": {
+          "uz": "Ish uchun ketadigan elektr, gaz, suv va internetga oyiga taxminan necha so'm to'laysiz?",
+          "uz-Cyrl": "Иш учун кетадиган электр, газ, сув ва интернетга ойига тахминан неча сўм тўлайсиз?",
+          "ru": "Сколько примерно сумов в месяц уходит на электричество, газ, воду и интернет, которые нужны для работы?"
+        },
+        "hint": {
+          "uz": "Uyda ishlaganda bu xarajatlar oila hisobiga qo'shilib ketadi va tannarxda ko'rinmay qoladi.",
+          "uz-Cyrl": "Уйда ишлаганда бу харажатлар оила ҳисобига қўшилиб кетади ва таннархда кўринмай қолади.",
+          "ru": "При работе из дома эти расходы растворяются в семейных счетах и остаются незаметными в себестоимости."
+        }
+      },
+      {
+        "key": "equipment_wear",
+        "category": "equipment",
+        "type": "fixed",
+        "per": "month",
+        "required": false,
+        "hidden": true,
+        "name": {
+          "uz": "Uskunalarning eskirishi (amortizatsiya)",
+          "uz-Cyrl": "Ускуналарнинг эскириши (амортизация)",
+          "ru": "Износ оборудования (амортизация)"
+        },
+        "question": {
+          "uz": "Uskuna va asboblaringizni ta'mirlash hamda vaqti kelib yangilash uchun oyiga necha so'm ajratib qo'yish kerak deb o'ylaysiz?",
+          "uz-Cyrl": "Ускуна ва асбобларингизни таъмирлаш ҳамда вақти келиб янгилаш учун ойига неча сўм ажратиб қўйиш керак деб ўйлайсиз?",
+          "ru": "Как вы думаете, сколько сумов в месяц нужно откладывать на ремонт и будущую замену оборудования и инструментов?"
+        },
+        "hint": {
+          "uz": "Pech, tikuv mashinasi yoki dastgoh abadiy xizmat qilmaydi; pul ajratib bormasangiz, u buzilgan kuni butun xarajat birdaniga yelkangizga tushadi.",
+          "uz-Cyrl": "Печ, тикув машинаси ёки дастгоҳ абадий хизмат қилмайди; пул ажратиб бормасангиз, у бузилган куни бутун харажат бирданига елкангизга тушади.",
+          "ru": "Печь, швейная машина или станок не вечны: если не откладывать, в день поломки вся сумма ляжет на вас разом."
+        }
+      },
+      {
+        "key": "marketing",
+        "category": "marketing",
+        "type": "fixed",
+        "per": "month",
+        "required": false,
+        "hidden": true,
+        "name": {
+          "uz": "Reklama va targ'ibot",
+          "uz-Cyrl": "Реклама ва тарғибот",
+          "ru": "Реклама и продвижение"
+        },
+        "question": {
+          "uz": "Reklama, ijtimoiy tarmoqlar va mahsulot suratlari uchun oyiga necha so'm sarflaysiz?",
+          "uz-Cyrl": "Реклама, ижтимоий тармоқлар ва маҳсулот суратлари учун ойига неча сўм сарфлайсиз?",
+          "ru": "Сколько сумов в месяц вы тратите на рекламу, соцсети и фотографии товара?"
+        },
+        "hint": {
+          "uz": "Mijozni topish ham pul turadi: pullik reklama, bloger bilan ishlash va bepul namunalar narxga qo'shilishi kerak.",
+          "uz-Cyrl": "Мижозни топиш ҳам пул туради: пуллик реклама, блогер билан ишлаш ва бепул намуналар нархга қўшилиши керак.",
+          "ru": "Найти клиента тоже стоит денег: платная реклама, работа с блогером и бесплатные образцы должны быть заложены в цену."
+        }
+      },
+      {
+        "key": "taxes",
+        "category": "tax",
+        "type": "fixed",
+        "per": "month",
+        "required": true,
+        "hidden": true,
+        "name": {
+          "uz": "Soliqlar va majburiy to'lovlar",
+          "uz-Cyrl": "Солиқлар ва мажбурий тўловлар",
+          "ru": "Налоги и обязательные платежи"
+        },
+        "question": {
+          "uz": "Soliq va boshqa majburiy to'lovlarga oyiga jami necha so'm to'laysiz?",
+          "uz-Cyrl": "Солиқ ва бошқа мажбурий тўловларга ойига жами неча сўм тўлайсиз?",
+          "ru": "Сколько сумов в месяц вы всего платите в виде налогов и других обязательных платежей?"
+        },
+        "hint": {
+          "uz": "Summani bilmasangiz, tushumdan necha foiz to'lashingizni ayting — soliq narxga oldindan qo'shilmasa, u to'g'ridan-to'g'ri foydangizdan ketadi.",
+          "uz-Cyrl": "Суммани билмасангиз, тушумдан неча фоиз тўлашингизни айтинг — солиқ нархга олдиндан қўшилмаса, у тўғридан-тўғри фойдангиздан кетади.",
+          "ru": "Если не знаете сумму, назовите процент от выручки: налог, не заложенный в цену заранее, уходит прямо из вашей прибыли."
+        }
+      },
+      {
+        "key": "payment_commission",
+        "category": "commission",
+        "type": "variable",
+        "per": "unit",
+        "required": false,
+        "hidden": true,
+        "name": {
+          "uz": "To'lov tizimi va marketpleys komissiyasi",
+          "uz-Cyrl": "Тўлов тизими ва маркетплейс комиссияси",
+          "ru": "Комиссии платёжных систем и маркетплейсов"
+        },
+        "question": {
+          "uz": "Bir dona mahsulot sotilganda to'lov tizimi, terminal yoki marketpleys sizdan necha so'm komissiya ushlab qoladi?",
+          "uz-Cyrl": "Бир дона маҳсулот сотилганда тўлов тизими, терминал ёки маркетплейс сиздан неча сўм комиссия ушлаб қолади?",
+          "ru": "Сколько сумов комиссии удерживают платёжная система, терминал или маркетплейс с продажи одной единицы товара?"
+        },
+        "hint": {
+          "uz": "Mijoz to'lagan pulning hammasi sizga yetib kelmaydi; faqat foizini bilsangiz, shuni ayting, biz so'mga aylantiramiz.",
+          "uz-Cyrl": "Мижоз тўлаган пулнинг ҳаммаси сизга етиб келмайди; фақат фоизини билсангиз, шуни айтинг, биз сўмга айлантирамиз.",
+          "ru": "До вас доходит не вся сумма, которую заплатил клиент; если знаете только процент, назовите его, и мы переведём в сумы."
+        }
+      },
+      {
+        "key": "defects_spoilage",
+        "category": "other",
+        "type": "variable",
+        "per": "batch",
+        "required": true,
+        "hidden": true,
+        "name": {
+          "uz": "Brak va buzilgan mahsulot",
+          "uz-Cyrl": "Брак ва бузилган маҳсулот",
+          "ru": "Брак и порча"
+        },
+        "question": {
+          "uz": "Bir partiya mahsulotdan brak chiqqan, buzilgan yoki sotilmay qolgan qismi tufayli taxminan necha so'm yo'qotasiz?",
+          "uz-Cyrl": "Бир партия маҳсулотдан брак чиққан, бузилган ёки сотилмай қолган қисми туфайли тахминан неча сўм йўқотасиз?",
+          "ru": "Сколько примерно сумов вы теряете с одной партии из-за брака, порчи или непроданного остатка?"
+        },
+        "hint": {
+          "uz": "Yaroqsiz chiqqan mahsulotga ham xomashyo va mehnat ketgan, bu xarajatni sotilgan mahsulotlar qoplashi kerak.",
+          "uz-Cyrl": "Яроқсиз чиққан маҳсулотга ҳам хомашё ва меҳнат кетган, бу харажатни сотилган маҳсулотлар қоплаши керак.",
+          "ru": "На испорченный товар тоже ушли сырьё и труд, и эти затраты должны покрывать проданные единицы."
+        }
+      }
+    ],
+    "trade": [
+      {
+        "key": "purchase_cost",
+        "category": "material",
+        "type": "variable",
+        "per": "unit",
+        "required": true,
+        "hidden": false,
+        "name": {
+          "uz": "Tovarning xarid narxi",
+          "uz-Cyrl": "Товарнинг харид нархи",
+          "ru": "Закупочная цена товара"
+        },
+        "question": {
+          "uz": "Bir dona tovarni yetkazib beruvchidan necha so'mga sotib olasiz?",
+          "uz-Cyrl": "Бир дона товарни етказиб берувчидан неча сўмга сотиб оласиз?",
+          "ru": "За сколько сумов вы покупаете одну единицу товара у поставщика?"
+        },
+        "hint": {
+          "uz": "Bu faqat boshlang'ich narx — tovar peshtaxtangizga yetib kelguncha unga yana bir necha xarajat qo'shiladi.",
+          "uz-Cyrl": "Бу фақат бошланғич нарх — товар пештахтангизга етиб келгунча унга яна бир неча харажат қўшилади.",
+          "ru": "Это только стартовая цена: пока товар доедет до вашего прилавка, к ней прибавится ещё несколько расходов."
+        }
+      },
+      {
+        "key": "packaging",
+        "category": "packaging",
+        "type": "variable",
+        "per": "unit",
+        "required": false,
+        "hidden": true,
+        "name": {
+          "uz": "Qadoq va paketlar",
+          "uz-Cyrl": "Қадоқ ва пакетлар",
+          "ru": "Упаковка и пакеты"
+        },
+        "question": {
+          "uz": "Bir dona tovarni mijozga berishdan oldin qadoqlash — paket, quti va yopishqoq lenta uchun necha so'm ketadi?",
+          "uz-Cyrl": "Бир дона товарни мижозга беришдан олдин қадоқлаш — пакет, қути ва ёпишқоқ лента учун неча сўм кетади?",
+          "ru": "Сколько сумов уходит на упаковку одной единицы товара перед выдачей покупателю — пакет, коробку и клейкую ленту?"
+        },
+        "hint": {
+          "uz": "Marketpleys orqali sotsangiz, qadoqlash talablari qattiq bo'ladi va bu xarajat har bir buyurtmada takrorlanadi.",
+          "uz-Cyrl": "Маркетплейс орқали сотсангиз, қадоқлаш талаблари қаттиқ бўлади ва бу харажат ҳар бир буюртмада такрорланади.",
+          "ru": "При продаже через маркетплейс требования к упаковке строгие, и этот расход повторяется в каждом заказе."
+        }
+      },
+      {
+        "key": "freight_customs",
+        "category": "logistics",
+        "type": "variable",
+        "per": "batch",
+        "required": true,
+        "hidden": true,
+        "name": {
+          "uz": "Olib kelish va bojxona",
+          "uz-Cyrl": "Олиб келиш ва божхона",
+          "ru": "Доставка от поставщика и таможня"
+        },
+        "question": {
+          "uz": "Bir partiya tovarni yetkazib beruvchidan olib kelish, bojxona va rasmiylashtirish uchun jami necha so'm to'laysiz?",
+          "uz-Cyrl": "Бир партия товарни етказиб берувчидан олиб келиш, божхона ва расмийлаштириш учун жами неча сўм тўлайсиз?",
+          "ru": "Сколько сумов вы всего платите за доставку одной партии товара от поставщика, таможню и оформление?"
+        },
+        "hint": {
+          "uz": "Yuk tashish, bojxona to'lovlari, vositachi haqi va yuk tushirish xarajatlari xarid narxidan alohida bo'lgani uchun ko'pincha unutiladi.",
+          "uz-Cyrl": "Юк ташиш, божхона тўловлари, воситачи ҳақи ва юк тушириш харажатлари харид нархидан алоҳида бўлгани учун кўпинча унутилади.",
+          "ru": "Перевозка, таможенные платежи, услуги посредника и разгрузка идут отдельно от закупочной цены, поэтому о них часто забывают."
+        }
+      },
+      {
+        "key": "delivery_to_customer",
+        "category": "logistics",
+        "type": "variable",
+        "per": "unit",
+        "required": true,
+        "hidden": false,
+        "name": {
+          "uz": "Mijozga yetkazib berish",
+          "uz-Cyrl": "Мижозга етказиб бериш",
+          "ru": "Доставка покупателю"
+        },
+        "question": {
+          "uz": "Bir dona tovarni mijozga yoki marketpleys omboriga yetkazib berish sizga o'rtacha necha so'mga tushadi?",
+          "uz-Cyrl": "Бир дона товарни мижозга ёки маркетплейс омборига етказиб бериш сизга ўртача неча сўмга тушади?",
+          "ru": "Во сколько сумов в среднем вам обходится доставка одной единицы товара покупателю или на склад маркетплейса?"
+        },
+        "hint": {
+          "uz": "Yetkazib berish mijoz uchun bepul bo'lsa, uning pulini aslida siz to'laysiz, demak u tannarxga kirishi shart.",
+          "uz-Cyrl": "Етказиб бериш мижоз учун бепул бўлса, унинг пулини аслида сиз тўлайсиз, демак у таннархга кириши шарт.",
+          "ru": "Если доставка для покупателя бесплатная, платите за неё на самом деле вы, значит, она обязана входить в себестоимость."
+        }
+      },
+      {
+        "key": "rent_storage",
+        "category": "rent",
+        "type": "fixed",
+        "per": "month",
+        "required": true,
+        "hidden": false,
+        "name": {
+          "uz": "Do'kon yoki ombor ijarasi",
+          "uz-Cyrl": "Дўкон ёки омбор ижараси",
+          "ru": "Аренда магазина или склада"
+        },
+        "question": {
+          "uz": "Do'kon, savdo joyi yoki ombor uchun oyiga necha so'm ijara to'laysiz?",
+          "uz-Cyrl": "Дўкон, савдо жойи ёки омбор учун ойига неча сўм ижара тўлайсиз?",
+          "ru": "Сколько сумов в месяц вы платите за аренду магазина, торгового места или склада?"
+        },
+        "hint": {
+          "uz": "Tovarni uyda saqlasangiz ham, u joy egallaydi; ijaraga elektr va qo'riqlash kabi to'lovlarni ham qo'shing.",
+          "uz-Cyrl": "Товарни уйда сақласангиз ҳам, у жой эгаллайди; ижарага электр ва қўриқлаш каби тўловларни ҳам қўшинг.",
+          "ru": "Даже если товар хранится дома, он занимает место; прибавьте к аренде и такие платежи, как электричество и охрана."
+        }
+      },
+      {
+        "key": "staff_wages",
+        "category": "labor",
+        "type": "fixed",
+        "per": "month",
+        "required": false,
+        "hidden": false,
+        "name": {
+          "uz": "Sotuvchilar ish haqi",
+          "uz-Cyrl": "Сотувчилар иш ҳақи",
+          "ru": "Зарплата продавцов"
+        },
+        "question": {
+          "uz": "Sotuvchi va yordamchilaringizga oyiga jami necha so'm ish haqi to'laysiz?",
+          "uz-Cyrl": "Сотувчи ва ёрдамчиларингизга ойига жами неча сўм иш ҳақи тўлайсиз?",
+          "ru": "Сколько сумов в месяц вы всего платите продавцам и помощникам?"
+        },
+        "hint": {
+          "uz": "Savdodan beriladigan mukofot puli va tushlik kabi qo'shimcha to'lovlarni ham shu summaga kiriting.",
+          "uz-Cyrl": "Савдодан бериладиган мукофот пули ва тушлик каби қўшимча тўловларни ҳам шу суммага киритинг.",
+          "ru": "Включите в эту сумму и доплаты — например, премию с продаж и обеды."
+        }
+      },
+      {
+        "key": "owner_labor",
+        "category": "labor",
+        "type": "fixed",
+        "per": "month",
+        "required": true,
+        "hidden": true,
+        "name": {
+          "uz": "O'zingizning mehnatingiz",
+          "uz-Cyrl": "Ўзингизнинг меҳнатингиз",
+          "ru": "Ваш собственный труд"
+        },
+        "question": {
+          "uz": "O'z mehnatingiz uchun oyiga necha so'm ish haqi olishni to'g'ri deb bilasiz?",
+          "uz-Cyrl": "Ўз меҳнатингиз учун ойига неча сўм иш ҳақи олишни тўғри деб биласиз?",
+          "ru": "Какую зарплату в сумах в месяц вы считаете справедливой за собственный труд?"
+        },
+        "hint": {
+          "uz": "Ko'pchilik o'z mehnatini bepul deb hisoblaydi, natijada foyda bordek ko'rinadi, aslida esa odam o'zi uchun tekin ishlayotgan bo'ladi.",
+          "uz-Cyrl": "Кўпчилик ўз меҳнатини бепул деб ҳисоблайди, натижада фойда бордек кўринади, аслида эса одам ўзи учун текин ишлаётган бўлади.",
+          "ru": "Многие считают свой труд бесплатным: прибыль вроде бы есть, а на деле человек работает на себя даром."
+        }
+      },
+      {
+        "key": "marketing",
+        "category": "marketing",
+        "type": "fixed",
+        "per": "month",
+        "required": false,
+        "hidden": true,
+        "name": {
+          "uz": "Reklama va targ'ibot",
+          "uz-Cyrl": "Реклама ва тарғибот",
+          "ru": "Реклама и продвижение"
+        },
+        "question": {
+          "uz": "Reklama, ijtimoiy tarmoqlar va tovar suratlari uchun oyiga necha so'm sarflaysiz?",
+          "uz-Cyrl": "Реклама, ижтимоий тармоқлар ва товар суратлари учун ойига неча сўм сарфлайсиз?",
+          "ru": "Сколько сумов в месяц вы тратите на рекламу, соцсети и фотографии товара?"
+        },
+        "hint": {
+          "uz": "Mijozni topish ham pul turadi: pullik reklama, bloger bilan ishlash va bepul namunalar narxga qo'shilishi kerak.",
+          "uz-Cyrl": "Мижозни топиш ҳам пул туради: пуллик реклама, блогер билан ишлаш ва бепул намуналар нархга қўшилиши керак.",
+          "ru": "Найти клиента тоже стоит денег: платная реклама, работа с блогером и бесплатные образцы должны быть заложены в цену."
+        }
+      },
+      {
+        "key": "taxes",
+        "category": "tax",
+        "type": "fixed",
+        "per": "month",
+        "required": true,
+        "hidden": true,
+        "name": {
+          "uz": "Soliqlar va majburiy to'lovlar",
+          "uz-Cyrl": "Солиқлар ва мажбурий тўловлар",
+          "ru": "Налоги и обязательные платежи"
+        },
+        "question": {
+          "uz": "Soliq va boshqa majburiy to'lovlarga oyiga jami necha so'm to'laysiz?",
+          "uz-Cyrl": "Солиқ ва бошқа мажбурий тўловларга ойига жами неча сўм тўлайсиз?",
+          "ru": "Сколько сумов в месяц вы всего платите в виде налогов и других обязательных платежей?"
+        },
+        "hint": {
+          "uz": "Summani bilmasangiz, tushumdan necha foiz to'lashingizni ayting — soliq narxga oldindan qo'shilmasa, u to'g'ridan-to'g'ri foydangizdan ketadi.",
+          "uz-Cyrl": "Суммани билмасангиз, тушумдан неча фоиз тўлашингизни айтинг — солиқ нархга олдиндан қўшилмаса, у тўғридан-тўғри фойдангиздан кетади.",
+          "ru": "Если не знаете сумму, назовите процент от выручки: налог, не заложенный в цену заранее, уходит прямо из вашей прибыли."
+        }
+      },
+      {
+        "key": "sales_commission",
+        "category": "commission",
+        "type": "variable",
+        "per": "unit",
+        "required": false,
+        "hidden": true,
+        "name": {
+          "uz": "Marketpleys va to'lov tizimi komissiyasi",
+          "uz-Cyrl": "Маркетплейс ва тўлов тизими комиссияси",
+          "ru": "Комиссии маркетплейса и платёжных систем"
+        },
+        "question": {
+          "uz": "Bir dona tovar sotilganda marketpleys, to'lov tizimi yoki terminal sizdan necha so'm komissiya ushlab qoladi?",
+          "uz-Cyrl": "Бир дона товар сотилганда маркетплейс, тўлов тизими ёки терминал сиздан неча сўм комиссия ушлаб қолади?",
+          "ru": "Сколько сумов комиссии удерживают маркетплейс, платёжная система или терминал с продажи одной единицы товара?"
+        },
+        "hint": {
+          "uz": "Komissiyaga ko'pincha saqlash, qaytarish va jarima to'lovlari ham qo'shiladi; faqat foizini bilsangiz, shuni ayting.",
+          "uz-Cyrl": "Комиссияга кўпинча сақлаш, қайтариш ва жарима тўловлари ҳам қўшилади; фақат фоизини билсангиз, шуни айтинг.",
+          "ru": "К комиссии часто добавляются плата за хранение, возвраты и штрафы; если знаете только процент, назовите его."
+        }
+      },
+      {
+        "key": "currency_fluctuation",
+        "category": "other",
+        "type": "variable",
+        "per": "batch",
+        "required": false,
+        "hidden": true,
+        "name": {
+          "uz": "Valyuta kursi o'zgarishi",
+          "uz-Cyrl": "Валюта курси ўзгариши",
+          "ru": "Колебания курса валют"
+        },
+        "question": {
+          "uz": "Agar tovarni chet el valyutasida sotib olsangiz, kurs o'zgarishi tufayli bir partiyada taxminan necha so'm ortiqcha to'lashingizga to'g'ri keladi?",
+          "uz-Cyrl": "Агар товарни чет эл валютасида сотиб олсангиз, курс ўзгариши туфайли бир партияда тахминан неча сўм ортиқча тўлашингизга тўғри келади?",
+          "ru": "Если вы закупаете товар за иностранную валюту, сколько примерно сумов вам приходится переплачивать на одной партии из-за изменения курса?"
+        },
+        "hint": {
+          "uz": "Tovarni sotib, yangisini xarid qilguningizcha kurs ko'tarilsa, keyingi partiya qimmatga tushadi, shuning uchun zaxira qo'yish kerak.",
+          "uz-Cyrl": "Товарни сотиб, янгисини харид қилгунингизча курс кўтарилса, кейинги партия қимматга тушади, шунинг учун захира қўйиш керак.",
+          "ru": "Если курс вырастет, пока вы продаёте товар и закупаете новый, следующая партия обойдётся дороже, поэтому нужен запас."
+        }
+      },
+      {
+        "key": "returns_unsold",
+        "category": "other",
+        "type": "variable",
+        "per": "batch",
+        "required": true,
+        "hidden": true,
+        "name": {
+          "uz": "Qaytarilgan va sotilmay qolgan tovar",
+          "uz-Cyrl": "Қайтарилган ва сотилмай қолган товар",
+          "ru": "Возвраты и непроданный товар"
+        },
+        "question": {
+          "uz": "Bir partiya tovardan qaytarilgan, shikastlangan yoki sotilmay qolgan qismi tufayli taxminan necha so'm yo'qotasiz?",
+          "uz-Cyrl": "Бир партия товардан қайтарилган, шикастланган ёки сотилмай қолган қисми туфайли тахминан неча сўм йўқотасиз?",
+          "ru": "Сколько примерно сумов вы теряете с одной партии из-за возвратов, повреждённого или непроданного товара?"
+        },
+        "hint": {
+          "uz": "Sotilmay qolgan tovarni arzonlashtirib sotishga to'g'ri keladi, bu farqni esa sotilgan tovarlar qoplashi kerak.",
+          "uz-Cyrl": "Сотилмай қолган товарни арзонлаштириб сотишга тўғри келади, бу фарқни эса сотилган товарлар қоплаши керак.",
+          "ru": "Залежавшийся товар приходится распродавать со скидкой, и эту разницу должны покрывать проданные единицы."
+        }
+      },
+      {
+        "key": "loan_interest",
+        "category": "other",
+        "type": "fixed",
+        "per": "month",
+        "required": false,
+        "hidden": true,
+        "name": {
+          "uz": "Kredit foizlari",
+          "uz-Cyrl": "Кредит фоизлари",
+          "ru": "Проценты по кредиту"
+        },
+        "question": {
+          "uz": "Agar tovar uchun kredit yoki qarz olgan bo'lsangiz, uning foizlariga oyiga necha so'm to'laysiz?",
+          "uz-Cyrl": "Агар товар учун кредит ёки қарз олган бўлсангиз, унинг фоизларига ойига неча сўм тўлайсиз?",
+          "ru": "Если вы брали кредит или заём на товар, сколько сумов в месяц уходит на проценты по нему?"
+        },
+        "hint": {
+          "uz": "Qarzga olingan pul bepul emas: foiz to'lovlari tovar narxiga kirmasa, ularni o'z cho'ntagingizdan to'laysiz.",
+          "uz-Cyrl": "Қарзга олинган пул бепул эмас: фоиз тўловлари товар нархига кирмаса, уларни ўз чўнтагингиздан тўлайсиз.",
+          "ru": "Заёмные деньги не бесплатны: если проценты не заложены в цену товара, вы платите их из своего кармана."
+        }
+      }
+    ],
+    "service": [
+      {
+        "key": "consumables",
+        "category": "material",
+        "type": "variable",
+        "per": "unit",
+        "required": true,
+        "hidden": false,
+        "name": {
+          "uz": "Sarf materiallari",
+          "uz-Cyrl": "Сарф материаллари",
+          "ru": "Расходные материалы"
+        },
+        "question": {
+          "uz": "Bitta xizmatni bajarish uchun sarf materiallariga necha so'm ketadi?",
+          "uz-Cyrl": "Битта хизматни бажариш учун сарф материалларига неча сўм кетади?",
+          "ru": "Сколько сумов уходит на расходные материалы для одной услуги?"
+        },
+        "hint": {
+          "uz": "Bo'yoq, qo'lqop, ehtiyot qism yoki daftar kabi har bir mijozga sarflanadigan narsalarning hammasini sanab chiqing.",
+          "uz-Cyrl": "Бўёқ, қўлқоп, эҳтиёт қисм ёки дафтар каби ҳар бир мижозга сарфланадиган нарсаларнинг ҳаммасини санаб чиқинг.",
+          "ru": "Перечислите всё, что тратится на каждого клиента: краску, перчатки, запчасти или тетради."
+        }
+      },
+      {
+        "key": "owner_labor",
+        "category": "labor",
+        "type": "fixed",
+        "per": "month",
+        "required": true,
+        "hidden": true,
+        "name": {
+          "uz": "O'zingizning mehnatingiz",
+          "uz-Cyrl": "Ўзингизнинг меҳнатингиз",
+          "ru": "Ваш собственный труд"
+        },
+        "question": {
+          "uz": "O'z mehnatingiz uchun oyiga necha so'm ish haqi olishni to'g'ri deb bilasiz?",
+          "uz-Cyrl": "Ўз меҳнатингиз учун ойига неча сўм иш ҳақи олишни тўғри деб биласиз?",
+          "ru": "Какую зарплату в сумах в месяц вы считаете справедливой за собственный труд?"
+        },
+        "hint": {
+          "uz": "Ko'pchilik o'z mehnatini bepul deb hisoblaydi, natijada foyda bordek ko'rinadi, aslida esa odam o'zi uchun tekin ishlayotgan bo'ladi.",
+          "uz-Cyrl": "Кўпчилик ўз меҳнатини бепул деб ҳисоблайди, натижада фойда бордек кўринади, аслида эса одам ўзи учун текин ишлаётган бўлади.",
+          "ru": "Многие считают свой труд бесплатным: прибыль вроде бы есть, а на деле человек работает на себя даром."
+        }
+      },
+      {
+        "key": "staff_wages",
+        "category": "labor",
+        "type": "fixed",
+        "per": "month",
+        "required": false,
+        "hidden": false,
+        "name": {
+          "uz": "Xodimlar ish haqi",
+          "uz-Cyrl": "Ходимлар иш ҳақи",
+          "ru": "Зарплата сотрудников"
+        },
+        "question": {
+          "uz": "Xodim va yordamchilaringizga oyiga jami necha so'm ish haqi to'laysiz?",
+          "uz-Cyrl": "Ходим ва ёрдамчиларингизга ойига жами неча сўм иш ҳақи тўлайсиз?",
+          "ru": "Сколько сумов в месяц вы всего платите сотрудникам и помощникам?"
+        },
+        "hint": {
+          "uz": "Xodim tushumdan ulush olsa, bir oyda o'rtacha qancha chiqishini hisoblab ayting.",
+          "uz-Cyrl": "Ходим тушумдан улуш олса, бир ойда ўртача қанча чиқишини ҳисоблаб айтинг.",
+          "ru": "Если сотрудник получает долю от выручки, посчитайте, сколько в среднем выходит за месяц."
+        }
+      },
+      {
+        "key": "travel_to_client",
+        "category": "logistics",
+        "type": "variable",
+        "per": "unit",
+        "required": true,
+        "hidden": true,
+        "name": {
+          "uz": "Mijoz oldiga borish",
+          "uz-Cyrl": "Мижоз олдига бориш",
+          "ru": "Выезд к клиенту"
+        },
+        "question": {
+          "uz": "Bitta buyurtma uchun mijoz oldiga borib kelish yoki kerakli narsalarni olib kelishga o'rtacha necha so'm sarflaysiz?",
+          "uz-Cyrl": "Битта буюртма учун мижоз олдига бориб келиш ёки керакли нарсаларни олиб келишга ўртача неча сўм сарфлайсиз?",
+          "ru": "Сколько сумов в среднем вы тратите на один заказ, чтобы съездить к клиенту или привезти всё необходимое?"
+        },
+        "hint": {
+          "uz": "Yo'l kira, benzin va yo'lda o'tgan vaqt xizmat narxiga kirmasa, har bir chiqishda zarar ko'rasiz.",
+          "uz-Cyrl": "Йўл кира, бензин ва йўлда ўтган вақт хизмат нархига кирмаса, ҳар бир чиқишда зарар кўрасиз.",
+          "ru": "Если проезд, бензин и время в дороге не заложены в цену услуги, каждый выезд идёт вам в убыток."
+        }
+      },
+      {
+        "key": "rent",
+        "category": "rent",
+        "type": "fixed",
+        "per": "month",
+        "required": true,
+        "hidden": false,
+        "name": {
+          "uz": "Ish joyi ijarasi",
+          "uz-Cyrl": "Иш жойи ижараси",
+          "ru": "Аренда рабочего места"
+        },
+        "question": {
+          "uz": "Ish joyingiz — xona, salon yoki ustaxona uchun oyiga necha so'm ijara to'laysiz?",
+          "uz-Cyrl": "Иш жойингиз — хона, салон ёки устахона учун ойига неча сўм ижара тўлайсиз?",
+          "ru": "Сколько сумов в месяц вы платите за аренду рабочего места — кабинета, салона или мастерской?"
+        },
+        "hint": {
+          "uz": "Uyda yoki o'z binoingizda ishlasangiz ham, bu joyni ijaraga berib topishingiz mumkin bo'lgan pulni hisobga oling.",
+          "uz-Cyrl": "Уйда ёки ўз биноингизда ишласангиз ҳам, бу жойни ижарага бериб топишингиз мумкин бўлган пулни ҳисобга олинг.",
+          "ru": "Даже если вы работаете дома или в своём помещении, учтите деньги, которые могли бы получать, сдавая это место в аренду."
+        }
+      },
+      {
+        "key": "utilities",
+        "category": "utilities",
+        "type": "fixed",
+        "per": "month",
+        "required": false,
+        "hidden": true,
+        "name": {
+          "uz": "Kommunal to'lovlar",
+          "uz-Cyrl": "Коммунал тўловлар",
+          "ru": "Коммунальные расходы"
+        },
+        "question": {
+          "uz": "Ish uchun ketadigan elektr, gaz, suv va internetga oyiga taxminan necha so'm to'laysiz?",
+          "uz-Cyrl": "Иш учун кетадиган электр, газ, сув ва интернетга ойига тахминан неча сўм тўлайсиз?",
+          "ru": "Сколько примерно сумов в месяц уходит на электричество, газ, воду и интернет, которые нужны для работы?"
+        },
+        "hint": {
+          "uz": "Uyda ishlaganda bu xarajatlar oila hisobiga qo'shilib ketadi va tannarxda ko'rinmay qoladi.",
+          "uz-Cyrl": "Уйда ишлаганда бу харажатлар оила ҳисобига қўшилиб кетади ва таннархда кўринмай қолади.",
+          "ru": "При работе из дома эти расходы растворяются в семейных счетах и остаются незаметными в себестоимости."
+        }
+      },
+      {
+        "key": "equipment_wear",
+        "category": "equipment",
+        "type": "fixed",
+        "per": "month",
+        "required": true,
+        "hidden": true,
+        "name": {
+          "uz": "Asbob-uskunalarning eskirishi (amortizatsiya)",
+          "uz-Cyrl": "Асбоб-ускуналарнинг эскириши (амортизация)",
+          "ru": "Износ инструментов и оборудования (амортизация)"
+        },
+        "question": {
+          "uz": "Asbob va uskunalaringizni ta'mirlash hamda vaqti kelib yangilash uchun oyiga necha so'm ajratib qo'yish kerak deb o'ylaysiz?",
+          "uz-Cyrl": "Асбоб ва ускуналарингизни таъмирлаш ҳамда вақти келиб янгилаш учун ойига неча сўм ажратиб қўйиш керак деб ўйлайсиз?",
+          "ru": "Как вы думаете, сколько сумов в месяц нужно откладывать на ремонт и будущую замену инструментов и оборудования?"
+        },
+        "hint": {
+          "uz": "Asbob va uskunalar har bir mijoz bilan biroz eskiradi; pul ajratib bormasangiz, yangisini olish vaqti kelganda qiynalasiz.",
+          "uz-Cyrl": "Асбоб ва ускуналар ҳар бир мижоз билан бироз эскиради; пул ажратиб бормасангиз, янгисини олиш вақти келганда қийналасиз.",
+          "ru": "Инструменты и оборудование понемногу изнашиваются с каждым клиентом; если не откладывать, покупка новых станет проблемой."
+        }
+      },
+      {
+        "key": "marketing",
+        "category": "marketing",
+        "type": "fixed",
+        "per": "month",
+        "required": false,
+        "hidden": true,
+        "name": {
+          "uz": "Reklama va targ'ibot",
+          "uz-Cyrl": "Реклама ва тарғибот",
+          "ru": "Реклама и продвижение"
+        },
+        "question": {
+          "uz": "Reklama, ijtimoiy tarmoqlar va e'lonlar uchun oyiga necha so'm sarflaysiz?",
+          "uz-Cyrl": "Реклама, ижтимоий тармоқлар ва эълонлар учун ойига неча сўм сарфлайсиз?",
+          "ru": "Сколько сумов в месяц вы тратите на рекламу, соцсети и объявления?"
+        },
+        "hint": {
+          "uz": "Mijozni topish ham pul turadi: pullik reklama, bloger bilan ishlash va bepul namunalar narxga qo'shilishi kerak.",
+          "uz-Cyrl": "Мижозни топиш ҳам пул туради: пуллик реклама, блогер билан ишлаш ва бепул намуналар нархга қўшилиши керак.",
+          "ru": "Найти клиента тоже стоит денег: платная реклама, работа с блогером и бесплатные образцы должны быть заложены в цену."
+        }
+      },
+      {
+        "key": "taxes",
+        "category": "tax",
+        "type": "fixed",
+        "per": "month",
+        "required": true,
+        "hidden": true,
+        "name": {
+          "uz": "Soliqlar va majburiy to'lovlar",
+          "uz-Cyrl": "Солиқлар ва мажбурий тўловлар",
+          "ru": "Налоги и обязательные платежи"
+        },
+        "question": {
+          "uz": "Soliq va boshqa majburiy to'lovlarga oyiga jami necha so'm to'laysiz?",
+          "uz-Cyrl": "Солиқ ва бошқа мажбурий тўловларга ойига жами неча сўм тўлайсиз?",
+          "ru": "Сколько сумов в месяц вы всего платите в виде налогов и других обязательных платежей?"
+        },
+        "hint": {
+          "uz": "Summani bilmasangiz, tushumdan necha foiz to'lashingizni ayting — soliq narxga oldindan qo'shilmasa, u to'g'ridan-to'g'ri foydangizdan ketadi.",
+          "uz-Cyrl": "Суммани билмасангиз, тушумдан неча фоиз тўлашингизни айтинг — солиқ нархга олдиндан қўшилмаса, у тўғридан-тўғри фойдангиздан кетади.",
+          "ru": "Если не знаете сумму, назовите процент от выручки: налог, не заложенный в цену заранее, уходит прямо из вашей прибыли."
+        }
+      },
+      {
+        "key": "payment_commission",
+        "category": "commission",
+        "type": "variable",
+        "per": "unit",
+        "required": false,
+        "hidden": true,
+        "name": {
+          "uz": "To'lov tizimi va platforma komissiyasi",
+          "uz-Cyrl": "Тўлов тизими ва платформа комиссияси",
+          "ru": "Комиссии платёжных систем и платформ"
+        },
+        "question": {
+          "uz": "Bitta xizmat uchun to'lov qabul qilganingizda to'lov tizimi, terminal yoki buyurtma platformasi necha so'm komissiya ushlab qoladi?",
+          "uz-Cyrl": "Битта хизмат учун тўлов қабул қилганингизда тўлов тизими, терминал ёки буюртма платформаси неча сўм комиссия ушлаб қолади?",
+          "ru": "Сколько сумов комиссии удерживают платёжная система, терминал или платформа заказов при оплате одной услуги?"
+        },
+        "hint": {
+          "uz": "Mijoz to'lagan pulning hammasi sizga yetib kelmaydi; faqat foizini bilsangiz, shuni ayting, biz so'mga aylantiramiz.",
+          "uz-Cyrl": "Мижоз тўлаган пулнинг ҳаммаси сизга етиб келмайди; фақат фоизини билсангиз, шуни айтинг, биз сўмга айлантирамиз.",
+          "ru": "До вас доходит не вся сумма, которую заплатил клиент; если знаете только процент, назовите его, и мы переведём в сумы."
+        }
+      },
+      {
+        "key": "rework_warranty",
+        "category": "other",
+        "type": "variable",
+        "per": "unit",
+        "required": false,
+        "hidden": true,
+        "name": {
+          "uz": "Qayta ishlash va kafolat zaxirasi",
+          "uz-Cyrl": "Қайта ишлаш ва кафолат захираси",
+          "ru": "Резерв на переделки и гарантию"
+        },
+        "question": {
+          "uz": "Mijoz norozi bo'lib, ishni bepul qayta qilishga to'g'ri kelsa, buning uchun har bir xizmat narxiga necha so'm zaxira qo'shgan bo'lardingiz?",
+          "uz-Cyrl": "Мижоз норози бўлиб, ишни бепул қайта қилишга тўғри келса, бунинг учун ҳар бир хизмат нархига неча сўм захира қўшган бўлардингиз?",
+          "ru": "Сколько сумов вы бы заложили в цену каждой услуги на случай, если клиент останется недоволен и работу придётся бесплатно переделать?"
+        },
+        "hint": {
+          "uz": "Qayta qilingan ishga vaqt va material ikkinchi marta ketadi, lekin pul faqat bir marta to'lanadi.",
+          "uz-Cyrl": "Қайта қилинган ишга вақт ва материал иккинчи марта кетади, лекин пул фақат бир марта тўланади.",
+          "ru": "На переделку время и материалы уходят второй раз, а платят вам только один."
+        }
+      },
+      {
+        "key": "downtime_seasonality",
+        "category": "other",
+        "type": "fixed",
+        "per": "month",
+        "required": false,
+        "hidden": true,
+        "name": {
+          "uz": "Bo'sh vaqt va mavsumiylik",
+          "uz-Cyrl": "Бўш вақт ва мавсумийлик",
+          "ru": "Простои и сезонность"
+        },
+        "question": {
+          "uz": "Mijoz kam bo'ladigan oylardagi yo'qotishni qoplash uchun har oy necha so'm ajratib qo'yish kerak deb o'ylaysiz?",
+          "uz-Cyrl": "Мижоз кам бўладиган ойлардаги йўқотишни қоплаш учун ҳар ой неча сўм ажратиб қўйиш керак деб ўйлайсиз?",
+          "ru": "Как вы думаете, сколько сумов нужно откладывать каждый месяц, чтобы покрыть потери в месяцы, когда клиентов мало?"
+        },
+        "hint": {
+          "uz": "Ijara va ish haqi mijoz bo'lmagan kunlarda ham to'lanadi, shuning uchun gavjum oylar sokin oylarni qoplashi kerak.",
+          "uz-Cyrl": "Ижара ва иш ҳақи мижоз бўлмаган кунларда ҳам тўланади, шунинг учун гавжум ойлар сокин ойларни қоплаши керак.",
+          "ru": "Аренда и зарплата платятся и в дни без клиентов, поэтому загруженные месяцы должны покрывать тихие."
+        }
+      },
+      {
+        "key": "loan_interest",
+        "category": "other",
+        "type": "fixed",
+        "per": "month",
+        "required": false,
+        "hidden": true,
+        "name": {
+          "uz": "Kredit foizlari",
+          "uz-Cyrl": "Кредит фоизлари",
+          "ru": "Проценты по кредиту"
+        },
+        "question": {
+          "uz": "Agar ish uchun kredit yoki qarz olgan bo'lsangiz, uning foizlariga oyiga necha so'm to'laysiz?",
+          "uz-Cyrl": "Агар иш учун кредит ёки қарз олган бўлсангиз, унинг фоизларига ойига неча сўм тўлайсиз?",
+          "ru": "Если вы брали кредит или заём на дело, сколько сумов в месяц уходит на проценты по нему?"
+        },
+        "hint": {
+          "uz": "Qarzga olingan pul bepul emas: foiz to'lovlari xizmat narxiga kirmasa, ularni o'z cho'ntagingizdan to'laysiz.",
+          "uz-Cyrl": "Қарзга олинган пул бепул эмас: фоиз тўловлари хизмат нархига кирмаса, уларни ўз чўнтагингиздан тўлайсиз.",
+          "ru": "Заёмные деньги не бесплатны: если проценты не заложены в цену услуги, вы платите их из своего кармана."
+        }
+      }
+    ],
+    "contract": [
+      {
+        "key": "materials",
+        "category": "material",
+        "type": "variable",
+        "per": "batch",
+        "required": true,
+        "hidden": false,
+        "name": {
+          "uz": "Buyurtma uchun materiallar",
+          "uz-Cyrl": "Буюртма учун материаллар",
+          "ru": "Материалы на заказ"
+        },
+        "question": {
+          "uz": "Bitta buyurtmani to'liq bajarish uchun kerak bo'ladigan barcha materiallarga jami necha so'm ketadi?",
+          "uz-Cyrl": "Битта буюртмани тўлиқ бажариш учун керак бўладиган барча материалларга жами неча сўм кетади?",
+          "ru": "Сколько сумов всего потребуется на все материалы, чтобы полностью выполнить один заказ?"
+        },
+        "hint": {
+          "uz": "Shartnoma narxi oldindan belgilangani uchun materiallarni chiqindi va ortiqcha sarfni ham qo'shib, zaxira bilan hisoblang.",
+          "uz-Cyrl": "Шартнома нархи олдиндан белгилангани учун материалларни чиқинди ва ортиқча сарфни ҳам қўшиб, захира билан ҳисобланг.",
+          "ru": "Цена договора фиксируется заранее, поэтому считайте материалы с запасом — с учётом отходов и перерасхода."
+        }
+      },
+      {
+        "key": "contract_labor",
+        "category": "labor",
+        "type": "variable",
+        "per": "batch",
+        "required": true,
+        "hidden": false,
+        "name": {
+          "uz": "Ishchilar va subpudratchilar haqi",
+          "uz-Cyrl": "Ишчилар ва субпудратчилар ҳақи",
+          "ru": "Оплата рабочих и субподрядчиков"
+        },
+        "question": {
+          "uz": "Shu buyurtma bo'yicha ishchilar va subpudratchilarga jami necha so'm to'laysiz?",
+          "uz-Cyrl": "Шу буюртма бўйича ишчилар ва субпудратчиларга жами неча сўм тўлайсиз?",
+          "ru": "Сколько сумов вы всего заплатите рабочим и субподрядчикам по этому заказу?"
+        },
+        "hint": {
+          "uz": "Ish cho'zilib ketsa, ishchilarga qo'shimcha kunlar uchun ham to'laysiz, shartnoma narxi esa o'zgarmaydi.",
+          "uz-Cyrl": "Иш чўзилиб кетса, ишчиларга қўшимча кунлар учун ҳам тўлайсиз, шартнома нархи эса ўзгармайди.",
+          "ru": "Если работа затянется, рабочим придётся платить и за лишние дни, а цена договора не изменится."
+        }
+      },
+      {
+        "key": "owner_labor",
+        "category": "labor",
+        "type": "fixed",
+        "per": "month",
+        "required": true,
+        "hidden": true,
+        "name": {
+          "uz": "O'zingizning mehnatingiz",
+          "uz-Cyrl": "Ўзингизнинг меҳнатингиз",
+          "ru": "Ваш собственный труд"
+        },
+        "question": {
+          "uz": "O'z mehnatingiz uchun oyiga necha so'm ish haqi olishni to'g'ri deb bilasiz?",
+          "uz-Cyrl": "Ўз меҳнатингиз учун ойига неча сўм иш ҳақи олишни тўғри деб биласиз?",
+          "ru": "Какую зарплату в сумах в месяц вы считаете справедливой за собственный труд?"
+        },
+        "hint": {
+          "uz": "Ko'pchilik o'z mehnatini bepul deb hisoblaydi, natijada foyda bordek ko'rinadi, aslida esa odam o'zi uchun tekin ishlayotgan bo'ladi.",
+          "uz-Cyrl": "Кўпчилик ўз меҳнатини бепул деб ҳисоблайди, натижада фойда бордек кўринади, аслида эса одам ўзи учун текин ишлаётган бўлади.",
+          "ru": "Многие считают свой труд бесплатным: прибыль вроде бы есть, а на деле человек работает на себя даром."
+        }
+      },
+      {
+        "key": "equipment",
+        "category": "equipment",
+        "type": "variable",
+        "per": "batch",
+        "required": false,
+        "hidden": true,
+        "name": {
+          "uz": "Uskuna va asboblar (ijara, eskirish)",
+          "uz-Cyrl": "Ускуна ва асбоблар (ижара, эскириш)",
+          "ru": "Оборудование и инструменты (аренда, износ)"
+        },
+        "question": {
+          "uz": "Shu buyurtma uchun uskuna ijarasi hamda o'z asboblaringizning eskirishiga necha so'm hisoblaysiz?",
+          "uz-Cyrl": "Шу буюртма учун ускуна ижараси ҳамда ўз асбобларингизнинг эскиришига неча сўм ҳисоблайсиз?",
+          "ru": "Сколько сумов вы закладываете в этот заказ на аренду техники и износ собственных инструментов?"
+        },
+        "hint": {
+          "uz": "O'z uskunangiz ham har bir buyurtmada eskiradi; buni hisobga olmasangiz, yangisini o'z foydangizdan sotib olasiz.",
+          "uz-Cyrl": "Ўз ускунангиз ҳам ҳар бир буюртмада эскиради; буни ҳисобга олмасангиз, янгисини ўз фойдангиздан сотиб оласиз.",
+          "ru": "Своё оборудование тоже изнашивается на каждом заказе: если это не учесть, новое вы купите из собственной прибыли."
+        }
+      },
+      {
+        "key": "materials_delivery",
+        "category": "logistics",
+        "type": "variable",
+        "per": "batch",
+        "required": true,
+        "hidden": true,
+        "name": {
+          "uz": "Materiallarni ish joyiga olib kelish",
+          "uz-Cyrl": "Материалларни иш жойига олиб келиш",
+          "ru": "Доставка материалов на место работ"
+        },
+        "question": {
+          "uz": "Shu buyurtma uchun materiallarni ish joyiga olib kelish va tushirishga jami necha so'm sarflaysiz?",
+          "uz-Cyrl": "Шу буюртма учун материалларни иш жойига олиб келиш ва туширишга жами неча сўм сарфлайсиз?",
+          "ru": "Сколько сумов всего уйдёт на то, чтобы привезти материалы для этого заказа на место работ и разгрузить их?"
+        },
+        "hint": {
+          "uz": "Yuk tashish bir necha qatnovga bo'linadi va har biri alohida to'lanadi, shuning uchun bu xarajat ko'pincha kutilganidan katta chiqadi.",
+          "uz-Cyrl": "Юк ташиш бир неча қатновга бўлинади ва ҳар бири алоҳида тўланади, шунинг учун бу харажат кўпинча кутилганидан катта чиқади.",
+          "ru": "Перевозка делится на несколько рейсов, и каждый оплачивается отдельно, поэтому этот расход часто выходит больше ожидаемого."
+        }
+      },
+      {
+        "key": "delivery_installation",
+        "category": "logistics",
+        "type": "variable",
+        "per": "batch",
+        "required": false,
+        "hidden": false,
+        "name": {
+          "uz": "Buyurtmachiga yetkazib berish va o'rnatish",
+          "uz-Cyrl": "Буюртмачига етказиб бериш ва ўрнатиш",
+          "ru": "Доставка заказчику и монтаж"
+        },
+        "question": {
+          "uz": "Tayyor mahsulotni buyurtmachiga yetkazib berish va o'rnatish uchun necha so'm ketadi?",
+          "uz-Cyrl": "Тайёр маҳсулотни буюртмачига етказиб бериш ва ўрнатиш учун неча сўм кетади?",
+          "ru": "Сколько сумов уйдёт на доставку готового изделия заказчику и его установку?"
+        },
+        "hint": {
+          "uz": "Yetkazib berish va o'rnatish shartnomada alohida yozilmagan bo'lsa, ularning xarajati to'liq sizning zimmangizda qoladi.",
+          "uz-Cyrl": "Етказиб бериш ва ўрнатиш шартномада алоҳида ёзилмаган бўлса, уларнинг харажати тўлиқ сизнинг зиммангизда қолади.",
+          "ru": "Если доставка и монтаж не прописаны в договоре отдельно, эти расходы целиком остаются на вас."
+        }
+      },
+      {
+        "key": "office_overhead",
+        "category": "rent",
+        "type": "fixed",
+        "per": "month",
+        "required": false,
+        "hidden": true,
+        "name": {
+          "uz": "Ijara va kommunal to'lovlar",
+          "uz-Cyrl": "Ижара ва коммунал тўловлар",
+          "ru": "Аренда и коммунальные расходы"
+        },
+        "question": {
+          "uz": "Ofis, ustaxona yoki ombor ijarasi hamda elektr, gaz, suv va aloqa uchun oyiga jami necha so'm to'laysiz?",
+          "uz-Cyrl": "Офис, устахона ёки омбор ижараси ҳамда электр, газ, сув ва алоқа учун ойига жами неча сўм тўлайсиз?",
+          "ru": "Сколько сумов в месяц вы всего платите за аренду офиса, мастерской или склада, а также за электричество, газ, воду и связь?"
+        },
+        "hint": {
+          "uz": "Bu xarajatlar buyurtma bo'lmagan oylarda ham to'lanadi, shuning uchun har bir shartnoma ularning bir qismini qoplashi kerak.",
+          "uz-Cyrl": "Бу харажатлар буюртма бўлмаган ойларда ҳам тўланади, шунинг учун ҳар бир шартнома уларнинг бир қисмини қоплаши керак.",
+          "ru": "Эти расходы идут и в месяцы без заказов, поэтому каждый договор должен покрывать их часть."
+        }
+      },
+      {
+        "key": "tender_costs",
+        "category": "commission",
+        "type": "variable",
+        "per": "batch",
+        "required": false,
+        "hidden": true,
+        "name": {
+          "uz": "Tender va bank xizmatlari to'lovlari",
+          "uz-Cyrl": "Тендер ва банк хизматлари тўловлари",
+          "ru": "Расходы на тендер и банковские услуги"
+        },
+        "question": {
+          "uz": "Tenderda qatnashish, bank kafolati, hujjatlarni tayyorlash va bank komissiyalari uchun shu buyurtmada necha so'm sarflaysiz?",
+          "uz-Cyrl": "Тендерда қатнашиш, банк кафолати, ҳужжатларни тайёрлаш ва банк комиссиялари учун шу буюртмада неча сўм сарфлайсиз?",
+          "ru": "Сколько сумов по этому заказу вы тратите на участие в тендере, банковскую гарантию, подготовку документов и банковские комиссии?"
+        },
+        "hint": {
+          "uz": "Bu to'lovlar ish boshlanmasdan oldin qilinadi va ko'pincha smetaga kiritilmay qoladi.",
+          "uz-Cyrl": "Бу тўловлар иш бошланмасдан олдин қилинади ва кўпинча сметага киритилмай қолади.",
+          "ru": "Эти платежи делаются ещё до начала работ и часто не попадают в смету."
+        }
+      },
+      {
+        "key": "taxes",
+        "category": "tax",
+        "type": "variable",
+        "per": "batch",
+        "required": true,
+        "hidden": true,
+        "name": {
+          "uz": "Soliqlar va majburiy to'lovlar",
+          "uz-Cyrl": "Солиқлар ва мажбурий тўловлар",
+          "ru": "Налоги и обязательные платежи"
+        },
+        "question": {
+          "uz": "Shu shartnoma summasidan soliq va boshqa majburiy to'lovlarga necha so'm to'laysiz?",
+          "uz-Cyrl": "Шу шартнома суммасидан солиқ ва бошқа мажбурий тўловларга неча сўм тўлайсиз?",
+          "ru": "Сколько сумов налогов и других обязательных платежей вы заплатите с суммы этого договора?"
+        },
+        "hint": {
+          "uz": "Summani bilmasangiz, necha foiz to'lashingizni ayting — narx imzolangandan keyin soliqni unga qo'shib bo'lmaydi.",
+          "uz-Cyrl": "Суммани билмасангиз, неча фоиз тўлашингизни айтинг — нарх имзолангандан кейин солиқни унга қўшиб бўлмайди.",
+          "ru": "Если не знаете сумму, назовите процент: после подписания цены добавить к ней налог уже не получится."
+        }
+      },
+      {
+        "key": "price_increase_reserve",
+        "category": "other",
+        "type": "variable",
+        "per": "batch",
+        "required": true,
+        "hidden": true,
+        "name": {
+          "uz": "Narx oshishiga zaxira",
+          "uz-Cyrl": "Нарх ошишига захира",
+          "ru": "Резерв на рост цен"
+        },
+        "question": {
+          "uz": "Ish davomida material va xizmatlar qimmatlashib qolsa, buni qoplash uchun shu buyurtmaga necha so'm zaxira qo'shasiz?",
+          "uz-Cyrl": "Иш давомида материал ва хизматлар қимматлашиб қолса, буни қоплаш учун шу буюртмага неча сўм захира қўшасиз?",
+          "ru": "Сколько сумов резерва вы закладываете в этот заказ на случай, если материалы и услуги подорожают во время работ?"
+        },
+        "hint": {
+          "uz": "Shartnoma narxi qat'iy bo'lgani uchun bozordagi har qanday qimmatlashuvni buyurtmachi emas, siz to'laysiz.",
+          "uz-Cyrl": "Шартнома нархи қатъий бўлгани учун бозордаги ҳар қандай қимматлашувни буюртмачи эмас, сиз тўлайсиз.",
+          "ru": "Цена договора твёрдая, поэтому любое подорожание на рынке оплачиваете вы, а не заказчик."
+        }
+      },
+      {
+        "key": "currency_fluctuation",
+        "category": "other",
+        "type": "variable",
+        "per": "batch",
+        "required": false,
+        "hidden": true,
+        "name": {
+          "uz": "Valyuta kursi o'zgarishi",
+          "uz-Cyrl": "Валюта курси ўзгариши",
+          "ru": "Колебания курса валют"
+        },
+        "question": {
+          "uz": "Agar material yoki uskunalar chet eldan kelsa, valyuta kursi o'zgarishi shu buyurtmada sizga taxminan necha so'mga tushishi mumkin?",
+          "uz-Cyrl": "Агар материал ёки ускуналар чет элдан келса, валюта курси ўзгариши шу буюртмада сизга тахминан неча сўмга тушиши мумкин?",
+          "ru": "Если материалы или оборудование импортные, во сколько примерно сумов вам может обойтись изменение курса валют по этому заказу?"
+        },
+        "hint": {
+          "uz": "Shartnoma so'mda tuzilib, xarid chet el valyutasida bo'lsa, kurs ko'tarilishi foydangizni butunlay yo'qqa chiqarishi mumkin.",
+          "uz-Cyrl": "Шартнома сўмда тузилиб, харид чет эл валютасида бўлса, курс кўтарилиши фойдангизни бутунлай йўққа чиқариши мумкин.",
+          "ru": "Если договор заключён в сумах, а закупка идёт в иностранной валюте, рост курса может полностью съесть вашу прибыль."
+        }
+      },
+      {
+        "key": "warranty_rework",
+        "category": "other",
+        "type": "variable",
+        "per": "batch",
+        "required": true,
+        "hidden": true,
+        "name": {
+          "uz": "Kafolat va qayta ishlash zaxirasi",
+          "uz-Cyrl": "Кафолат ва қайта ишлаш захираси",
+          "ru": "Резерв на гарантию и переделки"
+        },
+        "question": {
+          "uz": "Ishni topshirgandan keyin kamchiliklarni tuzatish va kafolat bo'yicha ta'mirlash uchun necha so'm zaxira qo'yasiz?",
+          "uz-Cyrl": "Ишни топширгандан кейин камчиликларни тузатиш ва кафолат бўйича таъмирлаш учун неча сўм захира қўясиз?",
+          "ru": "Сколько сумов вы резервируете на исправление недочётов и гарантийный ремонт после сдачи работ?"
+        },
+        "hint": {
+          "uz": "Kafolat muddatida chiqqan har bir nuqsonni o'z hisobingizdan tuzatasiz, shartnoma puli esa allaqachon olingan va sarflangan bo'ladi.",
+          "uz-Cyrl": "Кафолат муддатида чиққан ҳар бир нуқсонни ўз ҳисобингиздан тузатасиз, шартнома пули эса аллақачон олинган ва сарфланган бўлади.",
+          "ru": "Любой дефект в гарантийный срок вы устраняете за свой счёт, а деньги по договору к тому времени уже получены и потрачены."
+        }
+      },
+      {
+        "key": "loan_interest",
+        "category": "other",
+        "type": "fixed",
+        "per": "month",
+        "required": false,
+        "hidden": true,
+        "name": {
+          "uz": "Kredit foizlari",
+          "uz-Cyrl": "Кредит фоизлари",
+          "ru": "Проценты по кредиту"
+        },
+        "question": {
+          "uz": "Buyurtmachi pulni kech to'lagani sababli kredit yoki qarz olsangiz, uning foizlariga oyiga necha so'm to'laysiz?",
+          "uz-Cyrl": "Буюртмачи пулни кеч тўлагани сабабли кредит ёки қарз олсангиз, унинг фоизларига ойига неча сўм тўлайсиз?",
+          "ru": "Если заказчик платит с задержкой и вам приходится брать кредит или заём, сколько сумов в месяц уходит на проценты?"
+        },
+        "hint": {
+          "uz": "Material va ish haqini bugun to'laysiz, pul esa oylar o'tib keladi — shu oraliqning ham narxi bor.",
+          "uz-Cyrl": "Материал ва иш ҳақини бугун тўлайсиз, пул эса ойлар ўтиб келади — шу оралиқнинг ҳам нархи бор.",
+          "ru": "За материалы и работу вы платите сегодня, а деньги приходят через месяцы — у этого разрыва тоже есть цена."
+        }
+      }
+    ]
+  }
+}

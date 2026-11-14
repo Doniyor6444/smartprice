@@ -1,0 +1,16 @@
+{
+  "id": "prd_3uqzentqgwne0",
+  "name": "Futbolka",
+  "category": null,
+  "businessType": "trade",
+  "unit": null,
+  "monthlyVolume": null,
+  "region": null,
+  "stage": "collecting_costs",
+  "rates": {
+    "taxPercent": 0,
+    "commissionPercent": 0,
+    "defectPercent": 0
+  },
+  "firstMessage": "Mahsulotingizni qanday o'lchovda sotasiz? Masalan: dona, kg, litr."
+}

@@ -1,0 +1,38 @@
+{
+  "unitCost": 58000,
+  "variablePerUnit": 48000,
+  "fixedPerUnit": 10000,
+  "fixedPerMonth": 2000000,
+  "monthlyVolume": 200,
+  "breakdown": [
+    {
+      "category": "material",
+      "amountPerUnit": 45000,
+      "percent": 77.6,
+      "label": "Xomashyo"
+    },
+    {
+      "category": "rent",
+      "amountPerUnit": 10000,
+      "percent": 17.2,
+      "label": "Ijara"
+    },
+    {
+      "category": "logistics",
+      "amountPerUnit": 3000,
+      "percent": 5.2,
+      "label": "Logistika"
+    }
+  ],
+  "rates": {
+    "taxPercent": 0,
+    "commissionPercent": 0,
+    "defectPercent": 0
+  },
+  "warnings": [
+    {
+      "code": "NO_LABOR_COST",
+      "message": "O'z mehnatingiz narxi kiritilmagan"
+    }
+  ]
+}
