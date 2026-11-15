@@ -6,12 +6,15 @@ import { AppError } from '../../common/errors';
 import { newId } from '../../common/ids';
 import { Locale, t } from '../../common/i18n';
 import { PrismaService } from '../../common/prisma.service';
+import { RedisService } from '../../common/redis.service';
 import { AiService } from '../ai/ai.service';
 import type { AiToolDef } from '../ai/types';
 import { CalculationService } from '../calculation/calculation.service';
+import { WebPriceSearch } from '../collector/web-search';
 import { CostService } from '../cost/cost.service';
 import { KnowledgeService } from '../knowledge/knowledge.service';
 import { MarketService } from '../market/market.service';
+import { computeStats } from '../market/stats';
 import { ProductService, toProductDto } from '../product/product.service';
 import { ReferenceService } from '../reference/reference.service';
 import { decide, GuideState, nextStep, reply as guideReply } from './guided-fallback';
@@ -19,7 +22,7 @@ import { buildSystemPrompt } from './prompt';
 
 export const chatSchema = z.object({ message: z.string().trim().min(1).max(2000) });
 
-export type ChatEvent = 'token' | 'cost_added' | 'suggestions' | 'product_updated' | 'stage' | 'market_started' | 'done' | 'error';
+export type ChatEvent = 'token' | 'cost_added' | 'suggestions' | 'product_updated' | 'stage' | 'market_started' | 'market_preview' | 'done' | 'error';
 export type Emit = (event: ChatEvent, data: unknown) => void;
 
 const HISTORY_LIMIT = 40;
@@ -38,7 +41,19 @@ const skipInput = z.object({ category: z.enum(COST_CATEGORIES) });
 const referenceInput = z.object({
   query: z.string().trim().min(2).max(60).describe('Name of the material in Uzbek Latin, one or two words, e.g. "shakar", "bug\'doy uni", "mol go\'shti", "sement", "armatura", "AI-92"'),
 });
+const onlineInput = z.object({
+  query: z
+    .string()
+    .trim()
+    .min(2)
+    .max(80)
+    .optional()
+    .describe('Product to look up, with brand and model when the user named them, e.g. "Samsung Galaxy A55 8/256". Omit to use the product name from <state>'),
+});
 const noInput = z.object({});
+/** How long the "already checked online" mark lasts: the length of one working session. */
+const CHECKED_TTL_SECONDS = 12 * 3600;
+const PREVIEW_OFFERS = 12;
 
 const TOOLS: AiToolDef[] = [
   { name: 'set_product_details', description: 'Save facts about the product and business once the user states them.', schema: detailsInput },
@@ -50,6 +65,12 @@ const TOOLS: AiToolDef[] = [
     description:
       'Look up official benchmark prices in Uzbekistan for a raw material, ingredient, fuel or building material: weekly average retail prices from the statistics committee (basic foods and fuel, by region) and wholesale quotes from the commodity exchange. Use it before estimating such a cost in suggest_costs. It knows nothing about finished goods or competitors.',
     schema: referenceInput,
+  },
+  {
+    name: 'check_product_online',
+    description:
+      'Search the internet right now for what this product sells for in Uzbekistan: online shops, marketplaces and classified ads, any product, branded ones included. Returns real offers with shop, price and link. Use it to check the product at the start of the conversation and whenever the user asks what it costs on the market.',
+    schema: onlineInput,
   },
   { name: 'get_calculation', description: 'Get the current unit cost and its breakdown, computed by the application from confirmed costs.', schema: noInput },
   { name: 'start_market_analysis', description: 'Start collecting competitor prices. Only works once every required cost is covered and the user agreed.', schema: noInput },
@@ -69,6 +90,8 @@ export class ChatService {
     private readonly knowledge: KnowledgeService,
     private readonly market: MarketService,
     private readonly reference: ReferenceService,
+    private readonly web: WebPriceSearch,
+    private readonly redis: RedisService,
   ) {}
 
   async history(productId: string) {
@@ -174,6 +197,7 @@ export class ChatService {
         confirmed: costs.confirmed,
         suggested: costs.suggested,
         pending: this.knowledge.pending(product.businessType, product.addressedCategories, locale),
+        onlineCheck: !this.web.enabled ? 'unavailable' : (await this.redis.getJson<boolean>(this.checkedKey(productId))) ? 'done' : 'not_done',
       },
       locale,
     );
@@ -222,6 +246,23 @@ export class ChatService {
           if (results.length === 0) return JSON.stringify({ ok: true, results: [], note: 'No official figure for this. Estimate from your own knowledge and say it is an estimate.' });
           return JSON.stringify({ ok: true, results, note: "Prices are in so'm. An empty region means the whole country. These are benchmarks, not this user's own cost: use them for suggestions and mention the source." });
         }
+        case 'check_product_online': {
+          const product = await this.prisma.product.findUniqueOrThrow({ where: { id: productId } });
+          const offers = await this.web.search((input as z.infer<typeof onlineInput>).query ?? product.name);
+          await this.redis.setJson(this.checkedKey(productId), true, CHECKED_TTL_SECONDS);
+          if (offers.length === 0) {
+            return JSON.stringify({ ok: true, found: 0, note: 'Nothing with a price was found online for this name. Say so in one sentence, do not guess a price, and go on with the costs. The full market analysis later searches more sources.' });
+          }
+          const stats = computeStats(offers.map((o) => o.price as number));
+          const shown = [...offers].sort((a, b) => (a.price as number) - (b.price as number)).slice(0, PREVIEW_OFFERS);
+          const preview = { found: offers.length, stats, offers: shown.map((o) => ({ title: o.title, shop: o.shopName, site: o.sourceName, price: o.price, url: o.url.replace(/#offer-\d+$/, '') })) };
+          emit('market_preview', preview);
+          return JSON.stringify({
+            ok: true,
+            ...preview,
+            note: "These are other sellers' current prices in so'm, found on the web just now; they may mix new and used items and different variants. Tell the user in one or two sentences what the product sells for (lowest to highest, and the typical price) and name two or three of the shops. Quote only these figures. They are selling prices, not this user's costs. Then continue with the next cost question.",
+          });
+        }
         case 'get_calculation': {
           const product = await this.prisma.product.findUniqueOrThrow({ where: { id: productId } });
           const calc = await this.calculations.forProduct(product);
@@ -242,6 +283,10 @@ export class ChatService {
       this.logger.warn(`tool ${name} failed: ${reason}`);
       return JSON.stringify({ ok: false, error: reason });
     }
+  }
+
+  private checkedKey(productId: string): string {
+    return this.redis.key('checked', productId);
   }
 
   /** Short status for the model after a state change: the stage and what to ask next. */

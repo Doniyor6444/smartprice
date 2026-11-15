@@ -15,6 +15,8 @@ const DEFAULT_MODELS: Record<AiTier, string[]> = {
 const COOLDOWN_MS = 120_000;
 /** A model that has not started answering by then is treated as busy. */
 const FIRST_RESPONSE_TIMEOUT_MS = 15_000;
+/** A web search runs before the model starts writing, and the answer is not streamed, so it gets longer. */
+const WEB_SEARCH_TIMEOUT_MS = 40_000;
 const MAX_OUTPUT_TOKENS = 16_000;
 const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
 
@@ -47,7 +49,10 @@ interface StreamChunk {
 
 interface Completion {
   error?: { code?: number | string; message?: string };
-  choices?: { finish_reason?: string | null; message?: { content?: string | null } }[];
+  choices?: {
+    finish_reason?: string | null;
+    message?: { content?: string | null; annotations?: { type?: string; url_citation?: { url?: string; title?: string } }[] };
+  }[];
 }
 
 interface Round {
@@ -108,13 +113,14 @@ export class OpenRouterProvider implements AiProvider {
     mayRetry: () => boolean,
     attempt: (model: string, signal: AbortSignal, started: () => void) => Promise<T>,
     prefer?: string,
+    firstResponseMs = FIRST_RESPONSE_TIMEOUT_MS,
   ): Promise<T> {
     // With every model cooling down this fails at once, so callers fall back to their rule-based path without a wait.
     let lastError: unknown = new AiError('every configured model is busy or unavailable', this.name);
     const models = this.models(tier);
     for (const model of prefer ? [prefer, ...models.filter((m) => m !== prefer)] : models) {
       const slow = new AbortController();
-      const timer = setTimeout(() => slow.abort(new Error(`no response in ${FIRST_RESPONSE_TIMEOUT_MS} ms`)), FIRST_RESPONSE_TIMEOUT_MS);
+      const timer = setTimeout(() => slow.abort(new Error(`no response in ${firstResponseMs} ms`)), firstResponseMs);
       try {
         return await attempt(model, signal ? AbortSignal.any([signal, slow.signal]) : slow.signal, () => clearTimeout(timer));
       } catch (error) {
@@ -249,15 +255,31 @@ export class OpenRouterProvider implements AiProvider {
 
     try {
       // An empty or malformed answer from one model is a reason to ask the next, exactly like an outage.
-      return await this.withModels(params.tier, params.signal, () => true, async (model, signal) => {
-        const response = await this.post({ model, messages, response_format: responseFormat, max_tokens: MAX_OUTPUT_TOKENS }, signal);
-        const body = (await response.json()) as Completion;
-        if (body.error) throw new ApiError(Number(body.error.code) || 502, body.error.message ?? 'provider error');
-        const choice = body.choices?.[0];
-        const raw = choice?.message?.content;
-        if (!raw) throw new AiError(`model returned no output (finish reason: ${choice?.finish_reason ?? 'unknown'})`, this.name);
-        return params.schema.parse(parseJson(raw));
-      });
+      // OpenRouter's web plugin: search results (Exa index) are placed before the model, which then answers from them.
+      const web = params.webSearch ? { plugins: [{ id: 'web', engine: 'exa', max_results: params.webSearch.maxResults }] } : {};
+      return await this.withModels(
+        params.tier,
+        params.signal,
+        () => true,
+        async (model, signal) => {
+          const response = await this.post({ model, messages, response_format: responseFormat, max_tokens: MAX_OUTPUT_TOKENS, ...web }, signal);
+          const body = (await response.json()) as Completion;
+          if (body.error) throw new ApiError(Number(body.error.code) || 502, body.error.message ?? 'provider error');
+          const choice = body.choices?.[0];
+          const raw = choice?.message?.content;
+          if (!raw) throw new AiError(`model returned no output (finish reason: ${choice?.finish_reason ?? 'unknown'})`, this.name);
+          const data = params.schema.parse(parseJson(raw));
+          params.onSources?.(
+            (choice?.message?.annotations ?? [])
+              .map((a) => a.url_citation)
+              .filter((c): c is { url: string; title?: string } => typeof c?.url === 'string')
+              .map((c) => ({ url: c.url, title: c.title ?? '' })),
+          );
+          return data;
+        },
+        params.preferModel,
+        params.webSearch ? WEB_SEARCH_TIMEOUT_MS : undefined,
+      );
     } catch (error) {
       throw toAiError(error, this.name);
     }

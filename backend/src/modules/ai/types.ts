@@ -40,6 +40,18 @@ export interface ExtractParams<T> {
   schema: z.ZodType<T>;
   attachments?: AiAttachment[];
   signal?: AbortSignal;
+  /** OpenRouter model id to try before the tier's own list, for a task one model is known to do faster. */
+  preferModel?: string;
+  /** Puts live web search results in front of the model before it answers. */
+  webSearch?: { maxResults: number };
+  /** Receives the pages the web search returned, so a caller can check that links in the answer are real. */
+  onSources?: (sources: WebSource[]) => void;
+}
+
+/** A page returned by the web search. */
+export interface WebSource {
+  url: string;
+  title: string;
 }
 
 export interface AiProvider {

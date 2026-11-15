@@ -182,6 +182,7 @@ Javob: `Content-Type: text/event-stream`. Har hodisa `event:` va `data:` (JSON) 
 | `product_updated` | `{ "product": Product }` | Mahsulot ma'lumotini yangilaydi |
 | `stage` | `{ "stage": "ready_for_market" }` | "Bozorni tahlil qilish" tugmasini ajratib ko'rsatadi |
 | `market_started` | `{ "jobId": "job_..." }` | Kutish ekraniga o'tadi, vazifani kuzatadi |
+| `market_preview` | `{ "found": 14, "stats": { "min", "median", "average", "max", "count" }, "offers": [{ "title", "shop", "site", "price", "url" }] }` | AI mahsulotni internetdan tekshirdi: chat ichida "Internetdan topildi" kartasini ko'rsatadi (narx oralig'i va havolali 12 tagacha e'lon). Ixtiyoriy: e'tiborsiz qoldirilsa ham AI natijani matnda aytadi |
 | `done` | `{ "messageId": "msg_..." }` | Oqim tugadi, inputni ochadi |
 | `error` | `{ "code": "AI_UNAVAILABLE", "message": "..." }` | Xabarni ko'rsatadi, "Qayta yuborish" tugmasi. `error` dan keyin `done` kelmaydi |
 
@@ -374,7 +375,7 @@ Output `202`:
 ```
 
 - `status: "done"` — narxlar bazada tayyor edi, darhol `GET /report` ni chaqiring.
-- `status: "queued"` — jonli qidiruv boshlandi (odatda 5–40 soniya), vazifani kuzating.
+- `status: "queued"` — jonli qidiruv boshlandi (odatda 10–40 soniya, eng ko'pi 75): internet qidiruvi, OLX va Telegram kanallar. Vazifani kuzating.
 
 Chat orqali boshlansa (`market_started` hodisasi), bu endpointni chaqirish shart emas.
 
@@ -418,9 +419,23 @@ Output `200`:
       "sourceName": "@qoqon_ishlab_chiqarish_bozor",
       "url": "https://t.me/Qoqon_ishlab_chiqarish_bozor/56644",
       "collectedAt": "2026-11-14T21:01:09.477Z",
+      "brand": "Samsung",
+      "condition": "new",
+      "details": "8/256 GB, qora",
       "isYou": false
     },
     { "rank": 27, "name": "Siz", "price": 87500, "isYou": true }
+  ],
+  "basis": {
+    "found": 34,
+    "counted": 20,
+    "excluded": { "duplicate": 4, "used": 10, "outlier": 0, "costBand": 0 },
+    "sources": [{ "name": "OLX", "count": 15 }, { "name": "asaxiy.uz", "count": 4 }, { "name": "@asaxiyuz", "count": 1 }],
+    "text": "O'rtacha narx 20 ta e'londan hisoblandi (OLX 15, asaxiy.uz 4, @asaxiyuz 1). 14 ta e'lon hisobga olinmadi: takror, ishlatilgan yoki narxi bozordan keskin farq qiladiganlar."
+  },
+  "brands": [{ "name": "Samsung", "min": 4800000, "median": 5000000, "average": 4973333, "max": 5120000, "count": 3 }],
+  "excluded": [
+    { "rank": 1, "name": "Sotuvchi", "title": "Samsung A55 ideal", "price": 2500000, "sourceName": "olx.uz", "url": "https://...", "condition": "used", "isYou": false, "reason": "used", "reasonText": "Ishlatilgan mahsulot" }
   ],
   "collectedFrom": "2026-11-14T21:01:09.323Z",
   "collectedTo": "2026-11-14T21:01:09.502Z"
@@ -435,7 +450,12 @@ Output `200`:
 | `insufficient` | 3 tadan kam e'lon topildi | `null` | `[]` |
 
 - `shops` narx bo'yicha o'sish tartibida. `isYou: true` qatori — tavsiya narx bilan sizning o'rningiz (faqat `rank`, `name`, `price`, `isYou` maydonlari bor).
-- `source`: `telegram` yoki `site`. `url` — e'lonning o'ziga havola.
+- `source`: `telegram` yoki `site`. `url` — e'lonning o'ziga havola. Internet qidiruvidan topilgan e'lonlarda `sourceName` sayt nomi (`asaxiy.uz`, `texnomart.uz`, ...).
+- `brand`, `condition` (`new` / `used` / `null`), `details` (model, o'lcham, hajm, rang) — e'londa yozilgan bo'lsa to'ldiriladi, aks holda `null`. Jadvalda alohida ustun qilib ko'rsating.
+- **`basis` — o'rtacha narx nimaga asoslangani.** `text` ni statistikaning ostida ko'rsating (tanlangan tilda tayyor gap). `found` — jami topilgan, `counted` — hisobga olingan, `excluded` — nega olinmagani bo'yicha sonlar, `sources` — qaysi manbadan nechta.
+- **`brands`** — hisobga olingan e'lonlar brend bo'yicha: har brendning eng past, o'rta va eng yuqori narxi. "Brendlar bo'yicha narx" jadvali yoki diagrammasi uchun. Brend yozilmagan mahsulotlarda `[]`.
+- **`excluded`** — topilgan, lekin hisobga olinmagan e'lonlar; har birida `reason` (`duplicate`, `used`, `outlier`, `cost_band`) va tayyor `reasonText`. "Hisobga olinmagan e'lonlar" degan yig'iladigan ro'yxatda ko'rsating: foydalanuvchi hamma topilganni ko'radi va nega chiqarilganini biladi.
+- Ishlatilgan (b/u) mahsulotlar yangilaridan alohida bozor: yangi e'lonlar 3 tadan ko'p bo'lsa, ishlatilganlar `excluded` ga o'tadi.
 - Bu **sotuv narxlari** (raqobatchi tannarxini bilib bo'lmaydi). Ulgurji narxlar va bozordan keskin chetga chiqqan narxlar jadvalga kiritilmaydi.
 
 ---

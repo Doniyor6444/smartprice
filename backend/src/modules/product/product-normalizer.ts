@@ -5,11 +5,17 @@ import { hasCyrillic, latinToCyrillic, normalizeName } from '../../common/transl
 import { AiService } from '../ai/ai.service';
 
 const schema = z.object({
-  normalizedName: z.string().describe('Short canonical product name in Uzbek Latin, lower case, without brand, size or adjectives. Example: "tort"'),
+  normalizedName: z
+    .string()
+    .describe(
+      'Short canonical product name in Uzbek Latin, lower case. For a generic product: the kind only, without size or adjectives ("tort", "erkaklar futbolkasi"). When the user names a brand or a model, keep them, because another brand or model is a different product with a different price ("samsung galaxy a55", "nike air force 1", "coca-cola 1.5 l")',
+    ),
   category: z.string().describe('Product category in the language of the input, one or two words. Example: "Qandolat"'),
   searchQueries: z
     .array(z.string())
-    .describe('3 to 6 short search phrases a buyer would type to find this product on Uzbek marketplaces and Telegram channels: Uzbek Latin, Uzbek Cyrillic and Russian variants'),
+    .describe(
+      'For a generic product: 3 to 6 short search phrases a buyer would type on Uzbek marketplaces and Telegram channels, in Uzbek Latin, Uzbek Cyrillic and Russian. For a branded product: 2 to 4 phrases that all contain the brand and the model, as buyers write them',
+    ),
 });
 
 export type NormalizedProduct = z.infer<typeof schema>;
@@ -32,7 +38,7 @@ export class ProductNormalizer {
 
   async normalize(name: string, timeoutMs = 5_000): Promise<NormalizedProduct & { byAi: boolean }> {
     if (this.ai.available) {
-      const cacheKey = this.redis.key('normalized', normalizeName(name));
+      const cacheKey = this.redis.key('normalized2', normalizeName(name));
       const cached = await this.redis.getJson<NormalizedProduct>(cacheKey);
       if (cached) return { ...cached, byAi: true };
       try {

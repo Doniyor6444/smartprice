@@ -91,6 +91,12 @@ model Listing {
   verified    Boolean  @default(true)
   url         String   @unique
   region      String?
+  /// Brand or maker named in the offer.
+  brand       String?
+  /// "new" or "used" when the offer says so.
+  condition   String?
+  /// Variant as the offer states it: model, size, volume, colour.
+  details     String?
   collectedAt DateTime @default(now()) @map("collected_at")
 
   @@index([productKey])

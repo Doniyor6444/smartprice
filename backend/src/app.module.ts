@@ -8,6 +8,7 @@ import { ChatController } from './modules/chat/chat.controller';
 import { ChatService } from './modules/chat/chat.service';
 import { CollectorService } from './modules/collector/collector.service';
 import { ListingJudge } from './modules/collector/listing-judge';
+import { WebPriceSearch } from './modules/collector/web-search';
 import { CostController } from './modules/cost/cost.controller';
 import { CostService } from './modules/cost/cost.service';
 import { JobModule } from './modules/job/job.module';
@@ -39,6 +40,7 @@ import { UploadService } from './modules/upload/upload.service';
     CalculationService,
     ReferenceService,
     ListingJudge,
+    WebPriceSearch,
     CollectorService,
     MarketService,
     CatalogService,

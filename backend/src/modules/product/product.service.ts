@@ -8,6 +8,7 @@ import type { Locale } from '../../common/i18n';
 import { PrismaService } from '../../common/prisma.service';
 import { assertValidRates } from '../calculation/calculation';
 import { openingQuestion } from '../chat/guided-fallback';
+import { WebPriceSearch } from '../collector/web-search';
 import { KnowledgeService } from '../knowledge/knowledge.service';
 import { ProductNormalizer } from './product-normalizer';
 
@@ -59,6 +60,7 @@ export class ProductService {
     private readonly prisma: PrismaService,
     private readonly knowledge: KnowledgeService,
     private readonly normalizer: ProductNormalizer,
+    private readonly web: WebPriceSearch,
   ) {}
 
   async create(sessionId: string, input: z.infer<typeof createProductSchema>, locale: Locale) {
@@ -82,6 +84,9 @@ export class ProductService {
       }),
       this.prisma.message.create({ data: { id: newId('msg'), productId: id, role: 'assistant', content: firstMessage } }),
     ]);
+    // Start looking the product up on the web now: by the time the user has typed a first message
+    // the chat's online check, and later the market analysis, find the answer waiting.
+    void this.web.search(input.name);
     return { ...toProductDto(product), firstMessage };
   }
 

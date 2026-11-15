@@ -16,6 +16,16 @@ Qoida: manbaning `robots.txt` fayli va foydalanish shartlari avtomatik o'qishga 
 
 Telegram kanallar ro'yxati `backend/data/sources.json` da. Rasmiy kanallar (`@uzexuz`, `@statistika_rasmiy`, `@centralbankuzbekistan`) qo'shilmagan: ulardagi ma'lumot yuqoridagi saytlardan tuzilgan holda olinadi.
 
+### Internet qidiruvi (real vaqtda)
+
+Foydalanuvchi bozor tahlilini boshlaganda va chatda mahsulot nomini aytganda tizim mahsulotni internetdan qidiradi: `backend/src/modules/collector/web-search.ts`. Qidiruv OpenRouter ning web qidiruvi (Exa qidiruv indeksi) orqali ketadi; model topilgan sahifalardagi narxlarni o'qiydi. Shu sabab:
+
+- istalgan mahsulot topiladi, brend va modelli tovarlar ham (masalan "Samsung Galaxy A55 8/256");
+- server qayerda turishidan qat'i nazar ishlaydi (OLX ni to'g'ridan-to'g'ri ocha olmaydigan chet el serverida ham);
+- ilova do'kon saytlarini o'zi aylanmaydi: qidiruv tizimining tayyor indeksidan foydalanadi, shuning uchun quyidagi "taqiqlangan" ro'yxatdagi saytlarning `robots.txt` qoidalari buzilmaydi.
+
+Himoya: model javobidagi har bir havola qidiruv qaytargan saytlardan biriga tegishli bo'lishi shart, aks holda e'lon tashlab yuboriladi (o'ylab topilgan havola o'tmaydi). Keyin har bir e'lonni "hakam" model mahsulotga mosligini tekshiradi. Natija 6 soat keshlanadi. Narxi: bir qidiruv taxminan 1 sent. Tungi katalog yig'ishda ishlatilmaydi (185 mahsulot × har kecha qimmat).
+
 ## Yig'ish taqiqlangan manbalar
 
 | Manba | Sabab |

@@ -36,7 +36,15 @@ const schema = z.object({
   /** So'm per dollar used only until the first Central Bank rate has been stored. */
   USD_RATE: z.coerce.number().default(12_800),
   MARKET_CACHE_TTL_SECONDS: z.coerce.number().int().default(6 * 3600),
-  MARKET_JOB_TIMEOUT_MS: z.coerce.number().int().default(45_000),
+  MARKET_JOB_TIMEOUT_MS: z.coerce.number().int().default(75_000),
+  /** Live web search for prices during a market analysis and in the chat (through the AI gateway, about a cent per search). */
+  WEB_SEARCH_ENABLED: z
+    .string()
+    .default('true')
+    .transform((v) => v === 'true'),
+  WEB_SEARCH_MAX_RESULTS: z.coerce.number().int().min(1).max(25).default(10),
+  /** Model that reads the search results: measured several times faster than the first fast-tier model on this task. */
+  WEB_SEARCH_MODEL: z.string().default('google/gemini-3.5-flash-lite'),
 
   /** Recurring collection in the worker: official prices and the product catalogue (data/catalog.json). */
   SCHEDULER_ENABLED: z
