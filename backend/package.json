@@ -34,11 +34,9 @@
     "typescript-eslint": "^8.72.2"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^1.8.0",
     "@fastify/cors": "^11.4.3",
     "@fastify/multipart": "^10.1.8",
     "@fastify/static": "^10.1.11",
-    "@google/genai": "^3.3.0",
     "@nestjs/common": "^11.2.10",
     "@nestjs/core": "^11.2.10",
     "@nestjs/platform-fastify": "^11.2.10",

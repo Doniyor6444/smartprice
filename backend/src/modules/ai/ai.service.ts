@@ -1,15 +1,12 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { APP_CONFIG, AppConfig } from '../../common/config';
-import { AnthropicProvider } from './anthropic.provider';
 import { FakeAiProvider } from './fake.provider';
-import { GeminiProvider } from './gemini.provider';
+import { OpenRouterProvider } from './openrouter.provider';
 import { AiError, AiProvider, ChatParams, ExtractParams } from './types';
 
-type ProviderName = AppConfig['AI_PROVIDER_MAIN'];
-
 /**
- * Single entry point to language models. Tries the main provider and, when it fails before
- * producing anything the user has seen, the fallback provider.
+ * Single entry point to language models. All real traffic goes through OpenRouter, which
+ * switches between its configured models itself; tests swap in the scripted provider.
  */
 @Injectable()
 export class AiService {
@@ -18,15 +15,10 @@ export class AiService {
   readonly fake = new FakeAiProvider();
 
   constructor(@Inject(APP_CONFIG) private readonly config: AppConfig) {
-    const byName: Record<ProviderName, AiProvider> = {
-      anthropic: new AnthropicProvider(config),
-      gemini: new GeminiProvider(config),
-      fake: this.fake,
-    };
-    const order = [config.AI_PROVIDER_MAIN, config.AI_PROVIDER_FALLBACK].filter((n): n is ProviderName => Boolean(n));
-    this.providers = [...new Set(order)].map((name) => byName[name]).filter((p) => p.isConfigured());
-    if (this.providers.length === 0) this.logger.warn('No AI provider is configured; AI features will use fallbacks');
-    else this.logger.log(`AI providers: ${this.providers.map((p) => p.name).join(' → ')}`);
+    const provider: AiProvider = config.AI_PROVIDER === 'fake' ? this.fake : new OpenRouterProvider(config);
+    this.providers = provider.isConfigured() ? [provider] : [];
+    if (this.providers.length === 0) this.logger.warn('OPENROUTER_API_KEY is not set; AI features will use fallbacks');
+    else this.logger.log(`AI provider: ${provider.name}`);
   }
 
   get available(): boolean {

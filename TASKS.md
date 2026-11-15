@@ -80,7 +80,7 @@ Bular bo'lmasa ham ish boshlanadi: AI va yig'uvchilar interfeys ortida yoziladi,
 | Savol | Qaror |
 |---|---|
 | Bozor ma'lumoti | Gibrid: oldindan yig'ilgan real baza + jonli qidiruv |
-| AI provayder | Bir nechta: Claude va Gemini, `.env` orqali tanlanadi (kalit va model nomlari) |
+| AI provayder | Faqat OpenRouter: bitta kalit, modellar `.env` da OpenRouter id lari bilan tanlanadi |
 | Kirish | Login yo'q, anonim sessiya |
 | Fayl tahlili | MVP ga kiradi (9-bosqich majburiy) |
 | Tillar | O'zbek lotin, o'zbek kirill, rus |

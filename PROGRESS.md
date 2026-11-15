@@ -4,7 +4,7 @@ Oxirgi yangilanish: 2026-11-15. Davom ettirish uchun: shu faylni, keyin `git log
 
 ## Holat
 
-`CLAUDE_TASKS.md` dagi 0–10 bosqichlar bajarildi. Real Gemini bilan suhbat, bozor tahlili va hisobot uch tilda sinaldi. Tekshirilmagani (pastda): Claude adapteri va Docker.
+`CLAUDE_TASKS.md` dagi 0–10 bosqichlar bajarildi. 2026-11-15 da AI qatlami faqat OpenRouter ga o'tkazildi (Gemini va Claude adapterlari va SDK lari olib tashlandi) va real OpenRouter kaliti bilan sinaldi: suhbat, tool chaqiruvlari, bozor tahlili, hisobot, rasm va PDF o'qish ishladi. Tekshirilmagani (pastda): Docker.
 
 | Bosqich | Holat | Izoh |
 |---|---|---|
@@ -12,7 +12,7 @@ Oxirgi yangilanish: 2026-11-15. Davom ettirish uchun: shu faylni, keyin `git log
 | 1. Sessiya, mahsulot, xarajatlar | Bajarildi | |
 | 2. Hisoblash | Bajarildi | 29 unit test |
 | 3. Checklist | Bajarildi | 4 korxona turi × 13 band, 3 tilda |
-| 4. AI qatlami va chat | Bajarildi | Gemini real sinaldi; Claude adapteri real sinalmagan; zaxira yo'riqchi |
+| 4. AI qatlami va chat | Bajarildi | Faqat OpenRouter (`openrouter.provider.ts`), real sinaldi; zaxira yo'riqchi |
 | 5. Bozor bazasi | Bajarildi | |
 | 6. Yig'uvchilar | Bajarildi | OLX + 18 Telegram kanal |
 | 7. Jonli yig'ish | Bajarildi | BullMQ |
@@ -27,8 +27,15 @@ Oxirgi yangilanish: 2026-11-15. Davom ettirish uchun: shu faylni, keyin `git log
 |---|---|
 | `npm run lint` | Toza |
 | `npm run build` | O'tdi |
-| `npm test` | 140 / 140 |
-| `npm run test:e2e` | 46 / 46 (ketma-ket 6 marta toza) |
+| `npm test` | 150 / 150 (OpenRouter adapteri uchun 10 ta yangi) |
+| `npm run test:e2e` | 46 / 46 |
+| OpenRouter, 6 ta model alohida (`claude-sonnet-5.5`, `claude-haiku-5.5`, `gemini-3.8-flash`, `gemini-3.5-flash-lite`, `gpt-6.1-terra`, `gpt-6-luna`) | Har biri tool chaqirdi, natijani olib javob yozdi va sxemaga mos JSON qaytardi; 1-4 s |
+| OpenRouter, o'zbek ("Uy sharoitida tort", 3 xabar) | 3-5 s; bir xabardan hajm, hudud va xarajatni yozdi; mavzudan tashqari savolni rad etdi; soliq foizini saqladi |
+| OpenRouter, rus (`Accept-Language: ru`, "Мужская футболка") | Rus tilida javob berdi, xarid narxini yozdi |
+| OpenRouter, bozor tahlili va hisobot ("Мужская футболка") | 62 e'lon topildi, 54 tasi statistikaga kirdi, mediana 90 000, tavsiya 87 500, AI xulosasi yozildi |
+| OpenRouter, bozor tahlili ("Uy sharoitida tort") | Faqat 1 ta mos e'lon topildi, bozor `insufficient`; hisobot tannarx asosida chiqdi |
+| OpenRouter, fayl o'qish | Rasm (png) va PDF dan 3 tadan xarajat topildi |
+| OpenRouter sarfi | Yuqoridagi barcha sinovlar taxminan $0.08 (kalit limiti oyiga $10) |
 | `npm run loadtest` (50 parallel, 4300 so'rov, AI o'chiq) | 1780 so'rov/s, 0 xato; tez endpointlarning eng yomon p95 i 44 ms |
 | IP limiti | Bitta IP dan 120 sessiyadan keyin `429` qaytdi |
 | `npm run collect` | 10 mahsulot bo'yicha 567 real e'lon bazaga yozildi (AI siz saralangan) |
@@ -47,11 +54,9 @@ Oxirgi yangilanish: 2026-11-15. Davom ettirish uchun: shu faylni, keyin `git log
 
 ## Tekshirilmagan
 
-1. **Claude adapteri.** `ANTHROPIC_API_KEY` yo'q, shuning uchun Claude ga biror marta ham real so'rov yuborilmagan. Adapter SDK hujjati bo'yicha yozilgan va kompilyatsiyadan o'tadi.
-2. **Docker.** Bu kompyuterda Docker ga ruxsat yo'q (`permission denied` on docker.sock). `docker compose config` sintaksisni qabul qildi, lekin konteynerlar ishga tushirilmagan. Xususan `USER node` ostida `prisma migrate deploy` ishlashi tekshirilmagan.
-3. **Asosiy Gemini modellari bilan to'liq suhbat.** Bepul tarifda `gemini-3.8-flash` va `gemini-3.5-flash` ning kunlik limiti (20 so'rov) sinov paytida tugadi. Ular bilan bir necha navbat ishladi; to'liq suhbat, bozor tahlili va hisobot `gemini-3.5-flash-lite` da o'tkazildi.
-4. **AI hakam bilan to'liq bozor yig'ish.** Bazadagi 567 e'lon AI siz saralangan. Bitta jonli yig'ishda AI hakamning bir to'plami bo'sh javob qaytardi va qoidalarga o'tildi; sababi aniqlanmagan (endi bunday holda keyingi model sinaladi, tugash sababi logga yoziladi).
-5. **PDF va rasm o'qish** real AI bilan sinalmagan.
+1. **Docker.** Bu kompyuterda Docker ga ruxsat yo'q (`permission denied` on docker.sock). `docker compose config` sintaksisni qabul qildi, lekin konteynerlar ishga tushirilmagan. Xususan `USER node` ostida `prisma migrate deploy` ishlashi tekshirilmagan.
+2. **AI hakam bilan to'liq bozor yig'ish (`npm run collect`).** Bazadagi 567 e'lon AI siz saralangan. Bitta jonli yig'ishda AI hakamning bir to'plami bo'sh javob qaytardi va qoidalarga o'tildi; sababi aniqlanmagan (endi bunday holda keyingi model sinaladi, tugash sababi logga yoziladi).
+3. **OpenRouter modellari orasida avtomatik o'tish real nosozlikda.** Band yoki limitdagi modeldan keyingisiga o'tish faqat unit testlarda (soxta 429) tekshirilgan; real sinovda birinchi model har doim javob berdi.
 
 ## Rejadan chetlanishlar
 
@@ -59,6 +64,7 @@ Oxirgi yangilanish: 2026-11-15. Davom ettirish uchun: shu faylni, keyin `git log
 - **Saytlar:** faqat OLX. asaxiy.uz, uzum.uz, glotr.uz, prom.uz `robots.txt` da qidiruvni botlar uchun yopgan, shuning uchun adapter yozilmadi.
 - **Agentlar:** narx ajratuvchi va moslik tekshiruvchi bitta "e'lon hakami"ga birlashtirildi (AI chaqiruvlari ikki barobar kam).
 - **Bozor keshi:** Redis o'rniga `listings` jadvalining o'zi kesh vazifasini bajaradi (30 kun).
+- **AI provayder:** egasining talabi bilan faqat OpenRouter; Gemini va Claude adapterlari olib tashlandi (git tarixida bor).
 - **Qo'shimcha:** qoidaga asoslangan zaxira chat; `POST /costs/skip`; `GET /jobs/:id/stream`.
 - **Bozor tahlili sharti (REST):** kamida bitta tasdiqlangan xarajat. Chat orqali esa barcha majburiy kategoriyalar yopilgan bo'lishi shart.
 - **NestJS 11** (12 emas): 12-versiya faqat ESM, Jest bilan barqaror ishlamadi.
@@ -70,14 +76,13 @@ Oxirgi yangilanish: 2026-11-15. Davom ettirish uchun: shu faylni, keyin `git log
 - OLX qidiruvi ba'zi so'zlarga (masalan "tort") aloqasiz e'lonlar qaytaradi; bunday mahsulotlar uchun Telegram kanallari asosiy manba. Qandolat bo'yicha kanal bitta (`bento_torty`), ko'paytirish kerak.
 - AI siz bazadagi e'lonlar faqat nom deyarli bir xil bo'lganda topiladi ("futbolka" ↔ "Futbolka"). "Erkaklar futbolkasi" jonli qidiruvga ketadi. AI normalizator ikkalasini bitta kalitga keltiradi.
 - Zaxira chat partiya xarajatini oylik hajmga bo'ladi (partiya hajmini so'ray olmaydi).
-- Bepul Gemini tarifi demo uchun yetmaydi: har modelga kuniga 20 so'rov. To'lovli kalit kerak (`DEPLOY.md`).
-- `gemini-3.5-flash-lite` soliq foizini bir marta saqlamay o'tkazib yubordi (prompt kuchaytirildi, keyingi sinovda saqladi). Kuchsizroq modelda bunday holat qaytalanishi mumkin.
+- Gemini bilan sinovda `gemini-3.5-flash-lite` soliq foizini bir marta saqlamay o'tkazib yubordi (prompt kuchaytirildi, keyingi sinovda saqladi). Kuchsizroq modelda bunday holat qaytalanishi mumkin.
 - Narx bo'yicha filtr (tannarxdan 10 barobar) qo'pol himoya: qog'oz paket kabi arzon aloqasiz e'lonlarni ushlamaydi, buni AI hakam qilishi kerak.
 - Dollardagi narxlar `.env` dagi `USD_RATE` (12 800) bilan o'tkaziladi; kursni yangilab turish kerak.
 
 ## Egadan kutilayotgan
 
-1. To'lovli AI kaliti: Google AI Studio da to'lovni yoqish yoki `ANTHROPIC_API_KEY`. Keyin `npm run collect` ni qayta ishga tushirish (e'lonlar AI bilan saralanadi).
+1. OpenRouter balansini kuzatish (kalit limiti oyiga $10). Xohlasangiz `npm run collect` ni qayta ishga tushirish: bazadagi 567 e'lon AI bilan qayta saralanadi (balansdan sarflaydi).
 2. Server (VPS) va domen; `DEPLOY.md` bo'yicha ko'tarish.
 3. Demo uchun asosiy mahsulotlar ro'yxati (keyin `npm run collect -- "..."`).
 4. Qo'shimcha Telegram kanallar (ayniqsa oziq-ovqat va qandolat) — `backend/data/sources.json`.

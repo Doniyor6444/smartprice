@@ -1,8 +1,6 @@
 import 'dotenv/config';
 import { z } from 'zod';
 
-const providerName = z.enum(['anthropic', 'gemini', 'fake']);
-
 const schema = z.object({
   NODE_ENV: z.string().default('development'),
   PORT: z.coerce.number().int().default(4000),
@@ -26,16 +24,13 @@ const schema = z.object({
   DATA_DIR: z.string().default('data'),
   UPLOAD_DIR: z.string().default('uploads'),
 
-  AI_PROVIDER_MAIN: providerName.default('anthropic'),
-  AI_PROVIDER_FALLBACK: providerName.optional(),
-  ANTHROPIC_API_KEY: z.string().optional(),
-  ANTHROPIC_MODEL_MAIN: z.string().default('claude-opus-5-5'),
-  ANTHROPIC_MODEL_FAST: z.string().default('claude-haiku-5-5'),
-  GEMINI_API_KEY: z.string().optional(),
-  /** Comma-separated, tried in order when a model is busy or out of quota. */
-  /** Comma-separated, tried in order when a model is busy or out of quota. */
-  GEMINI_MODEL_MAIN: z.string().optional(),
-  GEMINI_MODEL_FAST: z.string().optional(),
+  /** `openrouter` is the only real route to language models; `fake` is the scripted provider used by tests. */
+  AI_PROVIDER: z.enum(['openrouter', 'fake']).default('openrouter'),
+  OPENROUTER_API_KEY: z.string().optional(),
+  OPENROUTER_BASE_URL: z.string().url().default('https://openrouter.ai/api/v1'),
+  /** OpenRouter model ids, comma-separated, tried in order when a model is busy, rate limited or missing. */
+  OPENROUTER_MODEL_MAIN: z.string().optional(),
+  OPENROUTER_MODEL_FAST: z.string().optional(),
   AI_TIMEOUT_MS: z.coerce.number().int().default(30_000),
 
   USD_RATE: z.coerce.number().default(12_800),

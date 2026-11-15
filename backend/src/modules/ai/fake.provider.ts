@@ -40,7 +40,7 @@ export class FakeAiProvider implements AiProvider {
   async chat(params: ChatParams): Promise<string> {
     this.chatCalls.push(params);
     const steps = this.chatQueue.shift();
-    if (!steps) throw new AiError('no AI provider is configured (set ANTHROPIC_API_KEY or GEMINI_API_KEY)', this.name);
+    if (!steps) throw new AiError('no AI provider is configured (set OPENROUTER_API_KEY)', this.name);
 
     let text = '';
     for (const step of steps) {

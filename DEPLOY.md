@@ -19,7 +19,7 @@ git clone <repo-manzili> smartprice && cd smartprice
 
 # 3. Sozlamalar
 cp .env.example .env                      # POSTGRES_PASSWORD va DOMAIN ni yozing
-cp backend/.env.example backend/.env      # AI kalitlari, CORS_ORIGIN
+cp backend/.env.example backend/.env      # OPENROUTER_API_KEY, CORS_ORIGIN
 
 # 4. Ko'tarish (HTTPS bilan)
 docker compose --profile https up -d --build
@@ -35,7 +35,7 @@ Domen hali yo'q bo'lsa: `.env` da `API_BIND=0.0.0.0` qilib, `--profile https` si
 | O'zgaruvchi | Qiymat |
 |---|---|
 | `CORS_ORIGIN` | Frontend manzili, masalan `https://smartprice.uz` (`*` qoldirmang) |
-| `ANTHROPIC_API_KEY` / `GEMINI_API_KEY` | Kamida bittasi. Bepul Gemini tarifi demo uchun yetmaydi (pastga qarang) |
+| `OPENROUTER_API_KEY` | OpenRouter kaliti (`sk-or-v1-...`), balansda mablag' bo'lishi kerak (pastga qarang) |
 | `USD_RATE` | Joriy kurs |
 
 `DATABASE_URL`, `REDIS_URL`, `PORT`, `TRUST_PROXY`, `RUN_WORKER_IN_API` ni compose fayli o'zi beradi; `.env` dagi qiymatlari Docker ichida e'tiborga olinmaydi.
@@ -93,15 +93,14 @@ sudo systemctl enable --now smp-api smp-worker
 
 Oldiga Caddy yoki nginx qo'ying. nginx da SSE (chat oqimi) uchun shart: `proxy_buffering off; proxy_read_timeout 300s;`.
 
-## AI kalitlari haqida (2026-11-15 da o'lchangan)
+## AI kaliti haqida
 
-Bepul Gemini kaliti bilan sinab ko'rildi:
+Barcha AI so'rovlari OpenRouter orqali ketadi (`OPENROUTER_API_KEY`, https://openrouter.ai/keys). Boshqa provayder kaliti kerak emas.
 
-- Har bir model uchun kuniga **20 ta** so'rov va daqiqasiga 5 ta. Bitta suhbat 10-20 so'rov sarflaydi, bozor tahlili yana 2-5 ta.
-- `gemini-3.8-flash` ko'pincha 503 ("high demand") qaytardi yoki 10+ soniya jim turdi.
-- `gemini-3.5-flash-lite` barqaror va tez (1-3 s) ishladi.
-
-Shuning uchun adapter modellar ro'yxatini ketma-ket sinaydi (`GEMINI_MODEL_MAIN`, vergul bilan), band yoki limiti tugagan modelni chetlab o'tadi, hech biri javob bermasa suhbat qoidaga asoslangan yo'riqchi bilan davom etadi. Demo kuni uchun: Google AI Studio da to'lovni yoqing yoki `ANTHROPIC_API_KEY` qo'ying. `npm run loadtest` ni AI kaliti bilan ishga tushirmang, u kunlik limitni bir zumda tugatadi.
+- Modellar `OPENROUTER_MODEL_MAIN` va `OPENROUTER_MODEL_FAST` da, vergul bilan. Adapter ro'yxatni ketma-ket sinaydi: band (429, 5xx), topilmagan (404) yoki 15 soniya jim turgan model 2 daqiqa chetlab o'tiladi. Hech biri javob bermasa suhbat qoidaga asoslangan yo'riqchi bilan davom etadi.
+- Kalit rad etilsa (401, 403) yoki balans tugasa (402) boshqa modellar sinalmaydi, tizim darhol zaxira rejimiga o'tadi. Sababi API logida `[OpenRouter]` yozuvida ko'rinadi.
+- Bitta suhbat 10-20 so'rov sarflaydi, bozor tahlili yana 2-5 ta. Demo oldidan OpenRouter balansini tekshiring.
+- `npm run loadtest` ni AI kaliti bilan ishga tushirmang: u minglab so'rov yuboradi va balansni sarflaydi.
 
 ## Xavfsizlik
 

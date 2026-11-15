@@ -16,7 +16,7 @@ Frontend (React)
        ▼                              ▼
   PostgreSQL ◀──────────────────── Redis (BullMQ navbati, sessiya keshi, limit)
                                       │
-                    AI (Claude / Gemini), OLX, Telegram kanallar
+                    AI (OpenRouter), OLX, Telegram kanallar
 ```
 
 - NestJS 11 + Fastify, TypeScript strict, Prisma 6, BullMQ, Zod.
@@ -50,7 +50,7 @@ backend/src/
 │   ├── cost/          xarajat CRUD, tasdiqlash, "bunday xarajat yo'q"
 │   ├── calculation/   tannarx, marja, zararsizlik (sof funksiyalar)
 │   ├── knowledge/     data/checklist.json — korxona turi bo'yicha xarajatlar ro'yxati
-│   ├── ai/            provayder interfeysi: Claude, Gemini, test uchun soxta; avtomatik zaxiraga o'tish
+│   ├── ai/            provayder interfeysi: OpenRouter, test uchun soxta; modellar orasida avtomatik o'tish
 │   ├── chat/          suhbat, toollar, system prompt, qoidaga asoslangan zaxira yo'riqchi
 │   ├── collector/     manba adapterlari (OLX, Telegram), narx parser, e'lon hakami
 │   ├── market/        bazadan qidirish, statistika, do'konlar jadvali, yig'ish vazifasi
@@ -78,7 +78,7 @@ Dastlabki rejadagi "narx ajratuvchi" va "moslik tekshiruvchi" bitta "e'lon hakam
 
 Suhbatdosh toollari: `set_product_details`, `add_cost`, `suggest_costs`, `skip_cost_category`, `get_calculation`, `start_market_analysis`.
 
-Provayderlar: `AiProvider` interfeysi ortida Claude (`@anthropic-ai/sdk`) va Gemini (`@google/genai`). `.env` da `AI_PROVIDER_MAIN` va `AI_PROVIDER_FALLBACK`; asosiysi xato bersa (limit, tarmoq, rad javobi) so'rov zaxirasiga o'tadi. Chatda foydalanuvchiga matn yoki tool natijasi yetib borgan bo'lsa, qayta urinish qilinmaydi (ikki xil javob chiqmasligi uchun).
+Provayder: `AiProvider` interfeysi ortida yagona OpenRouter adapteri (OpenAI ga mos `chat/completions`, SDK siz, oddiy `fetch`). Modellar `.env` da `OPENROUTER_MODEL_MAIN` va `OPENROUTER_MODEL_FAST` ro'yxatlari bilan beriladi; biri xato bersa (limit, tarmoq, bo'sh yoki noto'g'ri javob) so'rov keyingi modelga o'tadi. Chatda foydalanuvchiga matn yoki tool natijasi yetib borgan bo'lsa, qayta urinish qilinmaydi (ikki xil javob chiqmasligi uchun).
 
 ## 5. AI adashmasligi uchun qoidalar (kodda majburlangan)
 
