@@ -70,7 +70,7 @@ Server o'zi yig'adi, qo'lda hech narsa ishga tushirish shart emas. Worker (yoki 
 | Har kuni 07:00 | Valyuta kursi, rasmiy o'rtacha narxlar, birja kotirovkalari | Markaziy bank, NarxStat, UZEX |
 | Har kecha 02:00 | `backend/data/catalog.json` dagi 185 ta mahsulot bo'yicha e'lonlar | OLX va `sources.json` dagi barcha Telegram kanallar |
 
-Katalogda yo'q mahsulot foydalanuvchi so'raganda jonli qidiriladi va natija bazada qoladi. Vaqtlar va boshqa sozlamalar `.env` da (`REFERENCE_CRON`, `CATALOG_CRON`, `CATALOG_USE_AI`).
+Katalogda yo'q mahsulot (brend va modelli tovarlar ham) foydalanuvchi so'raganda jonli qidiriladi: internet qidiruvi, OLX va Telegram kanallar. Natija bazada qoladi. Vaqtlar va boshqa sozlamalar `.env` da (`REFERENCE_CRON`, `CATALOG_CRON`, `CATALOG_USE_AI`).
 
 Qo'lda bir marta ishga tushirish:
 
@@ -94,4 +94,5 @@ Mahsulot qo'shish: `backend/data/catalog.json` ga `"nom|русское назв�
 | `npm run fixtures` | `fixtures/` ni ishlab turgan API dan qayta yozib oladi |
 | `npm run refresh` | Jadvaldagi yig'ishni qo'lda bir marta bajaradi (rasmiy narxlar yoki katalog) |
 | `npm run collect` | Berilgan mahsulotlar bo'yicha e'lonlarni AI bilan yig'adi |
+| `npm run enrich` | Bazadagi e'lonlarga marka, holat (yangi/ishlatilgan) va variantni AI bilan to'ldiradi (bir marta; AI balansidan sarflaydi) |
 | `scripts/sync-to-server.sh` | Shu kompyuterda yig'ilgan e'lon va NarxStat narxlarini serverga ko'chiradi (`DEPLOY.md`) |

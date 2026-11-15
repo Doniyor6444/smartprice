@@ -18,7 +18,7 @@ cd "$(dirname "$0")/.."
 DATABASE_URL="$(grep -E '^DATABASE_URL=' backend/.env | head -1 | cut -d= -f2-)"
 [ -n "$DATABASE_URL" ] || { echo "backend/.env da DATABASE_URL yo'q" >&2; exit 1; }
 
-LISTING_COLS="id,product_key,source_type,source_name,shop_name,title,price,unit,is_wholesale,verified,url,region,collected_at"
+LISTING_COLS="id,product_key,source_type,source_name,shop_name,title,price,unit,is_wholesale,verified,url,region,brand,condition,details,collected_at"
 REFERENCE_COLS="id,source,item_code,name,name_key,category,unit,region,price,observed_on,collected_at"
 remote_psql() { ssh -o BatchMode=yes "$SERVER" "cd $REMOTE_DIR && docker compose exec -T db psql -U smp -d smp -v ON_ERROR_STOP=1 -q $*"; }
 
@@ -27,7 +27,7 @@ psql "$DATABASE_URL" -q -c "\copy (select $LISTING_COLS from listings where coll
   remote_psql \
     -c "'create temp table incoming (like listings including defaults)'" \
     -c "'\copy incoming ($LISTING_COLS) from stdin csv'" \
-    -c "'insert into listings ($LISTING_COLS) select $LISTING_COLS from incoming where not exists (select 1 from listings l where l.id = incoming.id and l.url <> incoming.url) on conflict (url) do update set price = excluded.price, title = excluded.title, shop_name = excluded.shop_name, unit = excluded.unit, is_wholesale = excluded.is_wholesale, region = excluded.region, product_key = excluded.product_key, verified = listings.verified or excluded.verified, collected_at = greatest(listings.collected_at, excluded.collected_at)'" \
+    -c "'insert into listings ($LISTING_COLS) select $LISTING_COLS from incoming where not exists (select 1 from listings l where l.id = incoming.id and l.url <> incoming.url) on conflict (url) do update set price = excluded.price, title = excluded.title, shop_name = excluded.shop_name, unit = excluded.unit, is_wholesale = excluded.is_wholesale, region = excluded.region, product_key = excluded.product_key, verified = listings.verified or excluded.verified, brand = coalesce(excluded.brand, listings.brand), condition = coalesce(excluded.condition, listings.condition), details = coalesce(excluded.details, listings.details), collected_at = greatest(listings.collected_at, excluded.collected_at)'" \
     -c "'select count(*) as serverdagi_elonlar, count(*) filter (where verified) as tasdiqlangan from listings'"
 
 echo "NarxStat narxlari ko'chirilmoqda..."

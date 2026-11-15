@@ -39,7 +39,7 @@ const verdictSchema = z.object({
       condition: z
         .enum(['new', 'used', 'unknown'])
         .describe('"used" if the offer says second-hand, б/у, ishlatilgan, "ideal holatda" and the like; "new" if it says new or is sold by a shop; otherwise "unknown"'),
-      details: z.string().nullable().describe('Variant in a few words as the offer states it: model, size, weight, volume, memory, colour (e.g. "8/256 GB, qora", "1 kg", "XL"); null if none'),
+      details: z.string().nullable().describe('Only the specifics the offer states, in Uzbek Latin, a few words: model number, size, weight, volume, memory, colour (e.g. "8/256 GB, qora", "1 kg", "XL"). Do not repeat what kind of product it is; null if none'),
     }),
   ),
 });

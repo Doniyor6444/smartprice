@@ -15,6 +15,7 @@
     "migrate": "prisma migrate deploy",
     "collect": "node dist/scripts/collect.js",
     "refresh": "node dist/scripts/refresh.js",
+    "enrich": "node dist/scripts/enrich.js",
     "loadtest": "node dist/scripts/loadtest.js",
     "fixtures": "node dist/scripts/capture-fixtures.js"
   },
