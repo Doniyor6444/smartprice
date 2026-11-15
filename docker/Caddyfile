@@ -1,6 +1,19 @@
 # HTTPS sertifikatini Caddy o'zi oladi (DOMAIN serverning IP siga qaragan bo'lishi kerak).
 {$DOMAIN} {
-	encode zstd gzip
+	# Faqat JSON va matn siqiladi. SSE (text/event-stream) siqilmaydi: siqish birinchi 512 baytni
+	# kutib turadi va chat javobining boshi kechikib yetib boradi.
+	encode {
+		zstd
+		gzip
+		match {
+			header Content-Type application/json*
+			header Content-Type text/html*
+			header Content-Type text/css*
+			header Content-Type text/plain*
+			header Content-Type application/javascript*
+			header Content-Type text/javascript*
+		}
+	}
 	reverse_proxy api:4000 {
 		# SSE (chat va job oqimi) buferlanmasdan darhol uzatilsin
 		flush_interval -1
