@@ -428,8 +428,8 @@ describe('live market collection job', () => {
     });
     collector.useAdapters([]);
     const productId = await readyProduct('Samsung Galaxy A55', 4_200_000);
+    // The web lookup starts when the product is created; the analysis either finds its offers stored or joins the same search.
     const { body } = await api.send('POST', `/products/${productId}/market/analyze`);
-    expect(body.status).toBe('queued');
     await api.waitForJob(body.jobId);
 
     const market = (await api.get(`/products/${productId}/market`)).body;

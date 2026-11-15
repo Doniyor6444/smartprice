@@ -8,6 +8,7 @@ import { PrismaService } from '../../common/prisma.service';
 import { normalizeName } from '../../common/translit';
 import { AiService } from '../ai/ai.service';
 import { CollectorService } from '../collector/collector.service';
+import { WebPriceSearch } from '../collector/web-search';
 import type { JudgedListing } from '../collector/listing-judge';
 import { JobService } from '../job/job.service';
 import { ProductNormalizer } from '../product/product-normalizer';
@@ -66,6 +67,7 @@ export class MarketService {
     private readonly collector: CollectorService,
     private readonly normalizer: ProductNormalizer,
     private readonly ai: AiService,
+    private readonly web: WebPriceSearch,
     @Inject(APP_CONFIG) private readonly config: AppConfig,
   ) {
     this.jobs.register('market', (job) => this.runCollection(job));
@@ -89,6 +91,25 @@ export class MarketService {
 
     await this.products.setStage(product.id, 'analyzing_market');
     return this.jobs.enqueue(product.id, 'market');
+  }
+
+  /**
+   * Looks the product up on the web as soon as it is created and stores what a model confirms. By the time
+   * the user starts the analysis the web offers are already among the stored ones, so shop prices are part
+   * of an instant answer too, and the chat's online check finds the search done. Never throws.
+   */
+  async prefetch(productId: string): Promise<void> {
+    try {
+      if (!this.web.enabled) return;
+      const product = await this.prisma.product.findUniqueOrThrow({ where: { id: productId } });
+      const key = normalizeName(product.normalizedName ?? product.name);
+      const found = await this.web.search(product.name);
+      if (found.length === 0) return;
+      const judged = await this.collector.judgeOffers({ name: product.name, normalizedName: key, unit: product.unit }, found, { signal: AbortSignal.timeout(this.config.MARKET_JOB_TIMEOUT_MS) });
+      await this.storeListings(key, judged);
+    } catch (error) {
+      this.logger.warn(`web prefetch for ${productId} failed: ${(error as Error).message}`);
+    }
   }
 
   /** `unitCost`, when known, lets offers for a different kind of product be recognised by their price. */

@@ -3,6 +3,7 @@ import { ApiBody, ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { Locale } from '../../common/i18n';
 import { Lang, SessionGuard, SessionId } from '../../common/request-context';
 import { jsonSchemaOf, parseInput } from '../../common/zod';
+import { MarketService } from '../market/market.service';
 import { createProductSchema, ProductService, toProductDto, updateProductSchema } from './product.service';
 
 @ApiTags('product')
@@ -10,13 +11,19 @@ import { createProductSchema, ProductService, toProductDto, updateProductSchema 
 @UseGuards(SessionGuard)
 @Controller('products')
 export class ProductController {
-  constructor(private readonly products: ProductService) {}
+  constructor(
+    private readonly products: ProductService,
+    private readonly market: MarketService,
+  ) {}
 
   @Post()
   @ApiOperation({ summary: 'Create a product; only `name` is required' })
   @ApiBody({ schema: jsonSchemaOf(createProductSchema) })
-  create(@SessionId() sessionId: string, @Lang() locale: Locale, @Body() body: unknown) {
-    return this.products.create(sessionId, parseInput(createProductSchema, body), locale);
+  async create(@SessionId() sessionId: string, @Lang() locale: Locale, @Body() body: unknown) {
+    const product = await this.products.create(sessionId, parseInput(createProductSchema, body), locale);
+    // Not awaited: the product is looked up on the web while the user is still typing a first message.
+    void this.market.prefetch(product.id);
+    return product;
   }
 
   @Get(':id')
