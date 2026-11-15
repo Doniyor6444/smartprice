@@ -1,9 +1,16 @@
 # SmartPrice AI (SMP)
 
-Tadbirkorga mahsulot tannarxini to'liq hisoblab, bozor narxlariga qarab sotuv narxini tanlashga yordam beradigan xizmatning backend qismi.
+Tadbirkorga mahsulot tannarxini to'liq hisoblab, bozor narxlariga qarab sotuv narxini tanlashga yordam beradigan xizmat.
+
+| Papka | Ichida |
+|---|---|
+| `backend/` | API va worker (NestJS, PostgreSQL, Redis) |
+| `frontend/` | Veb-interfeys (React JS), hozircha bo'sh |
 
 | Hujjat | Kim uchun |
 |---|---|
+| `docs/VISUAL_GUIDE.md` | Mahsulot ekranma-ekran: chizmalar va real misollar |
+| `FRONTEND_GUIDE.md` | Frontend jamoasi: ekranlar, komponentlar, holat, tayyor API mijozi |
 | `FRONTEND_API.md` | Frontend jamoasi: har endpointning input/output namunasi |
 | `ARCHITECTURE.md` | Backend: tuzilma, AI agentlar, formulalar |
 | `PROGRESS.md` | Joriy holat, tekshiruv natijalari, ochiq ishlar |
@@ -18,7 +25,7 @@ Node.js 22+, PostgreSQL 14+ (`pg_trgm` kengaytmasi bilan), Redis 6+.
 
 ```bash
 cd backend
-cp .env.example .env          # DATABASE_URL, TEST_DATABASE_URL va AI kalitlarini to'ldiring
+cp .env.example .env          # DATABASE_URL, TEST_DATABASE_URL va OPENROUTER_API_KEY ni to'ldiring
 npm install
 npm run migrate               # jadvallarni yaratadi
 npm run build
@@ -35,24 +42,23 @@ Ishlab chiqish rejimi (kod o'zgarsa qayta yuklanadi): `npm run start:dev`.
 
 ```bash
 cp .env.example .env                    # POSTGRES_PASSWORD ni yozing
-cp backend/.env.example backend/.env    # AI kalitlarini to'ldiring
+cp backend/.env.example backend/.env    # OPENROUTER_API_KEY ni to'ldiring
 docker compose up -d --build            # db, redis, api, worker
 ```
 
 Serverga qo'yish va HTTPS: `DEPLOY.md`.
 
-## AI kalitlari
+## AI kaliti (OpenRouter)
 
-`backend/.env`:
+Barcha AI so'rovlari faqat OpenRouter orqali ketadi. `backend/.env`:
 
 ```
-AI_PROVIDER_MAIN=anthropic
-AI_PROVIDER_FALLBACK=gemini
-ANTHROPIC_API_KEY=...
-GEMINI_API_KEY=...
+OPENROUTER_API_KEY=sk-or-v1-...
+OPENROUTER_MODEL_MAIN=anthropic/claude-sonnet-5.5,google/gemini-3.8-flash,openai/gpt-6.1-terra
+OPENROUTER_MODEL_FAST=anthropic/claude-haiku-5.5,google/gemini-3.5-flash-lite,openai/gpt-6-luna
 ```
 
-Bittasi ham yetadi. Gemini uchun `GEMINI_MODEL_MAIN` va `GEMINI_MODEL_FAST` vergul bilan ajratilgan ro'yxat: birinchi model band yoki limiti tugagan bo'lsa keyingisi sinaladi. Kalit umuman bo'lmasa tizim zaxira rejimida ishlaydi: chat checklist bo'yicha savol beradi, e'lonlardagi narxlar qoidalar bilan o'qiladi. `GET /api/v1/health` javobidagi `ai` maydoni qaysi rejim ishlayotganini ko'rsatadi.
+Kalit: https://openrouter.ai/keys. Model nomlari OpenRouter katalogidagi id (https://openrouter.ai/models), istalgan modelni yozish mumkin. Ro'yxat vergul bilan ajratiladi: birinchi model band, limitda yoki topilmasa keyingisi sinaladi. `MAIN` suhbat va maslahat uchun, `FAST` ommaviy ishlar (e'lonlarni o'qish, nomni normallashtirish) uchun. Kalit umuman bo'lmasa tizim zaxira rejimida ishlaydi: chat checklist bo'yicha savol beradi, e'lonlardagi narxlar qoidalar bilan o'qiladi. `GET /api/v1/health` javobidagi `ai` maydoni kalit sozlanganini ko'rsatadi.
 
 ## Bozor narxlarini oldindan yig'ish
 
@@ -70,6 +76,6 @@ Manbalar `backend/data/sources.json` da (OLX va ochiq Telegram kanallar). Kanal 
 | `npm run lint` | ESLint |
 | `npm test` | Unit testlar |
 | `npm run test:e2e` | API testlari (alohida test bazasida) |
-| `npm run loadtest` | Ishlab turgan API ga 50 parallel foydalanuvchi. AI kalitisiz ishga tushiring: kunlik limitni tugatadi |
+| `npm run loadtest` | Ishlab turgan API ga 50 parallel foydalanuvchi. AI kalitisiz ishga tushiring: aks holda OpenRouter balansini sarflaydi |
 | `npm run fixtures` | `fixtures/` ni ishlab turgan API dan qayta yozib oladi |
 | `npm run collect` | Bazani real e'lonlar bilan to'ldiradi |
