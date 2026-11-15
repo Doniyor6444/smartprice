@@ -21,7 +21,7 @@ Shu kuni avtomatik yig'ish qo'shildi: rasmiy narxlar (Markaziy bank, NarxStat, U
 | 8. Hisobot | Bajarildi | |
 | 9. Fayl tahlili | Bajarildi | pdf/rasm uchun AI kaliti shart |
 | 10. Demo tayyorgarligi | Bajarildi | fixtures, loadtest, README |
-| 12. Avtomatik yig'ish | Bajarildi, to'liq katalog yurgizilmagan | scheduler, `reference`, `catalog`, `listings.verified`, chat tooli `lookup_reference_price` |
+| 12. Avtomatik yig'ish | Bajarildi | scheduler, `reference`, `catalog`, `listings.verified`, chat tooli `lookup_reference_price` |
 | 11. Serverga tayyorlash | Bajarildi, Docker ishga tushirilmagan | `DEPLOY.md`, production compose, Caddy (HTTPS), IP limiti |
 
 ## Tekshiruv natijalari (2026-11-15)
@@ -63,13 +63,16 @@ Shu kuni avtomatik yig'ish qo'shildi: rasmiy narxlar (Markaziy bank, NarxStat, U
 - Katalog, 4 mahsulot (tort, sement, futbolka, krem):
   - AI siz: 16 soniya, 110 e'lon; orasida begona e'lonlar bor (krem → mikser, tort → qolip). Shuning uchun `verified=false`.
   - AI bilan birinchi yurish: $0.0156 (mahsulot boshiga ≈ $0.004). Keyingi yurishlar: $0.0025 va $0.0011, chunki faqat yangi e'lonlar tekshiriladi.
-  - Shundan hisob (o'lchanmagan, 4 mahsulotdan ko'paytirilgan): 185 mahsulotning birinchi to'liq yurishi ≈ $0.7, keyin har kecha ≈ $0.05–0.15.
+- To'liq katalog, AI bilan (185 mahsulot, 13:43–14:21, 38 daqiqa): 6 579 yangi e'lon, 800 tasi yangilandi. Oxirgi 35 soniyada tarmoq uzildi va 8 ta avto mahsulot bo'sh qoldi; ular alohida qayta yig'ildi (300 e'lon).
+  - Bazada jami 7 557 e'lon (OLX 5 546, Telegram 2 011), 7 549 tasi AI tasdiqlagan. 186 mahsulot kalitidan 178 tasida kamida 5 ta tasdiqlangan chakana e'lon bor, ya'ni ular darhol javob beradi. Kam chiqqanlari: kolbasa 0, shag'al 1, pishloq 1, sariyog' 3, qatiq 3, shakar 3, mol go'shti 4, murabbo 4.
+  - Xarajat: $1.14 (OpenRouter hisobi $0.21 → $1.35). Oldingi taxmin ($0.7) past chiqdi.
+  - Keyingi kechalar xarajati to'liq katalogda o'lchanmagan; 4 mahsulotli sinovdan ko'paytirilsa kechasiga ≈ $0.05–0.15.
 - Scheduler: serverda `Scheduler started: reference "0 7 * * *", catalogue "0 2 * * *"` chiqdi. Vazifaning belgilangan soatda o'zi ishga tushishi kutib ko'rilmagan.
 - lint toza, 157 unit test, 47 e2e test.
 
 ## Tekshirilmagan
 
-0. **Avtomatik yig'ish.** Butun katalog (185 mahsulot) biror marta to'liq yurgizilmagan; jadval vaqti kelganda o'zi ishga tushishi kuzatilmagan; chet eldagi serverdan manbalar ochilishi sinalmagan.
+0. **Avtomatik yig'ish.** Butun katalogning ikkinchi (bosqichma-bosqich) yurishi va uning xarajati o'lchanmagan; jadval vaqti kelganda o'zi ishga tushishi kuzatilmagan; chet eldagi serverdan manbalar ochilishi sinalmagan.
 
 1. **Docker.** Bu kompyuterda Docker ga ruxsat yo'q (`permission denied` on docker.sock). `docker compose config` sintaksisni qabul qildi, lekin konteynerlar ishga tushirilmagan. Xususan `USER node` ostida `prisma migrate deploy` ishlashi tekshirilmagan.
 2. **AI hakam bilan to'liq bozor yig'ish (`npm run collect`).** Bazadagi 567 e'lon AI siz saralangan. Bitta jonli yig'ishda AI hakamning bir to'plami bo'sh javob qaytardi va qoidalarga o'tildi; sababi aniqlanmagan (endi bunday holda keyingi model sinaladi, tugash sababi logga yoziladi).
