@@ -20,6 +20,8 @@ model Product {
   sessionId           String   @map("session_id")
   name                String
   normalizedName      String?  @map("normalized_name")
+  /// Brand the seller named, when the product is a branded one.
+  brand            String?
   category            String?
   searchQueries       String[] @default([]) @map("search_queries")
   businessType        String?  @map("business_type")

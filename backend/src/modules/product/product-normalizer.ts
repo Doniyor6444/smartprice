@@ -10,6 +10,7 @@ const schema = z.object({
     .describe(
       'Short canonical product name in Uzbek Latin, lower case. For a generic product: the kind only, without size or adjectives ("tort", "erkaklar futbolkasi"). When the user names a brand or a model, keep them, because another brand or model is a different product with a different price ("samsung galaxy a55", "nike air force 1", "coca-cola 1.5 l")',
     ),
+  brand: z.string().nullable().describe('Brand or maker the user named ("Samsung", "Artel", "Nike"); null when the name is generic'),
   category: z.string().describe('Product category in the language of the input, one or two words. Example: "Qandolat"'),
   searchQueries: z
     .array(z.string())
@@ -38,7 +39,7 @@ export class ProductNormalizer {
 
   async normalize(name: string, timeoutMs = 5_000): Promise<NormalizedProduct & { byAi: boolean }> {
     if (this.ai.available) {
-      const cacheKey = this.redis.key('normalized2', normalizeName(name));
+      const cacheKey = this.redis.key('normalized3', normalizeName(name));
       const cached = await this.redis.getJson<NormalizedProduct>(cacheKey);
       if (cached) return { ...cached, byAi: true };
       try {
@@ -51,7 +52,8 @@ export class ProductNormalizer {
           signal: AbortSignal.timeout(timeoutMs),
         });
         const queries = dedupe([...result.searchQueries, name].map((q) => q.trim()).filter(Boolean)).slice(0, 6);
-        const normalized = { normalizedName: normalizeName(result.normalizedName) || normalizeName(name), category: result.category, searchQueries: queries };
+        const brand = result.brand?.trim() || null;
+        const normalized = { normalizedName: normalizeName(result.normalizedName) || normalizeName(name), brand, category: result.category, searchQueries: queries };
         await this.redis.setJson(cacheKey, normalized, CACHE_TTL_SECONDS);
         return { ...normalized, byAi: true };
       } catch (error) {
@@ -71,7 +73,7 @@ export function heuristicNormalize(name: string): NormalizedProduct {
   const normalizedName = cleaned || normalizeName(name);
   const queries = [normalizedName];
   if (!hasCyrillic(normalizedName)) queries.push(latinToCyrillic(normalizedName));
-  return { normalizedName, category: '', searchQueries: dedupe(queries) };
+  return { normalizedName, brand: null, category: '', searchQueries: dedupe(queries) };
 }
 
 function dedupe(values: string[]): string[] {

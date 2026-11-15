@@ -28,7 +28,7 @@ describe('conversation with a scripted model, market from stored offers, report'
 
   beforeAll(async () => {
     api = await createClient();
-    api.fake.onExtract('normalize_product', () => ({ normalizedName: 'tort', category: 'Qandolat', searchQueries: ['tort', 'торт'] }));
+    api.fake.onExtract('normalize_product', () => ({ normalizedName: 'tort', brand: null, category: 'Qandolat', searchQueries: ['tort', 'торт'] }));
     const { body } = await api.send('POST', '/products', { name: 'Uy sharoitida tort 1 kg' });
     productId = body.id;
     expect(body.category).toBe('Qandolat');

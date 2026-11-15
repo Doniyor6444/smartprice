@@ -12,7 +12,7 @@ function fakeRedis(): RedisService {
 }
 
 describe('ProductNormalizer', () => {
-  const answer = { normalizedName: 'Tort', category: 'Qandolat', searchQueries: ['tort', 'торт'] };
+  const answer = { normalizedName: 'Tort', brand: null, category: 'Qandolat', searchQueries: ['tort', 'торт'] };
 
   it('asks the model once per name, whatever the letter case', async () => {
     const extract = jest.fn().mockResolvedValue(answer);

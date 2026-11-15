@@ -205,7 +205,7 @@ export class MarketService {
         AND collected_at >= ${since}
       ORDER BY similarity(product_key, ${key}) DESC, collected_at DESC
       LIMIT 300`;
-    return rows.filter((row) => sameModel(key, row.productKey));
+    return rows.filter((row) => sameModel(key, row.productKey) && sameBrand(product.brand, row, key));
   }
 
   /**
@@ -249,7 +249,7 @@ export class MarketService {
         const normalized = await this.normalizer.normalize(product.name);
         product = await this.prisma.product.update({
           where: { id: product.id },
-          data: { normalizedName: normalized.normalizedName, searchQueries: normalized.searchQueries, category: product.category ?? (normalized.category || null) },
+          data: { normalizedName: normalized.normalizedName, brand: product.brand ?? normalized.brand, searchQueries: normalized.searchQueries, category: product.category ?? (normalized.category || null) },
         });
       }
       const key = normalizeName(product.normalizedName ?? product.name);
@@ -356,6 +356,17 @@ export function sameModel(key: string, other: string): boolean {
   const models = (name: string) => name.split(' ').filter((word) => /\d/.test(word));
   const [a, b] = [models(key), models(other)];
   return a.every((word) => b.includes(word)) && b.every((word) => a.includes(word));
+}
+
+/**
+ * When the seller named a brand, an offer that names another brand is a different product. Offers that
+ * name no brand are kept only if they were collected for exactly this product.
+ */
+export function sameBrand(brand: string | null, offer: { brand: string | null; title: string; productKey: string }, key?: string): boolean {
+  if (!brand) return true;
+  const wanted = normalizeName(brand);
+  if (offer.brand) return normalizeName(offer.brand).includes(wanted) || wanted.includes(normalizeName(offer.brand));
+  return normalizeName(offer.title).includes(wanted) || (key !== undefined && offer.productKey === key);
 }
 
 /** Offers matched by rules only are a fallback: they are used when checked offers alone cannot make a market. */

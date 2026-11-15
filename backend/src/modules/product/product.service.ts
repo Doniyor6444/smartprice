@@ -72,6 +72,7 @@ export class ProductService {
           sessionId,
           name: input.name,
           normalizedName: normalized.normalizedName,
+          brand: normalized.brand,
           category: normalized.category || null,
           searchQueries: normalized.searchQueries,
           businessType: input.businessType,
