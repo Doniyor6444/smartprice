@@ -94,3 +94,4 @@ Mahsulot qo'shish: `backend/data/catalog.json` ga `"nom|русское назв�
 | `npm run fixtures` | `fixtures/` ni ishlab turgan API dan qayta yozib oladi |
 | `npm run refresh` | Jadvaldagi yig'ishni qo'lda bir marta bajaradi (rasmiy narxlar yoki katalog) |
 | `npm run collect` | Berilgan mahsulotlar bo'yicha e'lonlarni AI bilan yig'adi |
+| `scripts/sync-to-server.sh` | Shu kompyuterda yig'ilgan e'lon va NarxStat narxlarini serverga ko'chiradi (`DEPLOY.md`) |

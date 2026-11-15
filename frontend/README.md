@@ -16,10 +16,10 @@ Boshlashdan oldin o'qing (hammasi repo ildizida):
 Backendni o'zingizda ishga tushirish shart emas, tayyor server bor:
 
 ```
-VITE_API_URL=http://173.212.228.139:4000/api/v1
+VITE_API_URL=https://173-212-228-139.sslip.io/api/v1
 ```
 
-Shu qatorni `frontend/.env.local` ga yozing (bu fayl gitga kirmaydi). Jonli sinash (Swagger): `http://173.212.228.139:4000/docs`. Server har qanday manzildan so'rov qabul qiladi (CORS ochiq), `localhost` dan ham ishlaydi.
+Shu qatorni `frontend/.env.local` ga yozing (bu fayl gitga kirmaydi). Jonli sinash (Swagger): `https://173-212-228-139.sslip.io/docs`. Server har qanday manzildan so'rov qabul qiladi (CORS ochiq), `localhost` dan ham, HTTPS ga qo'yilgan saytdan (Vercel, Netlify) ham ishlaydi.
 
 ## Git bilan ishlash
 
