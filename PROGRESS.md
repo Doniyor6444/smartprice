@@ -93,6 +93,18 @@ Qilingan: mahsulot nomini normallashtirish natijasi Redis da 30 kun saqlanadi; h
 
 Chat tezlashmadi: xarajat yozilgan har xabar ikki AI bosqichi (tool chaqiruvi, keyin matn), har biri 1–1,9 s. Model sozlamasi bilan qisqarmaydi (Sonnet da reasoning ni o'chirib bo'lmaydi, Haiku tezroq emas); qisqartirish uchun chat siklini qayta qurish kerak.
 
+## Internetdan real vaqtda qidirish (2026-11-16)
+
+- **Internet qidiruvi** (`collector/web-search.ts`): mahsulot OpenRouter web qidiruvi (Exa) orqali ikki ibora bilan (o'zbekcha va ruscha) qidiriladi, model sahifalardagi narxlarni o'qiydi. Havolasi qidiruv qaytargan saytlarga tegishli bo'lmagan e'lon tashlanadi. Natija 6 soat keshlanadi. Bir mahsulot taxminan 2 sent.
+- **Qachon ishlaydi:** mahsulot yaratilganda fonda (natija hakamdan o'tib bazaga yoziladi), chatning birinchi javobida (`check_product_online` vositasi, `market_preview` hodisasi) va jonli bozor tahlilida. Tungi katalogda ishlamaydi.
+- **E'lon maydonlari:** `brand`, `condition` (new/used), `details`. Eski 7 562 e'lon `npm run enrich` bilan to'ldirildi (serverda: 2 723 tasida marka, 3 535 tasida variant).
+- **Bozor javobi:** `basis` (nechta e'londan, qaysi manbadan, nechta va nega chiqarilgan), `brands` (brend bo'yicha narx), `excluded` (hisobga olinmagan e'lonlar sababi bilan). Ishlatilgan mahsulotlar yangilaridan alohida.
+- **Brend va model:** brend aytilgan mahsulot faqat shu brend e'lonlari bilan solishtiriladi; model raqami boshqa e'lonlar aralashmaydi (A55 ≠ A35).
+
+Serverda sinalgan (`https://173-212-228-139.sslip.io`): Artel televizor (Texnomart, Prom.uz, Elso, OLX; 10 e'lon), Nike Air Force 1 (OLX, Wildberries, Glotr; 17), Artel muzlatgich (Texnomart, Mytech, OLX; 27), Nutella 350 g (3), bolalar velosipedi 16" (16), do'ppi (22). Chatning birinchi javobi 5–9 s, bozor tahlili 1–7 s (mahsulot yaratilgandan keyin qidiruv fonda tugagan bo'lsa bir zumda).
+
+Ma'lum kamchiliklar: OLX xususiy e'lonlarida holat ko'pincha yozilmagan, shuning uchun yangi va ishlatilgan narxlar aralashishi mumkin; kam uchraydigan brendli oziq-ovqatda 3–5 e'lon topiladi; bir brendning turli modellari (Artel muzlatgichning hammasi) bitta o'rtachaga kiradi.
+
 ## Tekshirilmagan
 
 0. **Avtomatik yig'ish.** Butun katalogning ikkinchi (bosqichma-bosqich) yurishi va uning xarajati o'lchanmagan; jadval vaqti kelganda o'zi ishga tushishi kuzatilmagan.
