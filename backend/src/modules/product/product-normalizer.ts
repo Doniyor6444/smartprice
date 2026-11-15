@@ -1,5 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { z } from 'zod';
+import { RedisService } from '../../common/redis.service';
 import { hasCyrillic, latinToCyrillic, normalizeName } from '../../common/translit';
 import { AiService } from '../ai/ai.service';
 
@@ -16,16 +17,24 @@ export type NormalizedProduct = z.infer<typeof schema>;
 const SYSTEM = `You normalize product names typed by small-business owners in Uzbekistan so that competitor offers can be searched for.
 The name may be in Uzbek (Latin or Cyrillic) or Russian and may contain sizes, typos or filler words.
 Return only what the schema asks for. Do not invent a different product.`;
+/** The same name always normalizes the same way, so a model's answer is reused for a month. */
+const CACHE_TTL_SECONDS = 30 * 24 * 3600;
 
 /** Turns a free-text product name into a matching key, a category and search phrases. */
 @Injectable()
 export class ProductNormalizer {
   private readonly logger = new Logger(ProductNormalizer.name);
 
-  constructor(private readonly ai: AiService) {}
+  constructor(
+    private readonly ai: AiService,
+    private readonly redis: RedisService,
+  ) {}
 
   async normalize(name: string, timeoutMs = 5_000): Promise<NormalizedProduct & { byAi: boolean }> {
     if (this.ai.available) {
+      const cacheKey = this.redis.key('normalized', normalizeName(name));
+      const cached = await this.redis.getJson<NormalizedProduct>(cacheKey);
+      if (cached) return { ...cached, byAi: true };
       try {
         const result = await this.ai.extract({
           task: 'normalize_product',
@@ -36,7 +45,9 @@ export class ProductNormalizer {
           signal: AbortSignal.timeout(timeoutMs),
         });
         const queries = dedupe([...result.searchQueries, name].map((q) => q.trim()).filter(Boolean)).slice(0, 6);
-        return { normalizedName: normalizeName(result.normalizedName) || normalizeName(name), category: result.category, searchQueries: queries, byAi: true };
+        const normalized = { normalizedName: normalizeName(result.normalizedName) || normalizeName(name), category: result.category, searchQueries: queries };
+        await this.redis.setJson(cacheKey, normalized, CACHE_TTL_SECONDS);
+        return { ...normalized, byAi: true };
       } catch (error) {
         this.logger.warn(`AI normalization failed, using heuristic: ${(error as Error).message}`);
       }

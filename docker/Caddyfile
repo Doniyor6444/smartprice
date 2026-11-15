@@ -1,6 +1,6 @@
 # HTTPS sertifikatini Caddy o'zi oladi (DOMAIN serverning IP siga qaragan bo'lishi kerak).
 {$DOMAIN} {
-	encode gzip
+	encode zstd gzip
 	reverse_proxy api:4000 {
 		# SSE (chat va job oqimi) buferlanmasdan darhol uzatilsin
 		flush_interval -1
