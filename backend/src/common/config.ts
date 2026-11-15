@@ -33,9 +33,26 @@ const schema = z.object({
   OPENROUTER_MODEL_FAST: z.string().optional(),
   AI_TIMEOUT_MS: z.coerce.number().int().default(30_000),
 
+  /** So'm per dollar used only until the first Central Bank rate has been stored. */
   USD_RATE: z.coerce.number().default(12_800),
   MARKET_CACHE_TTL_SECONDS: z.coerce.number().int().default(6 * 3600),
   MARKET_JOB_TIMEOUT_MS: z.coerce.number().int().default(45_000),
+
+  /** Recurring collection in the worker: official prices and the product catalogue (data/catalog.json). */
+  SCHEDULER_ENABLED: z
+    .string()
+    .default('true')
+    .transform((v) => v === 'true'),
+  SCHEDULER_TZ: z.string().default('Asia/Tashkent'),
+  REFERENCE_CRON: z.string().default('0 7 * * *'),
+  CATALOG_CRON: z.string().default('0 2 * * *'),
+  /** Pause between catalogue products, to stay polite to the sources. */
+  CATALOG_DELAY_MS: z.coerce.number().int().min(0).default(2_000),
+  /** True makes the nightly catalogue run check every offer with a model: more precise, but it spends AI credit every night. */
+  CATALOG_USE_AI: z
+    .string()
+    .default('false')
+    .transform((v) => v === 'true'),
 });
 
 export type AppConfig = z.infer<typeof schema>;

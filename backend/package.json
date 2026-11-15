@@ -14,6 +14,7 @@
     "test:e2e": "jest --config test/jest-e2e.config.js --runInBand",
     "migrate": "prisma migrate deploy",
     "collect": "node dist/scripts/collect.js",
+    "refresh": "node dist/scripts/refresh.js",
     "loadtest": "node dist/scripts/loadtest.js",
     "fixtures": "node dist/scripts/capture-fixtures.js"
   },

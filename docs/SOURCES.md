@@ -1,0 +1,48 @@
+# Narx manbalari
+
+`source/` papkasidagi uchta hujjatda sanalgan manbalar va ularning loyihadagi holati. Tekshiruv sanasi: 2026-11-15.
+
+Qoida: manbaning `robots.txt` fayli va foydalanish shartlari avtomatik o'qishga ruxsat bergan joydangina yig'iladi. Taqiqlagan saytlarga adapter yozilmagan.
+
+## Yig'ilayotgan manbalar
+
+| Manba | Nima olinadi | Qanday | Qachon |
+|---|---|---|---|
+| Markaziy bank (cbu.uz) | 74 valyuta kursi | Ochiq JSON | Har kuni |
+| NarxStat (narx.stat.uz/prices) | 37 tovar × 14 hudud, haftalik o'rtacha chakana narx: un, guruch, go'sht, sut, tuxum, yog', shakar, sabzavot, meva, benzin, metan, propan | Sahifa ichidagi ma'lumot to'plami (`/api/` chaqirilmaydi, u `robots.txt` da yopiq) | Har kuni (manba haftada yangilanadi) |
+| UZEX (uzex.uz/WeeklyQuotes) | ≈ 1 260 birja kotirovkasi: yoqilg'i, sement, armatura, un, shakar, o'g'it, kimyo | Sahifadagi jadval | Har kuni (manba haftada yangilanadi) |
+| OLX (olx.uz) | Sotuvchilar e'lonlari: narx, sotuvchi, shahar | Saytning ochiq JSON manzili | Katalog: har kecha; boshqa mahsulot: so'ralganda |
+| Telegram (18 ochiq kanal) | Do'kon va ulgurji kanallardagi e'lonlar | Ochiq veb-ko'rinish `t.me/s/<kanal>` | Katalog: har kecha; boshqa mahsulot: so'ralganda |
+
+Telegram kanallar ro'yxati `backend/data/sources.json` da. Rasmiy kanallar (`@uzexuz`, `@statistika_rasmiy`, `@centralbankuzbekistan`) qo'shilmagan: ulardagi ma'lumot yuqoridagi saytlardan tuzilgan holda olinadi.
+
+## Yig'ish taqiqlangan manbalar
+
+| Manba | Sabab |
+|---|---|
+| Uzum Market | `robots.txt`: `/uz/search`, `/ru/search`, `/category/`, `/product/`, API yopiq |
+| Asaxiy | `robots.txt`: qidiruv (`?key`) yopiq |
+| Glotr | `robots.txt`: `/search` va `?term=` yopiq |
+| Prom.uz | `robots.txt`: `/search` yopiq |
+| Olcha | `robots.txt`: `/search` yopiq |
+| Texnomart | `robots.txt`: `?q`, `search?` yopiq |
+| MediaPark | `robots.txt`: `/search?` yopiq |
+| Yandex Market | `robots.txt`: `/search` yopiq |
+| Farq.uz (BirBozor shu saytga yo'naltiradi) | Foydalanish shartlari: "Скрейпинг (автоматический сбор) данных farq.uz через ботов" taqiqlangan |
+| Wildberries | Avtomatik so'rovni rad etadi (HTTP 498) |
+
+Bu saytlarning narxlari kerak bo'lsa, yo'li: sayt bilan kelishuv yoki rasmiy API. Uzum, Farq.uz va Glotr bilan bog'lanib ko'rish mumkin; Farq.uz bir so'rovda Uzum, Glotr, Alif Shop, MediaPark, Texnomart, Olcha, Asaxiy narxlarini beradi.
+
+Glotr va Prom.uz da qidiruv yopiq, lekin toifa sahifalari `robots.txt` bo'yicha ochiq (Glotr 10 soniyalik tanaffus talab qiladi). Ular uchun adapter yozilmagan.
+
+## Hali ulanmagan manbalar
+
+| Manba | Holat |
+|---|---|
+| Alif Shop, Korzinka | `robots.txt` da qidiruv taqiqi ko'rinmadi; sahifa JavaScript bilan chiziladi, oddiy so'rovda narxlar kelmaydi. Shartlari o'qilmagan. |
+| Apteka.uz, Liki.uz | Tekshirilmagan (dori narxlari loyiha doirasidan tashqarida). |
+| FPMA (fpma.wiut.uz) | 77 oziq-ovqat, ulgurji va dehqon bozori narxi. Sahifa boshqa manzilga yo'naltiradi, tuzilishi o'rganilmagan. |
+| Stat.uz, data.gov.uz, Raqobat qo'mitasi | Indekslar va PDF to'plamlar; mashina o'qiydigan narx jadvali topilmadi. |
+| 1688, Alibaba, Made-in-China, IndiaMART va boshqa B2B | Import tannarxi uchun; qidiruvlari botlarga yopiq va himoyalangan. Tekshirilmagan. |
+| Jahon birjalari (CME, ICE, LME), World Bank, FAO, IMF | Jahon xomashyo narxlari. World Bank va IMF ochiq fayl va API beradi; ulanmagan. |
+| Xarid UzEx, E-Tender, Cooperation.uz | Davlat xaridlari; tender qiymati chakana narx bilan solishtirib bo'lmaydi. Ulanmagan. |

@@ -9,6 +9,7 @@ Object.assign(process.env, {
   QUEUE_PREFIX: `smptest${process.env.JEST_WORKER_ID ?? ''}`,
   AI_PROVIDER: 'fake',
   RUN_WORKER_IN_API: 'true',
+  SCHEDULER_ENABLED: 'false',
   RATE_LIMIT_PER_MINUTE: '100000',
   SESSIONS_PER_IP_PER_HOUR: '100000',
   UPLOAD_DIR: 'uploads-test',

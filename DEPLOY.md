@@ -1,12 +1,23 @@
 # Serverga qo'yish
 
-Backend to'rtta qismdan iborat: `api` (HTTP), `worker` (bozor yig'ish va fayl o'qish), PostgreSQL, Redis. Pastda ikki yo'l bor; birinchisi tavsiya etiladi.
+Backend to'rtta qismdan iborat: `api` (HTTP), `worker` (bozor yig'ish, fayl o'qish va jadval bo'yicha avtomatik yig'ish), PostgreSQL, Redis. Pastda ikki yo'l bor; birinchisi tavsiya etiladi.
 
 > **Tekshirilmagan:** ishlab chiqish kompyuterida Docker ga ruxsat bo'lmagani uchun `docker compose up` biror marta ham ishga tushirilmagan. Fayl sintaksisi `docker compose config` bilan tekshirilgan, xolos. Birinchi marta ko'targanda loglarni kuzating.
 
 ## Server talablari
 
 Ubuntu 22.04+ VPS, 2 vCPU, 2 GB RAM, 20 GB disk. Tashqariga 80 va 443 portlar ochiq. HTTPS uchun serverning IP manziliga qaragan domen (masalan `api.smartprice.uz`).
+
+Yig'iladigan ma'lumot kichik: bir yillik e'lonlar va rasmiy narxlar bir necha GB dan oshmaydi, protsessor yuki ham past (yig'ish tarmoqni kutadi). Kattaroq server tezlik bermaydi.
+
+**Server qayerda turishi muhim.** Manbalar (OLX, t.me, narx.stat.uz, uzex.uz, cbu.uz) faqat O'zbekistondagi kompyuterdan sinalgan. Chet eldagi data-markaz IP manzilidan ular ochilmasligi yoki sekin ishlashi mumkin, bu tekshirilmagan. Serverni olgach birinchi ish:
+
+```bash
+cd backend && npm run refresh                 # {"rates":74,"narxstat":550,"uzex":...} chiqishi kerak, "failed" emas
+npm run refresh -- catalog tort futbolka      # "added" yoki "refreshed" noldan katta bo'lishi kerak
+```
+
+Biror manba `failed` chiqsa, o'sha manba serverning IP manzilini qabul qilmayapti: O'zbekistondagi provayderdan server olish kerak.
 
 ## 1-yo'l: Docker Compose
 
@@ -36,7 +47,7 @@ Domen hali yo'q bo'lsa: `.env` da `API_BIND=0.0.0.0` qilib, `--profile https` si
 |---|---|
 | `CORS_ORIGIN` | Frontend manzili, masalan `https://smartprice.uz` (`*` qoldirmang) |
 | `OPENROUTER_API_KEY` | OpenRouter kaliti (`sk-or-v1-...`), balansda mablag' bo'lishi kerak (pastga qarang) |
-| `USD_RATE` | Joriy kurs |
+| `CATALOG_USE_AI` | `true` qilinsa katalog e'lonlarini AI tekshiradi (aniqroq; har kecha balansdan sarflaydi) |
 
 `DATABASE_URL`, `REDIS_URL`, `PORT`, `TRUST_PROXY`, `RUN_WORKER_IN_API` ni compose fayli o'zi beradi; `.env` dagi qiymatlari Docker ichida e'tiborga olinmaydi.
 

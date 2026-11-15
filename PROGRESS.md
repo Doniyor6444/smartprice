@@ -6,6 +6,8 @@ Oxirgi yangilanish: 2026-11-15. Davom ettirish uchun: shu faylni, keyin `git log
 
 `CLAUDE_TASKS.md` dagi 0–10 bosqichlar bajarildi. 2026-11-15 da AI qatlami faqat OpenRouter ga o'tkazildi (Gemini va Claude adapterlari va SDK lari olib tashlandi) va real OpenRouter kaliti bilan sinaldi: suhbat, tool chaqiruvlari, bozor tahlili, hisobot, rasm va PDF o'qish ishladi. Tekshirilmagani (pastda): Docker.
 
+Shu kuni avtomatik yig'ish qo'shildi: rasmiy narxlar (Markaziy bank, NarxStat, UZEX), 185 mahsulotli katalog va jadval (scheduler). Tafsilot: `ARCHITECTURE.md` 7-bo'lim, manbalar: `docs/SOURCES.md`.
+
 | Bosqich | Holat | Izoh |
 |---|---|---|
 | 0. Loyiha asosi | Bajarildi | NestJS 11 + Fastify, Prisma 6, `/health`, Swagger `/docs` |
@@ -19,6 +21,7 @@ Oxirgi yangilanish: 2026-11-15. Davom ettirish uchun: shu faylni, keyin `git log
 | 8. Hisobot | Bajarildi | |
 | 9. Fayl tahlili | Bajarildi | pdf/rasm uchun AI kaliti shart |
 | 10. Demo tayyorgarligi | Bajarildi | fixtures, loadtest, README |
+| 12. Avtomatik yig'ish | Bajarildi, to'liq katalog yurgizilmagan | scheduler, `reference`, `catalog`, `listings.verified`, chat tooli `lookup_reference_price` |
 | 11. Serverga tayyorlash | Bajarildi, Docker ishga tushirilmagan | `DEPLOY.md`, production compose, Caddy (HTTPS), IP limiti |
 
 ## Tekshiruv natijalari (2026-11-15)
@@ -52,7 +55,21 @@ Oxirgi yangilanish: 2026-11-15. Davom ettirish uchun: shu faylni, keyin `git log
 5. Soliq foizi aytilganda checklist soliqni yana oylik summa sifatida so'rardi. Tuzatildi.
 6. Rus va kirill hisobotida valyuta "so'm" deb yozilardi. Endi "сум" / "сўм".
 
+## Avtomatik yig'ish sinovi (2026-11-15, real manbalar)
+
+- `npm run refresh`: 74 valyuta kursi, NarxStat 550 qator (37 tovar, mamlakat + 14 hudud), UZEX 1261 kotirovka bazaga yozildi.
+- Qidiruv: "shakar" + Toshkent → mamlakat 12 327, Toshkent shahri 12 301 so'm/kg; "sement", "armatura", "AI-92" topildi; "futbolka" bo'yicha hech narsa yo'q (to'g'ri: tayyor mahsulot).
+- Real suhbat (tort, Toshkent, "narxini bilmayman"): AI `lookup_reference_price` ni chaqirdi va un 7 434, shakar 12 301, sariyog' 94 964 so'm/kg ni NarxStat manbasi bilan taklif qildi.
+- Katalog, 4 mahsulot (tort, sement, futbolka, krem):
+  - AI siz: 16 soniya, 110 e'lon; orasida begona e'lonlar bor (krem → mikser, tort → qolip). Shuning uchun `verified=false`.
+  - AI bilan birinchi yurish: $0.0156 (mahsulot boshiga ≈ $0.004). Keyingi yurishlar: $0.0025 va $0.0011, chunki faqat yangi e'lonlar tekshiriladi.
+  - Shundan hisob (o'lchanmagan, 4 mahsulotdan ko'paytirilgan): 185 mahsulotning birinchi to'liq yurishi ≈ $0.7, keyin har kecha ≈ $0.05–0.15.
+- Scheduler: serverda `Scheduler started: reference "0 7 * * *", catalogue "0 2 * * *"` chiqdi. Vazifaning belgilangan soatda o'zi ishga tushishi kutib ko'rilmagan.
+- lint toza, 157 unit test, 47 e2e test.
+
 ## Tekshirilmagan
+
+0. **Avtomatik yig'ish.** Butun katalog (185 mahsulot) biror marta to'liq yurgizilmagan; jadval vaqti kelganda o'zi ishga tushishi kuzatilmagan; chet eldagi serverdan manbalar ochilishi sinalmagan.
 
 1. **Docker.** Bu kompyuterda Docker ga ruxsat yo'q (`permission denied` on docker.sock). `docker compose config` sintaksisni qabul qildi, lekin konteynerlar ishga tushirilmagan. Xususan `USER node` ostida `prisma migrate deploy` ishlashi tekshirilmagan.
 2. **AI hakam bilan to'liq bozor yig'ish (`npm run collect`).** Bazadagi 567 e'lon AI siz saralangan. Bitta jonli yig'ishda AI hakamning bir to'plami bo'sh javob qaytardi va qoidalarga o'tildi; sababi aniqlanmagan (endi bunday holda keyingi model sinaladi, tugash sababi logga yoziladi).
@@ -78,10 +95,14 @@ Oxirgi yangilanish: 2026-11-15. Davom ettirish uchun: shu faylni, keyin `git log
 - Zaxira chat partiya xarajatini oylik hajmga bo'ladi (partiya hajmini so'ray olmaydi).
 - Gemini bilan sinovda `gemini-3.5-flash-lite` soliq foizini bir marta saqlamay o'tkazib yubordi (prompt kuchaytirildi, keyingi sinovda saqladi). Kuchsizroq modelda bunday holat qaytalanishi mumkin.
 - Narx bo'yicha filtr (tannarxdan 10 barobar) qo'pol himoya: qog'oz paket kabi arzon aloqasiz e'lonlarni ushlamaydi, buni AI hakam qilishi kerak.
-- Dollardagi narxlar `.env` dagi `USD_RATE` (12 800) bilan o'tkaziladi; kursni yangilab turish kerak.
+- AI hakam ham adashadi: sinovda "tort" bo'yicha krem surtish apparati tasdiqlangan e'lonlar orasida qoldi. Bunday chetdagi narxlarni hisobotda IQR filtri olib tashlaydi.
+- Birliklar aralash: "sement" bo'yicha e'lonlarda narx kilogramm (520), qop (32 000) va tonna (2 800 000) uchun yozilgan, statistika ularni bir birlikka keltirmaydi.
+- UZEX kotirovkalarida o'lchov birligi e'lon qilinmaydi (odatda tonna); AI ga shunday deb aytiladi.
+- NarxStat sahifasining ichki tuzilishi o'zgarsa parser `dataset not found` xatosini beradi va o'sha kuni eski narxlar qoladi.
 
 ## Egadan kutilayotgan
 
+0. `CATALOG_USE_AI` ni yoqish-yoqmaslik qarori (yoqilsa katalog sifati yaxshi, balansdan oyiga taxminan $2–5).
 1. OpenRouter balansini kuzatish (kalit limiti oyiga $10). Xohlasangiz `npm run collect` ni qayta ishga tushirish: bazadagi 567 e'lon AI bilan qayta saralanadi (balansdan sarflaydi).
 2. Server (VPS) va domen; `DEPLOY.md` bo'yicha ko'tarish.
 3. Demo uchun asosiy mahsulotlar ro'yxati (keyin `npm run collect -- "..."`).

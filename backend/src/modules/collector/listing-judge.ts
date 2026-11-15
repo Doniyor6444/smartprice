@@ -10,6 +10,8 @@ export interface JudgedListing extends RawListing {
   price: number;
   unit: string | null;
   isWholesale: boolean;
+  /** True when a model confirmed the offer is the target product; false when only the rules matched it. */
+  verified: boolean;
 }
 
 export interface JudgeTarget {
@@ -51,7 +53,10 @@ export class ListingJudge {
 
   constructor(private readonly ai: AiService) {}
 
-  async judge(target: JudgeTarget, listings: RawListing[], usdRate: number, signal?: AbortSignal): Promise<JudgedListing[]> {
+  /** `useAi: false` reads every offer by rules: for bulk collection, where a model call per batch would cost too much. */
+  async judge(target: JudgeTarget, listings: RawListing[], usdRate: number, signal?: AbortSignal, useAi = true): Promise<JudgedListing[]> {
+    // Without a model nobody checks the match, so only offers that name the product in their title are kept.
+    if (!useAi) return judgeByRules(target, listings, usdRate, true);
     const batches: RawListing[][] = [];
     for (let i = 0; i < listings.length; i += BATCH_SIZE) batches.push(listings.slice(i, i + BATCH_SIZE));
 
@@ -92,7 +97,7 @@ export class ListingJudge {
         // A price published by the source in structured form outranks anything read from text.
         const price = listing.price ?? (item.price !== null ? toSom(item.price, item.currency, usdRate) : null);
         if (!isPlausiblePrice(price)) continue;
-        judged.push({ ...listing, price: Math.round(price), unit: item.unit, isWholesale: item.isWholesale });
+        judged.push({ ...listing, price: Math.round(price), unit: item.unit, isWholesale: item.isWholesale, verified: true });
       }
       return judged;
     } catch (error) {
@@ -103,14 +108,14 @@ export class ListingJudge {
 }
 
 /** Rule-based reader: keyword match on the product name and the regex price parser. */
-export function judgeByRules(target: JudgeTarget, batch: RawListing[], usdRate: number): JudgedListing[] {
+export function judgeByRules(target: JudgeTarget, batch: RawListing[], usdRate: number, titleOnly = false): JudgedListing[] {
   const words = normalizeName(target.normalizedName).split(' ').filter((w) => w.length >= 3);
   const needles = [...new Set(words.flatMap((w) => [w, latinToCyrillic(w)]))];
   const judged: JudgedListing[] = [];
 
   for (const listing of batch) {
     // The product must be named up front; a mention deep inside a long post is usually a different offer.
-    const haystack = normalizeName(`${listing.title} ${listing.text.slice(0, 160)}`);
+    const haystack = normalizeName(titleOnly ? listing.title : `${listing.title} ${listing.text.slice(0, 160)}`);
     if (needles.length > 0 && !needles.some((needle) => haystack.includes(needle))) continue;
     let price = listing.price ?? null;
     if (price === null) {
@@ -118,7 +123,7 @@ export function judgeByRules(target: JudgeTarget, batch: RawListing[], usdRate: 
       price = parsed ? toSom(parsed.price, parsed.currency, usdRate) : null;
     }
     if (!isPlausiblePrice(price)) continue;
-    judged.push({ ...listing, price: Math.round(price), unit: null, isWholesale: WHOLESALE.test(`${listing.title} ${listing.text}`) });
+    judged.push({ ...listing, price: Math.round(price), unit: null, isWholesale: WHOLESALE.test(`${listing.title} ${listing.text}`), verified: false });
   }
   return judged;
 }

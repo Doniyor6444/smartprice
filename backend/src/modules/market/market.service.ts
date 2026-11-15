@@ -6,6 +6,7 @@ import { newId } from '../../common/ids';
 import { Locale, t } from '../../common/i18n';
 import { PrismaService } from '../../common/prisma.service';
 import { normalizeName } from '../../common/translit';
+import { AiService } from '../ai/ai.service';
 import { CollectorService } from '../collector/collector.service';
 import type { JudgedListing } from '../collector/listing-judge';
 import { JobService } from '../job/job.service';
@@ -51,6 +52,7 @@ export class MarketService {
     private readonly products: ProductService,
     private readonly collector: CollectorService,
     private readonly normalizer: ProductNormalizer,
+    private readonly ai: AiService,
     @Inject(APP_CONFIG) private readonly config: AppConfig,
   ) {
     this.jobs.register('market', (job) => this.runCollection(job));
@@ -65,7 +67,8 @@ export class MarketService {
     const active = await this.jobs.findActive(product.id, 'market');
     if (active) return active;
 
-    const stored = await this.findStored(product);
+    // With a model at hand only offers it has checked may skip the live search; without one, rule-matched offers are the best there is.
+    const stored = (await this.findStored(product)).filter((l) => l.verified || !this.ai.available);
     if (stored.length >= ENOUGH_STORED) {
       await this.saveResult(product.id, stored.map((l) => l.id));
       return this.jobs.createFinished(product.id, 'market', stored.length);
@@ -125,7 +128,7 @@ export class MarketService {
     const since = new Date(Date.now() - MAX_AGE_DAYS * 86_400_000);
     return this.prisma.$queryRaw<Listing[]>`
       SELECT id, product_key AS "productKey", source_type AS "sourceType", source_name AS "sourceName",
-             shop_name AS "shopName", title, price, unit, is_wholesale AS "isWholesale", url, region,
+             shop_name AS "shopName", title, price, unit, is_wholesale AS "isWholesale", verified, url, region,
              collected_at AS "collectedAt"
       FROM listings
       WHERE similarity(product_key, ${key}) >= ${KEY_SIMILARITY}
@@ -135,7 +138,10 @@ export class MarketService {
       LIMIT 200`;
   }
 
-  /** Saves offers under the product's canonical name; a re-collected offer refreshes its price and date. */
+  /**
+   * Saves offers under the product's canonical name; a re-collected offer refreshes its price and date.
+   * An offer matched by rules only never downgrades one a model already checked.
+   */
   async storeListings(productKey: string, listings: JudgedListing[]): Promise<string[]> {
     const ids: string[] = [];
     for (const listing of listings) {
@@ -153,8 +159,8 @@ export class MarketService {
       };
       const row = await this.prisma.listing.upsert({
         where: { url: listing.url },
-        create: { id: newId('lst'), url: listing.url, ...data },
-        update: data,
+        create: { id: newId('lst'), url: listing.url, verified: listing.verified, ...data },
+        update: listing.verified ? { ...data, verified: true } : data,
         select: { id: true },
       });
       ids.push(row.id);
@@ -178,17 +184,17 @@ export class MarketService {
       const collected = await this.collector.collect(
         { name: product.name, normalizedName: key, unit: product.unit, searchQueries: product.searchQueries },
         (p) => this.jobs.progress(job.id, p.stage === 'searching' ? 45 : 85, p.stage === 'searching' ? 'STEP_EXTRACTING' : 'STEP_MATCHING', p.found),
-        AbortSignal.timeout(this.config.MARKET_JOB_TIMEOUT_MS),
+        { signal: AbortSignal.timeout(this.config.MARKET_JOB_TIMEOUT_MS) },
       );
       await this.storeListings(key, collected);
 
-      const all = await this.findStored(product);
+      const all = preferVerified(await this.findStored(product));
       await this.saveResult(product.id, all.map((l) => l.id));
       await this.jobs.progress(job.id, 95, 'STEP_MATCHING', all.length);
     } catch (error) {
       // The report must still work without market data: record "nothing found" and move on.
       this.logger.warn(`market collection for ${product.id} failed: ${(error as Error).message}`);
-      const existing = await this.findStored(product);
+      const existing = preferVerified(await this.findStored(product));
       await this.saveResult(product.id, existing.map((l) => l.id));
       throw error;
     }
@@ -203,6 +209,12 @@ export class MarketService {
     });
     await this.products.setStage(productId, 'done');
   }
+}
+
+/** Offers matched by rules only are a fallback: they are used when checked offers alone cannot make a market. */
+function preferVerified(listings: Listing[]): Listing[] {
+  const verified = listings.filter((l) => l.verified);
+  return verified.length >= MIN_OFFERS ? verified : listings;
 }
 
 /** Sellers who registered under a phone number are shown by their source instead of the number. */

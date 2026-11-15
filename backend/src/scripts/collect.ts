@@ -27,7 +27,7 @@ async function main(): Promise<void> {
     const normalized = await normalizer.normalize(name);
     const key = normalizeName(normalized.normalizedName);
     try {
-      const offers = await collector.collect({ name, normalizedName: key, unit: null, searchQueries: normalized.searchQueries }, () => undefined, AbortSignal.timeout(90_000));
+      const offers = await collector.collect({ name, normalizedName: key, unit: null, searchQueries: normalized.searchQueries }, () => undefined, { signal: AbortSignal.timeout(90_000) });
       await market.storeListings(key, offers);
       total += offers.length;
       console.log(`${name.padEnd(24)} key="${key}"  stored ${offers.length} offers (${offers.filter((o) => o.isWholesale).length} wholesale)`);

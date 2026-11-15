@@ -13,6 +13,7 @@ Tadbirkorga mahsulot tannarxini to'liq hisoblab, bozor narxlariga qarab sotuv na
 | `FRONTEND_GUIDE.md` | Frontend jamoasi: ekranlar, komponentlar, holat, tayyor API mijozi |
 | `FRONTEND_API.md` | Frontend jamoasi: har endpointning input/output namunasi |
 | `ARCHITECTURE.md` | Backend: tuzilma, AI agentlar, formulalar |
+| `docs/SOURCES.md` | Narx manbalari: qaysi biri yig'iladi, qaysi biri taqiqlangan va nega |
 | `PROGRESS.md` | Joriy holat, tekshiruv natijalari, ochiq ishlar |
 | `DEPLOY.md` | Serverga qo'yish (Docker Compose yoki systemd) |
 | `fixtures/` | Real API dan yozib olingan namuna javoblar |
@@ -60,14 +61,27 @@ OPENROUTER_MODEL_FAST=anthropic/claude-haiku-5.5,google/gemini-3.5-flash-lite,op
 
 Kalit: https://openrouter.ai/keys. Model nomlari OpenRouter katalogidagi id (https://openrouter.ai/models), istalgan modelni yozish mumkin. Ro'yxat vergul bilan ajratiladi: birinchi model band, limitda yoki topilmasa keyingisi sinaladi. `MAIN` suhbat va maslahat uchun, `FAST` ommaviy ishlar (e'lonlarni o'qish, nomni normallashtirish) uchun. Kalit umuman bo'lmasa tizim zaxira rejimida ishlaydi: chat checklist bo'yicha savol beradi, e'lonlardagi narxlar qoidalar bilan o'qiladi. `GET /api/v1/health` javobidagi `ai` maydoni kalit sozlanganini ko'rsatadi.
 
-## Bozor narxlarini oldindan yig'ish
+## Narxlarni yig'ish
+
+Server o'zi yig'adi, qo'lda hech narsa ishga tushirish shart emas. Worker (yoki `RUN_WORKER_IN_API=true` bo'lsa API jarayoni) jadval bo'yicha ikki ish qiladi:
+
+| Qachon | Nima | Qayerdan |
+|---|---|---|
+| Har kuni 07:00 | Valyuta kursi, rasmiy o'rtacha narxlar, birja kotirovkalari | Markaziy bank, NarxStat, UZEX |
+| Har kecha 02:00 | `backend/data/catalog.json` dagi 185 ta mahsulot bo'yicha e'lonlar | OLX va `sources.json` dagi barcha Telegram kanallar |
+
+Katalogda yo'q mahsulot foydalanuvchi so'raganda jonli qidiriladi va natija bazada qoladi. Vaqtlar va boshqa sozlamalar `.env` da (`REFERENCE_CRON`, `CATALOG_CRON`, `CATALOG_USE_AI`).
+
+Qo'lda bir marta ishga tushirish:
 
 ```bash
-npm run collect                       # data/demo-products.json dagi mahsulotlar
-npm run collect -- "tort" "somsa"     # istalgan mahsulot
+npm run refresh                          # rasmiy narxlar va kurs
+npm run refresh -- catalog               # butun katalog
+npm run refresh -- catalog tort sement   # faqat shu mahsulotlar
+npm run collect -- "tort" "somsa"        # katalogda yo'q istalgan mahsulot (AI bilan)
 ```
 
-Manbalar `backend/data/sources.json` da (OLX va ochiq Telegram kanallar). Kanal qo'shish uchun shu faylga `{ "channel": "kanal_nomi", "title": "Ko'rinadigan nom" }` yozing.
+Mahsulot qo'shish: `backend/data/catalog.json` ga `"nom|русское название"` qatori. Telegram kanal qo'shish: `backend/data/sources.json` ga `{ "channel": "kanal_nomi", "title": "Ko'rinadigan nom" }`. Qaysi manbalardan yig'ish mumkin va qaysilaridan mumkin emasligi: `docs/SOURCES.md`.
 
 ## Buyruqlar
 
@@ -78,4 +92,5 @@ Manbalar `backend/data/sources.json` da (OLX va ochiq Telegram kanallar). Kanal 
 | `npm run test:e2e` | API testlari (alohida test bazasida) |
 | `npm run loadtest` | Ishlab turgan API ga 50 parallel foydalanuvchi. AI kalitisiz ishga tushiring: aks holda OpenRouter balansini sarflaydi |
 | `npm run fixtures` | `fixtures/` ni ishlab turgan API dan qayta yozib oladi |
-| `npm run collect` | Bazani real e'lonlar bilan to'ldiradi |
+| `npm run refresh` | Jadvaldagi yig'ishni qo'lda bir marta bajaradi (rasmiy narxlar yoki katalog) |
+| `npm run collect` | Berilgan mahsulotlar bo'yicha e'lonlarni AI bilan yig'adi |

@@ -13,6 +13,7 @@ import { CostService } from '../cost/cost.service';
 import { KnowledgeService } from '../knowledge/knowledge.service';
 import { MarketService } from '../market/market.service';
 import { ProductService, toProductDto } from '../product/product.service';
+import { ReferenceService } from '../reference/reference.service';
 import { decide, GuideState, nextStep, reply as guideReply } from './guided-fallback';
 import { buildSystemPrompt } from './prompt';
 
@@ -34,6 +35,9 @@ const detailsInput = z.object({
 });
 const suggestInput = z.object({ items: z.array(costShape).min(1).max(6) });
 const skipInput = z.object({ category: z.enum(COST_CATEGORIES) });
+const referenceInput = z.object({
+  query: z.string().trim().min(2).max(60).describe('Name of the material in Uzbek Latin, one or two words, e.g. "shakar", "bug\'doy uni", "mol go\'shti", "sement", "armatura", "AI-92"'),
+});
 const noInput = z.object({});
 
 const TOOLS: AiToolDef[] = [
@@ -41,6 +45,12 @@ const TOOLS: AiToolDef[] = [
   { name: 'add_cost', description: "Record a cost the user stated, in whole so'm. Use only for amounts the user gave, never for your own estimates.", schema: costShape },
   { name: 'suggest_costs', description: 'Propose costs with estimated amounts for the user to tick and edit. Use when the user does not know an amount or is likely to have forgotten a cost. Give each item a short hint.', schema: suggestInput },
   { name: 'skip_cost_category', description: 'Mark a cost category as not applicable after the user says they have no such cost.', schema: skipInput },
+  {
+    name: 'lookup_reference_price',
+    description:
+      'Look up official benchmark prices in Uzbekistan for a raw material, ingredient, fuel or building material: weekly average retail prices from the statistics committee (basic foods and fuel, by region) and wholesale quotes from the commodity exchange. Use it before estimating such a cost in suggest_costs. It knows nothing about finished goods or competitors.',
+    schema: referenceInput,
+  },
   { name: 'get_calculation', description: 'Get the current unit cost and its breakdown, computed by the application from confirmed costs.', schema: noInput },
   { name: 'start_market_analysis', description: 'Start collecting competitor prices. Only works once every required cost is covered and the user agreed.', schema: noInput },
 ];
@@ -58,6 +68,7 @@ export class ChatService {
     private readonly calculations: CalculationService,
     private readonly knowledge: KnowledgeService,
     private readonly market: MarketService,
+    private readonly reference: ReferenceService,
   ) {}
 
   async history(productId: string) {
@@ -204,6 +215,12 @@ export class ChatService {
           await this.products.markAddressed(productId, [(input as z.infer<typeof skipInput>).category]);
           await this.products.refreshStage(productId);
           return this.progressNote(productId, locale);
+        }
+        case 'lookup_reference_price': {
+          const product = await this.prisma.product.findUniqueOrThrow({ where: { id: productId } });
+          const results = await this.reference.lookup((input as z.infer<typeof referenceInput>).query, product.region);
+          if (results.length === 0) return JSON.stringify({ ok: true, results: [], note: 'No official figure for this. Estimate from your own knowledge and say it is an estimate.' });
+          return JSON.stringify({ ok: true, results, note: "Prices are in so'm. An empty region means the whole country. These are benchmarks, not this user's own cost: use them for suggestions and mention the source." });
         }
         case 'get_calculation': {
           const product = await this.prisma.product.findUniqueOrThrow({ where: { id: productId } });

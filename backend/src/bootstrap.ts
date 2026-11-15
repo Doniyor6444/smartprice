@@ -6,6 +6,7 @@ import { AppModule } from './app.module';
 import { APP_CONFIG, AppConfig } from './common/config';
 import { AllExceptionsFilter } from './common/errors';
 import { JobService } from './modules/job/job.service';
+import { SchedulerService } from './modules/scheduler/scheduler.service';
 import { MAX_FILE_BYTES } from './modules/upload/upload.service';
 
 export const API_PREFIX = 'api/v1';
@@ -45,6 +46,9 @@ export async function createApp(): Promise<NestFastifyApplication> {
   // The UI's static-file plugin pulls in ESM-only packages Jest cannot load; tests only need the JSON document.
   SwaggerModule.setup('docs', app, document, { ui: process.env.NODE_ENV !== 'test' });
 
-  if (config.RUN_WORKER_IN_API) app.get(JobService).startWorker();
+  if (config.RUN_WORKER_IN_API) {
+    app.get(JobService).startWorker();
+    await app.get(SchedulerService).start();
+  }
   return app;
 }

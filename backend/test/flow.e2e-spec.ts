@@ -68,7 +68,7 @@ describe('conversation with a scripted model, market from stored offers, report'
     expect(call.system).toContain('Product: Uy sharoitida tort 1 kg');
     expect(call.system).toContain('Reply in Uzbek in Latin script');
     expect(call.messages[0].role).toBe('user');
-    expect(call.tools.map((t) => t.name)).toEqual(['set_product_details', 'add_cost', 'suggest_costs', 'skip_cost_category', 'get_calculation', 'start_market_analysis']);
+    expect(call.tools.map((t) => t.name)).toEqual(['set_product_details', 'add_cost', 'suggest_costs', 'skip_cost_category', 'lookup_reference_price', 'get_calculation', 'start_market_analysis']);
   });
 
   it('shows AI suggestions as checkboxes that do not count until confirmed', async () => {
@@ -348,9 +348,20 @@ describe('live market collection job', () => {
     expect((await api.get(`/products/${productId}`)).body.stage).toBe('done');
   });
 
-  it('answers the next seller of the same product from stored offers, without searching again', async () => {
+  it('searches again while the stored offers were matched by rules only, and falls back to them', async () => {
+    let searches = 0;
+    collector.useAdapters([adapter('empty', async () => (searches++, []))]);
+    const productId = await readyProduct('choynak');
+    const started = await api.send('POST', `/products/${productId}/market/analyze`);
+    expect(started.body.status).toBe('queued'); // the model never confirmed the four offers stored above
+    expect(await api.waitForJob(started.body.jobId)).toMatchObject({ status: 'done' });
+    expect(searches).toBeGreaterThan(0);
+    expect((await api.get(`/products/${productId}/market`)).body.stats.count).toBe(4);
+  });
+
+  it('answers the next seller of the same product from checked offers, without searching again', async () => {
     collector.useAdapters([adapter('must-not-run', async () => { throw new Error('should not be called'); })]);
-    await seedListings(api, 'choynak', [100_000]);
+    await seedListings(api, 'choynak', [100_000, 105_000, 115_000, 125_000, 130_000]);
     const productId = await readyProduct('choynak');
     const { body } = await api.send('POST', `/products/${productId}/market/analyze`);
     expect(body.status).toBe('done');

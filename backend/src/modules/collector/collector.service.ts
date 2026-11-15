@@ -3,11 +3,18 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { APP_CONFIG, AppConfig } from '../../common/config';
 import { buildAdapters } from './adapters';
+import { ReferenceService } from '../reference/reference.service';
 import { JudgedListing, JudgeTarget, ListingJudge } from './listing-judge';
 import type { RawListing, SourceAdapter, SourcesConfig } from './types';
 
 export interface CollectTarget extends JudgeTarget {
   searchQueries: string[];
+}
+
+export interface CollectOptions {
+  signal?: AbortSignal;
+  /** False for bulk collection: offers are matched and priced by rules, without model calls. */
+  useAi?: boolean;
 }
 
 export interface CollectProgress {
@@ -26,8 +33,9 @@ export class CollectorService {
   private adapters: SourceAdapter[];
 
   constructor(
-    @Inject(APP_CONFIG) private readonly config: AppConfig,
+    @Inject(APP_CONFIG) config: AppConfig,
     private readonly judge: ListingJudge,
+    private readonly reference: ReferenceService,
   ) {
     const file = resolve(process.cwd(), config.DATA_DIR, 'sources.json');
     this.adapters = buildAdapters(JSON.parse(readFileSync(file, 'utf8')) as SourcesConfig);
@@ -39,7 +47,22 @@ export class CollectorService {
     this.adapters = adapters;
   }
 
-  async collect(target: CollectTarget, onProgress: (p: CollectProgress) => void | Promise<void>, signal?: AbortSignal): Promise<JudgedListing[]> {
+  async collect(target: CollectTarget, onProgress: (p: CollectProgress) => void | Promise<void>, options: CollectOptions = {}): Promise<JudgedListing[]> {
+    const raw = await this.search(target, options.signal);
+    await onProgress({ stage: 'searching', found: raw.length });
+    const judged = await this.judgeOffers(target, raw, options);
+    await onProgress({ stage: 'judging', found: judged.length });
+    return judged;
+  }
+
+  /** Decides which raw offers are the target product and reads their prices. */
+  async judgeOffers(target: JudgeTarget, raw: RawListing[], options: CollectOptions = {}): Promise<JudgedListing[]> {
+    if (raw.length === 0) return [];
+    return this.judge.judge(target, raw, await this.reference.usdRate(), options.signal, options.useAi ?? true);
+  }
+
+  /** Every offer the sources return for the product's search phrases, one per link, not yet matched or priced. */
+  async search(target: CollectTarget, signal?: AbortSignal): Promise<RawListing[]> {
     const queries = [...new Set(target.searchQueries.length ? target.searchQueries : [target.normalizedName])].slice(0, MAX_QUERIES);
 
     const searches = this.adapters.flatMap((adapter) =>
@@ -57,12 +80,6 @@ export class CollectorService {
 
     const byUrl = new Map<string, RawListing>();
     for (const listing of found) if (listing.url && !byUrl.has(listing.url)) byUrl.set(listing.url, listing);
-    const raw = [...byUrl.values()].slice(0, MAX_RAW_LISTINGS);
-    await onProgress({ stage: 'searching', found: raw.length });
-    if (raw.length === 0) return [];
-
-    const judged = await this.judge.judge(target, raw, this.config.USD_RATE, signal);
-    await onProgress({ stage: 'judging', found: judged.length });
-    return judged;
+    return [...byUrl.values()].slice(0, MAX_RAW_LISTINGS);
   }
 }

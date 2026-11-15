@@ -36,6 +36,26 @@ export function toJobDto(job: JobRow, locale: Locale): JobDto {
 
 const QUEUE_NAME = 'jobs';
 
+export interface QueueConnection {
+  host: string;
+  port: number;
+  db: number;
+  password?: string;
+  maxRetriesPerRequest: null;
+}
+
+/** BullMQ connection options from a redis:// URL. */
+export function queueConnection(redisUrl: string): QueueConnection {
+  const url = new URL(redisUrl);
+  return {
+    host: url.hostname,
+    port: Number(url.port || 6379),
+    db: Number(url.pathname.slice(1) || 0),
+    ...(url.password ? { password: decodeURIComponent(url.password) } : {}),
+    maxRetriesPerRequest: null,
+  };
+}
+
 /**
  * Slow work (collecting offers, reading files) runs here, outside the request path, so the API
  * stays responsive. State lives in the `jobs` table; BullMQ only carries the work to a worker.
@@ -44,7 +64,7 @@ const QUEUE_NAME = 'jobs';
 export class JobService implements OnModuleDestroy {
   private readonly logger = new Logger(JobService.name);
   private readonly handlers = new Map<JobType, JobHandler>();
-  private readonly connection: { host: string; port: number; db: number; password?: string; maxRetriesPerRequest: null };
+  private readonly connection: QueueConnection;
   private readonly queue: Queue;
   private worker?: Worker;
 
@@ -52,14 +72,7 @@ export class JobService implements OnModuleDestroy {
     private readonly prisma: PrismaService,
     @Inject(APP_CONFIG) private readonly config: AppConfig,
   ) {
-    const url = new URL(config.REDIS_URL);
-    this.connection = {
-      host: url.hostname,
-      port: Number(url.port || 6379),
-      db: Number(url.pathname.slice(1) || 0),
-      ...(url.password ? { password: decodeURIComponent(url.password) } : {}),
-      maxRetriesPerRequest: null,
-    };
+    this.connection = queueConnection(config.REDIS_URL);
     this.queue = new Queue(QUEUE_NAME, { connection: this.connection, prefix: config.QUEUE_PREFIX });
     this.queue.on('error', (error) => this.logger.warn(`queue: ${error.message}`));
   }

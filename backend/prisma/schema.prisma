@@ -87,12 +87,44 @@ model Listing {
   price       BigInt
   unit        String?
   isWholesale Boolean  @default(false) @map("is_wholesale")
+  /// False when the offer was matched to the product by rules only, without a model checking it.
+  verified    Boolean  @default(true)
   url         String   @unique
   region      String?
   collectedAt DateTime @default(now()) @map("collected_at")
 
   @@index([productKey])
   @@map("listings")
+}
+
+/// An official or exchange price used as a benchmark: weekly retail averages (NarxStat), exchange quotes (UZEX).
+model ReferencePrice {
+  id          String   @id
+  source      String
+  itemCode    String   @map("item_code")
+  name        String
+  /// Normalised name, searched by trigram similarity.
+  nameKey     String   @map("name_key")
+  category    String?
+  unit        String?
+  /// Empty string means the whole country.
+  region      String   @default("")
+  price       BigInt
+  observedOn  DateTime @map("observed_on") @db.Date
+  collectedAt DateTime @default(now()) @map("collected_at")
+
+  @@unique([source, itemCode, region, observedOn])
+  @@map("reference_prices")
+}
+
+/// Official Central Bank rate: so'm per one unit of the currency.
+model ExchangeRate {
+  currency String
+  date     DateTime @db.Date
+  rate     Float
+
+  @@id([currency, date])
+  @@map("exchange_rates")
 }
 
 model MarketResult {

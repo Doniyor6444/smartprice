@@ -53,11 +53,14 @@ backend/src/
 │   ├── ai/            provayder interfeysi: OpenRouter, test uchun soxta; modellar orasida avtomatik o'tish
 │   ├── chat/          suhbat, toollar, system prompt, qoidaga asoslangan zaxira yo'riqchi
 │   ├── collector/     manba adapterlari (OLX, Telegram), narx parser, e'lon hakami
+│   ├── reference/     rasmiy narxlar: Markaziy bank kursi, NarxStat, UZEX (yig'ish, saqlash, qidirish)
+│   ├── catalog/       data/catalog.json — har kecha yangilanadigan mahsulotlar ro'yxati
+│   ├── scheduler/     jadval bo'yicha yig'ish (BullMQ takroriy vazifalari)
 │   ├── market/        bazadan qidirish, statistika, do'konlar jadvali, yig'ish vazifasi
 │   ├── report/        narx tavsiyasi, stsenariylar, maslahatchi, yakuniy hisobot
 │   ├── upload/        fayldan xarajatlarni o'qish
 │   └── job/           BullMQ navbati va vazifa holati
-└── scripts/       collect (bazani to'ldirish), loadtest, capture-fixtures
+└── scripts/       collect va refresh (bazani to'ldirish), loadtest, capture-fixtures
 ```
 
 Infratuzilma modullari (config, baza, Redis, AI, knowledge, job) global; xususiyat servislari bitta konteynerda bir-biridan to'g'ridan-to'g'ri foydalanadi (modulli monolit).
@@ -129,7 +132,7 @@ Tavsiya narx:
 ```
 POST /market/analyze
    │
-   ├─ bazada shu mahsulot uchun ≥ 5 e'lon bor (30 kundan yangi) ──▶ darhol "done"
+   ├─ bazada shu mahsulot uchun ≥ 5 ta AI tekshirgan e'lon bor (30 kundan yangi) ──▶ darhol "done"
    │
    └─ yo'q ──▶ vazifa: normalizator → manbalar (parallel, 3 tagacha qidiruv so'zi)
                  → havola bo'yicha takrorlarni olib tashlash → e'lon hakami (AI yoki qoidalar)
@@ -143,16 +146,26 @@ Manbalar (`data/sources.json`):
 
 - **OLX** — ochiq JSON endpoint (`/api/v1/offers/?query=`), narx tuzilgan holda keladi.
 - **Telegram** — 18 ta ochiq kanal, ochiq veb-ko'rinish orqali (`t.me/s/<kanal>?q=`). API kalit kerak emas.
-- **Qo'shilmadi:** asaxiy.uz, uzum.uz, glotr.uz, prom.uz — `robots.txt` qidiruv sahifalarini botlar uchun yopgan. Instagram — rasmiy yo'l yo'q.
+- **Qo'shilmadi:** Uzum, Asaxiy, Glotr, Prom.uz, Olcha, Texnomart, MediaPark, Yandex Market — `robots.txt` qidiruvni botlar uchun yopgan; Farq.uz — foydalanish shartlari skreypingni taqiqlaydi. Instagram — rasmiy yo'l yo'q. To'liq jadval: `docs/SOURCES.md`.
 
-Oldindan to'ldirish: `npm run collect` (`data/demo-products.json` dagi 10 mahsulot) yoki `npm run collect -- "tort" "somsa"`.
+### Avtomatik yig'ish
+
+`scheduler` ikkita takroriy vazifani Redis da saqlaydi (bir nechta worker bo'lsa ham har biri bir marta ishlaydi):
+
+- **Rasmiy narxlar (har kuni).** `reference` moduli uchta manbani o'qiydi: Markaziy bank kursi (JSON), NarxStat (37 tovar × 14 hudud, haftalik o'rtacha chakana narx; sahifa ichidagi ma'lumot to'plami), UZEX (haftalik birja kotirovkalari, jadval). Bittasi ishlamasa qolganlari yoziladi. Dollardagi e'lon narxlari oxirgi saqlangan kurs bilan so'mga o'tkaziladi.
+- **Katalog (har kecha).** `catalog.json` dagi har mahsulot OLX va barcha Telegram kanallardan qidiriladi. Faqat **yangi** e'lonlar saralanadi: bazada bor e'lonning sanasi (va manba narxni tuzilgan holda bersa, narxi) yangilanadi, AI rad etgan e'lon 30 kun eslab qolinadi. Shu sabab AI bilan ham har kechagi xarajat kichik.
+
+`listings.verified`: AI tasdiqlagan e'lon `true`, faqat qoidalar bilan mos kelgani `false`. Tekshirilmagan e'lonlar jonli qidiruvni chetlab o'tishga yaramaydi va hisobotda faqat tekshirilganlari yetmaganda ishlatiladi.
+
+Suhbatdagi AI `lookup_reference_price` tooli orqali rasmiy narxlarni so'raydi (masalan un, shakar, sement, benzin) va taxminiy xarajat taklif qilganda shu raqamga tayanadi, manbasini izohda ko'rsatadi.
 
 ## 8. Ma'lumotlar bazasi
 
-`sessions`, `products`, `costs`, `messages`, `listings`, `market_results`, `jobs` (`prisma/schema.prisma`).
+`sessions`, `products`, `costs`, `messages`, `listings`, `market_results`, `jobs`, `reference_prices`, `exchange_rates` (`prisma/schema.prisma`).
 
 - Pul: so'm, `BIGINT`.
 - `listings.product_key` va `title` bo'yicha trigram indeks (`pg_trgm`); `url` unikal.
+- `reference_prices`: manba, tovar, hudud va sana bo'yicha unikal; tarix saqlanadi; nom bo'yicha trigram indeks.
 - `products.addressed_categories` — suhbatda yopilgan kategoriyalar (bosqichni aniqlash uchun).
 
 ## 9. Xavfsizlik

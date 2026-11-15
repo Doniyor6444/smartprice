@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { CommonModule } from './common/common.module';
 import { HealthController } from './health.controller';
 import { AiModule } from './modules/ai/ai.module';
+import { CatalogService } from './modules/catalog/catalog.service';
 import { CalculationService } from './modules/calculation/calculation.service';
 import { ChatController } from './modules/chat/chat.controller';
 import { ChatService } from './modules/chat/chat.service';
@@ -15,9 +16,11 @@ import { MarketService } from './modules/market/market.service';
 import { ProductNormalizer } from './modules/product/product-normalizer';
 import { ProductController } from './modules/product/product.controller';
 import { ProductService } from './modules/product/product.service';
+import { ReferenceService } from './modules/reference/reference.service';
 import { Advisor } from './modules/report/advisor';
 import { ReportController } from './modules/report/report.controller';
 import { ReportService } from './modules/report/report.service';
+import { SchedulerService } from './modules/scheduler/scheduler.service';
 import { SessionController } from './modules/session/session.controller';
 import { UploadController } from './modules/upload/upload.controller';
 import { UploadService } from './modules/upload/upload.service';
@@ -34,9 +37,12 @@ import { UploadService } from './modules/upload/upload.service';
     ProductService,
     CostService,
     CalculationService,
+    ReferenceService,
     ListingJudge,
     CollectorService,
     MarketService,
+    CatalogService,
+    SchedulerService,
     Advisor,
     ReportService,
     ChatService,
