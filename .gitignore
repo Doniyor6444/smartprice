@@ -8,3 +8,7 @@ uploads/
 uploads-test/
 *.tsbuildinfo
 *.log
+
+# Shaxsiy hujjatlar: kalit va parollar repoga kirmasin
+*.odt
+.~lock.*

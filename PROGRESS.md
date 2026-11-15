@@ -70,11 +70,17 @@ Shu kuni avtomatik yig'ish qo'shildi: rasmiy narxlar (Markaziy bank, NarxStat, U
 - Scheduler: serverda `Scheduler started: reference "0 7 * * *", catalogue "0 2 * * *"` chiqdi. Vazifaning belgilangan soatda o'zi ishga tushishi kutib ko'rilmagan.
 - lint toza, 157 unit test, 47 e2e test.
 
+## Server (2026-11-15)
+
+Contabo VPS da Docker Compose bilan ishlayapti, API `http://<server-ip>:4000` da ochiq (HTTPS va domen yo'q). Bazaga shu kompyuterdan 7 557 e'lon va 550 NarxStat qatori ko'chirildi; `CATALOG_USE_AI=true`.
+
+Shu serverdan manbalar: CBU, UZEX va Telegram ishlaydi; `narx.stat.uz` ulanmaydi; OLX 403 qaytaradi. Oqibati: serverda OLX e'lonlari va NarxStat narxlari yangilanmaydi, foydalanuvchi katalogda yo'q mahsulot so'rasa jonli qidiruv faqat Telegram kanallardan topadi. Tafsilot: `DEPLOY.md`.
+
 ## Tekshirilmagan
 
-0. **Avtomatik yig'ish.** Butun katalogning ikkinchi (bosqichma-bosqich) yurishi va uning xarajati o'lchanmagan; jadval vaqti kelganda o'zi ishga tushishi kuzatilmagan; chet eldagi serverdan manbalar ochilishi sinalmagan.
+0. **Avtomatik yig'ish.** Butun katalogning ikkinchi (bosqichma-bosqich) yurishi va uning xarajati o'lchanmagan; jadval vaqti kelganda o'zi ishga tushishi kuzatilmagan.
 
-1. **Docker.** Bu kompyuterda Docker ga ruxsat yo'q (`permission denied` on docker.sock). `docker compose config` sintaksisni qabul qildi, lekin konteynerlar ishga tushirilmagan. Xususan `USER node` ostida `prisma migrate deploy` ishlashi tekshirilmagan.
+1. **Docker (qisman tekshirildi).** Serverda `docker compose up -d --build` ishladi: to'rtta konteyner yondi, migratsiyalar qo'llandi, `health` hammasiga `true` qaytardi. HTTPS profili (Caddy) sinalmagan. Bu kompyuterda Docker ga ruxsat yo'q (`permission denied` on docker.sock). `docker compose config` sintaksisni qabul qildi, lekin konteynerlar ishga tushirilmagan. Xususan `USER node` ostida `prisma migrate deploy` ishlashi tekshirilmagan.
 2. **AI hakam bilan to'liq bozor yig'ish (`npm run collect`).** Bazadagi 567 e'lon AI siz saralangan. Bitta jonli yig'ishda AI hakamning bir to'plami bo'sh javob qaytardi va qoidalarga o'tildi; sababi aniqlanmagan (endi bunday holda keyingi model sinaladi, tugash sababi logga yoziladi).
 3. **OpenRouter modellari orasida avtomatik o'tish real nosozlikda.** Band yoki limitdagi modeldan keyingisiga o'tish faqat unit testlarda (soxta 429) tekshirilgan; real sinovda birinchi model har doim javob berdi.
 

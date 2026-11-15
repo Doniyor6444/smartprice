@@ -10,14 +10,20 @@ Ubuntu 22.04+ VPS, 2 vCPU, 2 GB RAM, 20 GB disk. Tashqariga 80 va 443 portlar oc
 
 Yig'iladigan ma'lumot kichik: bir yillik e'lonlar va rasmiy narxlar bir necha GB dan oshmaydi, protsessor yuki ham past (yig'ish tarmoqni kutadi). Kattaroq server tezlik bermaydi.
 
-**Server qayerda turishi muhim.** Manbalar (OLX, t.me, narx.stat.uz, uzex.uz, cbu.uz) faqat O'zbekistondagi kompyuterdan sinalgan. Chet eldagi data-markaz IP manzilidan ular ochilmasligi yoki sekin ishlashi mumkin, bu tekshirilmagan. Serverni olgach birinchi ish:
+**Server qayerda turishi muhim.** Manbalarning bir qismi chet eldagi data-markaz IP manzilini qabul qilmaydi. 2026-11-15 da Contabo (Germaniya) serveridan sinalgan natija:
+
+| Manba | Natija |
+|---|---|
+| cbu.uz, uzex.uz, t.me | Ishlaydi |
+| narx.stat.uz | Ulanish yo'q (60 soniyada javob bermadi) |
+| OLX | HTTP 403 |
+
+Ya'ni chet eldagi serverda faqat Telegram kanallar, valyuta kursi va birja kotirovkalari o'zi yangilanadi. OLX e'lonlari va NarxStat narxlari uchun yo O'zbekistondagi provayderdan server kerak, yo ular O'zbekistondagi kompyuterda yig'ilib bazaga ko'chiriladi (`pg_dump --data-only -t listings`). Serverni olgach birinchi ish:
 
 ```bash
-cd backend && npm run refresh                 # {"rates":74,"narxstat":550,"uzex":...} chiqishi kerak, "failed" emas
-npm run refresh -- catalog tort futbolka      # "added" yoki "refreshed" noldan katta bo'lishi kerak
+docker compose exec api npm run refresh                    # rates, narxstat, uzex: son chiqishi kerak, "failed" emas
+docker compose exec api npm run refresh -- catalog tort    # jurnalda "OLX failed" bo'lmasligi kerak
 ```
-
-Biror manba `failed` chiqsa, o'sha manba serverning IP manzilini qabul qilmayapti: O'zbekistondagi provayderdan server olish kerak.
 
 ## 1-yo'l: Docker Compose
 
