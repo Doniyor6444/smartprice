@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { NavLink, useMatch, useNavigate } from 'react-router-dom';
-import { Plus, Search, Settings, Trash2, X } from 'lucide-react';
+import { PanelLeftOpen, Plus, Search, Settings, Trash2, X } from 'lucide-react';
 import { useChatHistory, type HistoryItem } from '@/contexts/HistoryContext';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useLayout } from '@/contexts/LayoutContext';
@@ -126,7 +126,7 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
         )}
       </nav>
 
-      <div className="flex items-center gap-1 border-t border-line p-2 pb-[calc(env(safe-area-inset-bottom)+0.5rem)]">
+      <div className="flex items-center gap-1 p-2 pb-[calc(env(safe-area-inset-bottom)+0.5rem)]">
         <Button variant="ghost" size="sm" className="flex-1 justify-start" icon={<Settings size={15} />}
           onClick={() => {
             onNavigate?.(); // close the mobile drawer so the settings sheet is not stacked on it
@@ -152,13 +152,16 @@ export function SidebarRail({ onExpand }: { onExpand: () => void }) {
   const navigate = useNavigate();
   return (
     <div className="flex h-full flex-col items-center gap-1 py-3">
+      <IconButton label={t.nav.expand} onClick={onExpand} className="mb-1">
+        <PanelLeftOpen size={19} />
+      </IconButton>
       <IconButton label={t.nav.newChat} onClick={() => navigate('/')} className="bg-brand !text-brand-ink hover:bg-brand-hover">
         <Plus size={18} />
       </IconButton>
       <IconButton label={t.nav.search} onClick={onExpand}>
         <Search size={18} />
       </IconButton>
-      <div className="mt-auto border-t border-line pt-2 pb-[env(safe-area-inset-bottom)]">
+      <div className="mt-auto pb-[env(safe-area-inset-bottom)]">
         <IconButton label={t.nav.settings} onClick={() => setSettingsOpen(true)}>
           <Settings size={18} />
         </IconButton>

@@ -7,7 +7,7 @@ import { groupDigits, money, orDash, percent } from '@/utils/format';
 
 export function Card({ children, className, title, action }: { children: ReactNode; className?: string; title?: ReactNode; action?: ReactNode }) {
   return (
-    <section className={cn('rounded-2xl border border-line bg-surface p-4 sm:p-5', className)}>
+    <section className={cn('rounded-3xl bg-surface p-4 shadow-card sm:p-6', className)}>
       {title && (
         <div className="mb-4 flex items-center justify-between gap-3">
           <h2 className="text-[15px] font-semibold tracking-tight">{title}</h2>
@@ -51,7 +51,7 @@ export function SummaryCards({ report, unit }: { report: Report; unit: string })
   return (
     <div className="space-y-3 sm:space-y-4">
       {rec && (
-        <section className="rounded-3xl bg-brand p-5 text-brand-ink sm:p-7">
+        <section className="rounded-3xl bg-brand p-5 text-brand-ink shadow-[0_18px_40px_-18px_rgb(0_200_150/0.7)] sm:p-7">
           <h2 className="text-sm font-semibold">{t.report.recommended}</h2>
           <p className="mt-1 text-[48px] leading-none font-extrabold tracking-[-0.04em] num sm:text-[72px]">
             {groupDigits(rec.price)}
@@ -69,7 +69,7 @@ export function SummaryCards({ report, unit }: { report: Report; unit: string })
       )}
 
       <div className={cn('grid gap-3 sm:gap-4', market.stats && 'grid-cols-2')}>
-        <section className="rounded-2xl bg-hero p-4 text-hero-ink sm:p-5">
+        <section className="rounded-3xl bg-hero p-4 text-hero-ink shadow-card sm:p-6">
           <h2 className="text-[13px] text-hero-ink/70">{t.report.unitCost(unit)}</h2>
           <p className="mt-1 text-2xl leading-tight font-bold tracking-tight num sm:text-[32px]">{groupDigits(calc.unitCost)}</p>
           <p className="mt-2 text-xs leading-relaxed text-hero-ink/60 num">
@@ -79,7 +79,7 @@ export function SummaryCards({ report, unit }: { report: Report; unit: string })
           </p>
         </section>
         {market.stats && (
-          <section className="rounded-2xl border border-line-strong p-4 sm:p-5">
+          <section className="rounded-3xl bg-surface p-4 shadow-card sm:p-6">
             <h2 className="text-[13px] text-muted">{t.report.market(market.stats.count)}</h2>
             <p className="mt-1 text-2xl leading-tight font-bold tracking-tight num sm:text-[32px]">{groupDigits(market.stats.median)}</p>
             <p className="mt-2 text-xs leading-relaxed text-muted num">
@@ -275,7 +275,7 @@ function Attributes({ shop, onBrand }: { shop: Shop; onBrand?: boolean }) {
 /** The sentence that says what the market figures were computed from. */
 export function MarketBasis({ text }: { text?: string }) {
   if (!text) return null;
-  return <p className="rounded-xl bg-surface-2 px-4 py-3 text-sm leading-relaxed text-muted">{text}</p>;
+  return <p className="px-1 text-sm leading-relaxed text-muted">{text}</p>;
 }
 
 /** Lowest, typical and highest price per brand among the counted offers. */
@@ -325,9 +325,8 @@ export function ExcludedList({ excluded }: { excluded?: ExcludedShop[] }) {
         </button>
       }
     >
-      <p className="-mt-2 text-xs text-muted">{t.report.excludedNote}</p>
       {open && (
-        <ul className="scroll-thin mt-3 max-h-[360px] divide-y divide-line overflow-y-auto rounded-xl border border-line">
+        <ul className="scroll-thin max-h-[360px] divide-y divide-line overflow-y-auto rounded-xl border border-line">
           {excluded.map((shop, index) => (
             <li key={index + shop.name + shop.price} className="flex items-center gap-3 px-3 py-2.5">
               <div className="min-w-0 flex-1">
@@ -366,7 +365,6 @@ export function ShopsTable({ shops }: { shops: Shop[] }) {
   if (!shops.length) return null;
   return (
     <Card title={t.report.shops} action={<span className="text-xs text-subtle num">{shops.filter((s) => !s.isYou).length}</span>}>
-      <p className="-mt-2 mb-3 text-xs text-muted">{t.report.shopsNote}</p>
       <div data-shops-scroll className="scroll-thin relative max-h-[480px] overflow-y-auto rounded-xl border border-line">
         {/* phones: cards */}
         <ul className="divide-y divide-line md:hidden">

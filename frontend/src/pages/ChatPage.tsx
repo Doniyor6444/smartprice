@@ -81,12 +81,12 @@ export function ChatPage() {
     <div className="flex min-h-0 flex-1">
       <section className="flex min-w-0 flex-1 flex-col" aria-label={chat.product?.name}>
         {/* Product bar */}
-        <div className="shrink-0 border-b border-line px-4 pt-3 pb-3 sm:px-6">
+        <div className="shrink-0 px-4 pt-[calc(env(safe-area-inset-top)+0.75rem)] pb-3 sm:px-6 lg:pt-5">
           <div className="mx-auto flex w-full max-w-3xl items-center gap-4">
             <div className="min-w-0 flex-1">
               {chat.product ? (
                 <>
-                  <h1 className="truncate text-lg font-bold tracking-tight">{chat.product.name}</h1>
+                  <h1 className="flex h-11 items-center truncate text-lg font-bold tracking-tight max-lg:pl-14 lg:h-auto">{chat.product.name}</h1>
                   <StageProgress stage={chat.product.stage} className="mt-2.5" />
                   <div className="mt-3 xl:hidden">
                     <LiveCostBar chat={chat} onOpen={() => setSheetOpen(true)} />
@@ -154,14 +154,14 @@ export function ChatPage() {
                 </Button>
               </div>
             )}
-            <div className="no-scrollbar -mx-4 mb-2 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+            <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pt-1 pb-3 sm:mx-0 sm:px-1">
               {t.chat.quickReplies.map((reply) => (
                 <button
                   key={reply}
                   type="button"
                   disabled={chat.streaming || chat.state !== 'ready'}
                   onClick={() => chat.send(reply)}
-                  className="h-10 shrink-0 rounded-full bg-surface-2 px-4 text-sm text-ink transition-colors hover:bg-surface-3 disabled:opacity-50"
+                  className="h-10 shrink-0 rounded-full bg-surface px-4 text-sm text-ink shadow-card disabled:opacity-50"
                 >
                   {reply}
                 </button>
@@ -169,7 +169,7 @@ export function ChatPage() {
               <button
                 type="button"
                 onClick={() => setSheetOpen(true)}
-                className="flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-surface-2 px-4 text-sm text-ink transition-colors hover:bg-surface-3 xl:hidden"
+                className="flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-surface px-4 text-sm text-ink shadow-card xl:hidden"
               >
                 <WalletCards size={14} aria-hidden /> {t.costs.title}
               </button>
@@ -180,7 +180,7 @@ export function ChatPage() {
       </section>
 
       {/* Cost panel: side column on wide screens */}
-      <aside className="hidden w-[360px] shrink-0 flex-col border-l border-line bg-surface xl:flex" aria-label={t.costs.title}>
+      <aside className="z-10 hidden w-[360px] shrink-0 flex-col bg-surface shadow-card xl:flex" aria-label={t.costs.title}>
         <div className="scroll-thin min-h-0 flex-1 overflow-y-auto p-5">
           {chat.state === 'loading' ? <Skeleton className="h-28 w-full rounded-2xl" /> : <CostPanel chat={chat} unit={unit} />}
         </div>

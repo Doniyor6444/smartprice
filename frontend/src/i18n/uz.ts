@@ -39,7 +39,7 @@ export const uz = {
   theme: { light: "Yorug'", dark: "Qorong'i", system: 'Tizim', toggle: 'Mavzuni almashtirish' },
   welcome: {
     title: 'Nima sotasiz?',
-    subtitle: 'Mahsulot nomini yozing. Tannarxini birga hisoblaymiz, keyin bozordagi real narxlarga qarab sotuv narxini aytaman.',
+    subtitle: 'Tannarxni hisoblab, bozordagi real narxlarga qarab sotuv narxini aytaman.',
     placeholder: 'Masalan: uy sharoitida tort',
     start: 'Boshlash',
     nameTooShort: 'Kamida 2 ta belgi',

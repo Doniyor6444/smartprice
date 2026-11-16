@@ -31,7 +31,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const root = document.documentElement;
-    document.querySelector('meta[name=theme-color]')?.setAttribute('content', resolved === 'dark' ? '#0c0f0e' : '#ffffff');
+    document.querySelector('meta[name=theme-color]')?.setAttribute('content', resolved === 'dark' ? '#0c0f0e' : '#f6f7f4');
     if (root.classList.contains('dark') === (resolved === 'dark')) return;
     // Animate colours only during the switch, so normal interactions stay snappy.
     root.classList.add('theme-transition');

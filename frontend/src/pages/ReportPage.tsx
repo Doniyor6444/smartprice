@@ -74,10 +74,10 @@ export function ReportPage() {
 
   return (
     <div className="scroll-thin flex-1 overflow-y-auto">
-      <div className="animate-in mx-auto w-full max-w-3xl space-y-4 px-4 py-5 pb-[calc(env(safe-area-inset-bottom)+2rem)] sm:px-6 sm:py-8">
+      <div className="animate-in mx-auto w-full max-w-3xl space-y-4 px-4 pt-[calc(env(safe-area-inset-top)+0.75rem)] pb-[calc(env(safe-area-inset-bottom)+2rem)] sm:px-6 lg:pt-8">
         <div className="flex flex-wrap items-end justify-between gap-3">
-          <div className="min-w-0">
-            <h1 className="text-[26px] leading-tight font-extrabold tracking-[-0.02em] text-balance sm:text-[34px]">{report.product.name}</h1>
+          <div className="flex min-h-11 min-w-0 items-center max-lg:pl-14">
+            <h1 className="text-[22px] leading-tight font-extrabold tracking-[-0.02em] text-balance sm:text-[34px]">{report.product.name}</h1>
           </div>
           <div className="flex gap-2">
             <Button variant="outline" size="sm" icon={<Pencil size={14} />} onClick={() => navigate(`/p/${id}`)}>
@@ -110,7 +110,7 @@ export function ReportPage() {
             </div>
 
             <div>
-              <div className="border-l-2 border-ink py-1 pl-4 text-base leading-relaxed sm:text-[15px]">
+              <div className="rounded-3xl bg-surface p-4 text-base leading-relaxed shadow-card sm:p-6 sm:text-[15px]">
                 <RichText text={rec.summary} />
               </div>
             </div>

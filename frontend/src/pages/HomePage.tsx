@@ -32,7 +32,7 @@ export function HomePage() {
   return (
     <div className="scroll-thin flex-1 overflow-y-auto">
       {/* Phones: content starts near the top so the field stays above the keyboard. Wider screens: centred. */}
-      <div className="mx-auto flex min-h-full w-full max-w-xl flex-col px-5 pt-10 pb-8 sm:justify-center sm:px-6 sm:py-16">
+      <div className="mx-auto flex min-h-full w-full max-w-xl flex-col px-5 pt-[calc(env(safe-area-inset-top)+5.5rem)] pb-8 sm:justify-center sm:px-6 sm:py-16">
         <h1 className="text-[44px] leading-[1.02] font-extrabold tracking-[-0.035em] text-balance sm:text-[64px]">{t.welcome.title}</h1>
         <p className="mt-4 max-w-md text-base leading-relaxed text-pretty text-muted">{t.welcome.subtitle}</p>
 
@@ -50,31 +50,19 @@ export function HomePage() {
           />
         </div>
 
-        <div className="mt-5">
-          <p className="mb-2 text-[13px] text-subtle">{t.welcome.examplesTitle}</p>
-          <div className="flex flex-wrap gap-2">
-            {t.welcome.examples.map((example) => (
-              <button
-                key={example}
-                type="button"
-                disabled={creating}
-                onClick={() => create(example)}
-                className="h-10 rounded-full bg-surface-2 px-4 text-sm text-ink transition-colors hover:bg-surface-3 active:scale-[0.97] disabled:opacity-50"
-              >
-                {example}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <ol className="mt-12 space-y-3 border-t border-line pt-6 text-sm text-muted sm:mt-14">
-          {t.welcome.steps.map((step, i) => (
-            <li key={step} className="flex items-baseline gap-3">
-              <span className="w-4 shrink-0 font-semibold text-ink num">{i + 1}</span>
-              {step}
-            </li>
+        <div className="mt-5 flex flex-wrap gap-2">
+          {t.welcome.examples.map((example) => (
+            <button
+              key={example}
+              type="button"
+              disabled={creating}
+              onClick={() => create(example)}
+              className="h-10 rounded-full bg-surface px-4 text-sm text-ink shadow-card transition-transform active:scale-[0.97] disabled:opacity-50"
+            >
+              {example}
+            </button>
           ))}
-        </ol>
+        </div>
       </div>
     </div>
   );

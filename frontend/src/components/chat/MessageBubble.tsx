@@ -28,10 +28,11 @@ function CopyButton({ text }: { text: string }) {
     <button
       type="button"
       onClick={() => copy(text)}
-      className="-ml-2 mt-1 flex h-9 items-center gap-1.5 rounded-lg px-2 text-xs text-subtle transition-colors hover:text-ink md:opacity-0 md:group-hover:opacity-100 md:focus-visible:opacity-100"
+      aria-label={copied ? t.chat.copied : t.chat.copy}
+      title={copied ? t.chat.copied : t.chat.copy}
+      className="-ml-2.5 mt-0.5 flex size-9 items-center justify-center rounded-lg text-subtle transition-colors hover:text-ink md:opacity-0 md:group-hover:opacity-100 md:focus-visible:opacity-100"
     >
-      {copied ? <Check size={14} className="text-brand-text" aria-hidden /> : <Copy size={14} aria-hidden />}
-      {copied ? t.chat.copied : t.chat.copy}
+      {copied ? <Check size={15} className="text-brand-text" aria-hidden /> : <Copy size={15} aria-hidden />}
     </button>
   );
 }
@@ -49,7 +50,7 @@ export const MessageBubble = memo(function MessageBubble({ message, unit, onRese
   if (message.role === 'user') {
     return (
       <div className="flex animate-in justify-end">
-        <div className="max-w-[85%] rounded-[22px] rounded-br-md bg-surface-2 px-4 py-2.5 text-base leading-relaxed whitespace-pre-wrap text-ink sm:max-w-[75%] sm:text-[15px]">
+        <div className="max-w-[85%] rounded-[22px] rounded-br-md bg-surface px-4 py-2.5 text-base leading-relaxed whitespace-pre-wrap text-ink shadow-card sm:max-w-[75%] sm:text-[15px]">
           {message.content}
         </div>
       </div>

@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
-import { X } from 'lucide-react';
+import { Menu, PanelLeftClose, X } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useLayout } from '@/contexts/LayoutContext';
 import { usePreferences } from '@/contexts/PreferencesContext';
@@ -8,7 +9,6 @@ import { useIsDesktop } from '@/hooks/useMediaQuery';
 import { cn } from '@/utils/cn';
 import { SettingsDialog } from '../settings/SettingsDialog';
 import { IconButton } from '../ui/Button';
-import { Header } from './Header';
 import { Brand } from './Logo';
 import { SidebarContent, SidebarRail } from './Sidebar';
 
@@ -37,12 +37,11 @@ export function AppShell() {
       >
         Skip to content
       </a>
-      <Header />
       <div className="flex min-h-0 flex-1">
         {/* Desktop sidebar */}
         <aside
           className={cn(
-            'hidden shrink-0 overflow-hidden border-r border-line bg-surface transition-[width] duration-200 lg:block',
+            'z-10 hidden shrink-0 overflow-hidden bg-surface shadow-card transition-[width] duration-200 lg:block',
             sidebarCollapsed ? 'w-16' : 'w-[272px]',
           )}
         >
@@ -51,13 +50,32 @@ export function AppShell() {
               <SidebarRail onExpand={() => update({ sidebarCollapsed: false })} />
             </div>
           ) : (
-            <div className="h-full w-[272px]">
-              <SidebarContent />
+            <div className="flex h-full w-[272px] flex-col">
+              <div className="flex h-16 shrink-0 items-center justify-between pr-2 pl-4">
+                <Link to="/" aria-label={t.app.name} className="rounded-lg">
+                  <Brand icon={28} text={16} />
+                </Link>
+                <IconButton label={t.nav.collapse} onClick={() => update({ sidebarCollapsed: true })}>
+                  <PanelLeftClose size={19} />
+                </IconButton>
+              </div>
+              <div className="min-h-0 flex-1">
+                <SidebarContent />
+              </div>
             </div>
           )}
         </aside>
 
         <main id="main" className="relative flex min-w-0 flex-1 flex-col">
+          {/* Phones have no header: one floating button opens the menu (history, new calculation, settings). */}
+          <button
+            type="button"
+            aria-label={t.nav.openMenu}
+            onClick={() => setMobileNavOpen(true)}
+            className="absolute top-[calc(env(safe-area-inset-top)+0.75rem)] left-3 z-30 flex size-11 items-center justify-center rounded-full bg-surface text-ink shadow-card active:scale-95 lg:hidden"
+          >
+            <Menu size={20} />
+          </button>
           <Outlet />
         </main>
       </div>

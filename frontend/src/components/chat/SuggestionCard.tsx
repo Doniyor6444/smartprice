@@ -50,7 +50,7 @@ export function SuggestionCard({ items, source, done, unit, onConfirm }: Suggest
   const Icon = source === 'file' ? FileSpreadsheet : Sparkles;
 
   return (
-    <div className={cn('mt-3 animate-in overflow-hidden rounded-2xl border border-line-strong bg-surface', done && 'opacity-80')}>
+    <div className={cn('mt-3 animate-in overflow-hidden rounded-2xl bg-surface shadow-card', done && 'opacity-80')}>
       <div className="flex items-center gap-2 border-b border-line px-4 py-3 text-sm font-semibold">
         <Icon size={15} className="text-brand-text" aria-hidden />
         {source === 'file' ? t.suggestions.fromFile : t.suggestions.title}

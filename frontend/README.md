@@ -65,7 +65,7 @@ npm run build                # tsc + vite build → dist/
 `VITE_API_MODE`: `auto` (standart — `/health` javob bersa jonli backend, bo'lmasa demo), `live` yoki `mock`.
 Demo rejim (`src/api/mock/`) `../fixtures/` dagi real API yozuvlarini ishlatadi va headerda **DEMO** belgisi bilan ko'rsatiladi. U narx yoki bozor ma'lumotini o'ylab topmaydi.
 
-**Dizayn:** standart mavzu oq (qorong'i mavzu Sozlamalarda). Sahifa tekis: bo'limlarni ingichka chiziq ajratadi, soya faqat sahifa ustida suzadigan narsalarda (oyna, menyu, xabarnoma). Rang ma'no bildiradi: yalpiz rang (`--brand`) = bosiladigan asosiy tugma va "sizning narxingiz"; to'q blok = tannarx; sariq = ogohlantirish; qizil = zarar. Yorug' fonda yalpiz matn o'qilmaydi, matn uchun `--brand-text` ishlatiladi.
+**Dizayn:** standart mavzu oq (qorong'i mavzu Sozlamalarda). Sahifa foni yumshoq sadaf oq (`--bg`), kartalar, maydonlar va yon panel toza oq va yumshoq soya bilan ko'tarilgan (`shadow-card`). Header yo'q: kompyuterda logotip yon panelda, telefonda yuqori chapdagi bitta dumaloq tugma menyuni ochadi. Rang ma'no bildiradi: yalpiz rang (`--brand`) = bosiladigan asosiy tugma va "sizning narxingiz"; to'q blok = tannarx; sariq = ogohlantirish; qizil = zarar. Yorug' fonda yalpiz matn o'qilmaydi, matn uchun `--brand-text` ishlatiladi.
 
 **Shrift:** Onest (lotin va kirill), `@fontsource-variable/onest` orqali loyihaning o'zidan yuklanadi, tashqi serverga so'rov ketmaydi.
 

@@ -171,7 +171,7 @@ export function MarketButton({ chat, className }: { chat: ProductChat; className
       >
         {t.market.analyze}
       </Button>
-      <p className="mt-1.5 text-center text-xs text-muted">{!enabled ? t.market.needCost : ready ? t.market.readyHint : ''}</p>
+      {!enabled && <p className="mt-1.5 text-center text-xs text-muted">{t.market.needCost}</p>}
     </div>
   );
 }
@@ -260,7 +260,6 @@ export function CostPanel({ chat, unit }: { chat: ProductChat; unit: string }) {
               </li>
             ))}
           </ul>
-          <p className="mt-1.5 text-xs text-subtle">✕ = {t.costs.skip}</p>
         </section>
       )}
 

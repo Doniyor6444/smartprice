@@ -76,7 +76,7 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function Ch
         submit();
       }}
       className={cn(
-        'relative flex items-end gap-2 rounded-[26px] border border-line-strong bg-surface p-1.5 pl-4 transition-[border-color] focus-within:border-ink',
+        'relative flex items-end gap-2 rounded-[26px] border border-transparent bg-surface p-1.5 pl-4 shadow-card transition-[border-color] focus-within:border-ink',
         disabled && 'opacity-70',
         className,
       )}
