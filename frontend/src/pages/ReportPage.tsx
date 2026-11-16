@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { MessageSquareText, Pencil, RefreshCw, Sparkles } from 'lucide-react';
+import { MessageSquareText, Pencil, RefreshCw } from 'lucide-react';
 import { api, ApiFailure, type Report } from '@/api';
 import { BreakdownBars } from '@/components/costs/UnitCostCard';
-import { Card, fadeUp, MotionBlock, BrandsCard, ExcludedList, MarketBasis, PriceSlider, Scenarios, ShopsTable, SummaryCards, WarningBanner } from '@/components/report/ReportParts';
+import { Card, BrandsCard, ExcludedList, MarketBasis, PriceSlider, Scenarios, ShopsTable, SummaryCards, WarningBanner } from '@/components/report/ReportParts';
 import { Button } from '@/components/ui/Button';
 import { Skeleton } from '@/components/ui/Controls';
 import { useChatHistory } from '@/contexts/HistoryContext';
@@ -57,12 +57,12 @@ export function ReportPage() {
 
   if (!report)
     return (
-      <div className="mx-auto w-full max-w-5xl space-y-4 p-4 sm:p-6" aria-busy>
+      <div className="mx-auto w-full max-w-3xl space-y-4 p-4 sm:p-6" aria-busy>
         <Skeleton className="h-8 w-64" />
-        <div className="grid gap-4 md:grid-cols-3">
-          <Skeleton className="h-44 rounded-2xl" />
-          <Skeleton className="h-44 rounded-2xl" />
-          <Skeleton className="h-44 rounded-2xl" />
+        <Skeleton className="h-48 rounded-3xl" />
+        <div className="grid grid-cols-2 gap-3">
+          <Skeleton className="h-28 rounded-2xl" />
+          <Skeleton className="h-28 rounded-2xl" />
         </div>
         <Skeleton className="h-40 rounded-2xl" />
       </div>
@@ -74,27 +74,26 @@ export function ReportPage() {
 
   return (
     <div className="scroll-thin flex-1 overflow-y-auto">
-      <MotionBlock initial="hidden" animate="show" className="mx-auto w-full max-w-5xl space-y-4 px-4 py-6 pb-[calc(env(safe-area-inset-bottom)+2rem)] sm:px-6 sm:py-8">
-        <MotionBlock custom={0} variants={fadeUp} className="flex flex-wrap items-end justify-between gap-3">
+      <div className="animate-in mx-auto w-full max-w-3xl space-y-4 px-4 py-5 pb-[calc(env(safe-area-inset-bottom)+2rem)] sm:px-6 sm:py-8">
+        <div className="flex flex-wrap items-end justify-between gap-3">
           <div className="min-w-0">
-            <p className="text-xs font-semibold tracking-wide text-brand-text uppercase">{t.stages.done}</p>
-            <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-[28px]">{t.report.title(report.product.name)}</h1>
+            <h1 className="text-[26px] leading-tight font-extrabold tracking-[-0.02em] text-balance sm:text-[34px]">{report.product.name}</h1>
           </div>
           <div className="flex gap-2">
             <Button variant="outline" size="sm" icon={<Pencil size={14} />} onClick={() => navigate(`/p/${id}`)}>
               {t.report.editCosts}
             </Button>
           </div>
-        </MotionBlock>
+        </div>
 
         {apiMode === 'demo' && (
-          <MotionBlock custom={1} variants={fadeUp}>
+          <div>
             <p className="rounded-xl border border-dashed border-warn-ink/30 bg-warn-bg px-4 py-3 text-[13px] text-warn-ink">{t.report.demoReport}</p>
-          </MotionBlock>
+          </div>
         )}
 
         {!rec ? (
-          <MotionBlock custom={2} variants={fadeUp}>
+          <div>
             <Card>
               <div className="flex flex-col items-center gap-4 py-6 text-center">
                 <p className="text-muted">{t.report.noCosts}</p>
@@ -103,58 +102,55 @@ export function ReportPage() {
                 </Button>
               </div>
             </Card>
-          </MotionBlock>
+          </div>
         ) : (
           <>
-            <MotionBlock custom={2} variants={fadeUp}>
+            <div>
               <SummaryCards report={report} unit={unit} />
-            </MotionBlock>
+            </div>
 
-            <MotionBlock custom={3} variants={fadeUp}>
-              <div className="flex gap-3 rounded-2xl border border-brand/25 bg-brand-soft p-4 text-[15px] leading-relaxed">
-                <Sparkles size={18} className="mt-0.5 shrink-0 text-brand-text" aria-hidden />
-                <div>
-                  <RichText text={rec.summary} />
-                </div>
+            <div>
+              <div className="border-l-2 border-ink py-1 pl-4 text-base leading-relaxed sm:text-[15px]">
+                <RichText text={rec.summary} />
               </div>
-            </MotionBlock>
+            </div>
           </>
         )}
 
-        <MotionBlock custom={4} variants={fadeUp}>
+        <div>
           <WarningBanner warnings={warnings} />
-        </MotionBlock>
+        </div>
 
-        <div className="grid gap-4 lg:grid-cols-5">
+        <div className="grid gap-4">
           {report.calculation.breakdown.length > 0 && (
-            <MotionBlock custom={5} variants={fadeUp} className="lg:col-span-2">
+            <div className="min-w-0">
               <Card title={t.report.breakdown} className="h-full">
                 <BreakdownBars breakdown={report.calculation.breakdown} />
               </Card>
-            </MotionBlock>
+            </div>
           )}
           {rec && (
-            <MotionBlock custom={6} variants={fadeUp} className={report.calculation.breakdown.length ? 'lg:col-span-3' : 'lg:col-span-5'}>
+            <div className="min-w-0">
               <PriceSlider productId={id} report={report} unit={unit} />
-            </MotionBlock>
+            </div>
           )}
         </div>
 
-        <MotionBlock custom={7} variants={fadeUp}>
+        <div>
           <Scenarios scenarios={report.scenarios} recommendedPrice={rec?.price ?? null} unit={unit} />
-        </MotionBlock>
+        </div>
 
         {report.market.status === 'ready' && (
-          <MotionBlock custom={8} variants={fadeUp}>
+          <div>
             <div className="space-y-4">
               <MarketBasis text={report.market.basis?.text} />
               <BrandsCard brands={report.market.brands} />
               <ShopsTable shops={report.market.shops} />
             </div>
-          </MotionBlock>
+          </div>
         )}
         {report.market.status !== 'collecting' && <ExcludedList excluded={report.market.excluded} />}
-      </MotionBlock>
+      </div>
     </div>
   );
 }

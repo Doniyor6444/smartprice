@@ -3,11 +3,10 @@ import { cn } from '@/utils/cn';
 
 /**
  * Brand assets (public/):
- *   logo.png       — icon only (square): chat avatar, welcome screen
- *   logo-text.png  — "Smart Price AI" wordmark only: header, mobile menu (next to the icon)
- *   logo-full.png  — original icon + wordmark in one image (kept for documents / sharing)
- *   favicon.png    — browser tab
- * All three were cut from the official Desktop/logo.jpg with its baked-in checkerboard removed.
+ *   logo.webp       — icon only (square, 96 px): header, chat
+ *   logo-text.webp  — "Smart Price AI" wordmark only (48 px high): header, mobile menu
+ *   logo.png, logo-text.png — the full-size originals the two above are made from
+ *   favicon.png     — browser tab
  */
 export function Logo({ size = 32, className }: { size?: number; className?: string }) {
   const [missing, setMissing] = useState(false);
@@ -25,7 +24,7 @@ export function Logo({ size = 32, className }: { size?: number; className?: stri
   }
   return (
     <img
-      src="/logo.png"
+      src="/logo.webp"
       alt=""
       width={size}
       height={size}
@@ -46,7 +45,7 @@ export function Brand({ icon = 28, text = 16 }: { icon?: number; text?: number }
     <span className="flex shrink-0 items-center gap-1.5 select-none" role="img" aria-label="Smart Price AI">
       <Logo size={icon} />
       <img
-        src="/logo-text.png"
+        src="/logo-text.webp"
         alt=""
         height={text}
         width={Math.round((text * 639) / 96)}

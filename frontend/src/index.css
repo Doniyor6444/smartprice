@@ -1,34 +1,39 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/onest/wght.css';
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Design tokens. Components use the semantic names (bg-surface, text-muted, …), never raw colours. */
+/*
+ * Design tokens. Components use the semantic names (bg-surface, text-muted, …), never raw colours.
+ * The page is white and flat: hairlines separate things, shadows are kept for what floats above the page.
+ * Colour carries meaning: mint = the action to take and "your price"; dark = your cost; amber = warning; red = loss.
+ */
 :root {
-  --bg: #f5f6f3;
+  --bg: #ffffff;
   --surface: #ffffff;
-  --surface-2: #eef0ec;
-  --surface-3: #e4e7e2;
-  --border: #e1e4df;
-  --border-strong: #cdd2cb;
-  --ink: #111814;
-  --muted: #5d6862;
-  --subtle: #8b958f;
+  --surface-2: #f4f6f5;
+  --surface-3: #e9edeb;
+  --border: #e9ecea;
+  --border-strong: #d6dbd8;
+  --ink: #14201b;
+  --muted: #5b6660;
+  --subtle: #8a948f;
   /* Brand: rgb(0, 255, 191). Text on it is dark — white on this mint is unreadable. */
   --brand: rgb(0 255 191);
   --brand-hover: rgb(0 232 174);
-  --brand-soft: rgb(0 255 191 / 0.16);
+  --brand-soft: rgb(0 255 191 / 0.14);
   --brand-ink: #04241b;
   /* Same hue, darkened: pure mint text on white has 1.4:1 contrast and cannot be read. */
-  --brand-text: rgb(0 128 96);
-  --hero: #131c18;
+  --brand-text: rgb(0 122 92);
+  --hero: #14201b;
   --hero-ink: #f3f6f4;
-  --warn-bg: #fdf3dc;
+  --warn-bg: #fff6df;
   --warn-ink: #7a5208;
   --danger: #c2372f;
-  --danger-soft: #fbe9e7;
+  --danger-soft: #fdecea;
   --focus: rgb(0 168 126);
-  --shadow: 0 1px 2px rgb(16 24 20 / 0.04), 0 4px 16px -4px rgb(16 24 20 / 0.08);
-  --shadow-lg: 0 24px 64px -16px rgb(16 24 20 / 0.28);
+  --shadow: 0 0 0 0 transparent;
+  --shadow-lg: 0 16px 48px -12px rgb(20 32 27 / 0.22);
   color-scheme: light;
 }
 
@@ -47,20 +52,20 @@
   --brand-soft: rgb(0 255 191 / 0.12);
   --brand-ink: #04241b;
   --brand-text: rgb(0 255 191);
-  --hero: #18211d;
+  --hero: #1b2420;
   --hero-ink: #f3f6f4;
   --warn-bg: #2a2112;
   --warn-ink: #e8c27a;
   --danger: #ef6b61;
   --danger-soft: #2e1715;
   --focus: rgb(0 255 191);
-  --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 4px 16px -4px rgb(0 0 0 / 0.4);
-  --shadow-lg: 0 24px 64px -16px rgb(0 0 0 / 0.7);
+  --shadow: 0 0 0 0 transparent;
+  --shadow-lg: 0 16px 48px -12px rgb(0 0 0 / 0.7);
   color-scheme: dark;
 }
 
 @theme inline {
-  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-sans: 'Onest Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --color-bg: var(--bg);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
@@ -83,57 +88,96 @@
   --color-danger-soft: var(--danger-soft);
   --shadow-card: var(--shadow);
   --shadow-pop: var(--shadow-lg);
+
+  /* Motion answers an action: something arrived, opened or was confirmed. Nothing moves on its own. */
+  --animate-in: enter 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-fade: fade 160ms ease-out both;
+  --animate-sheet: sheet 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-drawer: drawer 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-pop: pop 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-dot: dot 1s ease-in-out infinite;
+
+  @keyframes enter {
+    from { opacity: 0; transform: translateY(6px); }
+  }
+  @keyframes fade {
+    from { opacity: 0; }
+  }
+  @keyframes sheet {
+    from { transform: translateY(100%); }
+  }
+  @keyframes drawer {
+    from { transform: translateX(-100%); }
+  }
+  @keyframes pop {
+    from { opacity: 0; transform: scale(0.97) translateY(6px); }
+  }
+  @keyframes dot {
+    0%, 100% { opacity: 0.25; transform: translateY(0); }
+    50% { opacity: 1; transform: translateY(-2px); }
+  }
 }
 
 @layer base {
-html,
-body,
-#root {
-  height: 100%;
-}
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
 
-body {
-  background: var(--bg);
-  color: var(--ink);
-  font-family: var(--font-sans);
-  font-feature-settings: 'cv11', 'ss01';
-  -webkit-font-smoothing: antialiased;
-  -webkit-tap-highlight-color: transparent;
-  overflow: hidden;
-}
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+    text-size-adjust: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
 
-/* Smooth theme switch, only while the class is toggling (see ThemeContext). */
-.theme-transition,
-.theme-transition * {
-  transition: background-color 220ms ease, border-color 220ms ease, color 220ms ease !important;
-}
+  /* Phones zoom the page when a focused field is smaller than 16px; keep every field at 16px there. */
+  @media (max-width: 639px) {
+    input,
+    textarea,
+    select {
+      font-size: 16px !important;
+    }
+  }
 
-:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
-  border-radius: 8px;
-}
+  /* Smooth theme switch, only while the class is toggling (see ThemeContext). */
+  .theme-transition,
+  .theme-transition * {
+    transition: background-color 220ms ease, border-color 220ms ease, color 220ms ease !important;
+  }
 
-.num {
-  font-variant-numeric: tabular-nums;
-}
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+    border-radius: 8px;
+  }
 
-.scroll-thin {
-  scrollbar-width: thin;
-  scrollbar-color: var(--border-strong) transparent;
-}
+  /* Figures line up in columns only where there are columns; elsewhere tabular digits leave gaps around "1". */
+  table .num,
+  .tnum {
+    font-variant-numeric: tabular-nums;
+  }
 
-.no-scrollbar {
-  scrollbar-width: none;
-}
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
-}
+  .scroll-thin {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
+  }
 
-input[type='range'] {
-  accent-color: var(--brand);
-}
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
 
+  input[type='range'] {
+    accent-color: var(--brand-text);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

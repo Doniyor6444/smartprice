@@ -1,11 +1,11 @@
 import { useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
-import { AnimatePresence, motion } from 'framer-motion';
 import { X } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useLayout } from '@/contexts/LayoutContext';
 import { usePreferences } from '@/contexts/PreferencesContext';
 import { useIsDesktop } from '@/hooks/useMediaQuery';
+import { cn } from '@/utils/cn';
 import { SettingsDialog } from '../settings/SettingsDialog';
 import { IconButton } from '../ui/Button';
 import { Header } from './Header';
@@ -40,11 +40,11 @@ export function AppShell() {
       <Header />
       <div className="flex min-h-0 flex-1">
         {/* Desktop sidebar */}
-        <motion.aside
-          initial={false}
-          animate={{ width: sidebarCollapsed ? 64 : 272 }}
-          transition={{ type: 'spring', duration: 0.35, bounce: 0 }}
-          className="hidden shrink-0 overflow-hidden border-r border-line bg-surface lg:block"
+        <aside
+          className={cn(
+            'hidden shrink-0 overflow-hidden border-r border-line bg-surface transition-[width] duration-200 lg:block',
+            sidebarCollapsed ? 'w-16' : 'w-[272px]',
+          )}
         >
           {sidebarCollapsed ? (
             <div className="h-full w-16">
@@ -55,7 +55,7 @@ export function AppShell() {
               <SidebarContent />
             </div>
           )}
-        </motion.aside>
+        </aside>
 
         <main id="main" className="relative flex min-w-0 flex-1 flex-col">
           <Outlet />
@@ -63,44 +63,27 @@ export function AppShell() {
       </div>
 
       {/* Mobile drawer */}
-      <AnimatePresence>
-        {mobileNavOpen && !isDesktop && (
-          <div className="fixed inset-0 z-50 lg:hidden">
-            <motion.div
-              className="absolute inset-0 bg-black/40"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setMobileNavOpen(false)}
-              aria-hidden
-            />
-            <motion.aside
-              role="dialog"
-              aria-modal="true"
-              aria-label={t.nav.history}
-              initial={{ x: '-100%' }}
-              animate={{ x: 0 }}
-              exit={{ x: '-100%' }}
-              transition={{ type: 'spring', duration: 0.35, bounce: 0 }}
-              drag="x"
-              dragConstraints={{ left: 0, right: 0 }}
-              dragElastic={{ left: 0.5, right: 0 }}
-              onDragEnd={(_, info) => (info.offset.x < -80 || info.velocity.x < -500) && setMobileNavOpen(false)}
-              className="absolute inset-y-0 left-0 flex w-[min(320px,86vw)] flex-col bg-surface pt-[env(safe-area-inset-top)] shadow-pop"
-            >
-              <div className="flex h-14 items-center justify-between border-b border-line pr-2 pl-4">
-                <Brand icon={24} text={15} />
-                <IconButton label={t.nav.closeMenu} onClick={() => setMobileNavOpen(false)}>
-                  <X size={20} />
-                </IconButton>
-              </div>
-              <div className="min-h-0 flex-1">
-                <SidebarContent onNavigate={() => setMobileNavOpen(false)} />
-              </div>
-            </motion.aside>
-          </div>
-        )}
-      </AnimatePresence>
+      {mobileNavOpen && !isDesktop && (
+        <div className="fixed inset-0 z-50 lg:hidden">
+          <div className="absolute inset-0 animate-fade bg-black/40" onClick={() => setMobileNavOpen(false)} aria-hidden />
+          <aside
+            role="dialog"
+            aria-modal="true"
+            aria-label={t.nav.history}
+            className="absolute inset-y-0 left-0 flex w-[min(320px,86vw)] animate-drawer flex-col bg-surface pt-[env(safe-area-inset-top)] shadow-pop"
+          >
+            <div className="flex h-14 items-center justify-between pr-2 pl-4">
+              <Brand icon={24} text={15} />
+              <IconButton label={t.nav.closeMenu} onClick={() => setMobileNavOpen(false)}>
+                <X size={20} />
+              </IconButton>
+            </div>
+            <div className="min-h-0 flex-1">
+              <SidebarContent onNavigate={() => setMobileNavOpen(false)} />
+            </div>
+          </aside>
+        </div>
+      )}
 
       <SettingsDialog />
     </div>

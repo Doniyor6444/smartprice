@@ -1,4 +1,3 @@
-import { AnimatePresence, motion } from 'framer-motion';
 import { AlertTriangle } from 'lucide-react';
 import type { Calculation } from '@/api/types';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -14,16 +13,14 @@ export function BreakdownBars({ breakdown, compact }: { breakdown: Calculation['
           <div className="mb-1 flex items-baseline justify-between gap-3 text-[13px]">
             <span className="truncate font-medium">{row.label}</span>
             <span className="shrink-0 text-muted num">
-              {groupDigits(row.amountPerUnit)} · {row.percent}%
+              {groupDigits(row.amountPerUnit)} <span className="text-subtle">({row.percent}%)</span>
             </span>
           </div>
-          <div className="h-2 overflow-hidden rounded-full bg-surface-3">
-            <motion.div
-              className="h-full rounded-full bg-brand"
-              style={{ opacity: Math.max(0.35, 1 - i * 0.16) }}
-              initial={{ width: 0 }}
-              animate={{ width: `${Math.max(2, row.percent)}%` }}
-              transition={{ type: 'spring', duration: 0.7, bounce: 0, delay: i * 0.04 }}
+          <div className="h-1.5 overflow-hidden rounded-full bg-surface-3">
+            <div
+              className="h-full rounded-full bg-ink transition-[width] duration-500"
+              style={{ width: `${Math.max(2, row.percent)}%`, opacity: Math.max(0.3, 1 - i * 0.16) }}
+              role="img"
               aria-label={`${row.label} ${row.percent}% (${money(row.amountPerUnit, t)})`}
             />
           </div>
@@ -33,25 +30,7 @@ export function BreakdownBars({ breakdown, compact }: { breakdown: Calculation['
   );
 }
 
-/** Animated number that rolls when the value changes. */
-function Amount({ value }: { value: number }) {
-  return (
-    <AnimatePresence mode="popLayout" initial={false}>
-      <motion.span
-        key={value}
-        initial={{ y: 12, opacity: 0, filter: 'blur(2px)' }}
-        animate={{ y: 0, opacity: 1, filter: 'blur(0px)' }}
-        exit={{ y: -12, opacity: 0, filter: 'blur(2px)' }}
-        transition={{ type: 'spring', duration: 0.4, bounce: 0 }}
-        className="inline-block num"
-      >
-        {groupDigits(value)}
-      </motion.span>
-    </AnimatePresence>
-  );
-}
-
-/** Dark "live cost" hero card from the reference design + breakdown + warnings. */
+/** The dark cost block (dark always means "your cost"), then the breakdown and warnings. */
 export function UnitCostCard({ calculation, unit }: { calculation: Calculation | null; unit: string }) {
   const { t } = useLanguage();
   const empty = !calculation || calculation.unitCost === 0;
@@ -60,7 +39,7 @@ export function UnitCostCard({ calculation, unit }: { calculation: Calculation |
       <div className="rounded-2xl bg-hero px-5 py-4 text-hero-ink">
         <p className="text-[13px] text-hero-ink/65">{t.costs.unitCost(unit)}</p>
         <p className="mt-1 flex items-baseline gap-1.5 overflow-hidden text-[32px] leading-tight font-bold tracking-tight">
-          <Amount value={calculation?.unitCost ?? 0} />
+          <span className="num">{groupDigits(calculation?.unitCost ?? 0)}</span>
           <span className="text-base font-semibold text-hero-ink/80">{t.meta.currency}</span>
         </p>
         {!empty && calculation && (

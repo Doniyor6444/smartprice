@@ -3,19 +3,17 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
-    <meta name="theme-color" content="#f5f6f3" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0c0f0e" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#ffffff" />
     <link rel="icon" type="image/png" href="/favicon.png" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <meta name="description" content="Mahsulot tannarxini hisoblab, bozordagi real narxlarga qarab sotuv narxini tavsiya qiladi." />
     <title>SmartPrice AI</title>
     <script>
-      // Apply the saved theme before first paint to avoid a flash.
+      // Apply the saved theme before first paint to avoid a flash. Light unless the person chose otherwise.
       try {
-        var t = localStorage.getItem('smp.theme') || 'system';
+        var t = localStorage.getItem('smp.theme') || 'light';
         var dark = t === 'dark' || (t === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
         document.documentElement.classList.toggle('dark', dark);
+        if (dark) document.querySelector('meta[name=theme-color]').content = '#0c0f0e';
       } catch (e) {}
     </script>
   </head>

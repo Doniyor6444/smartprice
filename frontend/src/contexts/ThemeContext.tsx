@@ -16,7 +16,7 @@ const media = () => window.matchMedia('(prefers-color-scheme: dark)');
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [preference, setPreferenceState] = useState<ThemePreference>(
-    () => (readString(KEY) as ThemePreference | null) ?? 'system',
+    () => (readString(KEY) as ThemePreference | null) ?? 'light',
   );
   const [systemDark, setSystemDark] = useState(() => media().matches);
 
@@ -31,6 +31,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const root = document.documentElement;
+    document.querySelector('meta[name=theme-color]')?.setAttribute('content', resolved === 'dark' ? '#0c0f0e' : '#ffffff');
     if (root.classList.contains('dark') === (resolved === 'dark')) return;
     // Animate colours only during the switch, so normal interactions stay snappy.
     root.classList.add('theme-transition');

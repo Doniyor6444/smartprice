@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react';
 import { NavLink, useMatch, useNavigate } from 'react-router-dom';
-import { AnimatePresence, motion } from 'framer-motion';
-import { MessageSquareText, Plus, Search, Settings, Trash2, X } from 'lucide-react';
+import { Plus, Search, Settings, Trash2, X } from 'lucide-react';
 import { useChatHistory, type HistoryItem } from '@/contexts/HistoryContext';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useLayout } from '@/contexts/LayoutContext';
@@ -65,7 +64,7 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t.nav.search}
             aria-label={t.nav.search}
-            className="h-9 w-full rounded-lg border border-transparent bg-surface-2 pr-8 pl-9 text-sm outline-none placeholder:text-subtle focus:border-line-strong focus:bg-surface [&::-webkit-search-cancel-button]:hidden"
+            className="h-10 w-full rounded-lg border border-transparent bg-surface-2 pr-8 pl-9 text-sm outline-none placeholder:text-subtle focus:border-line-strong focus:bg-surface [&::-webkit-search-cancel-button]:hidden"
           />
           {query && (
             <button
@@ -82,10 +81,7 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
 
       <nav aria-label={t.nav.history} className="scroll-thin min-h-0 flex-1 overflow-y-auto px-2 pb-2">
         {items.length === 0 ? (
-          <div className="mx-2 mt-6 flex flex-col items-center gap-2 rounded-xl border border-dashed border-line-strong px-4 py-6 text-center">
-            <MessageSquareText size={20} className="text-subtle" aria-hidden />
-            <p className="text-[13px] text-muted">{t.nav.noHistory}</p>
-          </div>
+          <p className="px-3 py-6 text-[13px] leading-relaxed text-muted">{t.nav.noHistory}</p>
         ) : total === 0 ? (
           <p className="px-3 py-6 text-center text-[13px] text-muted">{t.nav.noResults}</p>
         ) : (
@@ -93,26 +89,17 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
             (key) =>
               groups[key].length > 0 && (
                 <div key={key} className="mb-3">
-                  <h3 className="px-3 pt-2 pb-1 text-[11px] font-semibold tracking-wide text-subtle uppercase">{t.nav[key]}</h3>
+                  <h3 className="px-3 pt-2 pb-1 text-xs text-subtle">{t.nav[key]}</h3>
                   <ul>
-                    <AnimatePresence initial={false}>
                       {groups[key].map((item) => (
-                        <motion.li
-                          key={item.id}
-                          layout
-                          initial={{ opacity: 0, height: 0 }}
-                          animate={{ opacity: 1, height: 'auto' }}
-                          exit={{ opacity: 0, height: 0 }}
-                          transition={{ duration: 0.18 }}
-                          className="group relative"
-                        >
+                        <li key={item.id} className="group relative">
                           <NavLink
                             to={item.stage === 'done' ? `/p/${item.id}/report` : item.stage === 'analyzing_market' ? `/p/${item.id}/market` : `/p/${item.id}`}
                             end
                             onClick={onNavigate}
                             className={({ isActive }) =>
                               cn(
-                                'flex h-10 items-center gap-2.5 rounded-lg pr-10 pl-3 text-sm transition-colors',
+                                'flex h-11 items-center gap-2.5 rounded-lg pr-11 pl-3 text-sm transition-colors',
                                 isActive || active?.params.id === item.id
                                   ? 'bg-surface-2 font-medium text-ink'
                                   : 'text-muted hover:bg-surface-2/70 hover:text-ink',
@@ -130,9 +117,8 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
                           >
                             <Trash2 size={14} />
                           </IconButton>
-                        </motion.li>
+                        </li>
                       ))}
-                    </AnimatePresence>
                   </ul>
                 </div>
               ),

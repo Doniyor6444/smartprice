@@ -38,20 +38,14 @@ export const uz = {
   },
   theme: { light: "Yorug'", dark: "Qorong'i", system: 'Tizim', toggle: 'Mavzuni almashtirish' },
   welcome: {
-    eyebrow: 'Kichik biznes uchun AI narx yordamchisi',
-    title: 'Bugun qaysi mahsulot narxini hisoblaymiz?',
-    subtitle:
-      "Nima sotishingizni yozing. Men bir nechta qisqa savol beraman, 1 dona tannarxni hisoblayman va uni bozordagi real narxlar bilan solishtiraman.",
-    placeholder: 'Masalan: Uy sharoitida tort',
+    title: 'Nima sotasiz?',
+    subtitle: 'Mahsulot nomini yozing. Tannarxini birga hisoblaymiz, keyin bozordagi real narxlarga qarab sotuv narxini aytaman.',
+    placeholder: 'Masalan: uy sharoitida tort',
     start: 'Boshlash',
     nameTooShort: 'Kamida 2 ta belgi',
-    examplesTitle: "Misol bilan sinab ko'ring",
-    examples: ['Uy sharoitida tort', 'Erkaklar futbolkasi', 'Somsa'],
-    features: [
-      { title: "To'liq tannarx", text: 'Xomashyo, qadoq, mehnat, ijara — hech narsa unutilmaydi.' },
-      { title: 'Bozordagi real narxlar', text: "OLX va Telegram e'lonlari, har biri havolasi bilan." },
-      { title: 'Asosli sotuv narxi', text: "Marja, oylik foyda va zararsizlik nuqtasi bir qarashda." },
-    ],
+    examplesTitle: 'Yoki tanlang',
+    examples: ['Uy sharoitida tort', 'Erkaklar futbolkasi', 'Somsa', 'Samsung Galaxy A55'],
+    steps: ['Xarajatlaringizni aytasiz', 'Bozordagi narxlarni topaman', 'Sotuv narxini tavsiya qilaman'],
   },
   stages: {
     collecting_costs: 'Xarajatlar',

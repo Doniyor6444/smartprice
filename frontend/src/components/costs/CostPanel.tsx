@@ -1,5 +1,4 @@
 import { useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
 import { Check, ChevronDown, Loader2, Paperclip, Pencil, Plus, Sparkles, Trash2, X } from 'lucide-react';
 import type { Cost } from '@/api/types';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -30,14 +29,7 @@ function CostRow({ cost, unit, chat }: { cost: Cost; unit: string; chat: Product
   };
 
   return (
-    <motion.li
-      layout
-      initial={{ opacity: 0, x: 8 }}
-      animate={{ opacity: 1, x: 0 }}
-      exit={{ opacity: 0, height: 0, marginTop: 0 }}
-      transition={{ duration: 0.2 }}
-      className="group rounded-xl px-3 py-2.5 transition-colors hover:bg-surface-2"
-    >
+    <li className="group animate-in rounded-xl px-3 py-2.5 transition-colors hover:bg-surface-2">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <p className="truncate text-sm font-medium">{cost.name}</p>
@@ -76,7 +68,7 @@ function CostRow({ cost, unit, chat }: { cost: Cost; unit: string; chat: Product
             value={groupDigits(amount)}
             onChange={(e) => setAmount(Number(e.target.value.replace(/\D/g, '')) || 0)}
             onKeyDown={(e) => e.key === 'Escape' && setEditing(false)}
-            className="h-9 min-w-0 flex-1 rounded-lg border border-line-strong bg-surface px-2.5 text-sm num outline-none focus:border-brand focus:ring-4 focus:ring-brand/12"
+            className="h-11 min-w-0 flex-1 rounded-lg border border-line-strong bg-surface px-2.5 text-sm num outline-none focus:border-ink sm:h-9"
           />
           <IconButton label={t.common.save} size="sm" type="submit" disabled={busy} className="text-brand-text">
             {busy ? <Loader2 size={15} className="animate-spin" /> : <Check size={16} />}
@@ -86,7 +78,7 @@ function CostRow({ cost, unit, chat }: { cost: Cost; unit: string; chat: Product
           </IconButton>
         </form>
       )}
-    </motion.li>
+    </li>
   );
 }
 
@@ -129,14 +121,13 @@ function RatesEditor({ chat }: { chat: ProductChat }) {
         <span>
           {t.costs.rates}
           <span className="ml-2 text-subtle num">
-            {rates.taxPercent}% · {rates.commissionPercent}% · {rates.defectPercent}%
+            {rates.taxPercent}% / {rates.commissionPercent}% / {rates.defectPercent}%
           </span>
         </span>
         <ChevronDown size={16} className={cn('transition-transform', open && 'rotate-180')} aria-hidden />
       </button>
-      <AnimatePresence initial={false}>
         {open && (
-          <motion.div initial={{ height: 0 }} animate={{ height: 'auto' }} exit={{ height: 0 }} className="overflow-hidden">
+          <div>
             <div className="space-y-2 px-3 pb-3">
               {fields.map(([key, label]) => (
                 <label key={key} className="flex items-center justify-between gap-3 text-[13px]">
@@ -149,7 +140,7 @@ function RatesEditor({ chat }: { chat: ProductChat }) {
                     inputMode="decimal"
                     value={draft[key]}
                     onChange={(e) => setDraft({ ...draft, [key]: Math.max(0, Number(e.target.value) || 0) })}
-                    className="h-8 w-20 rounded-lg border border-line-strong bg-surface px-2 text-right text-sm num outline-none focus:border-brand"
+                    className="h-10 w-20 rounded-lg border border-line-strong bg-surface px-2 text-right text-sm num outline-none focus:border-ink sm:h-8"
                   />
                 </label>
               ))}
@@ -157,9 +148,8 @@ function RatesEditor({ chat }: { chat: ProductChat }) {
                 {t.common.save}
               </Button>
             </div>
-          </motion.div>
+          </div>
         )}
-      </AnimatePresence>
     </div>
   );
 }
@@ -173,7 +163,7 @@ export function MarketButton({ chat, className }: { chat: ProductChat; className
       <Button
         size="lg"
         variant={ready ? 'primary' : 'outline'}
-        className={cn('w-full', ready && 'shadow-[0_8px_24px_-8px_var(--brand)]')}
+        className="w-full"
         disabled={!enabled || chat.streaming}
         loading={chat.startingMarket}
         icon={<Sparkles size={17} />}
@@ -199,30 +189,27 @@ export function CostPanel({ chat, unit }: { chat: ProductChat; unit: string }) {
 
       <section aria-labelledby="costs-title">
         <div className="mb-1 flex items-center justify-between">
-          <h2 id="costs-title" className="text-xs font-semibold tracking-wide text-subtle uppercase">
+          <h2 id="costs-title" className="text-[13px] font-semibold text-muted">
             {t.costs.title} <span className="ml-1 text-muted num">{chat.costs.confirmed.length || ''}</span>
           </h2>
         </div>
         {chat.costs.confirmed.length === 0 ? (
-          <p className="rounded-xl border border-dashed border-line-strong px-4 py-5 text-center text-[13px] text-muted">{t.costs.empty}</p>
+          <p className="py-3 text-sm text-muted">{t.costs.empty}</p>
         ) : (
           <ul className="-mx-3">
-            <AnimatePresence initial={false}>
-              {chat.costs.confirmed.map((cost) => (
-                <CostRow key={cost.id} cost={cost} unit={unit} chat={chat} />
-              ))}
-            </AnimatePresence>
+            {chat.costs.confirmed.map((cost) => (
+              <CostRow key={cost.id} cost={cost} unit={unit} chat={chat} />
+            ))}
           </ul>
         )}
 
         <div className="mt-2 grid grid-cols-2 gap-2">
-          <Button variant="secondary" size="sm" icon={<Plus size={15} />} onClick={() => setFormOpen(true)}>
+          <Button variant="secondary" icon={<Plus size={16} />} onClick={() => setFormOpen(true)}>
             {t.costs.add}
           </Button>
           <Button
             variant="secondary"
-            size="sm"
-            icon={<Paperclip size={15} />}
+            icon={<Paperclip size={16} />}
             loading={!!job}
             onClick={() => fileInput.current?.click()}
             title={t.costs.uploadHint}
@@ -248,7 +235,7 @@ export function CostPanel({ chat, unit }: { chat: ProductChat; unit: string }) {
               <span className="num">{job.progress}%</span>
             </div>
             <div className="h-1.5 overflow-hidden rounded-full bg-surface-3">
-              <motion.div className="h-full bg-brand" animate={{ width: `${job.progress}%` }} />
+              <div className="h-full bg-brand transition-[width] duration-300" style={{ width: `${job.progress}%` }} />
             </div>
           </div>
         )}
@@ -256,7 +243,7 @@ export function CostPanel({ chat, unit }: { chat: ProductChat; unit: string }) {
 
       {chat.costs.missingCategories.length > 0 && (
         <section>
-          <h2 className="mb-2 text-xs font-semibold tracking-wide text-subtle uppercase">{t.costs.missing}</h2>
+          <h2 className="mb-2 text-[13px] font-semibold text-muted">{t.costs.missing}</h2>
           <ul className="flex flex-wrap gap-1.5">
             {chat.costs.missingCategories.map((category) => (
               <li key={category}>
@@ -264,7 +251,7 @@ export function CostPanel({ chat, unit }: { chat: ProductChat; unit: string }) {
                   type="button"
                   onClick={() => chat.skipCategory(category)}
                   title={t.costs.skip}
-                  className="group/chip flex h-8 items-center gap-1.5 rounded-full border border-line-strong px-3 text-xs text-muted transition-colors hover:border-danger/40 hover:text-danger"
+                  className="group/chip flex h-9 items-center gap-1.5 rounded-full border border-line-strong px-3 text-[13px] text-muted transition-colors hover:border-danger/40 hover:text-danger"
                 >
                   {t.categories[category]}
                   <X size={12} className="opacity-50 group-hover/chip:opacity-100" aria-hidden />

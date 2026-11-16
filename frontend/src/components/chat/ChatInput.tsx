@@ -76,7 +76,7 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function Ch
         submit();
       }}
       className={cn(
-        'group relative flex items-end gap-2 rounded-[22px] border border-line-strong bg-surface p-1.5 pl-4 shadow-card transition-[border-color,box-shadow] focus-within:border-brand/70 focus-within:ring-4 focus-within:ring-brand/12',
+        'relative flex items-end gap-2 rounded-[26px] border border-line-strong bg-surface p-1.5 pl-4 transition-[border-color] focus-within:border-ink',
         disabled && 'opacity-70',
         className,
       )}
@@ -95,7 +95,7 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function Ch
         enterKeyHint="send"
         className={cn(
           'scroll-thin max-h-[200px] min-w-0 flex-1 resize-none bg-transparent leading-6 text-ink outline-none placeholder:text-subtle',
-          size === 'lg' ? 'py-2.5 text-base' : 'py-2 text-base sm:text-[15px]',
+          size === 'lg' ? 'py-3 text-[17px]' : 'py-2.5 text-base sm:text-[15px]',
         )}
       />
       {tooLong && (
@@ -110,7 +110,7 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function Ch
         title={submitLabel ?? t.chat.send}
         className={cn(
           'flex shrink-0 items-center justify-center rounded-full bg-brand text-brand-ink transition-[background-color,transform,opacity] duration-150 hover:bg-brand-hover active:scale-90 disabled:bg-surface-3 disabled:text-subtle',
-          size === 'lg' ? 'size-11' : 'size-10',
+          size === 'lg' ? 'size-12' : 'size-11',
         )}
       >
         {busy ? <Loader2 size={18} className="animate-spin" /> : <ArrowUp size={19} strokeWidth={2.4} />}

@@ -13,7 +13,7 @@ export function Header() {
   const { setMobileNavOpen } = useLayout();
 
   return (
-    <header className="z-30 box-content flex h-14 shrink-0 items-center gap-1 border-b border-line bg-surface/85 px-2 pt-[env(safe-area-inset-top)] backdrop-blur-xl sm:px-3">
+    <header className="z-30 box-content flex h-14 shrink-0 items-center gap-1 border-b border-line bg-surface px-2 pt-[env(safe-area-inset-top)] sm:px-3">
       <IconButton label={t.nav.openMenu} className="lg:hidden" onClick={() => setMobileNavOpen(true)}>
         <Menu size={20} />
       </IconButton>

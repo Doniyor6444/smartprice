@@ -13,7 +13,7 @@ import { Dialog } from '../ui/Dialog';
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="border-t border-line py-4 first:border-t-0 first:pt-1">
-      <h3 className="mb-3 text-xs font-semibold tracking-wide text-subtle uppercase">{title}</h3>
+      <h3 className="mb-3 text-[13px] font-semibold text-muted">{title}</h3>
       <div className="space-y-3">{children}</div>
     </section>
   );

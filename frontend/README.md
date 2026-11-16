@@ -65,7 +65,13 @@ npm run build                # tsc + vite build → dist/
 `VITE_API_MODE`: `auto` (standart — `/health` javob bersa jonli backend, bo'lmasa demo), `live` yoki `mock`.
 Demo rejim (`src/api/mock/`) `../fixtures/` dagi real API yozuvlarini ishlatadi va headerda **DEMO** belgisi bilan ko'rsatiladi. U narx yoki bozor ma'lumotini o'ylab topmaydi.
 
-**Logotip:** `public/logo-full.png` (belgi + yozuv, header va mobil menyu), `public/logo.png` (faqat belgi, chat va kirish ekrani), `public/favicon.png`. Uchalasi Desktop'dagi `logo.jpg` dan kesib olingan: rasmga chizilgan katakli fon olib tashlangan. **Rang:** asosiy rang `rgb(0, 255, 191)` (`src/index.css` dagi `--brand`); yorug' fonda matn uchun shu rangning to'qroq tusi ishlatiladi (`--brand-text`), aks holda o'qib bo'lmaydi.
+**Dizayn:** standart mavzu oq (qorong'i mavzu Sozlamalarda). Sahifa tekis: bo'limlarni ingichka chiziq ajratadi, soya faqat sahifa ustida suzadigan narsalarda (oyna, menyu, xabarnoma). Rang ma'no bildiradi: yalpiz rang (`--brand`) = bosiladigan asosiy tugma va "sizning narxingiz"; to'q blok = tannarx; sariq = ogohlantirish; qizil = zarar. Yorug' fonda yalpiz matn o'qilmaydi, matn uchun `--brand-text` ishlatiladi.
+
+**Shrift:** Onest (lotin va kirill), `@fontsource-variable/onest` orqali loyihaning o'zidan yuklanadi, tashqi serverga so'rov ketmaydi.
+
+**Tezlik:** animatsiya kutubxonasi yo'q, harakatlar CSS da (`src/index.css` dagi `animate-in`, `animate-sheet` va boshqalar) va faqat foydalanuvchi harakatiga javoban. Ilova `/health` javobini kutmasdan darhol chiziladi. Logotiplar kichraytirilgan (`public/logo.webp`, `public/logo-text.webp`); asl nusxalar `logo.png` va `logo-text.png`.
+
+**Telefon:** bosiladigan elementlar kamida 40–44 px, kiritish maydonlari 16 px (iPhone sahifani kattalashtirmasligi uchun), pastki oynani tutqichidan pastga tortib yopish mumkin.
 
 ## Tuzilma
 
@@ -73,9 +79,9 @@ Demo rejim (`src/api/mock/`) `../fixtures/` dagi real API yozuvlarini ishlatadi 
 |---|---|
 | `src/api/` | Turlar, HTTP mijoz (sessiya, SSE chat, 401 da qayta urinish), demo transport, `watchJob` |
 | `src/contexts/` | `useTheme`, `useLanguage` (o'zbekcha matnlar), `usePreferences`, `useChatHistory`, `useToast`, `useLayout` |
-| `src/hooks/` | `useProductChat` (suhbat + xarajatlar holati), `useAutoScroll`, `useClipboard`, `useFeedback`, `useMediaQuery` |
+| `src/hooks/` | `useProductChat` (suhbat + xarajatlar holati), `useAutoScroll`, `useClipboard`, `useMediaQuery` |
 | `src/i18n/` | `uz.ts` — interfeysning barcha matnlari (interfeys faqat o'zbekcha) |
 | `src/components/` | `layout/` (Header, Sidebar, AppShell, Logo), `chat/`, `costs/`, `report/`, `settings/`, `ui/` |
 | `src/pages/` | `/`, `/p/:id`, `/p/:id/market`, `/p/:id/report` |
 
-Stack: React 19, TypeScript, Vite, Tailwind CSS v4, Framer Motion, Lucide, React Router.
+Stack: React 19, TypeScript, Vite, Tailwind CSS v4, Lucide, React Router.

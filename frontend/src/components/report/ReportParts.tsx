@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { motion } from 'framer-motion';
 import { AlertTriangle, ExternalLink, Send, ShoppingBag, Star } from 'lucide-react';
 import { api, type BrandStats, type ExcludedShop, type PriceCheck, type Report, type Scenario, type Shop, type Warning } from '@/api';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -8,10 +7,10 @@ import { groupDigits, money, orDash, percent } from '@/utils/format';
 
 export function Card({ children, className, title, action }: { children: ReactNode; className?: string; title?: ReactNode; action?: ReactNode }) {
   return (
-    <section className={cn('rounded-2xl border border-line bg-surface p-4 shadow-card sm:p-5', className)}>
+    <section className={cn('rounded-2xl border border-line bg-surface p-4 sm:p-5', className)}>
       {title && (
         <div className="mb-4 flex items-center justify-between gap-3">
-          <h2 className="text-xs font-semibold tracking-wide text-subtle uppercase">{title}</h2>
+          <h2 className="text-[15px] font-semibold tracking-tight">{title}</h2>
           {action}
         </div>
       )}
@@ -34,72 +33,63 @@ export function WarningBanner({ warnings }: { warnings: Warning[] }) {
   );
 }
 
-function Stat({ label, value, tone }: { label: string; value: string; tone?: 'loss' | 'gain' }) {
-  return (
-    <div className="flex items-baseline justify-between gap-3 py-1.5 text-sm">
-      <span className="text-muted">{label}</span>
-      <span className={cn('font-semibold num', tone === 'loss' && 'text-danger')}>{value}</span>
-    </div>
-  );
-}
-
-/** Unit cost · market · recommended price (FRONTEND_GUIDE §6.7). */
+/**
+ * The answer first: the recommended price is the one mint block on the page (mint = your price).
+ * Unit cost and the market figure sit under it as two plain columns.
+ */
 export function SummaryCards({ report, unit }: { report: Report; unit: string }) {
   const { t } = useLanguage();
   const { calculation: calc, market, recommendation: rec } = report;
+  const facts = rec
+    ? [
+        [t.report.margin, percent(rec.marginPercent)],
+        [t.report.profitPerUnit, groupDigits(rec.profitPerUnit)],
+        [t.report.profitPerMonth, orDash(rec.profitPerMonth, groupDigits)],
+        [t.report.breakEven, orDash(rec.breakEvenVolume, (v) => `${groupDigits(v)} ${unit}`)],
+      ]
+    : [];
   return (
-    <div className="grid gap-3 sm:gap-4 md:grid-cols-3">
-      <Card title={t.report.unitCost(unit)}>
-        <p className="text-[28px] leading-none font-bold tracking-tight num">
-          {groupDigits(calc.unitCost)} <span className="text-base font-semibold text-muted">{t.meta.currency}</span>
-        </p>
-        <div className="mt-4 divide-y divide-line">
-          <Stat label={t.report.variable} value={groupDigits(calc.variablePerUnit)} />
-          <Stat label={t.report.fixed} value={groupDigits(calc.fixedPerUnit)} />
-        </div>
-      </Card>
-
-      {market.stats && (
-        <Card title={t.report.market(market.stats.count)}>
-          <p className="text-[28px] leading-none font-bold tracking-tight num">
-            {groupDigits(market.stats.median)} <span className="text-base font-semibold text-muted">{t.meta.currency}</span>
-          </p>
-          <p className="mt-1 text-xs text-muted">{t.report.median}</p>
-          <div className="mt-3 divide-y divide-line">
-            <Stat label={t.report.min} value={groupDigits(market.stats.min)} />
-            <Stat label={t.report.max} value={groupDigits(market.stats.max)} />
-          </div>
-        </Card>
-      )}
-
+    <div className="space-y-3 sm:space-y-4">
       {rec && (
-        <section className={cn('max-md:order-first rounded-2xl bg-brand p-5 text-brand-ink shadow-card', !market.stats && 'md:col-span-2')}>
-          <h2 className="mb-4 flex items-center gap-1.5 text-xs font-semibold tracking-wide text-brand-ink/70 uppercase">
-            <Star size={13} className="fill-current text-brand-ink" aria-hidden /> {t.report.recommended}
-          </h2>
-          <p className="text-[34px] leading-none font-bold tracking-tight num">
-            {groupDigits(rec.price)} <span className="text-base font-semibold text-brand-ink/75">{t.meta.currency}</span>
+        <section className="rounded-3xl bg-brand p-5 text-brand-ink sm:p-7">
+          <h2 className="text-sm font-semibold">{t.report.recommended}</h2>
+          <p className="mt-1 text-[48px] leading-none font-extrabold tracking-[-0.04em] num sm:text-[72px]">
+            {groupDigits(rec.price)}
+            <span className="ml-2 text-lg font-semibold tracking-normal sm:text-2xl">{t.meta.currency}</span>
           </p>
-          <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
-            <div>
-              <dt className="text-xs text-brand-ink/65">{t.report.margin}</dt>
-              <dd className="font-semibold num">{percent(rec.marginPercent)}</dd>
-            </div>
-            <div>
-              <dt className="text-xs text-brand-ink/65">{t.report.profitPerUnit}</dt>
-              <dd className="font-semibold num">{groupDigits(rec.profitPerUnit)}</dd>
-            </div>
-            <div>
-              <dt className="text-xs text-brand-ink/65">{t.report.profitPerMonth}</dt>
-              <dd className="font-semibold num">{orDash(rec.profitPerMonth, groupDigits)}</dd>
-            </div>
-            <div>
-              <dt className="text-xs text-brand-ink/65">{t.report.breakEven}</dt>
-              <dd className="font-semibold num">{orDash(rec.breakEvenVolume, (v) => `${groupDigits(v)} ${unit}`)}</dd>
-            </div>
+          <dl className="mt-5 grid grid-cols-2 gap-x-4 gap-y-3 border-t border-brand-ink/15 pt-4 text-sm sm:grid-cols-4">
+            {facts.map(([label, value]) => (
+              <div key={label}>
+                <dt className="text-[13px] text-brand-ink/70">{label}</dt>
+                <dd className="mt-0.5 text-base font-bold num">{value}</dd>
+              </div>
+            ))}
           </dl>
         </section>
       )}
+
+      <div className={cn('grid gap-3 sm:gap-4', market.stats && 'grid-cols-2')}>
+        <section className="rounded-2xl bg-hero p-4 text-hero-ink sm:p-5">
+          <h2 className="text-[13px] text-hero-ink/70">{t.report.unitCost(unit)}</h2>
+          <p className="mt-1 text-2xl leading-tight font-bold tracking-tight num sm:text-[32px]">{groupDigits(calc.unitCost)}</p>
+          <p className="mt-2 text-xs leading-relaxed text-hero-ink/60 num">
+            {t.report.variable} {groupDigits(calc.variablePerUnit)}
+            <br />
+            {t.report.fixed} {groupDigits(calc.fixedPerUnit)}
+          </p>
+        </section>
+        {market.stats && (
+          <section className="rounded-2xl border border-line-strong p-4 sm:p-5">
+            <h2 className="text-[13px] text-muted">{t.report.market(market.stats.count)}</h2>
+            <p className="mt-1 text-2xl leading-tight font-bold tracking-tight num sm:text-[32px]">{groupDigits(market.stats.median)}</p>
+            <p className="mt-2 text-xs leading-relaxed text-muted num">
+              {t.report.min} {groupDigits(market.stats.min)}
+              <br />
+              {t.report.max} {groupDigits(market.stats.max)}
+            </p>
+          </section>
+        )}
+      </div>
     </div>
   );
 }
@@ -220,8 +210,8 @@ export function PriceSlider({ productId, report, unit }: { productId: string; re
         onChange={(e) => setPrice(Number(e.target.value))}
         aria-label={t.report.tryPrice}
         aria-valuetext={money(price, t)}
-        className="mt-4 h-2 w-full cursor-pointer appearance-none rounded-full"
-        style={{ background: `linear-gradient(to right, var(--brand) ${fill}%, var(--surface-3) ${fill}%)` }}
+        className="mt-4 h-2 w-full cursor-pointer appearance-none rounded-full touch-pan-y"
+        style={{ background: `linear-gradient(to right, var(--brand-text) ${fill}%, var(--surface-3) ${fill}%)` }}
       />
       <div className="mt-1.5 flex justify-between text-xs text-subtle num">
         <span>{groupDigits(min)}</span>
@@ -241,14 +231,14 @@ export function PriceSlider({ productId, report, unit }: { productId: string; re
         ))}
       </dl>
       {result && (result.position || result.cheaperThanPercent !== null || result.rank !== null) && (
-        <p className="mt-3 text-center text-[13px] text-muted">
+        <p className="mt-3 text-center text-[13px] leading-relaxed text-muted">
           {[
             result.position && `${t.report.position}: ${t.positions[result.position]}`,
             result.cheaperThanPercent !== null && t.report.cheaperThan(result.cheaperThanPercent),
             result.rank !== null && t.report.rank(result.rank),
           ]
             .filter(Boolean)
-            .join(' · ')}
+            .join(', ')}
         </p>
       )}
     </Card>
@@ -256,6 +246,8 @@ export function PriceSlider({ productId, report, unit }: { productId: string; re
 }
 
 function SourceBadge({ shop }: { shop: Shop }) {
+  // A marketplace offer is already named after its site: do not print the site twice.
+  if (shop.sourceName && shop.name.toLowerCase() === shop.sourceName.toLowerCase()) return null;
   const Icon = shop.source === 'telegram' ? Send : ShoppingBag;
   return (
     <span className="inline-flex max-w-full items-center gap-1 text-xs text-muted">
@@ -382,7 +374,7 @@ export function ShopsTable({ shops }: { shops: Shop[] }) {
             <li
               key={shop.rank + shop.name + shop.price}
               ref={shop.isYou ? (el) => void (youRow.current = el) : undefined}
-              className={cn('flex items-center gap-3 px-3 py-2.5', shop.isYou && 'bg-brand text-brand-ink')}
+              className={cn('flex items-center gap-3 px-3 py-3', shop.isYou && 'bg-brand text-brand-ink')}
             >
               <span className={cn('w-7 shrink-0 text-xs num', shop.isYou ? 'text-brand-ink/80' : 'text-subtle')}>{shop.rank}</span>
               <div className="min-w-0 flex-1">
@@ -420,7 +412,7 @@ export function ShopsTable({ shops }: { shops: Shop[] }) {
               <tr
                 key={shop.rank + shop.name + shop.price}
                 ref={shop.isYou ? (el) => void (youRow.current = el) : undefined}
-                className={cn('border-t border-line', shop.isYou ? 'bg-brand font-semibold text-brand-ink' : 'hover:bg-surface-2/60')}
+                className={cn('border-t border-line', shop.isYou ? 'bg-brand font-semibold text-brand-ink' : 'hover:bg-surface-2')}
               >
                 <td className="px-3 py-2 num">{shop.isYou ? '▶' : shop.rank}</td>
                 <td className="max-w-[180px] truncate px-3 py-2">{shop.isYou ? t.report.you : shop.name}</td>
@@ -445,9 +437,3 @@ export function ShopsTable({ shops }: { shops: Shop[] }) {
     </Card>
   );
 }
-
-export const fadeUp = {
-  hidden: { opacity: 0, y: 10 },
-  show: (i: number) => ({ opacity: 1, y: 0, transition: { delay: i * 0.05, duration: 0.4, ease: [0.22, 1, 0.36, 1] as const } }),
-};
-export const MotionBlock = motion.div;
