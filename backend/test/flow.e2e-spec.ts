@@ -128,6 +128,13 @@ describe('conversation with a scripted model, market from stored offers, report'
     expect(both.status).toBe(400);
   });
 
+  it('reports what the assistant is doing while a tool runs', async () => {
+    api.fake.enqueueChat([{ tool: 'get_calculation', input: {} }, { text: "Tannarx 57 000 so'm." }]);
+    const events = parseSse((await api.send('POST', `/products/${productId}/chat`, { message: 'tannarx?' })).raw);
+    expect(names(events)).toEqual(['activity', 'token', 'done']);
+    expect(events[0].data).toEqual({ kind: 'calc' });
+  });
+
   it('takes back text written before a tool whose result the answer depends on', async () => {
     api.fake.enqueueChat([{ text: 'Hozir qarab beraman. ' }, { tool: 'get_calculation', input: {} }, { text: "Tannarx 57 000 so'm." }]);
     const events = await api.chat(productId, 'tannarx qancha?');

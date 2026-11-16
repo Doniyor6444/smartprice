@@ -126,10 +126,26 @@ export interface Shop {
   condition?: 'new' | 'used' | 'unknown' | null;
   /** Model, size, memory, colour: what distinguishes this offer. */
   details?: string | null;
+  /** The price as the offer states it, when `price` was restated for the product's unit (a 50 kg sack → per kg). */
+  listedPrice?: number;
+}
+
+/** The statistics committee's average retail price, for products it tracks. */
+export interface OfficialPrice {
+  name: string;
+  price: number;
+  unit: string | null;
+  region: string;
+  date: string;
+  /** The same price for one unit of the product as the seller sells it; null when the units cannot be converted. */
+  comparable: number | null;
+  source: string;
+  /** Ready sentence in the requested language. */
+  text: string;
 }
 
 export interface ExcludedShop extends Shop {
-  reason: 'duplicate' | 'used' | 'outlier' | 'cost_band';
+  reason: 'duplicate' | 'unit' | 'used' | 'outlier' | 'cost_band';
   reasonText: string;
 }
 
@@ -148,6 +164,7 @@ export interface Market {
   shops: Shop[];
   /** What the figures stand on; `text` is a ready sentence in the requested language. */
   basis?: { found: number; counted: number; sources: { name: string; count: number }[]; text: string };
+  official?: OfficialPrice | null;
   brands?: BrandStats[];
   excluded?: ExcludedShop[];
   collectedFrom: string | null;
@@ -216,10 +233,14 @@ export interface ApiErrorBody {
 
 export type ChatInput = { message: string } | { event: 'costs_confirmed' };
 
+/** The step the assistant is on before it starts writing (which tool the server is running for it). */
+export type ChatActivity = 'thinking' | 'web' | 'reference' | 'suggest' | 'calc' | 'save' | 'market';
+
 export type ChatEvent =
   | { event: 'token'; data: { text: string } }
   /** The text shown so far in this reply was not the answer (it preceded a tool call): clear it. */
   | { event: 'reset'; data: Record<string, never> }
+  | { event: 'activity'; data: { kind: ChatActivity } }
   | { event: 'cost_added'; data: { cost: Cost } }
   | { event: 'suggestions'; data: { items: Cost[] } }
   | { event: 'product_updated'; data: { product: Product } }

@@ -32,6 +32,15 @@ const schema = z.object({
   OPENROUTER_MODEL_MAIN: z.string().optional(),
   OPENROUTER_MODEL_FAST: z.string().optional(),
   AI_TIMEOUT_MS: z.coerce.number().int().default(30_000),
+  /** Model that matches and prices offers during a live market analysis. Unset: the fast tier in its configured order. */
+  JUDGE_MODEL: z.string().optional(),
+  /** The same for bulk catalogue collection, where thousands of offers are read: measured about five times cheaper per offer. */
+  CATALOG_JUDGE_MODEL: z.string().default('google/gemini-3.5-flash-lite'),
+  /**
+   * The most offers one catalogue run may have a model read. Measured: about 0.27 USD per thousand offers.
+   * Once it is used up the run goes on by rules only, and the offers left unchecked are checked on later runs.
+   */
+  CATALOG_AI_MAX_OFFERS: z.coerce.number().int().min(0).default(500),
   /** Which model tier answers in the chat. `fast` replies sooner and costs several times less; `main` reasons more carefully. */
   CHAT_TIER: z.enum(['main', 'fast']).default('fast'),
 

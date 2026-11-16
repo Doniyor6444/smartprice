@@ -1,5 +1,7 @@
 /** Pure market maths over competitor selling prices (whole so'm). */
 
+import { comparablePrice } from '../../common/units';
+
 export interface PricedOffer {
   id: string;
   shopName: string;
@@ -45,6 +47,52 @@ export function removeOutliers<T extends { price: number }>(offers: T[]): T[] {
   const low = q1 - 1.5 * spread;
   const high = q3 + 1.5 * spread;
   return offers.filter((o) => o.price >= low && o.price <= high);
+}
+
+/** A price this many times away from the anchor is taken to be quoted for a different amount of the product. */
+export const UNIT_BAND_FACTOR = 4;
+
+/**
+ * Restates every offer for the unit the product is sold in, so that a 50 kg sack and a price per kilogram can
+ * stand in one table. Offers in a unit that measures something else (a price per kg for a product sold by the
+ * piece) are dropped. Offers that state no unit are taken at face value, unless the anchor shows that their
+ * price belongs to another amount: the anchor is the official price when there is one, otherwise the middle
+ * of the offers whose unit is known.
+ */
+export function inProductUnit<T extends { price: number; unit: string | null }>(
+  offers: T[],
+  productUnit: string | null | undefined,
+  officialPrice?: number | null,
+): { kept: (T & { listedPrice?: number })[]; dropped: T[] } {
+  const kept: (T & { listedPrice?: number })[] = [];
+  const dropped: T[] = [];
+  const uncertain: (T & { listedPrice?: number })[] = [];
+  const converted = new Map<object, T>();
+  const known: number[] = [];
+
+  for (const offer of offers) {
+    const compared = comparablePrice(offer.price, offer.unit, productUnit);
+    if (compared.kind === 'mismatch') dropped.push(offer);
+    else if (compared.kind === 'same') {
+      kept.push(offer);
+      known.push(compared.price);
+    } else if (compared.kind === 'converted') {
+      const restated = { ...offer, price: compared.price, listedPrice: offer.price };
+      converted.set(restated, offer);
+      uncertain.push(restated);
+      known.push(compared.price);
+    } else uncertain.push(offer);
+  }
+
+  const anchor = officialPrice && officialPrice > 0 ? officialPrice : known.length >= MIN_OFFERS ? quantile([...known].sort((a, b) => a - b), 0.5) : null;
+  // The originals, for the "left out" list: there an offer is shown with the price it was listed at.
+  const original = new Map(offers.map((offer) => [offer, offer]));
+  for (const offer of uncertain) {
+    const fits = anchor === null || (offer.price >= anchor / UNIT_BAND_FACTOR && offer.price <= anchor * UNIT_BAND_FACTOR);
+    if (fits) kept.push(offer);
+    else dropped.push(original.get(offer) ?? (converted.get(offer) as T));
+  }
+  return { kept, dropped };
 }
 
 /** An offer priced this many times above or below the seller's own unit cost is taken to be a different kind of product. */

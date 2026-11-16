@@ -2,21 +2,25 @@ import { memo } from 'react';
 import { AlertTriangle, Check, Copy, Plus, RotateCcw } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useClipboard } from '@/hooks/useClipboard';
+import { useRevealedText } from '@/hooks/useRevealedText';
 import type { UiMessage } from '@/hooks/useProductChat';
 import { cn } from '@/utils/cn';
 import { costRate } from '@/utils/format';
 import { RichText } from '@/utils/richText';
 import { SuggestionCard } from './SuggestionCard';
 
+/**
+ * What the assistant is doing while nothing is written yet. The label names the real step when the server
+ * reports one (searching the web, saving a cost), so a few seconds of waiting read as work, not as a stall.
+ */
 export function TypingIndicator({ label }: { label: string }) {
   return (
-    <span className="inline-flex items-center gap-2 text-sm text-muted" role="status" aria-label={label}>
-      <span className="flex gap-1" aria-hidden>
-        {[0, 1, 2].map((i) => (
-          <span key={i} className="size-1.5 animate-dot rounded-full bg-brand-text" style={{ animationDelay: `${i * 150}ms` }} />
-        ))}
+    <span className="inline-flex h-7 items-center gap-2.5 text-[15px]" role="status" aria-live="polite">
+      <span className="size-2 shrink-0 animate-breathe rounded-full bg-brand-text" aria-hidden />
+      {/* Keyed by its text: a new step fades in instead of the words swapping under the eye. */}
+      <span key={label} className="text-shimmer animate-fade">
+        {label}
       </span>
-      {label}
     </span>
   );
 }
@@ -45,8 +49,6 @@ interface MessageBubbleProps {
 }
 
 export const MessageBubble = memo(function MessageBubble({ message, unit, onResend, onConfirmSuggestions }: MessageBubbleProps) {
-  const { t } = useLanguage();
-
   if (message.role === 'user') {
     return (
       <div className="flex animate-in justify-end">
@@ -57,25 +59,35 @@ export const MessageBubble = memo(function MessageBubble({ message, unit, onRese
     );
   }
 
-  // The assistant speaks on the page itself, without a bubble: the reply is the content, not a box around it.
-  const waiting = message.streaming && !message.content;
+  return <AssistantMessage message={message} unit={unit} onResend={onResend} onConfirmSuggestions={onConfirmSuggestions} />;
+});
+
+/** The assistant speaks on the page itself, without a bubble: the reply is the content, not a box around it. */
+function AssistantMessage({ message, unit, onResend, onConfirmSuggestions }: MessageBubbleProps) {
+  const { t } = useLanguage();
+  const { shown, revealing } = useRevealedText(message.content, Boolean(message.streaming));
+  const waiting = Boolean(message.streaming) && !message.content;
+  const writing = Boolean(message.streaming) || revealing;
+  // Cards and chips follow the text they belong to, not race ahead of it.
+  const settled = !revealing;
+
   return (
     <div className="group animate-in">
       <span className="sr-only">{t.chat.assistant}:</span>
       {(message.content || waiting) && (
         <div className={cn('max-w-full text-base leading-relaxed text-ink sm:text-[15px]', message.local && 'text-muted')}>
           {waiting ? (
-            <TypingIndicator label={t.chat.thinking} />
+            <TypingIndicator label={t.chat.activity[message.activity ?? 'thinking']} />
           ) : (
             <div className="break-words">
-              <RichText text={message.content} />
-              {message.streaming && <span className="ml-0.5 inline-block h-4 w-[2px] translate-y-0.5 animate-pulse bg-ink" aria-hidden />}
+              <RichText text={shown} />
+              {writing && <span className="ml-0.5 inline-block h-[1.1em] w-[2px] translate-y-[0.2em] animate-pulse rounded-full bg-ink" aria-hidden />}
             </div>
           )}
         </div>
       )}
 
-      {message.costsAdded && message.costsAdded.length > 0 && (
+      {settled && message.costsAdded && message.costsAdded.length > 0 && (
         <ul className="mt-2.5 flex flex-wrap gap-1.5" aria-label={t.chat.costAdded}>
           {message.costsAdded.map((cost) => (
             <li key={cost.id} className="flex max-w-full animate-in items-center gap-1.5 rounded-full bg-brand-soft py-1.5 pr-3 pl-2 text-[13px] text-brand-text">
@@ -87,7 +99,7 @@ export const MessageBubble = memo(function MessageBubble({ message, unit, onRese
         </ul>
       )}
 
-      {message.suggestions && message.suggestions.length > 0 && (
+      {settled && message.suggestions && message.suggestions.length > 0 && (
         <SuggestionCard
           items={message.suggestions}
           source={message.suggestionsSource ?? 'ai'}
@@ -109,7 +121,7 @@ export const MessageBubble = memo(function MessageBubble({ message, unit, onRese
         </div>
       )}
 
-      {!message.streaming && message.content && !message.failed && <CopyButton text={message.content} />}
+      {!writing && message.content && !message.failed && <CopyButton text={message.content} />}
     </div>
   );
-});
+}

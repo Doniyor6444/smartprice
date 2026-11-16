@@ -186,6 +186,7 @@ Javob: `Content-Type: text/event-stream`. Har hodisa `event:` va `data:` (JSON) 
 |---|---|---|
 | `token` | `{ "text": "Rahmat, " }` | Matnni joriy xabar pufagiga qo'shadi |
 | `reset` | `{}` | Joriy xabar pufagidagi matnni tozalaydi: shu paytgacha kelgan matn javob emas edi, haqiqiy javob keyin keladi |
+| `activity` | `{ "kind": "web" }` | AI hali yozmayapti, lekin ishlayapti: kutish belgisida shu qadam nomini ko'rsatadi. `kind`: `web` (internetdan narx qidiryapti), `reference` (rasmiy narxlarni tekshiryapti), `suggest` (xarajatlar ro'yxatini tayyorlayapti), `calc` (tannarxni hisoblayapti), `save` (aytilganini yozib olyapti), `market` (bozor tahlilini boshlayapti). Ixtiyoriy: e'tiborsiz qoldirilsa oddiy "o'ylayapman" belgisi qoladi |
 | `cost_added` | `{ "cost": Cost }` | Xarajatlar ro'yxatiga qo'shadi, `GET /calculation` ni yangilaydi |
 | `suggestions` | `{ "items": Cost[] }` | Checkbox kartasini ko'rsatadi |
 | `product_updated` | `{ "product": Product }` | Mahsulot ma'lumotini yangilaydi |
@@ -438,10 +439,11 @@ Output `200`:
   "basis": {
     "found": 34,
     "counted": 20,
-    "excluded": { "duplicate": 4, "used": 10, "outlier": 0, "costBand": 0 },
+    "excluded": { "duplicate": 4, "unit": 0, "used": 10, "outlier": 0, "costBand": 0 },
     "sources": [{ "name": "OLX", "count": 15 }, { "name": "asaxiy.uz", "count": 4 }, { "name": "@asaxiyuz", "count": 1 }],
     "text": "O'rtacha narx 20 ta e'londan hisoblandi (OLX 15, asaxiy.uz 4, @asaxiyuz 1). 14 ta e'lon hisobga olinmadi: takror, ishlatilgan yoki narxi bozordan keskin farq qiladiganlar."
   },
+  "official": null,
   "brands": [{ "name": "Samsung", "min": 4800000, "median": 5000000, "average": 4973333, "max": 5120000, "count": 3 }],
   "excluded": [
     { "rank": 1, "name": "Sotuvchi", "title": "Samsung A55 ideal", "price": 2500000, "sourceName": "olx.uz", "url": "https://...", "condition": "used", "isYou": false, "reason": "used", "reasonText": "Ishlatilgan mahsulot" }
@@ -463,7 +465,9 @@ Output `200`:
 - `brand`, `condition` (`new` / `used` / `null`), `details` (model, o'lcham, hajm, rang) — e'londa yozilgan bo'lsa to'ldiriladi, aks holda `null`. Jadvalda alohida ustun qilib ko'rsating.
 - **`basis` — o'rtacha narx nimaga asoslangani.** `text` ni statistikaning ostida ko'rsating (tanlangan tilda tayyor gap). `found` — jami topilgan, `counted` — hisobga olingan, `excluded` — nega olinmagani bo'yicha sonlar, `sources` — qaysi manbadan nechta.
 - **`brands`** — hisobga olingan e'lonlar brend bo'yicha: har brendning eng past, o'rta va eng yuqori narxi. "Brendlar bo'yicha narx" jadvali yoki diagrammasi uchun. Brend yozilmagan mahsulotlarda `[]`.
-- **`excluded`** — topilgan, lekin hisobga olinmagan e'lonlar; har birida `reason` (`duplicate`, `used`, `outlier`, `cost_band`) va tayyor `reasonText`. "Hisobga olinmagan e'lonlar" degan yig'iladigan ro'yxatda ko'rsating: foydalanuvchi hamma topilganni ko'radi va nega chiqarilganini biladi.
+- **`official`** — Statistika qo'mitasining rasmiy o'rtacha chakana narxi, agar qo'mita aynan shu mahsulotni kuzatsa (guruch, un, shakar, go'sht, tuxum, yog' va boshqa asosiy mahsulotlar); aks holda `null`. Bozor holatidan qat'i nazar keladi (`status` = `insufficient` bo'lsa ham). Namuna: `{ "name": "Guruch", "price": 14999, "unit": "kg", "region": "", "date": "2026-11-11", "comparable": 14999, "source": "narx.stat.uz", "text": "Rasmiy o'rtacha chakana narx: Guruch 14 999 so'm / kg (Statistika qo'mitasi, 2026-11-11)." }`. `comparable` — shu narx foydalanuvchi sotadigan o'lchov birligida (o'lchovlar bir-biriga o'tmasa `null`). Alohida blokda ko'rsating: bu e'lon emas, davlat statistikasi.
+- **O'lchov birligi** — hamma narx mahsulot sotiladigan birlikka keltiriladi (`product.unit`): 50 kg qop 36 000 so'm bo'lsa va mahsulot kg da sotilsa, `price` = 720 bo'ladi, e'londagi asl narx `listedPrice` da (36 000), e'lon birligi `unit` da ("50 kg"). `listedPrice` bor qatorda narx ostiga "e'londa: 36 000 / 50 kg" deb yozing. Boshqa narsani o'lchaydigan birlikdagi e'lonlar (dona sotiladigan mahsulotga kg narxi) hisobga olinmaydi (`reason` = `unit`).
+- **`excluded`** — topilgan, lekin hisobga olinmagan e'lonlar; har birida `reason` (`duplicate`, `unit`, `used`, `outlier`, `cost_band`) va tayyor `reasonText`. "Hisobga olinmagan e'lonlar" degan yig'iladigan ro'yxatda ko'rsating: foydalanuvchi hamma topilganni ko'radi va nega chiqarilganini biladi.
 - Ishlatilgan (b/u) mahsulotlar yangilaridan alohida bozor: yangi e'lonlar 3 tadan ko'p bo'lsa, ishlatilganlar `excluded` ga o'tadi.
 - Bu **sotuv narxlari** (raqobatchi tannarxini bilib bo'lmaydi). Ulgurji narxlar va bozordan keskin chetga chiqqan narxlar jadvalga kiritilmaydi.
 

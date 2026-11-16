@@ -71,6 +71,10 @@ Demo rejim (`src/api/mock/`) `../fixtures/` dagi real API yozuvlarini ishlatadi 
 
 **Tezlik:** animatsiya kutubxonasi yo'q, harakatlar CSS da (`src/index.css` dagi `animate-in`, `animate-sheet` va boshqalar) va faqat foydalanuvchi harakatiga javoban. Ilova `/health` javobini kutmasdan darhol chiziladi. Logotiplar kichraytirilgan (`public/logo.webp`, `public/logo-text.webp`); asl nusxalar `logo.png` va `logo-text.png`.
 
+**Chat harakati:** AI javobi qanday bo'lak-bo'lak kelmasin, ekranga bir tekis chiqadi (`src/hooks/useRevealedText.ts`): ko'rinadigan uzunlik kelgan matn ortidan yuguradi, orqada qolgan sari tezlashadi. Javob kelguncha kutish belgisi AI nima qilayotganini aytadi (`activity` hodisasi: "Internetdan narxlarni qidiryapman", "Yozib olyapman"). Xabarlarning React kaliti o'zgarmaydi (`UiMessage.key`), aks holda javob tugaganda pufak qayta chizilib "sakrardi". Suhbat oynasi o'sayotgan matn ortidan o'zi aylanadi (`src/hooks/useAutoScroll.ts`); foydalanuvchi yuqoriga aylantirsa to'xtaydi.
+
+**Mavzu almashishi:** View Transitions API orqali: yangi mavzu bosilgan tugmadan doira bo'lib yoyiladi, sahifaning hamma qismi bir vaqtda o'zgaradi (`src/contexts/ThemeContext.tsx`). Bu API yo'q brauzerlarda va "kamroq harakat" sozlamasi yoqilganda ranglar qisqa so'nish bilan almashadi. Yon panel pastida tezkor tugma (oy/quyosh), to'liq tanlov Sozlamalarda.
+
 **Telefon:** bosiladigan elementlar kamida 40–44 px, kiritish maydonlari 16 px (iPhone sahifani kattalashtirmasligi uchun), pastki oynani tutqichidan pastga tortib yopish mumkin.
 
 ## Tuzilma

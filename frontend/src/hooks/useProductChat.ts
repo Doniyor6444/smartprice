@@ -10,6 +10,7 @@ import {
   isAbort,
   watchJob,
   type Calculation,
+  type ChatActivity,
   type ChatInput,
   type Cost,
   type CostCategory,
@@ -25,6 +26,8 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { useToast } from '@/contexts/ToastContext';
 
 export interface UiMessage {
+  /** Never changes, unlike `id`, which the server assigns when the reply is complete. React keys use this. */
+  key: string;
   id: string;
   role: 'user' | 'assistant';
   content: string;
@@ -40,6 +43,8 @@ export interface UiMessage {
   suggestionsDone?: boolean;
   /** Created by the UI (file upload notice), not stored by the backend. */
   local?: boolean;
+  /** What the assistant is doing before its first words arrive, as the server reports it. */
+  activity?: ChatActivity;
 }
 
 export type LoadState = 'loading' | 'ready' | 'error';
@@ -47,6 +52,11 @@ export type LoadState = 'loading' | 'ready' | 'error';
 const EMPTY_COSTS: CostList = { confirmed: [], suggested: [], missingCategories: [] };
 const tmpId = () => `tmp_${Math.random().toString(36).slice(2, 10)}`;
 const nowIso = () => new Date().toISOString();
+/** Identity of a message that exists only in the interface until the server stores it. */
+const local = () => {
+  const id = tmpId();
+  return { key: id, id, createdAt: nowIso() };
+};
 
 export function useProductChat(productId: string) {
   const { t } = useLanguage();
@@ -96,7 +106,7 @@ export function useProductChat(productId: string) {
         api().getCalculation(productId),
       ]);
       if (!alive.current) return;
-      const restored: UiMessage[] = m.messages.map((msg) => ({ ...msg }));
+      const restored: UiMessage[] = m.messages.map((msg) => ({ ...msg, key: msg.id }));
       // Pending suggestions survive a reload: re-attach the card to the last assistant message.
       if (c.suggested.length) {
         const lastAssistant = [...restored].reverse().find((x) => x.role === 'assistant');
@@ -161,8 +171,8 @@ export function useProductChat(productId: string) {
       const replyId = tmpId();
       setMessages((list) => [
         ...list,
-        ...('message' in input ? [{ id: tmpId(), role: 'user' as const, content: input.message, createdAt: nowIso() }] : []),
-        { id: replyId, role: 'assistant', content: '', createdAt: nowIso(), streaming: true },
+        ...('message' in input ? [{ ...local(), role: 'user' as const, content: input.message }] : []),
+        { key: replyId, id: replyId, role: 'assistant', content: '', createdAt: nowIso(), streaming: true },
       ]);
       setStreaming(true);
       const abort = new AbortController();
@@ -181,6 +191,9 @@ export function useProductChat(productId: string) {
                 break;
               case 'reset':
                 patchMessage(currentId, { content: '' });
+                break;
+              case 'activity':
+                patchMessage(currentId, { activity: e.data.kind });
                 break;
               case 'cost_added':
                 costsChanged = true;
@@ -360,10 +373,9 @@ export function useProductChat(productId: string) {
         setMessages((m) => [
           ...m,
           {
-            id: tmpId(),
+            ...local(),
             role: 'assistant',
             local: true,
-            createdAt: nowIso(),
             content: job.found === 0 || fromFile.length === 0 ? t.costs.uploadNone : t.costs.uploadFound(fromFile.length),
             suggestions: fromFile.length ? fromFile : undefined,
             suggestionsSource: 'file',

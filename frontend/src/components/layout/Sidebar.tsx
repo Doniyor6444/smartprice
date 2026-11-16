@@ -1,14 +1,26 @@
 import { useMemo, useState } from 'react';
 import { NavLink, useMatch, useNavigate } from 'react-router-dom';
-import { PanelLeftOpen, Plus, Search, Settings, Trash2, X } from 'lucide-react';
+import { Moon, PanelLeftOpen, Plus, Search, Settings, Sun, Trash2, X } from 'lucide-react';
 import { useChatHistory, type HistoryItem } from '@/contexts/HistoryContext';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useLayout } from '@/contexts/LayoutContext';
+import { useTheme } from '@/contexts/ThemeContext';
 import { useToast } from '@/contexts/ToastContext';
 import { cn } from '@/utils/cn';
 import { relativeDay } from '@/utils/format';
 import { Button, IconButton } from '../ui/Button';
 import { StageDot } from '../chat/StageProgress';
+
+/** One press between light and dark; the full choice (with "system") is in Settings. */
+function ThemeToggle() {
+  const { t } = useLanguage();
+  const { resolved, toggle } = useTheme();
+  return (
+    <IconButton label={t.theme.toggle} onClick={toggle} aria-pressed={resolved === 'dark'}>
+      {resolved === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
+    </IconButton>
+  );
+}
 
 /** Sidebar contents; rendered inside the desktop column and inside the mobile drawer. */
 export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
@@ -135,9 +147,10 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
         >
           {t.nav.settings}
         </Button>
+        <ThemeToggle />
         {items.length > 0 && (
-          <IconButton label={t.nav.clearAll} size="sm" onClick={clearAll} className="hover:text-danger">
-            <Trash2 size={15} />
+          <IconButton label={t.nav.clearAll} onClick={clearAll} className="hover:text-danger">
+            <Trash2 size={17} />
           </IconButton>
         )}
       </div>
@@ -161,7 +174,8 @@ export function SidebarRail({ onExpand }: { onExpand: () => void }) {
       <IconButton label={t.nav.search} onClick={onExpand}>
         <Search size={18} />
       </IconButton>
-      <div className="mt-auto pb-[env(safe-area-inset-bottom)]">
+      <div className="mt-auto flex flex-col gap-1 pb-[env(safe-area-inset-bottom)]">
+        <ThemeToggle />
         <IconButton label={t.nav.settings} onClick={() => setSettingsOpen(true)}>
           <Settings size={18} />
         </IconButton>

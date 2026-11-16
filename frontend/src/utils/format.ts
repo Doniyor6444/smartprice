@@ -12,6 +12,9 @@ export const money = (value: number, t: Dictionary) => `${groupDigits(value)} $
 
 export const percent = (value: number) => `${value}%`;
 
+/** "2026-11-11" → "11.11.2026", the way dates are written locally. */
+export const shortDate = (iso: string) => iso.slice(0, 10).split('-').reverse().join('.');
+
 export const orDash = <T,>(value: T | null | undefined, render: (v: T) => string) =>
   value === null || value === undefined ? '—' : render(value);
 

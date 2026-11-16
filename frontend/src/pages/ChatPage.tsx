@@ -56,10 +56,7 @@ export function ChatPage() {
   const { apiMode } = useLayout();
   const [sheetOpen, setSheetOpen] = useState(false);
   const input = useRef<ChatInputHandle>(null);
-  const last = chat.messages[chat.messages.length - 1];
-  const { ref: scroller, atBottom, scrollToBottom } = useAutoScroll<HTMLDivElement>(
-    `${chat.messages.length}:${last?.content.length ?? 0}:${last?.suggestions?.length ?? 0}:${last?.failed ?? ''}`,
-  );
+  const { scroller, content, atBottom, scrollToBottom } = useAutoScroll<HTMLDivElement, HTMLDivElement>(chat.state !== 'error');
 
   const unit = chat.product?.unit || t.common.unitFallback;
   const stage = chat.product?.stage;
@@ -102,7 +99,9 @@ export function ChatPage() {
           </div>
         </div>
 
-        <div ref={scroller} className="scroll-thin relative min-h-0 flex-1 overflow-y-auto" aria-live="polite" aria-busy={chat.streaming}>
+        <div ref={scroller} className="scroll-thin relative min-h-0 flex-1 overflow-y-auto overscroll-contain" aria-busy={chat.streaming}>
+          {/* One child, always present: its height is what the scroll follower watches. */}
+          <div ref={content}>
           {chat.state === 'loading' ? (
             <ChatSkeleton />
           ) : (
@@ -111,7 +110,7 @@ export function ChatPage() {
                 <p className="rounded-xl bg-warn-bg px-3.5 py-2.5 text-[13px] text-warn-ink">{t.nav.demoHint}</p>
               )}
               {chat.messages.map((message) => (
-                <MessageBubble key={message.id} message={message} unit={unit} onResend={onResend} onConfirmSuggestions={onConfirm} />
+                <MessageBubble key={message.key} message={message} unit={unit} onResend={onResend} onConfirmSuggestions={onConfirm} />
               ))}
               {(stage === 'analyzing_market' || stage === 'done') && (
                 <div className="flex animate-in">
@@ -126,6 +125,7 @@ export function ChatPage() {
               )}
             </div>
           )}
+          </div>
         </div>
 
         {/* Composer */}

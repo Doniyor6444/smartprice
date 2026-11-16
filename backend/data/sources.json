@@ -1,23 +1,156 @@
 {
-  "sites": [{ "adapter": "olx", "enabled": true }],
+  "sites": [
+    {
+      "adapter": "olx",
+      "enabled": true
+    }
+  ],
   "telegram": [
-    { "channel": "bento_torty", "title": "БЕНТО ТОРТЫ | ТОРТЫ ТАШКЕНТ", "categories": ["food", "bakery"] },
-    { "channel": "oqtepalavashuz", "title": "Oqtepa Lavash", "categories": ["food"] },
-    { "channel": "ajva_uzb", "title": "Ajva Xurmo Market", "categories": ["food"] },
-    { "channel": "oziq_ovqat", "title": "OZIQOVQAT.com | Ulgurji savdo", "categories": ["food"] },
-    { "channel": "qoqon_ishlab_chiqarish_bozor", "title": "Optim 1chi qo'l", "categories": ["clothing"] },
-    { "channel": "optom_modno_classic", "title": "OPTOM MODNO DRESS", "categories": ["clothing"] },
-    { "channel": "pfs56", "title": "Turkiya optom nazira", "categories": ["clothing"] },
-    { "channel": "safinem_store", "title": "SAFINEM store", "categories": ["clothing"] },
-    { "channel": "bukaboxing", "title": "BUKASPORTS", "categories": ["clothing", "sport"] },
-    { "channel": "mixmobil", "title": "Mix Mobile 01", "categories": ["electronics"] },
-    { "channel": "NoteArena", "title": "NOTE_ARENA", "categories": ["electronics"] },
-    { "channel": "asaxiyuz", "title": "Asaxiy Market", "categories": ["electronics", "household"] },
-    { "channel": "fixprice_uzb", "title": "Fix Price Uzbekistan", "categories": ["household"] },
-    { "channel": "chinnibozoroptom", "title": "Chinni bozor", "categories": ["household"] },
-    { "channel": "GlotrUzb", "title": "Glotr.uz", "categories": ["building", "household"] },
-    { "channel": "mirmetalla", "title": "Mir Metall (Guliston sh.)", "categories": ["building"] },
-    { "channel": "skin_care_uz", "title": "skin.care.uz", "categories": ["cosmetics"] },
-    { "channel": "optom_samarqand_kosmetika", "title": "OPTOM SAMARQAND ORIGINAL KOSMETIKA", "categories": ["cosmetics", "clothing"] }
+    {
+      "channel": "bento_torty",
+      "title": "БЕНТО ТОРТЫ | ТОРТЫ ТАШКЕНТ",
+      "categories": [
+        "food",
+        "bakery"
+      ]
+    },
+    {
+      "channel": "oqtepalavashuz",
+      "title": "Oqtepa Lavash",
+      "categories": [
+        "food"
+      ]
+    },
+    {
+      "channel": "ajva_uzb",
+      "title": "Ajva Xurmo Market",
+      "categories": [
+        "food"
+      ]
+    },
+    {
+      "channel": "oziq_ovqat",
+      "title": "OZIQOVQAT.com | Ulgurji savdo",
+      "categories": [
+        "food"
+      ]
+    },
+    {
+      "channel": "qoqon_ishlab_chiqarish_bozor",
+      "title": "Optim 1chi qo'l",
+      "categories": [
+        "clothing"
+      ]
+    },
+    {
+      "channel": "optom_modno_classic",
+      "title": "OPTOM MODNO DRESS",
+      "categories": [
+        "clothing"
+      ]
+    },
+    {
+      "channel": "pfs56",
+      "title": "Turkiya optom nazira",
+      "categories": [
+        "clothing"
+      ]
+    },
+    {
+      "channel": "safinem_store",
+      "title": "SAFINEM store",
+      "categories": [
+        "clothing"
+      ]
+    },
+    {
+      "channel": "bukaboxing",
+      "title": "BUKASPORTS",
+      "categories": [
+        "clothing",
+        "sport"
+      ]
+    },
+    {
+      "channel": "mixmobil",
+      "title": "Mix Mobile 01",
+      "categories": [
+        "electronics"
+      ]
+    },
+    {
+      "channel": "NoteArena",
+      "title": "NOTE_ARENA",
+      "categories": [
+        "electronics"
+      ]
+    },
+    {
+      "channel": "asaxiyuz",
+      "title": "Asaxiy Market",
+      "categories": [
+        "electronics",
+        "household"
+      ]
+    },
+    {
+      "channel": "fixprice_uzb",
+      "title": "Fix Price Uzbekistan",
+      "categories": [
+        "household"
+      ]
+    },
+    {
+      "channel": "chinnibozoroptom",
+      "title": "Chinni bozor",
+      "categories": [
+        "household"
+      ]
+    },
+    {
+      "channel": "GlotrUzb",
+      "title": "Glotr.uz",
+      "categories": [
+        "building",
+        "household"
+      ]
+    },
+    {
+      "channel": "mirmetalla",
+      "title": "Mir Metall (Guliston sh.)",
+      "categories": [
+        "building"
+      ]
+    },
+    {
+      "channel": "skin_care_uz",
+      "title": "skin.care.uz",
+      "categories": [
+        "cosmetics"
+      ]
+    },
+    {
+      "channel": "optom_samarqand_kosmetika",
+      "title": "OPTOM SAMARQAND ORIGINAL KOSMETIKA",
+      "categories": [
+        "cosmetics",
+        "clothing"
+      ]
+    },
+    {
+      "channel": "pastelopt1",
+      "title": "OPTOM PASTEL N 1",
+      "categories": [
+        "clothing",
+        "kids"
+      ]
+    },
+    {
+      "channel": "bekbaraka158",
+      "title": "Mujskoy Optim Bek baraka",
+      "categories": [
+        "clothing"
+      ]
+    }
   ]
 }

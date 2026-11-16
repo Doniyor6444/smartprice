@@ -21,7 +21,7 @@ export class ChatController {
   @Post('chat')
   @ApiOperation({
     summary: 'Send a message; the answer is a server-sent-event stream',
-    description: 'Events: token, reset, cost_added, suggestions, product_updated, stage, market_started, done, error. See FRONTEND_API.md.',
+    description: 'Events: token, reset, activity, cost_added, suggestions, product_updated, stage, market_started, done, error. See FRONTEND_API.md.',
   })
   @ApiBody({ schema: jsonSchemaOf(chatSchema) })
   async send(

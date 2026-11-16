@@ -38,7 +38,7 @@ const TRIGGER_NOTES: Record<ChatTrigger, string> = {
     '[Note from the application, not typed by the user: the user has just ticked and confirmed the suggested costs. <state> already shows the result. Acknowledge it in a few words and ask about the next pending item. Do not suggest the same costs again.]',
 };
 
-export type ChatEvent = 'token' | 'reset' | 'cost_added' | 'suggestions' | 'product_updated' | 'stage' | 'market_started' | 'market_preview' | 'done' | 'error';
+export type ChatEvent = 'token' | 'reset' | 'activity' | 'cost_added' | 'suggestions' | 'product_updated' | 'stage' | 'market_started' | 'market_preview' | 'done' | 'error';
 export type Emit = (event: ChatEvent, data: unknown) => void;
 
 /** The state in the prompt already holds everything recorded, so only the recent exchange is replayed. */
@@ -99,6 +99,18 @@ const TOOLS: AiToolDef[] = [
  * second model round, which halves the wait on most turns. Reaching ready_for_market still gets a second
  * round, because the model must then read the calculation.
  */
+/** What the interface says the assistant is doing while a tool runs, before any words arrive. */
+const ACTIVITY: Record<string, string> = {
+  check_product_online: 'web',
+  lookup_reference_price: 'reference',
+  suggest_costs: 'suggest',
+  get_calculation: 'calc',
+  start_market_analysis: 'market',
+  set_product_details: 'save',
+  add_cost: 'save',
+  skip_cost_category: 'save',
+};
+
 const RECORDING_TOOLS = new Set(['set_product_details', 'add_cost', 'skip_cost_category']);
 
 /** One conversational turn: the model talks and acts through tools; every state change is done and validated here. */
@@ -252,6 +264,7 @@ export class ChatService {
 
   /** Executes a tool call and returns what the model should know next. Failures are reported to the model, not thrown. */
   private async runTool(productId: string, name: string, input: unknown, locale: Locale, emit: Emit): Promise<string> {
+    if (ACTIVITY[name]) emit('activity', { kind: ACTIVITY[name] });
     try {
       switch (name) {
         case 'nothing_to_record':

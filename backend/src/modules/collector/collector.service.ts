@@ -12,12 +12,18 @@ export interface CollectTarget extends JudgeTarget {
   searchQueries: string[];
 }
 
+export { worthReading } from './listing-judge';
+
 export interface CollectOptions {
   signal?: AbortSignal;
   /** False for bulk collection: offers are matched and priced by rules, without model calls. */
   useAi?: boolean;
   /** False skips the live web search (bulk collection, where a paid search per product adds up). Defaults to `useAi`. */
   web?: boolean;
+  /** Model to read the offers with, instead of the default for live requests. */
+  model?: string;
+  /** How much of each offer's text the model is given. */
+  textLimit?: number;
 }
 
 export interface CollectProgress {
@@ -62,7 +68,7 @@ export class CollectorService {
   /** Decides which raw offers are the target product and reads their prices. */
   async judgeOffers(target: JudgeTarget, raw: RawListing[], options: CollectOptions = {}): Promise<JudgedListing[]> {
     if (raw.length === 0) return [];
-    return this.judge.judge(target, raw, await this.reference.usdRate(), options.signal, options.useAi ?? true);
+    return this.judge.judge(target, raw, await this.reference.usdRate(), { signal: options.signal, useAi: options.useAi ?? true, model: options.model, textLimit: options.textLimit });
   }
 
   /**

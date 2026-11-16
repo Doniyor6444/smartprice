@@ -18,6 +18,7 @@ export interface TestClient {
   sessionId: string;
   get(path: string, headers?: Record<string, string>): Promise<{ status: number; body: any; raw: string }>;
   send(method: 'POST' | 'PATCH' | 'DELETE', path: string, body?: unknown, headers?: Record<string, string>): Promise<{ status: number; body: any; raw: string }>;
+  /** Events of one chat turn, without the `activity` progress notes (asserted separately). */
   chat(productId: string, message: string): Promise<SseEvent[]>;
   newSession(): Promise<string>;
   waitForJob(jobId: string): Promise<any>;
@@ -69,7 +70,7 @@ export async function createClient(): Promise<TestClient> {
     sessionId: '',
     get: (path, headers = {}) => call('GET', path, undefined, { 'x-session-id': client.sessionId, ...headers }),
     send: (method, path, body, headers = {}) => call(method, path, body, { 'x-session-id': client.sessionId, ...headers }),
-    chat: async (productId, message) => parseSse((await client.send('POST', `/products/${productId}/chat`, { message })).raw),
+    chat: async (productId, message) => parseSse((await client.send('POST', `/products/${productId}/chat`, { message })).raw).filter((e) => e.event !== 'activity'),
     newSession: async () => (await call('POST', '/sessions', undefined, {})).body.sessionId,
     waitForJob: async (jobId) => {
       for (let i = 0; i < 100; i++) {

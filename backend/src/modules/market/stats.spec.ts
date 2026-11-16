@@ -1,4 +1,4 @@
-import { cheaperThanPercent, computeStats, dedupeOffers, positionOf, rankOf, removeOutliers, withinCostBand } from './stats';
+import { cheaperThanPercent, computeStats, dedupeOffers, positionOf, rankOf, removeOutliers, withinCostBand, inProductUnit } from './stats';
 
 const offer = (id: string, shopName: string, price: number, url = `https://x/${id}`) => ({ id, shopName, price, url });
 
@@ -93,3 +93,49 @@ describe('withinCostBand', () => {
     expect(withinCostBand(somsa, 0)).toHaveLength(somsa.length);
   });
 });
+
+describe('inProductUnit', () => {
+  const offer = (id: string, price: number, unit: string | null) => ({ id, price, unit });
+
+  it('restates pack prices for the unit the product is sold in', () => {
+    const { kept, dropped } = inProductUnit([offer('sack', 36_000, '50 kg'), offer('kilo', 700, 'kg'), offer('tonne', 650_000, 'tonna')], 'kg');
+    expect(dropped).toEqual([]);
+    expect(kept.map((o) => [o.id, o.price, o.listedPrice])).toEqual([
+      ['kilo', 700, undefined],
+      ['sack', 720, 36_000],
+      ['tonne', 650, 650_000],
+    ]);
+  });
+
+  it('drops offers quoted in a unit that measures something else', () => {
+    const { kept, dropped } = inProductUnit([offer('piece', 150_000, 'dona'), offer('per-kg', 80_000, 'kg'), offer('set', 400_000, 'komplekt')], 'dona');
+    expect(kept.map((o) => o.id)).toEqual(['piece']);
+    expect(dropped.map((o) => o.id)).toEqual(['per-kg', 'set']);
+  });
+
+  it('takes offers without a unit at face value unless their price belongs to another amount', () => {
+    // Three offers per kilogram set the level; an unlabelled 34 000 is the price of a sack, an unlabelled 690 is per kilogram.
+    const offers = [offer('a', 650, 'kg'), offer('b', 700, 'kg'), offer('c', 750, 'kg'), offer('sack', 34_000, null), offer('loose', 690, null)];
+    const { kept, dropped } = inProductUnit(offers, 'kg');
+    expect(kept.map((o) => o.id).sort()).toEqual(['a', 'b', 'c', 'loose']);
+    expect(dropped.map((o) => o.id)).toEqual(['sack']);
+  });
+
+  it('uses the official price as the anchor when there is one', () => {
+    const offers = [offer('hen', 1_400, null), offer('goose', 10_000, null), offer('tray', 39_000, '30 dona')];
+    const { kept, dropped } = inProductUnit(offers, 'dona', 1_284);
+    expect(kept.map((o) => [o.id, o.price])).toEqual([['hen', 1_400], ['tray', 1_300]]);
+    expect(dropped.map((o) => o.id)).toEqual(['goose']);
+  });
+
+  it('changes nothing when the product has no unit yet', () => {
+    const offers = [offer('a', 650, 'kg'), offer('b', 34_000, '50 kg'), offer('c', 150_000, 'dona')];
+    expect(inProductUnit(offers, null)).toEqual({ kept: offers, dropped: [] });
+  });
+
+  it('lists a converted offer that does not fit with the price it was listed at', () => {
+    const offers = [offer('a', 650, 'kg'), offer('b', 700, 'kg'), offer('c', 750, 'kg'), offer('odd', 520, 'tonna')];
+    expect(inProductUnit(offers, 'kg').dropped).toEqual([offer('odd', 520, 'tonna')]);
+  });
+});
+

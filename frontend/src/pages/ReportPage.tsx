@@ -3,7 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { MessageSquareText, Pencil, RefreshCw } from 'lucide-react';
 import { api, ApiFailure, type Report } from '@/api';
 import { BreakdownBars } from '@/components/costs/UnitCostCard';
-import { Card, LeversCard, VerdictCard, BrandsCard, ExcludedList, MarketBasis, PriceSlider, Scenarios, ShopsTable, SummaryCards, WarningBanner } from '@/components/report/ReportParts';
+import { Card, LeversCard, OfficialNote, VerdictCard, BrandsCard, ExcludedList, MarketBasis, PriceSlider, Scenarios, ShopsTable, SummaryCards, WarningBanner } from '@/components/report/ReportParts';
 import { Button } from '@/components/ui/Button';
 import { Skeleton } from '@/components/ui/Controls';
 import { useChatHistory } from '@/contexts/HistoryContext';
@@ -141,6 +141,8 @@ export function ReportPage() {
         <div>
           <Scenarios scenarios={report.scenarios} recommendedPrice={rec?.price ?? null} unit={unit} />
         </div>
+
+        <OfficialNote official={report.market.official} />
 
         {report.market.status === 'ready' && (
           <div>

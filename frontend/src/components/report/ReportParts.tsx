@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { AlertTriangle, CircleCheck, CircleX, ExternalLink, Send, ShoppingBag, Star, TriangleAlert } from 'lucide-react';
-import { api, type Lever, type Verdict, type BrandStats, type ExcludedShop, type PriceCheck, type Report, type Scenario, type Shop, type Warning } from '@/api';
+import { AlertTriangle, CircleCheck, CircleX, ExternalLink, Landmark, Send, ShoppingBag, Star, TriangleAlert } from 'lucide-react';
+import { api, type Lever, type OfficialPrice, type Verdict, type BrandStats, type ExcludedShop, type PriceCheck, type Report, type Scenario, type Shop, type Warning } from '@/api';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { cn } from '@/utils/cn';
-import { groupDigits, money, orDash, percent } from '@/utils/format';
+import { groupDigits, money, orDash, percent, shortDate } from '@/utils/format';
 
 export function Card({ children, className, title, action }: { children: ReactNode; className?: string; title?: ReactNode; action?: ReactNode }) {
   return (
@@ -292,6 +292,13 @@ export function PriceSlider({ productId, report, unit }: { productId: string; re
   );
 }
 
+/** Under a price that was restated for the product's unit: what the offer itself says ("36 000 / 50 kg"). */
+function ListedPrice({ shop }: { shop: Shop }) {
+  const { t } = useLanguage();
+  if (shop.listedPrice === undefined) return null;
+  return <span className="block text-[11px] font-normal text-subtle">{t.report.listedAs(groupDigits(shop.listedPrice), shop.unit ?? '')}</span>;
+}
+
 function SourceBadge({ shop }: { shop: Shop }) {
   // A marketplace offer is already named after its site: do not print the site twice.
   if (shop.sourceName && shop.name.toLowerCase() === shop.sourceName.toLowerCase()) return null;
@@ -323,6 +330,29 @@ function Attributes({ shop, onBrand }: { shop: Shop; onBrand?: boolean }) {
 export function MarketBasis({ text }: { text?: string }) {
   if (!text) return null;
   return <p className="px-1 text-sm leading-relaxed text-muted">{text}</p>;
+}
+
+/** The statistics committee's own figure for the product: the one number here that nobody advertised. */
+export function OfficialNote({ official }: { official?: OfficialPrice | null }) {
+  const { t } = useLanguage();
+  if (!official) return null;
+  return (
+    <p className="flex items-start gap-3 rounded-2xl bg-surface p-4 text-sm leading-relaxed shadow-card">
+      <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-surface-2 text-ink" aria-hidden>
+        <Landmark size={17} />
+      </span>
+      <span className="min-w-0">
+        <span className="block text-[13px] text-muted">{t.report.official}</span>
+        <span className="block text-base font-bold whitespace-nowrap">
+          {money(official.price, t)}
+          {official.unit && <span className="font-semibold text-muted"> / {official.unit}</span>}
+        </span>
+        <span className="block text-[13px] text-muted">
+          {[official.name, official.region, t.report.officialSource, shortDate(official.date)].filter(Boolean).join(', ')}
+        </span>
+      </span>
+    </p>
+  );
 }
 
 /** Lowest, typical and highest price per brand among the counted offers. */
@@ -432,7 +462,10 @@ export function ShopsTable({ shops }: { shops: Shop[] }) {
                   </>
                 )}
               </div>
-              <span className="shrink-0 text-sm font-semibold num">{groupDigits(shop.price)}</span>
+              <span className="shrink-0 text-right text-sm font-semibold num">
+                {groupDigits(shop.price)}
+                <ListedPrice shop={shop} />
+              </span>
               {shop.url && (
                 <a href={shop.url} target="_blank" rel="noopener noreferrer" aria-label={t.report.open} className="shrink-0 p-1.5 text-subtle hover:text-brand-text">
                   <ExternalLink size={15} />
@@ -465,7 +498,10 @@ export function ShopsTable({ shops }: { shops: Shop[] }) {
                   <p className="truncate text-muted">{shop.title ?? ''}</p>
                   {!shop.isYou && <Attributes shop={shop} />}
                 </td>
-                <td className="px-3 py-2 text-right font-semibold num">{groupDigits(shop.price)}</td>
+                <td className="px-3 py-2 text-right font-semibold num">
+                  {groupDigits(shop.price)}
+                  <ListedPrice shop={shop} />
+                </td>
                 <td className="px-3 py-2">
                   {shop.url ? (
                     <a href={shop.url} target="_blank" rel="noopener noreferrer" className="inline-flex max-w-[180px] items-center gap-1.5 hover:text-brand-text">

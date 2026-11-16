@@ -13,7 +13,9 @@ import type { JudgedListing } from '../collector/listing-judge';
 import { JobService } from '../job/job.service';
 import { ProductNormalizer } from '../product/product-normalizer';
 import { ProductService } from '../product/product.service';
-import { computeStats, dedupeOffers, MarketStats, MIN_OFFERS, rankOf, removeOutliers, withinCostBand } from './stats';
+import { comparablePrice } from '../../common/units';
+import { OfficialPrice, ReferenceService } from '../reference/reference.service';
+import { computeStats, dedupeOffers, inProductUnit, MarketStats, MIN_OFFERS, rankOf, removeOutliers, withinCostBand } from './stats';
 
 export type MarketStatus = 'ready' | 'collecting' | 'insufficient' | 'not_started';
 
@@ -31,10 +33,21 @@ export interface ShopRow {
   brand?: string | null;
   condition?: string | null;
   details?: string | null;
+  /** The price as the offer states it, when `price` was restated for the product's unit (a 50 kg sack → per kg). */
+  listedPrice?: number;
   isYou: boolean;
 }
 
-export type ExclusionReason = 'duplicate' | 'used' | 'outlier' | 'cost_band';
+/** A stored offer as the figures use it: `price` is for the product's unit; `listedPrice` is set when that differs from the offer's own. */
+export type MarketOffer = Listing & { listedPrice?: number };
+
+/** The statistics committee's figure for the product, restated for the product's unit where the units allow it. */
+export interface OfficialBenchmark extends OfficialPrice {
+  /** The official price for one unit of the product as the seller sells it; null when the units cannot be converted. */
+  comparable: number | null;
+}
+
+export type ExclusionReason = 'duplicate' | 'unit' | 'used' | 'outlier' | 'cost_band';
 
 export interface ExcludedOffer {
   listing: Listing;
@@ -44,10 +57,12 @@ export interface ExcludedOffer {
 export interface MarketSnapshot {
   status: MarketStatus;
   stats: MarketStats | null;
-  /** Competitor offers after de-duplication and outlier removal, cheapest first. */
-  offers: Listing[];
+  /** Competitor offers after de-duplication and outlier removal, cheapest first, priced for the product's unit. */
+  offers: MarketOffer[];
   /** Offers that were found but are not part of the figures, with the reason, cheapest first. */
   excluded: ExcludedOffer[];
+  /** The official average retail price, for products the statistics committee tracks. */
+  official: OfficialBenchmark | null;
 }
 
 /** Stored offers this similar to the product's canonical name are trusted without a new search. */
@@ -68,6 +83,7 @@ export class MarketService {
     private readonly normalizer: ProductNormalizer,
     private readonly ai: AiService,
     private readonly web: WebPriceSearch,
+    private readonly reference: ReferenceService,
     @Inject(APP_CONFIG) private readonly config: AppConfig,
   ) {
     this.jobs.register('market', (job) => this.runCollection(job));
@@ -114,14 +130,15 @@ export class MarketService {
 
   /** `unitCost`, when known, lets offers for a different kind of product be recognised by their price. */
   async snapshot(product: Product, unitCost?: number | null): Promise<MarketSnapshot> {
+    const official = await this.officialBenchmark(product);
     const result = await this.prisma.marketResult.findUnique({ where: { productId: product.id } });
-    if (!result) return { status: product.stage === 'analyzing_market' ? 'collecting' : 'not_started', stats: null, offers: [], excluded: [] };
+    if (!result) return { status: product.stage === 'analyzing_market' ? 'collecting' : 'not_started', stats: null, offers: [], excluded: [], official };
 
     const listings = await this.prisma.listing.findMany({ where: { id: { in: result.listingIds }, isWholesale: false } });
     const byId = new Map(listings.map((l) => [l.id, l]));
     const excluded: ExcludedOffer[] = [];
     /** Applies one filter and records what it removed and why. */
-    const step = <T extends { id: string }>(before: T[], after: T[], reason: ExclusionReason): T[] => {
+    const step = <T extends { id: string }>(before: { id: string }[], after: T[], reason: ExclusionReason): T[] => {
       const kept = new Set(after.map((o) => o.id));
       for (const offer of before) if (!kept.has(offer.id)) excluded.push({ listing: byId.get(offer.id) as Listing, reason });
       return after;
@@ -129,22 +146,40 @@ export class MarketService {
 
     const priced = listings.map((l) => ({ ...l, price: Number(l.price) }));
     const unique = step(priced, dedupeOffers(priced), 'duplicate');
-    const firstHand = step(unique, withoutUsed(unique), 'used');
+    // From here on prices are for the unit the product is sold in; offers quoted for something else are left out.
+    const sameUnit = step(unique, inProductUnit(unique, product.unit, official?.comparable).kept, 'unit');
+    const listed = new Map(sameUnit.map((o) => [o.id, o.listedPrice]));
+    const firstHand = step(sameUnit, withoutUsed(sameUnit), 'used');
     // Quartile filter before the cost band: applied after it, it would also trim genuine offers from a small, tight set.
     const typical = step(firstHand, removeOutliers(firstHand), 'outlier');
     const comparable = step(typical, withinCostBand(typical, unitCost), 'cost_band');
 
     const byPrice = (a: Listing, b: Listing) => Number(a.price) - Number(b.price);
     excluded.sort((a, b) => byPrice(a.listing, b.listing));
-    const offers = comparable.map((o) => byId.get(o.id) as Listing).sort(byPrice);
-    if (offers.length < MIN_OFFERS) return { status: 'insufficient', stats: null, offers: [], excluded };
-    return { status: 'ready', stats: computeStats(offers.map((o) => Number(o.price))), offers, excluded };
+    const offers: MarketOffer[] = comparable
+      .map((o) => ({ ...(byId.get(o.id) as Listing), price: BigInt(o.price), ...(listed.get(o.id) !== undefined ? { listedPrice: listed.get(o.id) } : {}) }))
+      .sort(byPrice);
+    if (offers.length < MIN_OFFERS) return { status: 'insufficient', stats: null, offers: [], excluded, official };
+    return { status: 'ready', stats: computeStats(offers.map((o) => Number(o.price))), offers, excluded, official };
+  }
+
+  /** The official average for the product, when the statistics committee tracks it; never fails the analysis. */
+  private async officialBenchmark(product: Product): Promise<OfficialBenchmark | null> {
+    try {
+      const found = await this.reference.official(product.normalizedName ?? product.name, product.region);
+      if (!found) return null;
+      const compared = comparablePrice(found.price, found.unit, product.unit);
+      return { ...found, comparable: compared.kind === 'same' || compared.kind === 'converted' ? compared.price : null };
+    } catch (error) {
+      this.logger.warn(`official price lookup failed: ${(error as Error).message}`);
+      return null;
+    }
   }
 
   /** The market table as the client shows it, with the seller's own row placed by price. */
   view(snapshot: MarketSnapshot, yourPrice: number | null, locale: Locale) {
     const prices = snapshot.offers.map((o) => Number(o.price));
-    const row = (offer: Listing, index: number): ShopRow => ({
+    const row = (offer: MarketOffer, index: number): ShopRow => ({
       rank: index + 1,
       name: displayShopName(offer.shopName, offer.sourceName),
       title: offer.title,
@@ -157,6 +192,7 @@ export class MarketService {
       brand: offer.brand,
       condition: offer.condition,
       details: offer.details,
+      ...(offer.listedPrice !== undefined ? { listedPrice: offer.listedPrice } : {}),
       isYou: false,
     });
     const shops: ShopRow[] = snapshot.offers.map(row);
@@ -178,10 +214,12 @@ export class MarketService {
       basis: {
         found: snapshot.offers.length + snapshot.excluded.length,
         counted: snapshot.offers.length,
-        excluded: { duplicate: reasons.duplicate ?? 0, used: reasons.used ?? 0, outlier: reasons.outlier ?? 0, costBand: reasons.cost_band ?? 0 },
+        excluded: { duplicate: reasons.duplicate ?? 0, unit: reasons.unit ?? 0, used: reasons.used ?? 0, outlier: reasons.outlier ?? 0, costBand: reasons.cost_band ?? 0 },
         sources,
         text: basisText(snapshot.offers.length, sources, reasons, locale),
       },
+      /** The statistics committee's average retail price, for products it tracks; null otherwise. */
+      official: snapshot.official ? { ...snapshot.official, source: 'narx.stat.uz', text: officialText(snapshot.official, locale) } : null,
       /** The counted offers grouped by brand, biggest group first. */
       brands: groupStats(snapshot.offers, (o) => o.brand),
       /** Offers that were found but left out of the figures, each with the reason. */
@@ -287,6 +325,7 @@ export class MarketService {
 
 const REASON_TEXT: Record<ExclusionReason, Localized> = {
   duplicate: { uz: "Takror e'lon", 'uz-Cyrl': 'Такрор эълон', ru: 'Повтор объявления' },
+  unit: { uz: "Narxi boshqa o'lchov birligi uchun (masalan qop yoki kg)", 'uz-Cyrl': 'Нархи бошқа ўлчов бирлиги учун (масалан қоп ёки кг)', ru: 'Цена указана за другую единицу (например, мешок или кг)' },
   used: { uz: 'Ishlatilgan mahsulot', 'uz-Cyrl': 'Ишлатилган маҳсулот', ru: 'Б/у товар' },
   outlier: { uz: 'Narxi bozordan keskin farq qiladi', 'uz-Cyrl': 'Нархи бозордан кескин фарқ қилади', ru: 'Цена резко отличается от рынка' },
   cost_band: { uz: 'Narxi tannarxingizdan 10 barobar farq qiladi: boshqa turdagi mahsulot', 'uz-Cyrl': 'Нархи таннархингиздан 10 баробар фарқ қилади: бошқа турдаги маҳсулот', ru: 'Цена отличается от вашей себестоимости в 10 раз: другой товар' },
@@ -334,18 +373,31 @@ function basisText(counted: number, sources: { name: string; count: number }[], 
   const parts: Record<Locale, string[]> = {
     uz: [
       `O'rtacha narx ${counted} ta e'londan hisoblandi (${from}).`,
-      left ? `${left} ta e'lon hisobga olinmadi: takror, ishlatilgan yoki narxi bozordan keskin farq qiladiganlar.` : '',
+      left ? `${left} ta e'lon hisobga olinmadi: takror, ishlatilgan, boshqa o'lchov birligidagi yoki narxi bozordan keskin farq qiladiganlar.` : '',
     ],
     'uz-Cyrl': [
       `Ўртача нарх ${counted} та эълондан ҳисобланди (${from}).`,
-      left ? `${left} та эълон ҳисобга олинмади: такрор, ишлатилган ёки нархи бозордан кескин фарқ қиладиганлар.` : '',
+      left ? `${left} та эълон ҳисобга олинмади: такрор, ишлатилган, бошқа ўлчов бирлигидаги ёки нархи бозордан кескин фарқ қиладиганлар.` : '',
     ],
     ru: [
       `Средняя цена посчитана по ${counted} объявлениям (${from}).`,
-      left ? `${left} объявлений не учтены: повторы, б/у или с ценой, резко отличающейся от рынка.` : '',
+      left ? `${left} объявлений не учтены: повторы, б/у, цена за другую единицу или резко отличающаяся от рынка.` : '',
     ],
   };
   return parts[locale].filter(Boolean).join(' ');
+}
+
+/** "Rasmiy o'rtacha chakana narx: Guruch 14 999 so'm / kg (Statistika qo'mitasi, 2026-11-11)". */
+function officialText(official: OfficialBenchmark, locale: Locale): string {
+  const price = official.price.toLocaleString('ru-RU').replace(/\u00a0|\u202f/g, ' ');
+  const per = official.unit ? ` / ${official.unit}` : '';
+  const where = official.region ? `${official.region}, ` : '';
+  const texts: Record<Locale, string> = {
+    uz: `Rasmiy o'rtacha chakana narx: ${official.name} ${price} so'm${per} (${where}Statistika qo'mitasi, ${official.date}).`,
+    'uz-Cyrl': `Расмий ўртача чакана нарх: ${official.name} ${price} сўм${per} (${where}Статистика қўмитаси, ${official.date}).`,
+    ru: `Официальная средняя розничная цена: ${official.name} ${price} сум${per} (${where}Комитет по статистике, ${official.date}).`,
+  };
+  return texts[locale];
 }
 
 /**
