@@ -1,6 +1,18 @@
 # PROGRESS — SmartPrice AI backend
 
-Oxirgi yangilanish: 2026-11-15. Davom ettirish uchun: shu faylni, keyin `git log` ni o'qing.
+Oxirgi yangilanish: 2026-11-16. Davom ettirish uchun: shu faylni, keyin `git log` ni o'qing.
+
+## 2026-11-16: ma'lumot aniqligi, katalog, interfeys
+
+**Bozor raqamlari aniqroq.** E'lon narxlari mahsulot sotiladigan o'lchov birligiga keltiriladi (`backend/src/common/units.ts`): 50 kg qop 36 000 so'm → 720 so'm/kg; dona sotiladigan mahsulotga kg yoki komplekt narxi solishtirilmaydi; birligi yozilmagan e'lon birligi ma'lum e'lonlar (yoki rasmiy narx) darajasidan 4 baravardan ortiq farq qilsa chiqariladi. Statistika qo'mitasi kuzatadigan mahsulotlarda rasmiy o'rtacha chakana narx alohida ko'rsatiladi (`market.official`). Sinov (real ma'lumot): "sement, 50 kg qop" da 7 ta kg narxi qop narxlaridan ajratildi; "guruch, kg" da rasmiy narx 14 999 so'm/kg, FixPrice ning 950 g lik qadog'i 21 053 so'm/kg ga keltirildi.
+
+**Katalog 185 → 413 mahsulot, 14 toifa** (yangi: sport, agro, pets, business, textile, gifts), Telegram kanallar 18 → 20. Bu kompyuterdagi baza: 8 874 → 11 633 e'lon (9 837 tasi AI tekshirgan), 190 → 286 mahsulot (yig'ish davom etmoqda edi). Serverga ko'chirildi: 12 064 e'lon.
+
+**AI xarajati o'lchovi (muhim).** Katalog e'lonlarini o'qish: 1000 e'lon ≈ 0.25 USD (Gemini Flash-Lite, matn 350 belgigacha qisqartirilgan holda ham). Birinchi urinishda oziq-ovqat toifasini to'liq qayta o'qish 8 daqiqada 1.32 USD sarfladi (taxmindan 3 baravar ko'p: Telegram postlari uzun, e'lonlarning ~90% i rad etiladi), yig'ish to'xtatildi. Shundan keyin qo'shildi: (1) modelga faqat mahsulot nomi sarlavha yoki birinchi 200 belgida uchraydigan e'lonlar beriladi (o'lchov: 31% tejaydi); (2) `CATALOG_AI_MAX_OFFERS` — bitta yig'ishda model o'qiydigan e'lonlar chegarasi (standart 500, serverda 200), tugagach yig'ish qoidalar bilan davom etadi; (3) mahsulotlar toifalar bo'yicha navbatma-navbat olinadi. Cheklangan yig'ish: 3 000 e'lon = 0.79 USD. Ogohlantirish: `CATALOG_USE_AI=true` bilan chegarasiz yangi katalogni serverda ishga tushirish bir kechada butun oylik limitni sarflashi mumkin edi.
+
+**Chat.** `activity` hodisasi: AI yozishdan oldin nima qilayotgani (internetdan qidirish, yozib olish). Frontendda javob bir tekis chiqadi, mavzu View Transitions bilan almashadi.
+
+**Ochiq.** Serverda bu kompyuterdagi qayta o'qish rad etgan 53 ta OLX e'loni qolgan (pitsa 21, somsa 8, non 6…): sinxronlash hech narsa o'chirmaydi, o'chirish foydalanuvchi qarori. Yangi mahsulotlarning bir qismi faqat qoidalar bilan yig'ilgan (tekshirilmagan); ular keyingi yig'ishlarda limit doirasida tekshiriladi.
 
 ## Holat
 
