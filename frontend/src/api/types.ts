@@ -177,10 +177,32 @@ export interface PriceCheck extends PriceOutcome {
   rank: number | null;
 }
 
+/** Is the product worth selling at what the market pays. Computed by the backend, never by a model. */
+export interface Verdict {
+  status: 'profitable' | 'thin' | 'loss';
+  basis: 'market' | 'recommended';
+  price: number;
+  marginPercent: number;
+  profitPerUnit: number;
+  profitPerMonth: number | null;
+  offers: number | null;
+  title: string;
+  text: string;
+}
+
+/** One thing that would raise the profit, with its arithmetic already written out in `text`. */
+export interface Lever {
+  kind: 'cut_cost' | 'more_volume' | 'break_even' | 'min_price';
+  text: string;
+  gainPerMonth: number | null;
+}
+
 export interface Report {
   product: Product;
   calculation: Calculation;
   market: Market;
+  verdict?: Verdict | null;
+  levers?: Lever[];
   recommendation: Recommendation | null;
   scenarios: Scenario[];
   warnings: Warning[];

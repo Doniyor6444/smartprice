@@ -197,7 +197,10 @@ describe('conversation with a scripted model, market from stored offers, report'
   it('builds the full report', async () => {
     const { status, body } = await api.get(`/products/${productId}/report`);
     expect(status).toBe(200);
-    expect(Object.keys(body)).toEqual(['product', 'calculation', 'market', 'recommendation', 'scenarios', 'warnings']);
+    expect(Object.keys(body)).toEqual(['product', 'calculation', 'market', 'verdict', 'levers', 'recommendation', 'scenarios', 'warnings']);
+    expect(['profitable', 'thin', 'loss']).toContain(body.verdict.status);
+    expect(body.verdict.text).toContain("so'm");
+    expect(body.levers.map((l: { kind: string }) => l.kind)).toContain('cut_cost');
     expect(body.product).toMatchObject({ id: productId, stage: 'done' });
     expect(body.calculation.unitCost).toBe(57_000);
     expect(body.market.stats.median).toBe(150_000);

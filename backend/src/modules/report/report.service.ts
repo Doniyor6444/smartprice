@@ -10,6 +10,7 @@ import { cheaperThanPercent, positionOf, rankOf } from '../market/stats';
 import { toProductDto } from '../product/product.service';
 import { Advisor } from './advisor';
 import { recommend } from './recommendation';
+import { judge, levers } from './verdict';
 
 export const priceCheckSchema = z.object({ price: money.min(1) });
 
@@ -37,7 +38,7 @@ export class ReportService {
     const base = { product: toProductDto(product), calculation: toCalculationDto(calc, locale) };
     if (calc.unitCost === 0) {
       // Nothing to price yet: show the market, but recommend nothing.
-      return { ...base, market: this.market.view(snapshot, null, locale), recommendation: null, scenarios: [], warnings };
+      return { ...base, market: this.market.view(snapshot, null, locale), verdict: null, levers: [], recommendation: null, scenarios: [], warnings };
     }
 
     const prices = snapshot.offers.map((o) => Number(o.price));
@@ -64,9 +65,14 @@ export class ReportService {
       locale,
     );
 
+    const decision = { calc, market: marketData?.stats ?? null, recommendedPrice: recommendation.price, unit: product.unit?.trim() || t('UNIT_DEFAULT', locale) };
+
     return {
       ...base,
       market: this.market.view(snapshot, recommendation.price, locale),
+      /** Is the product worth selling at what the market pays, and what would improve it. Plain arithmetic, no model. */
+      verdict: judge(decision, locale),
+      levers: levers(decision, locale),
       recommendation: {
         price: recommendation.price,
         marginPercent: chosen.marginPercent,

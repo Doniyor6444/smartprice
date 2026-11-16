@@ -102,6 +102,7 @@ const messages = {
   SCENARIO_MARKET: { uz: "Bozor o'rtachasi", 'uz-Cyrl': 'Бозор ўртачаси', ru: 'Средняя по рынку' },
   SCENARIO_PREMIUM: { uz: 'Premium', 'uz-Cyrl': 'Премиум', ru: 'Премиум' },
   YOU: { uz: 'Siz', 'uz-Cyrl': 'Сиз', ru: 'Вы' },
+  UNIT_DEFAULT: { uz: 'dona', 'uz-Cyrl': 'дона', ru: 'шт.' },
   CAT_material: { uz: 'Xomashyo', 'uz-Cyrl': 'Хомашё', ru: 'Сырьё' },
   CAT_packaging: { uz: 'Qadoq', 'uz-Cyrl': 'Қадоқ', ru: 'Упаковка' },
   CAT_labor: { uz: 'Mehnat', 'uz-Cyrl': 'Меҳнат', ru: 'Труд' },

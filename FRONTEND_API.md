@@ -500,6 +500,38 @@ Natija ekrani uchun hammasi bitta so'rovda. Bozor tahlilisiz ham ishlaydi. Outpu
 }
 ```
 
+Hisobotda yana ikkita maydon bor. Ikkalasini dastur hisoblaydi (AI emas), matnlar tanlangan tilda tayyor keladi:
+
+```json
+{
+  "verdict": {
+    "status": "profitable",
+    "basis": "market",
+    "price": 4061400,
+    "marginPercent": 21.2,
+    "profitPerUnit": 861400,
+    "profitPerMonth": 17228000,
+    "offers": 40,
+    "title": "Foydali",
+    "text": "Bozorning odatdagi narxi 4 061 400 so'm. Shu narxda har bir sotuvdan 861 400 so'm, oyiga 17 228 000 so'm qoladi (marja 21.2%)."
+  },
+  "levers": [
+    { "kind": "cut_cost", "gainPerMonth": 6400000, "text": "Eng katta xarajatingiz: Xomashyo (tannarxning 100%). Uni 10% arzonlashtirsangiz, har bir donadan 320 000 so'm, oyiga 6 400 000 so'm ko'proq qoladi." }
+  ]
+}
+```
+
+| Maydon | Izoh |
+|---|---|
+| `verdict.status` | `profitable` (marja 15% va undan yuqori), `thin` (0–15%), `loss` (manfiy). Bozorning odatdagi narxida (median) hisoblanadi |
+| `verdict.basis` | `market`: bozor mediani bo'yicha; `recommended`: bozor ma'lumoti yetarli emas, tavsiya narx bo'yicha (`offers` = `null`) |
+| `verdict.title`, `verdict.text` | Ekranning eng tepasida ko'rsatiladi: sarlavha va bir-ikki gapli izoh |
+| `levers[].kind` | `min_price` (zarar qilmaslik uchun eng past narx), `cut_cost` (eng katta xarajatni 10% kamaytirish), `more_volume` (25% ko'proq sotish), `break_even` (zararsizlik hajmi) |
+| `levers[].gainPerMonth` | Shu qadam oyiga qancha qo'shimcha foyda berishi; bitta raqam bilan aytib bo'lmasa `null` |
+
+Xarajat kiritilmagan bo'lsa `verdict` = `null`, `levers` = `[]`.
+
+
 `recommendation`:
 
 | Maydon | Izoh |

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { AlertTriangle, ExternalLink, Send, ShoppingBag, Star } from 'lucide-react';
-import { api, type BrandStats, type ExcludedShop, type PriceCheck, type Report, type Scenario, type Shop, type Warning } from '@/api';
+import { AlertTriangle, CircleCheck, CircleX, ExternalLink, Send, ShoppingBag, Star, TriangleAlert } from 'lucide-react';
+import { api, type Lever, type Verdict, type BrandStats, type ExcludedShop, type PriceCheck, type Report, type Scenario, type Shop, type Warning } from '@/api';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { cn } from '@/utils/cn';
 import { groupDigits, money, orDash, percent } from '@/utils/format';
@@ -30,6 +30,53 @@ export function WarningBanner({ warnings }: { warnings: Warning[] }) {
         </li>
       ))}
     </ul>
+  );
+}
+
+const VERDICT_TONE = {
+  profitable: { icon: CircleCheck, text: 'text-brand-text', bar: 'bg-brand' },
+  thin: { icon: TriangleAlert, text: 'text-warn-ink', bar: 'bg-amber-400' },
+  loss: { icon: CircleX, text: 'text-danger', bar: 'bg-danger' },
+} as const;
+
+/** The decision, before any figure: is this product worth selling at what the market pays. */
+export function VerdictCard({ verdict }: { verdict?: Verdict | null }) {
+  const { t } = useLanguage();
+  if (!verdict) return null;
+  const tone = VERDICT_TONE[verdict.status];
+  const Icon = tone.icon;
+  return (
+    <section className="relative overflow-hidden rounded-3xl bg-surface p-5 pl-6 shadow-card sm:p-7 sm:pl-8">
+      <span className={cn('absolute inset-y-0 left-0 w-1.5', tone.bar)} aria-hidden />
+      <h2 className={cn('flex items-center gap-2 text-[28px] leading-none font-extrabold tracking-[-0.02em] sm:text-[36px]', tone.text)}>
+        <Icon size={28} strokeWidth={2.4} aria-hidden />
+        {verdict.title}
+      </h2>
+      <p className="mt-3 text-base leading-relaxed sm:text-[15px]">{verdict.text}</p>
+      {verdict.offers !== null && <p className="mt-2 text-[13px] text-subtle">{t.report.verdictBasis(verdict.offers)}</p>}
+    </section>
+  );
+}
+
+/** What would raise the profit: each line carries its own arithmetic, the gain is shown where it is one figure. */
+export function LeversCard({ levers }: { levers?: Lever[] }) {
+  const { t } = useLanguage();
+  if (!levers?.length) return null;
+  return (
+    <Card title={t.report.levers}>
+      <ul className="divide-y divide-line">
+        {levers.map((lever) => (
+          <li key={lever.kind} className="py-3 first:pt-0 last:pb-0">
+            <p className="text-[15px] leading-relaxed">{lever.text}</p>
+            {lever.gainPerMonth !== null && lever.gainPerMonth > 0 && (
+              <p className="mt-1.5 inline-block rounded-full bg-brand-soft px-2.5 py-1 text-[13px] font-semibold text-brand-text">
+                {t.report.leverGain(money(lever.gainPerMonth, t))}
+              </p>
+            )}
+          </li>
+        ))}
+      </ul>
+    </Card>
   );
 }
 
