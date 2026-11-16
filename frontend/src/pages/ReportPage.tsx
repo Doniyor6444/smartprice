@@ -3,7 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { MessageSquareText, Pencil, RefreshCw, Sparkles } from 'lucide-react';
 import { api, ApiFailure, type Report } from '@/api';
 import { BreakdownBars } from '@/components/costs/UnitCostCard';
-import { Card, fadeUp, MotionBlock, PriceSlider, Scenarios, ShopsTable, SummaryCards, WarningBanner } from '@/components/report/ReportParts';
+import { Card, fadeUp, MotionBlock, BrandsCard, ExcludedList, MarketBasis, PriceSlider, Scenarios, ShopsTable, SummaryCards, WarningBanner } from '@/components/report/ReportParts';
 import { Button } from '@/components/ui/Button';
 import { Skeleton } from '@/components/ui/Controls';
 import { useChatHistory } from '@/contexts/HistoryContext';
@@ -146,9 +146,14 @@ export function ReportPage() {
 
         {report.market.status === 'ready' && (
           <MotionBlock custom={8} variants={fadeUp}>
-            <ShopsTable shops={report.market.shops} />
+            <div className="space-y-4">
+              <MarketBasis text={report.market.basis?.text} />
+              <BrandsCard brands={report.market.brands} />
+              <ShopsTable shops={report.market.shops} />
+            </div>
           </MotionBlock>
         )}
+        {report.market.status !== 'collecting' && <ExcludedList excluded={report.market.excluded} />}
       </MotionBlock>
     </div>
   );

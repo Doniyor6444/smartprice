@@ -9,7 +9,7 @@ import type { Backend, Job } from './types';
 
 export type ApiMode = 'live' | 'demo';
 
-export const API_URL: string = import.meta.env.VITE_API_URL ?? 'http://localhost:4000/api/v1';
+export const API_URL: string = import.meta.env.VITE_API_URL ?? 'https://173-212-228-139.sslip.io/api/v1';
 const MODE = (import.meta.env.VITE_API_MODE ?? 'auto') as 'auto' | 'live' | 'mock';
 
 let backend: Backend | null = null;

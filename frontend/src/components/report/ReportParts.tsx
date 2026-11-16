@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { motion } from 'framer-motion';
 import { AlertTriangle, ExternalLink, Send, ShoppingBag, Star } from 'lucide-react';
-import { api, type PriceCheck, type Report, type Scenario, type Shop, type Warning } from '@/api';
+import { api, type BrandStats, type ExcludedShop, type PriceCheck, type Report, type Scenario, type Shop, type Warning } from '@/api';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { cn } from '@/utils/cn';
 import { groupDigits, money, orDash, percent } from '@/utils/format';
@@ -265,6 +265,99 @@ function SourceBadge({ shop }: { shop: Shop }) {
   );
 }
 
+/** Brand, condition and variant of one offer as small chips; nothing when the offer carries none. */
+function Attributes({ shop, onBrand }: { shop: Shop; onBrand?: boolean }) {
+  const { t } = useLanguage();
+  const condition = shop.condition === 'new' ? t.report.conditionNew : shop.condition === 'used' ? t.report.conditionUsed : null;
+  if (!shop.brand && !condition && !shop.details) return null;
+  const chip = 'rounded-md px-1.5 py-0.5 text-[11px] leading-4';
+  return (
+    <span className="flex min-w-0 flex-wrap items-center gap-1">
+      {shop.brand && <span className={cn(chip, 'font-semibold', onBrand ? 'bg-black/10' : 'bg-brand-soft text-brand-text')}>{shop.brand}</span>}
+      {condition && <span className={cn(chip, shop.condition === 'used' ? 'bg-warn-bg text-warn-ink' : 'bg-surface-3 text-muted')}>{condition}</span>}
+      {shop.details && <span className="min-w-0 truncate text-xs text-muted">{shop.details}</span>}
+    </span>
+  );
+}
+
+/** The sentence that says what the market figures were computed from. */
+export function MarketBasis({ text }: { text?: string }) {
+  if (!text) return null;
+  return <p className="rounded-xl bg-surface-2 px-4 py-3 text-sm leading-relaxed text-muted">{text}</p>;
+}
+
+/** Lowest, typical and highest price per brand among the counted offers. */
+export function BrandsCard({ brands }: { brands?: BrandStats[] }) {
+  const { t } = useLanguage();
+  if (!brands || brands.length < 2) return null;
+  const top = Math.max(...brands.map((b) => b.max));
+  return (
+    <Card title={t.report.brands}>
+      <ul className="space-y-3">
+        {brands.map((brand) => (
+          <li key={brand.name}>
+            <div className="flex items-baseline justify-between gap-3 text-sm">
+              <span className="min-w-0 truncate font-semibold">
+                {brand.name} <span className="text-xs font-normal text-subtle">{t.report.brandCount(brand.count)}</span>
+              </span>
+              <span className="shrink-0 font-semibold num">{groupDigits(brand.median)}</span>
+            </div>
+            <div className="relative mt-1.5 h-1.5 rounded-full bg-surface-3" aria-hidden>
+              <span
+                className="absolute inset-y-0 rounded-full bg-brand"
+                style={{ left: `${(brand.min / top) * 100}%`, width: `${Math.max(1.5, ((brand.max - brand.min) / top) * 100)}%` }}
+              />
+            </div>
+            <div className="mt-1 flex justify-between text-xs text-muted num">
+              <span>{t.report.min}: {groupDigits(brand.min)}</span>
+              <span>{t.report.max}: {groupDigits(brand.max)}</span>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </Card>
+  );
+}
+
+/** Offers that were found but not counted, each with its reason; collapsed until asked for. */
+export function ExcludedList({ excluded }: { excluded?: ExcludedShop[] }) {
+  const { t } = useLanguage();
+  const [open, setOpen] = useState(false);
+  if (!excluded?.length) return null;
+  return (
+    <Card
+      title={t.report.excluded(excluded.length)}
+      action={
+        <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} className="text-xs font-medium text-brand-text hover:underline">
+          {open ? t.report.hide : t.report.show}
+        </button>
+      }
+    >
+      <p className="-mt-2 text-xs text-muted">{t.report.excludedNote}</p>
+      {open && (
+        <ul className="scroll-thin mt-3 max-h-[360px] divide-y divide-line overflow-y-auto rounded-xl border border-line">
+          {excluded.map((shop, index) => (
+            <li key={index + shop.name + shop.price} className="flex items-center gap-3 px-3 py-2.5">
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-medium">{shop.name}</p>
+                {shop.title && <p className="truncate text-xs text-muted">{shop.title}</p>}
+                <Attributes shop={shop} />
+                <p className="mt-0.5 text-xs text-warn-ink">{shop.reasonText}</p>
+              </div>
+              <span className="shrink-0 text-sm font-semibold text-muted num">{groupDigits(shop.price)}</span>
+              {shop.url && (
+                <a href={shop.url} target="_blank" rel="noopener noreferrer" aria-label={t.report.open} className="shrink-0 p-1.5 text-subtle hover:text-brand-text">
+                  <ExternalLink size={15} />
+                </a>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+    </Card>
+  );
+}
+
 /** Competitor listings with the highlighted "You" row (cards on phones). */
 export function ShopsTable({ shops }: { shops: Shop[] }) {
   const { t } = useLanguage();
@@ -297,6 +390,7 @@ export function ShopsTable({ shops }: { shops: Shop[] }) {
                 {!shop.isYou && (
                   <>
                     {shop.title && <p className="truncate text-xs text-muted">{shop.title}</p>}
+                    <Attributes shop={shop} />
                     <SourceBadge shop={shop} />
                   </>
                 )}
@@ -330,7 +424,10 @@ export function ShopsTable({ shops }: { shops: Shop[] }) {
               >
                 <td className="px-3 py-2 num">{shop.isYou ? '▶' : shop.rank}</td>
                 <td className="max-w-[180px] truncate px-3 py-2">{shop.isYou ? t.report.you : shop.name}</td>
-                <td className="max-w-[260px] truncate px-3 py-2 text-muted">{shop.title ?? ''}</td>
+                <td className="max-w-[300px] px-3 py-2">
+                  <p className="truncate text-muted">{shop.title ?? ''}</p>
+                  {!shop.isYou && <Attributes shop={shop} />}
+                </td>
                 <td className="px-3 py-2 text-right font-semibold num">{groupDigits(shop.price)}</td>
                 <td className="px-3 py-2">
                   {shop.url ? (

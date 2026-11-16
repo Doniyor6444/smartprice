@@ -122,12 +122,34 @@ export interface Shop {
   sourceName?: string;
   url?: string;
   collectedAt?: string;
+  brand?: string | null;
+  condition?: 'new' | 'used' | 'unknown' | null;
+  /** Model, size, memory, colour: what distinguishes this offer. */
+  details?: string | null;
+}
+
+export interface ExcludedShop extends Shop {
+  reason: 'duplicate' | 'used' | 'outlier' | 'cost_band';
+  reasonText: string;
+}
+
+export interface BrandStats {
+  name: string;
+  min: number;
+  median: number;
+  average: number;
+  max: number;
+  count: number;
 }
 
 export interface Market {
   status: 'not_started' | 'collecting' | 'ready' | 'insufficient';
   stats: { min: number; median: number; average: number; max: number; count: number } | null;
   shops: Shop[];
+  /** What the figures stand on; `text` is a ready sentence in the requested language. */
+  basis?: { found: number; counted: number; sources: { name: string; count: number }[]; text: string };
+  brands?: BrandStats[];
+  excluded?: ExcludedShop[];
   collectedFrom: string | null;
   collectedTo: string | null;
 }
