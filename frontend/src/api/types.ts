@@ -192,8 +192,12 @@ export interface ApiErrorBody {
   details?: { field: string; message: string }[];
 }
 
+export type ChatInput = { message: string } | { event: 'costs_confirmed' };
+
 export type ChatEvent =
   | { event: 'token'; data: { text: string } }
+  /** The text shown so far in this reply was not the answer (it preceded a tool call): clear it. */
+  | { event: 'reset'; data: Record<string, never> }
   | { event: 'cost_added'; data: { cost: Cost } }
   | { event: 'suggestions'; data: { items: Cost[] } }
   | { event: 'product_updated'; data: { product: Product } }
@@ -229,5 +233,6 @@ export interface Backend {
   getReport(id: string): Promise<Report>;
   priceCheck(id: string, price: number): Promise<PriceCheck>;
   upload(id: string, file: File): Promise<{ jobId: string; status: string }>;
-  sendChat(productId: string, message: string, onEvent: (e: ChatEvent) => void, signal?: AbortSignal): Promise<void>;
+  /** `input` is what the user typed, or an interface event the assistant should react to (no user message is stored for it). */
+  sendChat(productId: string, input: ChatInput, onEvent: (e: ChatEvent) => void, signal?: AbortSignal): Promise<void>;
 }

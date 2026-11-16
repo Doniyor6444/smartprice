@@ -1,7 +1,7 @@
 import { newId } from '../src/common/ids';
 import { CollectorService } from '../src/modules/collector/collector.service';
 import type { RawListing, SourceAdapter } from '../src/modules/collector/types';
-import { createClient, TestClient } from './helpers';
+import { parseSse, createClient, TestClient } from './helpers';
 
 const names = (events: { event: string }[]) => events.map((e) => e.event);
 
@@ -62,13 +62,15 @@ describe('conversation with a scripted model, market from stored offers, report'
 
   it('gives the model its rules, the current state and a history that starts with the user', async () => {
     const call = api.fake.chatCalls[0];
+    // The fixed rules travel separately from the per-turn state so that providers can cache them.
+    call.system = `${call.systemStatic}\n${call.system}`;
     expect(call.system).toContain('Never work out a unit cost');
     expect(call.system).toContain('decline politely');
     expect(call.system).toContain('Logistics');
     expect(call.system).toContain('Product: Uy sharoitida tort 1 kg');
     expect(call.system).toContain('Reply in Uzbek in Latin script');
     expect(call.messages[0].role).toBe('user');
-    expect(call.tools.map((t) => t.name)).toEqual(['set_product_details', 'add_cost', 'suggest_costs', 'skip_cost_category', 'lookup_reference_price', 'check_product_online', 'get_calculation', 'start_market_analysis']);
+    expect(call.tools.map((t) => t.name)).toEqual(['set_product_details', 'add_cost', 'suggest_costs', 'skip_cost_category', 'lookup_reference_price', 'check_product_online', 'nothing_to_record', 'get_calculation', 'start_market_analysis']);
   });
 
   it('shows AI suggestions as checkboxes that do not count until confirmed', async () => {
@@ -107,6 +109,31 @@ describe('conversation with a scripted model, market from stored offers, report'
 
     const unknown = await api.send('POST', `/products/${productId}/costs/confirm`, { items: [{ id: 'cst_nope', accepted: true }] });
     expect(unknown.status).toBe(404);
+  });
+
+  it('goes on to the next question when the interface reports that suggestions were confirmed', async () => {
+    const before = (await api.get(`/products/${productId}/messages`)).body.messages.length;
+    api.fake.enqueueChat([{ text: 'Rahmat, yozib oldim. Qadoqqa qancha ketadi?' }]);
+    const events = parseSse((await api.send('POST', `/products/${productId}/chat`, { event: 'costs_confirmed' })).raw);
+    expect(names(events)).toEqual(['token', 'done']);
+
+    // The model is told what happened; no user message is stored or shown for it.
+    const call = api.fake.chatCalls[api.fake.chatCalls.length - 1];
+    expect(call.messages[call.messages.length - 1]).toMatchObject({ role: 'user', content: expect.stringContaining('Note from the application') });
+    const { messages } = (await api.get(`/products/${productId}/messages`)).body;
+    expect(messages).toHaveLength(before + 1);
+    expect(messages[messages.length - 1]).toMatchObject({ role: 'assistant', content: 'Rahmat, yozib oldim. Qadoqqa qancha ketadi?' });
+
+    const both = await api.send('POST', `/products/${productId}/chat`, { message: 'salom', event: 'costs_confirmed' });
+    expect(both.status).toBe(400);
+  });
+
+  it('takes back text written before a tool whose result the answer depends on', async () => {
+    api.fake.enqueueChat([{ text: 'Hozir qarab beraman. ' }, { tool: 'get_calculation', input: {} }, { text: "Tannarx 57 000 so'm." }]);
+    const events = await api.chat(productId, 'tannarx qancha?');
+    expect(names(events)).toEqual(['token', 'reset', 'token', 'done']);
+    const { messages } = (await api.get(`/products/${productId}/messages`)).body;
+    expect(messages[messages.length - 1].content).toBe("Tannarx 57 000 so'm.");
   });
 
   it('does not start market analysis while required costs are missing', async () => {

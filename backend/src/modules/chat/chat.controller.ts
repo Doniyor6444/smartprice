@@ -21,7 +21,7 @@ export class ChatController {
   @Post('chat')
   @ApiOperation({
     summary: 'Send a message; the answer is a server-sent-event stream',
-    description: 'Events: token, cost_added, suggestions, product_updated, stage, market_started, done, error. See FRONTEND_API.md.',
+    description: 'Events: token, reset, cost_added, suggestions, product_updated, stage, market_started, done, error. See FRONTEND_API.md.',
   })
   @ApiBody({ schema: jsonSchemaOf(chatSchema) })
   async send(
@@ -33,12 +33,12 @@ export class ChatController {
     @Res() reply: FastifyReply,
   ): Promise<void> {
     // Validation and ownership errors are returned as ordinary JSON before the stream opens.
-    const { message } = parseInput(chatSchema, body);
+    const input = parseInput(chatSchema, body);
     const product = await this.products.getOwned(sessionId, id);
 
     const sse = openSse(request, reply);
     try {
-      await this.chat.handle(product, message, locale, (event, data) => sse.send(event, data));
+      await this.chat.handle(product, input, locale, (event, data) => sse.send(event, data));
     } catch {
       sse.send('error', { code: 'INTERNAL_ERROR', message: t('INTERNAL_ERROR', locale) });
     } finally {

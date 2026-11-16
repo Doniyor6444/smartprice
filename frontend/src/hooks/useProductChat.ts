@@ -10,6 +10,7 @@ import {
   isAbort,
   watchJob,
   type Calculation,
+  type ChatInput,
   type Cost,
   type CostCategory,
   type CostList,
@@ -150,14 +151,17 @@ export function useProductChat(productId: string) {
     setMessages((list) => list.map((m) => (m.id === id ? { ...m, ...(typeof patch === 'function' ? patch(m) : patch) } : m)));
 
   // ---------- chat (FRONTEND_GUIDE §6.2) ----------
-  const send = useCallback(
-    async (text: string) => {
-      const message = text.trim();
-      if (!message || streaming) return;
+  const busy = useRef(false);
+
+  /** One assistant turn: started by a typed message, or by an interface event (then no user bubble is added). */
+  const run = useCallback(
+    async (input: ChatInput) => {
+      if (busy.current) return;
+      busy.current = true;
       const replyId = tmpId();
       setMessages((list) => [
         ...list,
-        { id: tmpId(), role: 'user', content: message, createdAt: nowIso() },
+        ...('message' in input ? [{ id: tmpId(), role: 'user' as const, content: input.message, createdAt: nowIso() }] : []),
         { id: replyId, role: 'assistant', content: '', createdAt: nowIso(), streaming: true },
       ]);
       setStreaming(true);
@@ -169,11 +173,14 @@ export function useProductChat(productId: string) {
       try {
         await api().sendChat(
           productId,
-          message,
+          input,
           (e) => {
             switch (e.event) {
               case 'token':
                 patchMessage(currentId, (m) => ({ content: m.content + e.data.text }));
+                break;
+              case 'reset':
+                patchMessage(currentId, { content: '' });
                 break;
               case 'cost_added':
                 costsChanged = true;
@@ -207,14 +214,25 @@ export function useProductChat(productId: string) {
       } catch (error) {
         if (!isAbort(error)) patchMessage(currentId, { streaming: false, failed: errorText(error) });
       } finally {
+        busy.current = false;
         if (alive.current) {
           patchMessage(currentId, { streaming: false });
+          // A reply that ended with nothing to show (aborted, or only an event) leaves no empty bubble behind.
+          setMessages((list) => list.filter((m) => m.id !== currentId || m.content || m.failed || m.suggestions?.length || m.costsAdded?.length));
           setStreaming(false);
           if (costsChanged) refreshCosts().catch(() => undefined);
         }
       }
     },
-    [errorText, navigate, productId, refreshCosts, streaming],
+    [errorText, navigate, productId, refreshCosts],
+  );
+
+  const send = useCallback(
+    (text: string) => {
+      const message = text.trim();
+      if (message) void run({ message });
+    },
+    [run],
   );
 
   /** Resends the user message that preceded a failed reply. */
@@ -239,12 +257,14 @@ export function useProductChat(productId: string) {
         const [calc, p] = await Promise.all([api().getCalculation(productId), api().getProduct(productId)]);
         setCalculation(calc);
         setProduct(p);
+        // The conversation goes on by itself: the assistant acknowledges the confirmation and asks the next question.
+        if (list.suggested.length === 0) void run({ event: 'costs_confirmed' });
       } catch (error) {
         fail(error);
         throw error;
       }
     },
-    [fail, productId],
+    [fail, productId, run],
   );
 
   // ---------- cost panel (FRONTEND_GUIDE §6.3) ----------

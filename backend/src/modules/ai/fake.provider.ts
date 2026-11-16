@@ -51,7 +51,12 @@ export class FakeAiProvider implements AiProvider {
       }
       const tool = params.tools.find((t) => t.name === step.tool);
       if (!tool) throw new AiError(`scripted call to unknown tool ${step.tool}`, this.name);
-      await params.runTool(step.tool, tool.schema.parse(step.input));
+      const output = await params.runTool(step.tool, tool.schema.parse(step.input));
+      if (text && !params.canFinishAfter?.(step.tool, output)) {
+        // Like the real provider: text written before a tool call that needs a follow-up is dropped.
+        text = '';
+        params.onDiscard?.();
+      }
     }
     return text;
   }

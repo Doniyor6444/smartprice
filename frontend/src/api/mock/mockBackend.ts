@@ -408,10 +408,10 @@ export function createMockBackend(): T.Backend {
       return { jobId, status: 'queued' };
     },
 
-    async sendChat(productId, message, onEvent, signal) {
+    async sendChat(productId, input, onEvent, signal) {
       const db = load();
       const entry = getEntry(db, productId);
-      entry.messages.push({ id: rid('msg'), role: 'user', content: message, createdAt: now() });
+      if ('message' in input) entry.messages.push({ id: rid('msg'), role: 'user', content: input.message, createdAt: now() });
       save(db);
       await wait(900, signal);
 

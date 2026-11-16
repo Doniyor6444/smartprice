@@ -91,11 +91,11 @@ export function createHttpBackend(baseUrl: string): T.Backend {
       return response.json();
     },
 
-    async sendChat(productId, message, onEvent, signal) {
+    async sendChat(productId, input, onEvent, signal) {
       const response = await fetch(`${baseUrl}/products/${productId}/chat`, {
         method: 'POST',
         headers: await headers(),
-        body: JSON.stringify({ message }),
+        body: JSON.stringify(input),
         signal,
       });
       if (!response.ok || !response.body) throw await readError(response);

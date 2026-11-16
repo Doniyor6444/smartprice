@@ -1,4 +1,5 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
+import { APP_CONFIG, AppConfig } from '../../common/config';
 import type { Product } from '@prisma/client';
 import { z } from 'zod';
 import { BUSINESS_TYPES, COST_CATEGORIES, costShape, percent } from '../../common/domain';
@@ -18,14 +19,30 @@ import { computeStats } from '../market/stats';
 import { ProductService, toProductDto } from '../product/product.service';
 import { ReferenceService } from '../reference/reference.service';
 import { decide, GuideState, nextStep, reply as guideReply } from './guided-fallback';
-import { buildSystemPrompt } from './prompt';
+import { buildSystemPrompt, staticPrompt } from './prompt';
 
-export const chatSchema = z.object({ message: z.string().trim().min(1).max(2000) });
+/** Things the user did in the interface that the assistant should react to, sent instead of a typed message. */
+const CHAT_EVENTS = ['costs_confirmed'] as const;
+export type ChatTrigger = (typeof CHAT_EVENTS)[number];
 
-export type ChatEvent = 'token' | 'cost_added' | 'suggestions' | 'product_updated' | 'stage' | 'market_started' | 'market_preview' | 'done' | 'error';
+export const chatSchema = z
+  .object({
+    message: z.string().trim().min(1).max(2000).optional(),
+    event: z.enum(CHAT_EVENTS).optional().describe('Sent instead of a message after the user confirmed the suggested costs; the assistant goes on to the next question'),
+  })
+  .refine((body) => Boolean(body.message) !== Boolean(body.event), { message: 'Send either message or event', path: ['message'] });
+
+/** What the model is told when the turn was started by the interface, not by something the user typed. Never stored or shown. */
+const TRIGGER_NOTES: Record<ChatTrigger, string> = {
+  costs_confirmed:
+    '[Note from the application, not typed by the user: the user has just ticked and confirmed the suggested costs. <state> already shows the result. Acknowledge it in a few words and ask about the next pending item. Do not suggest the same costs again.]',
+};
+
+export type ChatEvent = 'token' | 'reset' | 'cost_added' | 'suggestions' | 'product_updated' | 'stage' | 'market_started' | 'market_preview' | 'done' | 'error';
 export type Emit = (event: ChatEvent, data: unknown) => void;
 
-const HISTORY_LIMIT = 40;
+/** The state in the prompt already holds everything recorded, so only the recent exchange is replayed. */
+const HISTORY_LIMIT = 16;
 
 const detailsInput = z.object({
   businessType: z.enum(BUSINESS_TYPES).optional(),
@@ -36,7 +53,7 @@ const detailsInput = z.object({
   commissionPercent: percent.optional().describe('Marketplace or payment commission as a percentage of the selling price'),
   defectPercent: percent.optional().describe('Share of units lost to defects, spoilage or returns'),
 });
-const suggestInput = z.object({ items: z.array(costShape).min(1).max(6) });
+const suggestInput = z.object({ items: z.array(costShape).min(1).max(10) });
 const skipInput = z.object({ category: z.enum(COST_CATEGORIES) });
 const referenceInput = z.object({
   query: z.string().trim().min(2).max(60).describe('Name of the material in Uzbek Latin, one or two words, e.g. "shakar", "bug\'doy uni", "mol go\'shti", "sement", "armatura", "AI-92"'),
@@ -72,9 +89,17 @@ const TOOLS: AiToolDef[] = [
       'Search the internet right now for what this product sells for in Uzbekistan: online shops, marketplaces and classified ads, any product, branded ones included. Returns real offers with shop, price and link. Use it to check the product at the start of the conversation and whenever the user asks what it costs on the market.',
     schema: onlineInput,
   },
+  { name: 'nothing_to_record', description: 'Call this when the user\'s message states no new fact or amount and needs no lookup: a question, a greeting, small talk, or a reply you will answer with a question.', schema: noInput },
   { name: 'get_calculation', description: 'Get the current unit cost and its breakdown, computed by the application from confirmed costs.', schema: noInput },
   { name: 'start_market_analysis', description: 'Start collecting competitor prices. Only works once every required cost is covered and the user agreed.', schema: noInput },
 ];
+
+/**
+ * Tools that only write down what the user said. A reply written in the same response as these needs no
+ * second model round, which halves the wait on most turns. Reaching ready_for_market still gets a second
+ * round, because the model must then read the calculation.
+ */
+const RECORDING_TOOLS = new Set(['set_product_details', 'add_cost', 'skip_cost_category']);
 
 /** One conversational turn: the model talks and acts through tools; every state change is done and validated here. */
 @Injectable()
@@ -92,6 +117,7 @@ export class ChatService {
     private readonly reference: ReferenceService,
     private readonly web: WebPriceSearch,
     private readonly redis: RedisService,
+    @Inject(APP_CONFIG) private readonly config: AppConfig,
   ) {}
 
   async history(productId: string) {
@@ -99,8 +125,9 @@ export class ChatService {
     return { messages: messages.map((m) => ({ id: m.id, role: m.role, content: m.content, createdAt: m.createdAt.toISOString() })) };
   }
 
-  async handle(product: Product, message: string, locale: Locale, emit: Emit): Promise<void> {
-    await this.prisma.message.create({ data: { id: newId('msg'), productId: product.id, role: 'user', content: message } });
+  async handle(product: Product, input: { message?: string; event?: ChatTrigger }, locale: Locale, emit: Emit): Promise<void> {
+    const message = input.message ?? '';
+    if (message) await this.prisma.message.create({ data: { id: newId('msg'), productId: product.id, role: 'user', content: message } });
     const stageBefore = product.stage;
 
     let text = '';
@@ -109,18 +136,26 @@ export class ChatService {
     try {
       if (!this.ai.available) throw new Error('no AI provider is configured');
       text = await this.ai.chat({
-        tier: 'main',
+        tier: this.config.CHAT_TIER,
+        systemStatic: staticPrompt(locale),
         system: await this.systemPrompt(product.id, locale),
-        messages: await this.recentMessages(product.id),
+        messages: [...(await this.recentMessages(product.id)), ...(input.event ? [{ role: 'user' as const, content: TRIGGER_NOTES[input.event] }] : [])],
         tools: TOOLS,
         onText: (delta) => {
           spoke = true;
           emit('token', { text: delta });
         },
+        // Words written before a tool call are not the answer: take them off the screen, the answer follows.
+        onDiscard: () => {
+          spoke = false;
+          emit('reset', {});
+        },
         runTool: (name, input) => {
           acted = true;
           return this.runTool(product.id, name, input, locale, emit);
         },
+        toolFirst: this.config.CHAT_TIER === 'fast',
+        canFinishAfter: (name, result) => RECORDING_TOOLS.has(name) && result.startsWith('{"ok":true') && !result.includes('"stage":"ready_for_market"'),
       });
     } catch (error) {
       if (this.ai.available) this.logger.warn(`chat turn failed for ${product.id}: ${(error as Error).message}`);
@@ -129,7 +164,7 @@ export class ChatService {
         emit('error', { code: 'AI_UNAVAILABLE', message: t('AI_UNAVAILABLE', locale) });
         return;
       }
-      if (acted) {
+      if (acted || !message) {
         // The model's tools already recorded what the user said but it never got to speak:
         // do not record anything twice, just ask the next question.
         text = nextStep(await this.guideState(product.id, locale), locale);
@@ -139,6 +174,11 @@ export class ChatService {
       }
     }
 
+    if (!text.trim()) {
+      // The model acted but never got to say anything: ask the next question instead of leaving the user waiting.
+      text = nextStep(await this.guideState(product.id, locale), locale);
+      emit('token', { text });
+    }
     const reply = await this.prisma.message.create({ data: { id: newId('msg'), productId: product.id, role: 'assistant', content: text } });
     const after = await this.prisma.product.findUniqueOrThrow({ where: { id: product.id } });
     if (after.stage !== stageBefore) emit('stage', { stage: after.stage });
@@ -199,7 +239,6 @@ export class ChatService {
         pending: this.knowledge.pending(product.businessType, product.addressedCategories, locale),
         onlineCheck: !this.web.enabled ? 'unavailable' : (await this.redis.getJson<boolean>(this.checkedKey(productId))) ? 'done' : 'not_done',
       },
-      locale,
     );
   }
 
@@ -215,6 +254,8 @@ export class ChatService {
   private async runTool(productId: string, name: string, input: unknown, locale: Locale, emit: Emit): Promise<string> {
     try {
       switch (name) {
+        case 'nothing_to_record':
+          return '{"ok":true}';
         case 'set_product_details': {
           const { taxPercent, commissionPercent, defectPercent, ...fields } = input as z.infer<typeof detailsInput>;
           const product = await this.prisma.product.findUniqueOrThrow({ where: { id: productId } });

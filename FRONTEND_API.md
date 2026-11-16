@@ -172,11 +172,20 @@ Input:
 
 `message`: 1–2000 belgi. Noto'g'ri bo'lsa oqim ochilmaydi, oddiy JSON xato (`400`) qaytadi.
 
+Foydalanuvchi checkbox kartasidagi takliflarni tasdiqlagandan keyin (`POST /costs/confirm` muvaffaqiyatli bo'lgach) `message` o'rniga hodisa yuboriladi. Shunda AI o'zi davom etib keyingi savolni beradi, foydalanuvchi xabari saqlanmaydi va ko'rsatilmaydi:
+
+```json
+{ "event": "costs_confirmed" }
+```
+
+`message` va `event` dan faqat bittasi yuboriladi.
+
 Javob: `Content-Type: text/event-stream`. Har hodisa `event:` va `data:` (JSON) qatorlaridan iborat, hodisalar bo'sh qator bilan ajratiladi.
 
 | `event` | `data` | Frontend nima qiladi |
 |---|---|---|
 | `token` | `{ "text": "Rahmat, " }` | Matnni joriy xabar pufagiga qo'shadi |
+| `reset` | `{}` | Joriy xabar pufagidagi matnni tozalaydi: shu paytgacha kelgan matn javob emas edi, haqiqiy javob keyin keladi |
 | `cost_added` | `{ "cost": Cost }` | Xarajatlar ro'yxatiga qo'shadi, `GET /calculation` ni yangilaydi |
 | `suggestions` | `{ "items": Cost[] }` | Checkbox kartasini ko'rsatadi |
 | `product_updated` | `{ "product": Product }` | Mahsulot ma'lumotini yangilaydi |

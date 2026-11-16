@@ -32,6 +32,8 @@ const schema = z.object({
   OPENROUTER_MODEL_MAIN: z.string().optional(),
   OPENROUTER_MODEL_FAST: z.string().optional(),
   AI_TIMEOUT_MS: z.coerce.number().int().default(30_000),
+  /** Which model tier answers in the chat. `fast` replies sooner and costs several times less; `main` reasons more carefully. */
+  CHAT_TIER: z.enum(['main', 'fast']).default('fast'),
 
   /** So'm per dollar used only until the first Central Bank rate has been stored. */
   USD_RATE: z.coerce.number().default(12_800),

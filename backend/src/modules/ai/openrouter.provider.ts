@@ -27,7 +27,7 @@ interface ToolCall {
 }
 type ReasoningDetail = Record<string, unknown>;
 type ContentPart =
-  | { type: 'text'; text: string }
+  | { type: 'text'; text: string; cache_control?: { type: 'ephemeral' } }
   | { type: 'image_url'; image_url: { url: string } }
   | { type: 'file'; file: { filename: string; file_data: string } };
 type Message =
@@ -141,7 +141,7 @@ export class OpenRouterProvider implements AiProvider {
     const response = await fetch(`${this.baseUrl}/chat/completions`, {
       method: 'POST',
       headers: { Authorization: `Bearer ${this.config.OPENROUTER_API_KEY}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...body, ...(this.sendsReasoning ? { reasoning: { effort: 'low' } } : {}) }),
+      body: JSON.stringify({ ...(this.sendsReasoning ? { reasoning: { effort: 'low' } } : {}), ...body }),
       signal,
     });
     if (!response.ok) throw new ApiError(response.status, errorText(await response.text().catch(() => '')));
@@ -154,7 +154,15 @@ export class OpenRouterProvider implements AiProvider {
       function: { name: tool.name, description: tool.description, parameters: jsonSchemaOf(tool.schema) },
     }));
     const messages: Message[] = [
-      { role: 'system', content: params.system },
+      params.systemStatic
+        ? {
+            role: 'system',
+            content: [
+              { type: 'text', text: params.systemStatic, cache_control: { type: 'ephemeral' } },
+              { type: 'text', text: params.system },
+            ],
+          }
+        : { role: 'system', content: params.system },
       ...params.messages.map((m): Message => ({ role: m.role, content: m.content })),
     ];
     let text = '';
@@ -163,9 +171,19 @@ export class OpenRouterProvider implements AiProvider {
     let current: string | undefined;
     let roundShown = false;
 
+    let firstRound = true;
     const runRound = async (model: string, signal: AbortSignal, started: () => void): Promise<Round> => {
       const response = await this.post(
-        { model, messages, tools: tools.length ? tools : undefined, max_tokens: MAX_OUTPUT_TOKENS, stream: true },
+        {
+          model,
+          messages,
+          tools: tools.length ? tools : undefined,
+          max_tokens: MAX_OUTPUT_TOKENS,
+          stream: true,
+          // Measured on the fast tier: without the thinking phase the first words arrive in ~0.7 s instead of ~2.5 s.
+          ...(params.tier === 'fast' && this.sendsReasoning ? { reasoning: { enabled: false } } : {}),
+          ...(params.toolFirst && firstRound && tools.length ? { tool_choice: 'required' } : {}),
+        },
         signal,
       );
       const round: Round = { text: '', toolCalls: [], reasoning: [] };
@@ -202,7 +220,16 @@ export class OpenRouterProvider implements AiProvider {
       for (let round = 0; round < MAX_TOOL_ROUNDS; round++) {
         roundShown = false;
         const result = await this.withModels(params.tier, params.signal, () => !roundShown, runRound, current);
+        firstRound = false;
         if (result.toolCalls.length === 0) return text;
+        const discard = () => {
+          if (!result.text) return;
+          text = text.slice(0, text.length - result.text.length);
+          params.onDiscard?.();
+        };
+        // A reply written alongside tools that only record things can stand; anything else is thinking aloud.
+        const mayFinish = Boolean(result.text && params.canFinishAfter);
+        if (!mayFinish) discard();
 
         messages.push({
           role: 'assistant',
@@ -210,9 +237,14 @@ export class OpenRouterProvider implements AiProvider {
           tool_calls: result.toolCalls,
           ...(result.reasoning.length ? { reasoning_details: result.reasoning } : {}),
         });
+        let finished = mayFinish;
         for (const call of result.toolCalls) {
-          messages.push({ role: 'tool', tool_call_id: call.id, content: await this.runToolCall(params, call) });
+          const output = await this.runToolCall(params, call);
+          messages.push({ role: 'tool', tool_call_id: call.id, content: output });
+          if (finished && !params.canFinishAfter?.(call.function.name, output)) finished = false;
         }
+        if (finished) return text;
+        if (mayFinish) discard();
       }
       return text;
     } catch (error) {
