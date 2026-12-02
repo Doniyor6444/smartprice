@@ -1,0 +1,9379 @@
+{
+ "note": "Mock catalogue for market monitoring (stage 3). Prices are illustrative, not statistics.",
+ "categories": [
+  {
+   "id": "bread",
+   "name": {
+    "uz": "Non va un mahsulotlari",
+    "uz-Cyrl": "Нон ва ун маҳсулотлари",
+    "ru": "Хлеб и мучные изделия"
+   },
+   "template": "bakery",
+   "seasonality": 0.02,
+   "peakMonth": 1
+  },
+  {
+   "id": "dairy",
+   "name": {
+    "uz": "Sut mahsulotlari va tuxum",
+    "uz-Cyrl": "Сут маҳсулотлари ва тухум",
+    "ru": "Молочные продукты и яйца"
+   },
+   "template": "meat_dairy",
+   "seasonality": 0.06,
+   "peakMonth": 1
+  },
+  {
+   "id": "meat",
+   "name": {
+    "uz": "Go'sht, parranda va baliq",
+    "uz-Cyrl": "Гўшт, парранда ва балиқ",
+    "ru": "Мясо, птица и рыба"
+   },
+   "template": "meat_dairy",
+   "seasonality": 0.05,
+   "peakMonth": 3
+  },
+  {
+   "id": "produce",
+   "name": {
+    "uz": "Meva va sabzavot",
+    "uz-Cyrl": "Мева ва сабзавот",
+    "ru": "Овощи и фрукты"
+   },
+   "template": "crop_farming",
+   "seasonality": 0.3,
+   "peakMonth": 3
+  },
+  {
+   "id": "grocery",
+   "name": {
+    "uz": "Don, yorma va makaron",
+    "uz-Cyrl": "Дон, ёрма ва макарон",
+    "ru": "Крупы, бобовые и макароны"
+   },
+   "template": "grocery_trade",
+   "seasonality": 0.04,
+   "peakMonth": 4
+  },
+  {
+   "id": "staples",
+   "name": {
+    "uz": "Yog', shakar, tuz va ziravorlar",
+    "uz-Cyrl": "Ёғ, шакар, туз ва зираворлар",
+    "ru": "Масло, сахар, соль и специи"
+   },
+   "template": "grocery_trade",
+   "seasonality": 0.03,
+   "peakMonth": 8
+  },
+  {
+   "id": "drinks",
+   "name": {
+    "uz": "Ichimliklar va choy",
+    "uz-Cyrl": "Ичимликлар ва чой",
+    "ru": "Напитки и чай"
+   },
+   "template": "grocery_trade",
+   "seasonality": 0.05,
+   "peakMonth": 7
+  },
+  {
+   "id": "sweets",
+   "name": {
+    "uz": "Qandolat va shirinliklar",
+    "uz-Cyrl": "Қандолат ва ширинликлар",
+    "ru": "Кондитерские изделия"
+   },
+   "template": "bakery",
+   "seasonality": 0.03,
+   "peakMonth": 12
+  },
+  {
+   "id": "food",
+   "name": {
+    "uz": "Tayyor taomlar",
+    "uz-Cyrl": "Тайёр таомлар",
+    "ru": "Готовые блюда и общепит"
+   },
+   "template": "fast_food",
+   "seasonality": 0.02,
+   "peakMonth": 1
+  },
+  {
+   "id": "clothing",
+   "name": {
+    "uz": "Kiyim-kechak",
+    "uz-Cyrl": "Кийим-кечак",
+    "ru": "Одежда"
+   },
+   "template": "sewing",
+   "seasonality": 0.06,
+   "peakMonth": 10
+  },
+  {
+   "id": "footwear",
+   "name": {
+    "uz": "Poyabzal",
+    "uz-Cyrl": "Поябзал",
+    "ru": "Обувь"
+   },
+   "template": "footwear",
+   "seasonality": 0.05,
+   "peakMonth": 10
+  },
+  {
+   "id": "textile",
+   "name": {
+    "uz": "Gazlama va uy to'qimachiligi",
+    "uz-Cyrl": "Газлама ва уй тўқимачилиги",
+    "ru": "Ткани и домашний текстиль"
+   },
+   "template": "textile",
+   "seasonality": 0.02,
+   "peakMonth": 9
+  },
+  {
+   "id": "building",
+   "name": {
+    "uz": "Qurilish materiallari",
+    "uz-Cyrl": "Қурилиш материаллари",
+    "ru": "Строительные материалы"
+   },
+   "template": "building_trade",
+   "seasonality": 0.08,
+   "peakMonth": 6
+  },
+  {
+   "id": "furniture",
+   "name": {
+    "uz": "Mebel",
+    "uz-Cyrl": "Мебел",
+    "ru": "Мебель"
+   },
+   "template": "furniture",
+   "seasonality": 0.02,
+   "peakMonth": 9
+  },
+  {
+   "id": "electronics",
+   "name": {
+    "uz": "Elektronika",
+    "uz-Cyrl": "Электроника",
+    "ru": "Электроника"
+   },
+   "template": "electronics_trade",
+   "seasonality": 0.02,
+   "peakMonth": 12
+  },
+  {
+   "id": "appliances",
+   "name": {
+    "uz": "Maishiy texnika",
+    "uz-Cyrl": "Маиший техника",
+    "ru": "Бытовая техника"
+   },
+   "template": "electronics_trade",
+   "seasonality": 0.04,
+   "peakMonth": 7
+  },
+  {
+   "id": "hygiene",
+   "name": {
+    "uz": "Gigiyena va kosmetika",
+    "uz-Cyrl": "Гигиена ва косметика",
+    "ru": "Гигиена и косметика"
+   },
+   "template": "cosmetics_trade",
+   "seasonality": 0.01,
+   "peakMonth": 3
+  },
+  {
+   "id": "services",
+   "name": {
+    "uz": "Maishiy xizmatlar",
+    "uz-Cyrl": "Маиший хизматлар",
+    "ru": "Бытовые услуги"
+   },
+   "template": "beauty_service",
+   "seasonality": 0.02,
+   "peakMonth": 12
+  },
+  {
+   "id": "auto",
+   "name": {
+    "uz": "Avto ehtiyot qismlar va xizmat",
+    "uz-Cyrl": "Авто эҳтиёт қисмлар ва хизмат",
+    "ru": "Автозапчасти и автосервис"
+   },
+   "template": "auto_parts",
+   "seasonality": 0.03,
+   "peakMonth": 11
+  },
+  {
+   "id": "fuel",
+   "name": {
+    "uz": "Yoqilg'i",
+    "uz-Cyrl": "Ёқилғи",
+    "ru": "Топливо"
+   },
+   "template": "fuel_retail",
+   "seasonality": 0.04,
+   "peakMonth": 9
+  },
+  {
+   "id": "utilities",
+   "name": {
+    "uz": "Kommunal xizmatlar",
+    "uz-Cyrl": "Коммунал хизматлар",
+    "ru": "Коммунальные услуги"
+   },
+   "template": "electricity",
+   "seasonality": 0.0,
+   "peakMonth": 1
+  },
+  {
+   "id": "transport",
+   "name": {
+    "uz": "Transport va aloqa",
+    "uz-Cyrl": "Транспорт ва алоқа",
+    "ru": "Транспорт и связь"
+   },
+   "template": "freight",
+   "seasonality": 0.02,
+   "peakMonth": 8
+  },
+  {
+   "id": "agro",
+   "name": {
+    "uz": "Qishloq xo'jaligi uchun",
+    "uz-Cyrl": "Қишлоқ хўжалиги учун",
+    "ru": "Для сельского хозяйства"
+   },
+   "template": "crop_farming",
+   "seasonality": 0.07,
+   "peakMonth": 3
+  },
+  {
+   "id": "household",
+   "name": {
+    "uz": "Uy-ro'zg'or va kanselyariya",
+    "uz-Cyrl": "Уй-рўзғор ва канселярия",
+    "ru": "Хозтовары и канцелярия"
+   },
+   "template": "grocery_trade",
+   "seasonality": 0.03,
+   "peakMonth": 8
+  },
+  {
+   "id": "pharmacy",
+   "name": {
+    "uz": "Dori-darmon",
+    "uz-Cyrl": "Дори-дармон",
+    "ru": "Лекарства и медтовары"
+   },
+   "template": "grocery_trade",
+   "seasonality": 0.03,
+   "peakMonth": 1
+  }
+ ],
+ "products": [
+  {
+   "id": "tandir-non",
+   "category": "bread",
+   "name": {
+    "uz": "Tandir non",
+    "uz-Cyrl": "Тандир нон",
+    "ru": "Лепёшка тандырная"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 4500,
+   "template": "bakery",
+   "priceBasis": "statistics",
+   "producers": []
+  },
+  {
+   "id": "obi-non",
+   "category": "bread",
+   "name": {
+    "uz": "Obi non",
+    "uz-Cyrl": "Оби нон",
+    "ru": "Лепёшка оби-нон"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 4000,
+   "template": "bakery",
+   "priceBasis": "statistics",
+   "producers": []
+  },
+  {
+   "id": "patir-non",
+   "category": "bread",
+   "name": {
+    "uz": "Patir non",
+    "uz-Cyrl": "Патир нон",
+    "ru": "Лепёшка патир"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 9000,
+   "template": "bakery",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "buxanka-non-oq",
+   "category": "bread",
+   "name": {
+    "uz": "Buxanka non oq",
+    "uz-Cyrl": "Буханка нон оқ",
+    "ru": "Хлеб формовой белый"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 3800,
+   "template": "bakery",
+   "priceBasis": "statistics",
+   "producers": []
+  },
+  {
+   "id": "buxanka-non-qora",
+   "category": "bread",
+   "name": {
+    "uz": "Buxanka non qora",
+    "uz-Cyrl": "Буханка нон қора",
+    "ru": "Хлеб формовой чёрный"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 4370,
+   "template": "bakery",
+   "priceBasis": "statistics",
+   "producers": []
+  },
+  {
+   "id": "baton",
+   "category": "bread",
+   "name": {
+    "uz": "Baton",
+    "uz-Cyrl": "Батон",
+    "ru": "Батон"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 5000,
+   "template": "bakery",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "lavash",
+   "category": "bread",
+   "name": {
+    "uz": "Lavash",
+    "uz-Cyrl": "Лаваш",
+    "ru": "Лаваш"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 3000,
+   "template": "bakery",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "somsa-goshtli",
+   "category": "bread",
+   "name": {
+    "uz": "Somsa go'shtli",
+    "uz-Cyrl": "Сомса гўштли",
+    "ru": "Самса с мясом"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 8000,
+   "template": "bakery",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "somsa-kartoshkali",
+   "category": "bread",
+   "name": {
+    "uz": "Somsa kartoshkali",
+    "uz-Cyrl": "Сомса картошкали",
+    "ru": "Самса с картошкой"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 4000,
+   "template": "bakery",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "somsa-qovoqli",
+   "category": "bread",
+   "name": {
+    "uz": "Somsa qovoqli",
+    "uz-Cyrl": "Сомса қовоқли",
+    "ru": "Самса с тыквой"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 4000,
+   "template": "bakery",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "bulochka-shirin",
+   "category": "bread",
+   "name": {
+    "uz": "Bulochka shirin",
+    "uz-Cyrl": "Булочка ширин",
+    "ru": "Булочка сладкая"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 3500,
+   "template": "bakery",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "bulochka-kunjutli",
+   "category": "bread",
+   "name": {
+    "uz": "Bulochka kunjutli",
+    "uz-Cyrl": "Булочка кунжутли",
+    "ru": "Булочка с кунжутом"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 3850,
+   "template": "bakery",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "qatlama",
+   "category": "bread",
+   "name": {
+    "uz": "Qatlama",
+    "uz-Cyrl": "Қатлама",
+    "ru": "Катлама"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 7000,
+   "template": "bakery",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "un-oliy-nav-1-kg",
+   "category": "bread",
+   "name": {
+    "uz": "Un oliy nav 1 kg",
+    "uz-Cyrl": "Ун олий нав 1 кг",
+    "ru": "Мука высший сорт 1 кг"
+   },
+   "unit": {
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
+   },
+   "basePrice": 7500,
+   "template": "bakery",
+   "priceBasis": "statistics",
+   "producers": [
+    "200000023"
+   ]
+  },
+  {
+   "id": "un-birinchi-nav-1-kg",
+   "category": "bread",
+   "name": {
+    "uz": "Un birinchi nav 1 kg",
+    "uz-Cyrl": "Ун биринчи нав 1 кг",
+    "ru": "Мука первый сорт 1 кг"
+   },
+   "unit": {
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
+   },
+   "basePrice": 6380,
+   "template": "bakery",
+   "priceBasis": "statistics",
+   "producers": [
+    "200000023"
+   ]
+  },
+  {
+   "id": "un-oliy-nav-50-kg",
+   "category": "bread",
+   "name": {
+    "uz": "Un oliy nav 50 kg",
+    "uz-Cyrl": "Ун олий нав 50 кг",
+    "ru": "Мука высший сорт 50 кг"
+   },
+   "unit": {
+    "uz": "qop",
+    "uz-Cyrl": "қоп",
+    "ru": "мешок"
+   },
+   "basePrice": 340000,
+   "template": "bakery",
+   "priceBasis": "statistics",
+   "producers": [
+    "200000023"
+   ]
+  },
+  {
+   "id": "un-birinchi-nav-50-kg",
+   "category": "bread",
+   "name": {
+    "uz": "Un birinchi nav 50 kg",
+    "uz-Cyrl": "Ун биринчи нав 50 кг",
+    "ru": "Мука первый сорт 50 кг"
+   },
+   "unit": {
+    "uz": "qop",
+    "uz-Cyrl": "қоп",
+    "ru": "мешок"
+   },
+   "basePrice": 289000,
+   "template": "bakery",
+   "priceBasis": "statistics",
+   "producers": [
+    "200000023"
+   ]
+  },
+  {
+   "id": "tayyor-xamir-1-kg",
+   "category": "bread",
+   "name": {
+    "uz": "Tayyor xamir 1 kg",
+    "uz-Cyrl": "Тайёр хамир 1 кг",
+    "ru": "Тесто готовое 1 кг"
+   },
+   "unit": {
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
+   },
+   "basePrice": 12000,
+   "template": "bakery",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "suxari-1-kg",
+   "category": "bread",
+   "name": {
+    "uz": "Suxari 1 kg",
+    "uz-Cyrl": "Сухари 1 кг",
+    "ru": "Сухари 1 кг"
+   },
+   "unit": {
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
+   },
+   "basePrice": 22000,
+   "template": "bakery",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "sut-2-5pct-1-litr",
+   "category": "dairy",
+   "name": {
+    "uz": "Sut 2.5% 1 litr",
+    "uz-Cyrl": "Сут 2.5% 1 литр",
+    "ru": "Молоко 2,5% 1 литр"
+   },
+   "unit": {
+    "uz": "litr",
+    "uz-Cyrl": "литр",
+    "ru": "литр"
+   },
+   "basePrice": 11000,
+   "template": "meat_dairy",
+   "priceBasis": "statistics",
+   "producers": []
+  },
+  {
+   "id": "sut-3-2pct-1-litr",
+   "category": "dairy",
+   "name": {
+    "uz": "Sut 3.2% 1 litr",
+    "uz-Cyrl": "Сут 3.2% 1 литр",
+    "ru": "Молоко 3,2% 1 литр"
+   },
+   "unit": {
+    "uz": "litr",
+    "uz-Cyrl": "литр",
+    "ru": "литр"
+   },
+   "basePrice": 12300,
+   "template": "meat_dairy",
+   "priceBasis": "statistics",
+   "producers": []
+  },
+  {
+   "id": "qatiq-1-litr",
+   "category": "dairy",
+   "name": {
+    "uz": "Qatiq 1 litr",
+    "uz-Cyrl": "Қатиқ 1 литр",
+    "ru": "Катык 1 литр"
+   },
+   "unit": {
+    "uz": "litr",
+    "uz-Cyrl": "литр",
+    "ru": "литр"
+   },
+   "basePrice": 12000,
+   "template": "meat_dairy",
+   "priceBasis": "statistics",
+   "producers": []
+  },
+  {
+   "id": "kefir-1-litr",
+   "category": "dairy",
+   "name": {
+    "uz": "Kefir 1 litr",
+    "uz-Cyrl": "Кефир 1 литр",
+    "ru": "Кефир 1 литр"
+   },
+   "unit": {
+    "uz": "litr",
+    "uz-Cyrl": "литр",
+    "ru": "литр"
+   },
+   "basePrice": 13000,
+   "template": "meat_dairy",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "qaymoq-400-g",
+   "category": "dairy",
+   "name": {
+    "uz": "Qaymoq 400 g",
+    "uz-Cyrl": "Қаймоқ 400 г",
+    "ru": "Каймак 400 г"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 28000,
+   "template": "meat_dairy",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "smetana-400-g",
+   "category": "dairy",
+   "name": {
+    "uz": "Smetana 400 g",
+    "uz-Cyrl": "Сметана 400 г",
+    "ru": "Сметана 400 г"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 16000,
+   "template": "meat_dairy",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "tvorog-1-kg",
+   "category": "dairy",
+   "name": {
+    "uz": "Tvorog 1 kg",
+    "uz-Cyrl": "Творог 1 кг",
+    "ru": "Творог 1 кг"
+   },
+   "unit": {
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
+   },
+   "basePrice": 38000,
+   "template": "meat_dairy",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "sariyog-200-g",
+   "category": "dairy",
+   "name": {
+    "uz": "Sariyog' 200 g",
+    "uz-Cyrl": "Сариёғ 200 г",
+    "ru": "Масло сливочное 200 г"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 26000,
+   "template": "meat_dairy",
+   "priceBasis": "statistics",
+   "producers": []
+  },
+  {
+   "id": "sariyog-1-kg",
+   "category": "dairy",
+   "name": {
+    "uz": "Sariyog' 1 kg",
+    "uz-Cyrl": "Сариёғ 1 кг",
+    "ru": "Масло сливочное 1 кг"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 120000,
+   "template": "meat_dairy",
+   "priceBasis": "statistics",
+   "producers": []
+  },
+  {
+   "id": "pishloq-gollandiya-1-kg",
+   "category": "dairy",
+   "name": {
+    "uz": "Pishloq gollandiya 1 kg",
+    "uz-Cyrl": "Пишлоқ голландия 1 кг",
+    "ru": "Сыр голландский 1 кг"
+   },
+   "unit": {
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
+   },
+   "basePrice": 95000,
+   "template": "meat_dairy",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "pishloq-brinza-1-kg",
+   "category": "dairy",
+   "name": {
+    "uz": "Pishloq brinza 1 kg",
+    "uz-Cyrl": "Пишлоқ бринза 1 кг",
+    "ru": "Сыр брынза 1 кг"
+   },
+   "unit": {
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
+   },
+   "basePrice": 66500,
+   "template": "meat_dairy",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "pishloq-suluguni-1-kg",
+   "category": "dairy",
+   "name": {
+    "uz": "Pishloq suluguni 1 kg",
+    "uz-Cyrl": "Пишлоқ сулугуни 1 кг",
+    "ru": "Сыр сулугуни 1 кг"
+   },
+   "unit": {
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
+   },
+   "basePrice": 90200,
+   "template": "meat_dairy",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "suzma-1-kg",
+   "category": "dairy",
+   "name": {
+    "uz": "Suzma 1 kg",
+    "uz-Cyrl": "Сузма 1 кг",
+    "ru": "Сузьма 1 кг"
+   },
+   "unit": {
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
+   },
+   "basePrice": 30000,
+   "template": "meat_dairy",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "qurt-1-kg",
+   "category": "dairy",
+   "name": {
+    "uz": "Qurt 1 kg",
+    "uz-Cyrl": "Қурт 1 кг",
+    "ru": "Курт 1 кг"
+   },
+   "unit": {
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
+   },
+   "basePrice": 70000,
+   "template": "meat_dairy",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "yogurt-100-g",
+   "category": "dairy",
+   "name": {
+    "uz": "Yogurt 100 g",
+    "uz-Cyrl": "Ёгурт 100 г",
+    "ru": "Йогурт 100 г"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 5500,
+   "template": "meat_dairy",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "muzqaymoq-stakancha",
+   "category": "dairy",
+   "name": {
+    "uz": "Muzqaymoq stakancha",
+    "uz-Cyrl": "Музқаймоқ стаканча",
+    "ru": "Мороженое стаканчик"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 5000,
+   "template": "meat_dairy",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "muzqaymoq-eskimo",
+   "category": "dairy",
+   "name": {
+    "uz": "Muzqaymoq eskimo",
+    "uz-Cyrl": "Музқаймоқ эскимо",
+    "ru": "Мороженое эскимо"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 8000,
+   "template": "meat_dairy",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "tuxum-10-dona",
+   "category": "dairy",
+   "name": {
+    "uz": "Tuxum 10 dona",
+    "uz-Cyrl": "Тухум 10 дона",
+    "ru": "Яйца 10 штук"
+   },
+   "unit": {
+    "uz": "quti",
+    "uz-Cyrl": "қути",
+    "ru": "коробка"
+   },
+   "basePrice": 16000,
+   "template": "meat_dairy",
+   "priceBasis": "statistics",
+   "producers": []
+  },
+  {
+   "id": "tuxum-30-dona",
+   "category": "dairy",
+   "name": {
+    "uz": "Tuxum 30 dona",
+    "uz-Cyrl": "Тухум 30 дона",
+    "ru": "Яйца 30 штук"
+   },
+   "unit": {
+    "uz": "quti",
+    "uz-Cyrl": "қути",
+    "ru": "коробка"
+   },
+   "basePrice": 46400,
+   "template": "meat_dairy",
+   "priceBasis": "statistics",
+   "producers": []
+  },
+  {
+   "id": "mol-goshti-suyakli-1-kg",
+   "category": "meat",
+   "name": {
+    "uz": "Mol go'shti suyakli 1 kg",
+    "uz-Cyrl": "Мол гўшти суякли 1 кг",
+    "ru": "Говядина на кости 1 кг"
+   },
+   "unit": {
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
+   },
+   "basePrice": 95000,
+   "template": "meat_dairy",
+   "priceBasis": "statistics",
+   "producers": []
+  },
+  {
+   "id": "mol-goshti-lahm-1-kg",
+   "category": "meat",
+   "name": {
+    "uz": "Mol go'shti lahm 1 kg",
+    "uz-Cyrl": "Мол гўшти лаҳм 1 кг",
+    "ru": "Говядина мякоть 1 кг"
+   },
+   "unit": {
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
+   },
+   "basePrice": 119000,
+   "template": "meat_dairy",
+   "priceBasis": "statistics",
+   "producers": []
+  },
+  {
+   "id": "qoy-goshti-suyakli-1-kg",
+   "category": "meat",
+   "name": {
+    "uz": "Qo'y go'shti suyakli 1 kg",
+    "uz-Cyrl": "Қўй гўшти суякли 1 кг",
+    "ru": "Баранина на кости 1 кг"
+   },
+   "unit": {
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
+   },
+   "basePrice": 105000,
+   "template": "meat_dairy",
+   "priceBasis": "statistics",
+   "producers": []
+  },
+  {
+   "id": "qoy-goshti-lahm-1-kg",
+   "category": "meat",
+   "name": {
+    "uz": "Qo'y go'shti lahm 1 kg",
+    "uz-Cyrl": "Қўй гўшти лаҳм 1 кг",
+    "ru": "Баранина мякоть 1 кг"
+   },
+   "unit": {
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
+   },
+   "basePrice": 128000,
+   "template": "meat_dairy",
+   "priceBasis": "statistics",
+   "producers": []
+  },
+  {
+   "id": "tovuq-goshti-butun-1-kg",
+   "category": "meat",
+   "name": {
+    "uz": "Tovuq go'shti butun 1 kg",
+    "uz-Cyrl": "Товуқ гўшти бутун 1 кг",
+    "ru": "Курица целая 1 кг"
+   },
+   "unit": {
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
+   },
+   "basePrice": 34000,
+   "template": "meat_dairy",
+   "priceBasis": "statistics",
+   "producers": []
+  },
+  {
+   "id": "tovuq-goshti-filesi-1-kg",
+   "category": "meat",
+   "name": {
+    "uz": "Tovuq go'shti filesi 1 kg",
+    "uz-Cyrl": "Товуқ гўшти филеси 1 кг",
+    "ru": "Курица филе 1 кг"
+   },
+   "unit": {
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
+   },
+   "basePrice": 49300,
+   "template": "meat_dairy",
+   "priceBasis": "statistics",
+   "producers": []
+  },
+  {
+   "id": "tovuq-goshti-soni-1-kg",
+   "category": "meat",
+   "name": {
+    "uz": "Tovuq go'shti soni 1 kg",
+    "uz-Cyrl": "Товуқ гўшти сони 1 кг",
+    "ru": "Курица окорочка 1 кг"
+   },
+   "unit": {
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
+   },
+   "basePrice": 32300,
+   "template": "meat_dairy",
+   "priceBasis": "statistics",
+   "producers": []
+  },
+  {
+   "id": "qiyma-mol-1-kg",
+   "category": "meat",
+   "name": {
+    "uz": "Qiyma mol 1 kg",
+    "uz-Cyrl": "Қийма мол 1 кг",
+    "ru": "Фарш говяжий 1 кг"
+   },
+   "unit": {
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
+   },
+   "basePrice": 90000,
+   "template": "meat_dairy",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "qiyma-aralash-1-kg",
+   "category": "meat",
+   "name": {
+    "uz": "Qiyma aralash 1 kg",
+    "uz-Cyrl": "Қийма аралаш 1 кг",
+    "ru": "Фарш смешанный 1 кг"
+   },
+   "unit": {
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
+   },
+   "basePrice": 79200,
+   "template": "meat_dairy",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "jigar-1-kg",
+   "category": "meat",
+   "name": {
+    "uz": "Jigar 1 kg",
+    "uz-Cyrl": "Жигар 1 кг",
+    "ru": "Печень говяжья 1 кг"
+   },
+   "unit": {
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
+   },
+   "basePrice": 60000,
+   "template": "meat_dairy",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "dumba-yogi-1-kg",
+   "category": "meat",
+   "name": {
+    "uz": "Dumba yog'i 1 kg",
+    "uz-Cyrl": "Думба ёғи 1 кг",
+    "ru": "Курдючный жир 1 кг"
+   },
+   "unit": {
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
+   },
+   "basePrice": 80000,
+   "template": "meat_dairy",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "kolbasa-qaynatilgan-1-kg",
+   "category": "meat",
+   "name": {
+    "uz": "Kolbasa qaynatilgan 1 kg",
+    "uz-Cyrl": "Колбаса қайнатилган 1 кг",
+    "ru": "Колбаса варёная 1 кг"
+   },
+   "unit": {
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
+   },
+   "basePrice": 65000,
+   "template": "meat_dairy",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "kolbasa-dudlangan-1-kg",
+   "category": "meat",
+   "name": {
+    "uz": "Kolbasa dudlangan 1 kg",
+    "uz-Cyrl": "Колбаса дудланган 1 кг",
+    "ru": "Колбаса копчёная 1 кг"
+   },
+   "unit": {
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
+   },
+   "basePrice": 110000,
+   "template": "meat_dairy",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "sosiska-1-kg",
+   "category": "meat",
+   "name": {
+    "uz": "Sosiska 1 kg",
+    "uz-Cyrl": "Сосиска 1 кг",
+    "ru": "Сосиски 1 кг"
+   },
+   "unit": {
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
+   },
+   "basePrice": 55000,
+   "template": "meat_dairy",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "qazi-1-kg",
+   "category": "meat",
+   "name": {
+    "uz": "Qazi 1 kg",
+    "uz-Cyrl": "Қази 1 кг",
+    "ru": "Казы 1 кг"
+   },
+   "unit": {
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
+   },
+   "basePrice": 180000,
+   "template": "meat_dairy",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "baliq-karp-1-kg",
+   "category": "meat",
+   "name": {
+    "uz": "Baliq karp 1 kg",
+    "uz-Cyrl": "Балиқ карп 1 кг",
+    "ru": "Рыба карп 1 кг"
+   },
+   "unit": {
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
+   },
+   "basePrice": 45000,
+   "template": "meat_dairy",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "baliq-sazan-1-kg",
+   "category": "meat",
+   "name": {
+    "uz": "Baliq sazan 1 kg",
+    "uz-Cyrl": "Балиқ сазан 1 кг",
+    "ru": "Рыба сазан 1 кг"
+   },
+   "unit": {
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
+   },
+   "basePrice": 49500,
+   "template": "meat_dairy",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "baliq-forel-1-kg",
+   "category": "meat",
+   "name": {
+    "uz": "Baliq forel 1 kg",
+    "uz-Cyrl": "Балиқ форел 1 кг",
+    "ru": "Рыба форель 1 кг"
+   },
+   "unit": {
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
+   },
+   "basePrice": 108000,
+   "template": "meat_dairy",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "baliq-konservasi",
+   "category": "meat",
+   "name": {
+    "uz": "Baliq konservasi",
+    "uz-Cyrl": "Балиқ консерваси",
+    "ru": "Рыбные консервы"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 18000,
+   "template": "meat_dairy",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "gosht-konservasi-tushonka",
+   "category": "meat",
+   "name": {
+    "uz": "Go'sht konservasi (tushonka)",
+    "uz-Cyrl": "Гўшт консерваси (тушонка)",
+    "ru": "Тушёнка"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 28000,
+   "template": "meat_dairy",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "kartoshka-1-kg",
+   "category": "produce",
+   "name": {
+    "uz": "Kartoshka 1 kg",
+    "uz-Cyrl": "Картошка 1 кг",
+    "ru": "Картофель 1 кг"
+   },
+   "unit": {
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
+   },
+   "basePrice": 6500,
+   "template": "crop_farming",
+   "priceBasis": "statistics",
+   "producers": []
+  },
+  {
+   "id": "piyoz-1-kg",
+   "category": "produce",
+   "name": {
+    "uz": "Piyoz 1 kg",
+    "uz-Cyrl": "Пиёз 1 кг",
+    "ru": "Лук репчатый 1 кг"
+   },
+   "unit": {
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
+   },
+   "basePrice": 4500,
+   "template": "crop_farming",
+   "priceBasis": "statistics",
+   "producers": []
+  },
+  {
+   "id": "sabzi-sariq-1-kg",
+   "category": "produce",
+   "name": {
+    "uz": "Sabzi sariq 1 kg",
+    "uz-Cyrl": "Сабзи сариқ 1 кг",
+    "ru": "Морковь жёлтая 1 кг"
+   },
+   "unit": {
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
+   },
+   "basePrice": 5000,
+   "template": "crop_farming",
+   "priceBasis": "statistics",
+   "producers": []
+  },
+  {
+   "id": "sabzi-qizil-1-kg",
+   "category": "produce",
+   "name": {
+    "uz": "Sabzi qizil 1 kg",
+    "uz-Cyrl": "Сабзи қизил 1 кг",
+    "ru": "Морковь красная 1 кг"
+   },
+   "unit": {
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
+   },
+   "basePrice": 5500,
+   "template": "crop_farming",
+   "priceBasis": "statistics",
+   "producers": []
+  },
+  {
+   "id": "pomidor-1-kg",
+   "category": "produce",
+   "name": {
+    "uz": "Pomidor 1 kg",
+    "uz-Cyrl": "Помидор 1 кг",
+    "ru": "Помидоры 1 кг"
+   },
+   "unit": {
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
+   },
+   "basePrice": 14000,
+   "template": "crop_farming",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "bodring-1-kg",
+   "category": "produce",
+   "name": {
+    "uz": "Bodring 1 kg",
+    "uz-Cyrl": "Бодринг 1 кг",
+    "ru": "Огурцы 1 кг"
+   },
+   "unit": {
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
+   },
+   "basePrice": 12000,
+   "template": "crop_farming",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "karam-1-kg",
+   "category": "produce",
+   "name": {
+    "uz": "Karam 1 kg",
+    "uz-Cyrl": "Карам 1 кг",
+    "ru": "Капуста 1 кг"
+   },
+   "unit": {
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
+   },
+   "basePrice": 4000,
+   "template": "crop_farming",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "bulgor-qalampiri-1-kg",
+   "category": "produce",
+   "name": {
+    "uz": "Bulg'or qalampiri 1 kg",
+    "uz-Cyrl": "Булғор қалампири 1 кг",
+    "ru": "Перец болгарский 1 кг"
+   },
+   "unit": {
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
+   },
+   "basePrice": 15000,
+   "template": "crop_farming",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "baqlajon-1-kg",
+   "category": "produce",
+   "name": {
+    "uz": "Baqlajon 1 kg",
+    "uz-Cyrl": "Бақлажон 1 кг",
+    "ru": "Баклажаны 1 кг"
+   },
+   "unit": {
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
+   },
+   "basePrice": 9000,
+   "template": "crop_farming",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "qovoq-1-kg",
+   "category": "produce",
+   "name": {
+    "uz": "Qovoq 1 kg",
+    "uz-Cyrl": "Қовоқ 1 кг",
+    "ru": "Тыква 1 кг"
+   },
+   "unit": {
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
+   },
+   "basePrice": 5000,
+   "template": "crop_farming",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "sarimsoq-1-kg",
+   "category": "produce",
+   "name": {
+    "uz": "Sarimsoq 1 kg",
+    "uz-Cyrl": "Саримсоқ 1 кг",
+    "ru": "Чеснок 1 кг"
+   },
+   "unit": {
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
+   },
+   "basePrice": 35000,
+   "template": "crop_farming",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "lavlagi-1-kg",
+   "category": "produce",
+   "name": {
+    "uz": "Lavlagi 1 kg",
+    "uz-Cyrl": "Лавлаги 1 кг",
+    "ru": "Свёкла 1 кг"
+   },
+   "unit": {
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
+   },
+   "basePrice": 5000,
+   "template": "crop_farming",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "turp-1-kg",
+   "category": "produce",
+   "name": {
+    "uz": "Turp 1 kg",
+    "uz-Cyrl": "Турп 1 кг",
+    "ru": "Редька 1 кг"
+   },
+   "unit": {
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
+   },
+   "basePrice": 4500,
+   "template": "crop_farming",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "kokat-ukrop",
+   "category": "produce",
+   "name": {
+    "uz": "Ko'kat ukrop",
+    "uz-Cyrl": "Кўкат укроп",
+    "ru": "Зелень укроп"
+   },
+   "unit": {
+    "uz": "bog'",
+    "uz-Cyrl": "боғ",
+    "ru": "пучок"
+   },
+   "basePrice": 2000,
+   "template": "crop_farming",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "kokat-kashnich",
+   "category": "produce",
+   "name": {
+    "uz": "Ko'kat kashnich",
+    "uz-Cyrl": "Кўкат кашнич",
+    "ru": "Зелень кинза"
+   },
+   "unit": {
+    "uz": "bog'",
+    "uz-Cyrl": "боғ",
+    "ru": "пучок"
+   },
+   "basePrice": 2000,
+   "template": "crop_farming",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "kokat-rayhon",
+   "category": "produce",
+   "name": {
+    "uz": "Ko'kat rayhon",
+    "uz-Cyrl": "Кўкат райҳон",
+    "ru": "Зелень базилик"
+   },
+   "unit": {
+    "uz": "bog'",
+    "uz-Cyrl": "боғ",
+    "ru": "пучок"
+   },
+   "basePrice": 2400,
+   "template": "crop_farming",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "olma-mahalliy-1-kg",
+   "category": "produce",
+   "name": {
+    "uz": "Olma mahalliy 1 kg",
+    "uz-Cyrl": "Олма маҳаллий 1 кг",
+    "ru": "Яблоки местные 1 кг"
+   },
+   "unit": {
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
+   },
+   "basePrice": 12000,
+   "template": "crop_farming",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "olma-import-1-kg",
+   "category": "produce",
+   "name": {
+    "uz": "Olma import 1 kg",
+    "uz-Cyrl": "Олма импорт 1 кг",
+    "ru": "Яблоки импортные 1 кг"
+   },
+   "unit": {
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
+   },
+   "basePrice": 24000,
+   "template": "crop_farming",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "nok-1-kg",
+   "category": "produce",
+   "name": {
+    "uz": "Nok 1 kg",
+    "uz-Cyrl": "Нок 1 кг",
+    "ru": "Груши 1 кг"
+   },
+   "unit": {
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
+   },
+   "basePrice": 18000,
+   "template": "crop_farming",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "uzum-kishmish-1-kg",
+   "category": "produce",
+   "name": {
+    "uz": "Uzum kishmish 1 kg",
+    "uz-Cyrl": "Узум кишмиш 1 кг",
+    "ru": "Виноград кишмиш 1 кг"
+   },
+   "unit": {
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
+   },
+   "basePrice": 18000,
+   "template": "crop_farming",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "uzum-husayni-1-kg",
+   "category": "produce",
+   "name": {
+    "uz": "Uzum husayni 1 kg",
+    "uz-Cyrl": "Узум ҳусайни 1 кг",
+    "ru": "Виноград хусайне 1 кг"
+   },
+   "unit": {
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
+   },
+   "basePrice": 21600,
+   "template": "crop_farming",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "anor-1-kg",
+   "category": "produce",
+   "name": {
+    "uz": "Anor 1 kg",
+    "uz-Cyrl": "Анор 1 кг",
+    "ru": "Гранат 1 кг"
+   },
+   "unit": {
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
+   },
+   "basePrice": 20000,
+   "template": "crop_farming",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "shaftoli-1-kg",
+   "category": "produce",
+   "name": {
+    "uz": "Shaftoli 1 kg",
+    "uz-Cyrl": "Шафтоли 1 кг",
+    "ru": "Персики 1 кг"
+   },
+   "unit": {
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
+   },
+   "basePrice": 16000,
+   "template": "crop_farming",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "orik-1-kg",
+   "category": "produce",
+   "name": {
+    "uz": "O'rik 1 kg",
+    "uz-Cyrl": "Ўрик 1 кг",
+    "ru": "Абрикосы 1 кг"
+   },
+   "unit": {
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
+   },
+   "basePrice": 14000,
+   "template": "crop_farming",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "gilos-1-kg",
+   "category": "produce",
+   "name": {
+    "uz": "Gilos 1 kg",
+    "uz-Cyrl": "Гилос 1 кг",
+    "ru": "Черешня 1 кг"
+   },
+   "unit": {
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
+   },
+   "basePrice": 30000,
+   "template": "crop_farming",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "qulupnay-1-kg",
+   "category": "produce",
+   "name": {
+    "uz": "Qulupnay 1 kg",
+    "uz-Cyrl": "Қулупнай 1 кг",
+    "ru": "Клубника 1 кг"
+   },
+   "unit": {
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
+   },
+   "basePrice": 28000,
+   "template": "crop_farming",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "qovun-1-kg",
+   "category": "produce",
+   "name": {
+    "uz": "Qovun 1 kg",
+    "uz-Cyrl": "Қовун 1 кг",
+    "ru": "Дыня 1 кг"
+   },
+   "unit": {
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
+   },
+   "basePrice": 6000,
+   "template": "crop_farming",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "tarvuz-1-kg",
+   "category": "produce",
+   "name": {
+    "uz": "Tarvuz 1 kg",
+    "uz-Cyrl": "Тарвуз 1 кг",
+    "ru": "Арбуз 1 кг"
+   },
+   "unit": {
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
+   },
+   "basePrice": 3500,
+   "template": "crop_farming",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "limon-1-kg",
+   "category": "produce",
+   "name": {
+    "uz": "Limon 1 kg",
+    "uz-Cyrl": "Лимон 1 кг",
+    "ru": "Лимоны 1 кг"
+   },
+   "unit": {
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
+   },
+   "basePrice": 28000,
+   "template": "crop_farming",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "banan-1-kg",
+   "category": "produce",
+   "name": {
+    "uz": "Banan 1 kg",
+    "uz-Cyrl": "Банан 1 кг",
+    "ru": "Бананы 1 кг"
+   },
+   "unit": {
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
+   },
+   "basePrice": 22000,
+   "template": "crop_farming",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "apelsin-1-kg",
+   "category": "produce",
+   "name": {
+    "uz": "Apelsin 1 kg",
+    "uz-Cyrl": "Апелсин 1 кг",
+    "ru": "Апельсины 1 кг"
+   },
+   "unit": {
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
+   },
+   "basePrice": 24000,
+   "template": "crop_farming",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "mandarin-1-kg",
+   "category": "produce",
+   "name": {
+    "uz": "Mandarin 1 kg",
+    "uz-Cyrl": "Мандарин 1 кг",
+    "ru": "Мандарины 1 кг"
+   },
+   "unit": {
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
+   },
+   "basePrice": 22000,
+   "template": "crop_farming",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "xurmo-1-kg",
+   "category": "produce",
+   "name": {
+    "uz": "Xurmo 1 kg",
+    "uz-Cyrl": "Хурмо 1 кг",
+    "ru": "Хурма 1 кг"
+   },
+   "unit": {
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
+   },
+   "basePrice": 13000,
+   "template": "crop_farming",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "guruch-lazer-1-kg",
+   "category": "grocery",
+   "name": {
+    "uz": "Guruch lazer 1 kg",
+    "uz-Cyrl": "Гуруч лазер 1 кг",
+    "ru": "Рис лазер 1 кг"
+   },
+   "unit": {
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
+   },
+   "basePrice": 17000,
+   "template": "grocery_trade",
+   "priceBasis": "statistics",
+   "producers": []
+  },
+  {
+   "id": "guruch-alanga-1-kg",
+   "category": "grocery",
+   "name": {
+    "uz": "Guruch alanga 1 kg",
+    "uz-Cyrl": "Гуруч аланга 1 кг",
+    "ru": "Рис аланга 1 кг"
+   },
+   "unit": {
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
+   },
+   "basePrice": 18700,
+   "template": "grocery_trade",
+   "priceBasis": "statistics",
+   "producers": []
+  },
+  {
+   "id": "guruch-devzira-1-kg",
+   "category": "grocery",
+   "name": {
+    "uz": "Guruch devzira 1 kg",
+    "uz-Cyrl": "Гуруч девзира 1 кг",
+    "ru": "Рис девзира 1 кг"
+   },
+   "unit": {
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
+   },
+   "basePrice": 32300,
+   "template": "grocery_trade",
+   "priceBasis": "statistics",
+   "producers": []
+  },
+  {
+   "id": "grechka-1-kg",
+   "category": "grocery",
+   "name": {
+    "uz": "Grechka 1 kg",
+    "uz-Cyrl": "Гречка 1 кг",
+    "ru": "Гречка 1 кг"
+   },
+   "unit": {
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
+   },
+   "basePrice": 16000,
+   "template": "grocery_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "makaron-1-kg",
+   "category": "grocery",
+   "name": {
+    "uz": "Makaron 1 kg",
+    "uz-Cyrl": "Макарон 1 кг",
+    "ru": "Макароны 1 кг"
+   },
+   "unit": {
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
+   },
+   "basePrice": 12000,
+   "template": "grocery_trade",
+   "priceBasis": "statistics",
+   "producers": []
+  },
+  {
+   "id": "spagetti-450-g",
+   "category": "grocery",
+   "name": {
+    "uz": "Spagetti 450 g",
+    "uz-Cyrl": "Спагетти 450 г",
+    "ru": "Спагетти 450 г"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 9000,
+   "template": "grocery_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "vermishel-1-kg",
+   "category": "grocery",
+   "name": {
+    "uz": "Vermishel 1 kg",
+    "uz-Cyrl": "Вермишел 1 кг",
+    "ru": "Вермишель 1 кг"
+   },
+   "unit": {
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
+   },
+   "basePrice": 11000,
+   "template": "grocery_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "mosh-1-kg",
+   "category": "grocery",
+   "name": {
+    "uz": "Mosh 1 kg",
+    "uz-Cyrl": "Мош 1 кг",
+    "ru": "Маш 1 кг"
+   },
+   "unit": {
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
+   },
+   "basePrice": 18000,
+   "template": "grocery_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "noxat-1-kg",
+   "category": "grocery",
+   "name": {
+    "uz": "No'xat 1 kg",
+    "uz-Cyrl": "Нўхат 1 кг",
+    "ru": "Нут 1 кг"
+   },
+   "unit": {
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
+   },
+   "basePrice": 20000,
+   "template": "grocery_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "loviya-1-kg",
+   "category": "grocery",
+   "name": {
+    "uz": "Loviya 1 kg",
+    "uz-Cyrl": "Ловия 1 кг",
+    "ru": "Фасоль 1 кг"
+   },
+   "unit": {
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
+   },
+   "basePrice": 24000,
+   "template": "grocery_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "yasmiq-1-kg",
+   "category": "grocery",
+   "name": {
+    "uz": "Yasmiq 1 kg",
+    "uz-Cyrl": "Ясмиқ 1 кг",
+    "ru": "Чечевица 1 кг"
+   },
+   "unit": {
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
+   },
+   "basePrice": 22000,
+   "template": "grocery_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "suli-yormasi-1-kg",
+   "category": "grocery",
+   "name": {
+    "uz": "Suli yormasi 1 kg",
+    "uz-Cyrl": "Сули ёрмаси 1 кг",
+    "ru": "Овсяные хлопья 1 кг"
+   },
+   "unit": {
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
+   },
+   "basePrice": 16000,
+   "template": "grocery_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "manniy-yormasi-1-kg",
+   "category": "grocery",
+   "name": {
+    "uz": "Manniy yormasi 1 kg",
+    "uz-Cyrl": "Манний ёрмаси 1 кг",
+    "ru": "Манная крупа 1 кг"
+   },
+   "unit": {
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
+   },
+   "basePrice": 10000,
+   "template": "grocery_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "arpa-yormasi-1-kg",
+   "category": "grocery",
+   "name": {
+    "uz": "Arpa yormasi 1 kg",
+    "uz-Cyrl": "Арпа ёрмаси 1 кг",
+    "ru": "Перловка 1 кг"
+   },
+   "unit": {
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
+   },
+   "basePrice": 8000,
+   "template": "grocery_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "makkajoxori-yormasi-1-kg",
+   "category": "grocery",
+   "name": {
+    "uz": "Makkajo'xori yormasi 1 kg",
+    "uz-Cyrl": "Маккажўхори ёрмаси 1 кг",
+    "ru": "Кукурузная крупа 1 кг"
+   },
+   "unit": {
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
+   },
+   "basePrice": 9000,
+   "template": "grocery_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "kraxmal-1-kg",
+   "category": "grocery",
+   "name": {
+    "uz": "Kraxmal 1 kg",
+    "uz-Cyrl": "Крахмал 1 кг",
+    "ru": "Крахмал 1 кг"
+   },
+   "unit": {
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
+   },
+   "basePrice": 18000,
+   "template": "grocery_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "paxta-yogi-1-litr",
+   "category": "staples",
+   "name": {
+    "uz": "Paxta yog'i 1 litr",
+    "uz-Cyrl": "Пахта ёғи 1 литр",
+    "ru": "Масло хлопковое 1 литр"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 19000,
+   "template": "grocery_trade",
+   "priceBasis": "statistics",
+   "producers": [
+    "200000022"
+   ]
+  },
+  {
+   "id": "paxta-yogi-5-litr",
+   "category": "staples",
+   "name": {
+    "uz": "Paxta yog'i 5 litr",
+    "uz-Cyrl": "Пахта ёғи 5 литр",
+    "ru": "Масло хлопковое 5 литров"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 91200,
+   "template": "grocery_trade",
+   "priceBasis": "statistics",
+   "producers": [
+    "200000022"
+   ]
+  },
+  {
+   "id": "kungaboqar-yogi-1-litr",
+   "category": "staples",
+   "name": {
+    "uz": "Kungaboqar yog'i 1 litr",
+    "uz-Cyrl": "Кунгабоқар ёғи 1 литр",
+    "ru": "Масло подсолнечное 1 литр"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 24000,
+   "template": "grocery_trade",
+   "priceBasis": "statistics",
+   "producers": []
+  },
+  {
+   "id": "kungaboqar-yogi-5-litr",
+   "category": "staples",
+   "name": {
+    "uz": "Kungaboqar yog'i 5 litr",
+    "uz-Cyrl": "Кунгабоқар ёғи 5 литр",
+    "ru": "Масло подсолнечное 5 литров"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 115000,
+   "template": "grocery_trade",
+   "priceBasis": "statistics",
+   "producers": []
+  },
+  {
+   "id": "zaytun-yogi-0-5-litr",
+   "category": "staples",
+   "name": {
+    "uz": "Zaytun yog'i 0.5 litr",
+    "uz-Cyrl": "Зайтун ёғи 0.5 литр",
+    "ru": "Масло оливковое 0,5 литра"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 85000,
+   "template": "grocery_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "margarin-250-g",
+   "category": "staples",
+   "name": {
+    "uz": "Margarin 250 g",
+    "uz-Cyrl": "Маргарин 250 г",
+    "ru": "Маргарин 250 г"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 9000,
+   "template": "grocery_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "shakar-1-kg",
+   "category": "staples",
+   "name": {
+    "uz": "Shakar 1 kg",
+    "uz-Cyrl": "Шакар 1 кг",
+    "ru": "Сахар 1 кг"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 13000,
+   "template": "grocery_trade",
+   "priceBasis": "statistics",
+   "producers": [
+    "200000017",
+    "200000018"
+   ]
+  },
+  {
+   "id": "shakar-50-kg",
+   "category": "staples",
+   "name": {
+    "uz": "Shakar 50 kg",
+    "uz-Cyrl": "Шакар 50 кг",
+    "ru": "Сахар 50 кг"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 611000,
+   "template": "grocery_trade",
+   "priceBasis": "statistics",
+   "producers": [
+    "200000017",
+    "200000018"
+   ]
+  },
+  {
+   "id": "qand-1-kg",
+   "category": "staples",
+   "name": {
+    "uz": "Qand 1 kg",
+    "uz-Cyrl": "Қанд 1 кг",
+    "ru": "Сахар-рафинад 1 кг"
+   },
+   "unit": {
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
+   },
+   "basePrice": 17000,
+   "template": "grocery_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "osh-tuzi-1-kg",
+   "category": "staples",
+   "name": {
+    "uz": "Osh tuzi 1 kg",
+    "uz-Cyrl": "Ош тузи 1 кг",
+    "ru": "Соль поваренная 1 кг"
+   },
+   "unit": {
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
+   },
+   "basePrice": 2500,
+   "template": "grocery_trade",
+   "priceBasis": "statistics",
+   "producers": [
+    "200000024"
+   ]
+  },
+  {
+   "id": "yodlangan-tuz-1-kg",
+   "category": "staples",
+   "name": {
+    "uz": "Yodlangan tuz 1 kg",
+    "uz-Cyrl": "Ёдланган туз 1 кг",
+    "ru": "Соль йодированная 1 кг"
+   },
+   "unit": {
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
+   },
+   "basePrice": 3500,
+   "template": "grocery_trade",
+   "priceBasis": null,
+   "producers": [
+    "200000024"
+   ]
+  },
+  {
+   "id": "qora-murch-100-g",
+   "category": "staples",
+   "name": {
+    "uz": "Qora murch 100 g",
+    "uz-Cyrl": "Қора мурч 100 г",
+    "ru": "Перец чёрный 100 г"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 14000,
+   "template": "grocery_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "zira-100-g",
+   "category": "staples",
+   "name": {
+    "uz": "Zira 100 g",
+    "uz-Cyrl": "Зира 100 г",
+    "ru": "Зира 100 г"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 16000,
+   "template": "grocery_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "tomat-pastasi-800-g",
+   "category": "staples",
+   "name": {
+    "uz": "Tomat pastasi 800 g",
+    "uz-Cyrl": "Томат пастаси 800 г",
+    "ru": "Томатная паста 800 г"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 22000,
+   "template": "grocery_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "mayonez-400-g",
+   "category": "staples",
+   "name": {
+    "uz": "Mayonez 400 g",
+    "uz-Cyrl": "Маёнез 400 г",
+    "ru": "Майонез 400 г"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 14000,
+   "template": "grocery_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "ketchup-400-g",
+   "category": "staples",
+   "name": {
+    "uz": "Ketchup 400 g",
+    "uz-Cyrl": "Кетчуп 400 г",
+    "ru": "Кетчуп 400 г"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 13000,
+   "template": "grocery_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "sirka-0-5-litr",
+   "category": "staples",
+   "name": {
+    "uz": "Sirka 0.5 litr",
+    "uz-Cyrl": "Сирка 0.5 литр",
+    "ru": "Уксус 0,5 литра"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 5000,
+   "template": "grocery_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "xamirturush-100-g",
+   "category": "staples",
+   "name": {
+    "uz": "Xamirturush 100 g",
+    "uz-Cyrl": "Хамиртуруш 100 г",
+    "ru": "Дрожжи 100 г"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 6000,
+   "template": "grocery_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "asal-1-kg",
+   "category": "staples",
+   "name": {
+    "uz": "Asal 1 kg",
+    "uz-Cyrl": "Асал 1 кг",
+    "ru": "Мёд 1 кг"
+   },
+   "unit": {
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
+   },
+   "basePrice": 90000,
+   "template": "grocery_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "murabbo-0-5-litr",
+   "category": "staples",
+   "name": {
+    "uz": "Murabbo 0.5 litr",
+    "uz-Cyrl": "Мураббо 0.5 литр",
+    "ru": "Варенье 0,5 литра"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 28000,
+   "template": "grocery_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "ichimlik-suvi-0-5-litr",
+   "category": "drinks",
+   "name": {
+    "uz": "Ichimlik suvi 0.5 litr",
+    "uz-Cyrl": "Ичимлик суви 0.5 литр",
+    "ru": "Вода питьевая 0,5 литра"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 2500,
+   "template": "grocery_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "ichimlik-suvi-1-5-litr",
+   "category": "drinks",
+   "name": {
+    "uz": "Ichimlik suvi 1.5 litr",
+    "uz-Cyrl": "Ичимлик суви 1.5 литр",
+    "ru": "Вода питьевая 1,5 литра"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 4500,
+   "template": "grocery_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "ichimlik-suvi-5-litr",
+   "category": "drinks",
+   "name": {
+    "uz": "Ichimlik suvi 5 litr",
+    "uz-Cyrl": "Ичимлик суви 5 литр",
+    "ru": "Вода питьевая 5 литров"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 9000,
+   "template": "grocery_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "ichimlik-suvi-19-litr",
+   "category": "drinks",
+   "name": {
+    "uz": "Ichimlik suvi 19 litr",
+    "uz-Cyrl": "Ичимлик суви 19 литр",
+    "ru": "Вода питьевая 19 литров"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 17500,
+   "template": "grocery_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "gazli-ichimlik-0-5-litr",
+   "category": "drinks",
+   "name": {
+    "uz": "Gazli ichimlik 0.5 litr",
+    "uz-Cyrl": "Газли ичимлик 0.5 литр",
+    "ru": "Газированный напиток 0,5 литра"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 6000,
+   "template": "grocery_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "gazli-ichimlik-1-litr",
+   "category": "drinks",
+   "name": {
+    "uz": "Gazli ichimlik 1 litr",
+    "uz-Cyrl": "Газли ичимлик 1 литр",
+    "ru": "Газированный напиток 1 литр"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 9600,
+   "template": "grocery_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "gazli-ichimlik-1-5-litr",
+   "category": "drinks",
+   "name": {
+    "uz": "Gazli ichimlik 1.5 litr",
+    "uz-Cyrl": "Газли ичимлик 1.5 литр",
+    "ru": "Газированный напиток 1,5 литра"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 12600,
+   "template": "grocery_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "sharbat-1-litr",
+   "category": "drinks",
+   "name": {
+    "uz": "Sharbat 1 litr",
+    "uz-Cyrl": "Шарбат 1 литр",
+    "ru": "Сок 1 литр"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 14000,
+   "template": "grocery_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "kompot-1-litr",
+   "category": "drinks",
+   "name": {
+    "uz": "Kompot 1 litr",
+    "uz-Cyrl": "Компот 1 литр",
+    "ru": "Компот 1 литр"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 9000,
+   "template": "grocery_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "energetik-ichimlik-0-25-litr",
+   "category": "drinks",
+   "name": {
+    "uz": "Energetik ichimlik 0.25 litr",
+    "uz-Cyrl": "Энергетик ичимлик 0.25 литр",
+    "ru": "Энергетический напиток 0,25 литра"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 12000,
+   "template": "grocery_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "choy-qora-100-g",
+   "category": "drinks",
+   "name": {
+    "uz": "Choy qora 100 g",
+    "uz-Cyrl": "Чой қора 100 г",
+    "ru": "Чай чёрный 100 г"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 9000,
+   "template": "grocery_trade",
+   "priceBasis": "statistics",
+   "producers": []
+  },
+  {
+   "id": "choy-kok-100-g",
+   "category": "drinks",
+   "name": {
+    "uz": "Choy ko'k 100 g",
+    "uz-Cyrl": "Чой кўк 100 г",
+    "ru": "Чай зелёный 100 г"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 8100,
+   "template": "grocery_trade",
+   "priceBasis": "statistics",
+   "producers": []
+  },
+  {
+   "id": "choy-paketli-25-dona",
+   "category": "drinks",
+   "name": {
+    "uz": "Choy paketli 25 dona",
+    "uz-Cyrl": "Чой пакетли 25 дона",
+    "ru": "Чай в пакетиках 25 штук"
+   },
+   "unit": {
+    "uz": "quti",
+    "uz-Cyrl": "қути",
+    "ru": "коробка"
+   },
+   "basePrice": 12000,
+   "template": "grocery_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "qahva-eriydigan-100-g",
+   "category": "drinks",
+   "name": {
+    "uz": "Qahva eriydigan 100 g",
+    "uz-Cyrl": "Қаҳва эрийдиган 100 г",
+    "ru": "Кофе растворимый 100 г"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 42000,
+   "template": "grocery_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "qahva-donli-250-g",
+   "category": "drinks",
+   "name": {
+    "uz": "Qahva donli 250 g",
+    "uz-Cyrl": "Қаҳва донли 250 г",
+    "ru": "Кофе в зёрнах 250 г"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 70000,
+   "template": "grocery_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "kakao-100-g",
+   "category": "drinks",
+   "name": {
+    "uz": "Kakao 100 g",
+    "uz-Cyrl": "Какао 100 г",
+    "ru": "Какао 100 г"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 15000,
+   "template": "grocery_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "ayron-0-5-litr",
+   "category": "drinks",
+   "name": {
+    "uz": "Ayron 0.5 litr",
+    "uz-Cyrl": "Айрон 0.5 литр",
+    "ru": "Айран 0,5 литра"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 6000,
+   "template": "grocery_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "mineral-suv-1-litr",
+   "category": "drinks",
+   "name": {
+    "uz": "Mineral suv 1 litr",
+    "uz-Cyrl": "Минерал сув 1 литр",
+    "ru": "Минеральная вода 1 литр"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 6000,
+   "template": "grocery_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "tort-1-kg",
+   "category": "sweets",
+   "name": {
+    "uz": "Tort 1 kg",
+    "uz-Cyrl": "Торт 1 кг",
+    "ru": "Торт 1 кг"
+   },
+   "unit": {
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
+   },
+   "basePrice": 90000,
+   "template": "bakery",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "pirojnoe",
+   "category": "sweets",
+   "name": {
+    "uz": "Pirojnoe",
+    "uz-Cyrl": "Пирожноэ",
+    "ru": "Пирожное"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 9000,
+   "template": "bakery",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "pechenye-1-kg",
+   "category": "sweets",
+   "name": {
+    "uz": "Pechenye 1 kg",
+    "uz-Cyrl": "Печене 1 кг",
+    "ru": "Печенье 1 кг"
+   },
+   "unit": {
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
+   },
+   "basePrice": 28000,
+   "template": "bakery",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "vafli-1-kg",
+   "category": "sweets",
+   "name": {
+    "uz": "Vafli 1 kg",
+    "uz-Cyrl": "Вафли 1 кг",
+    "ru": "Вафли 1 кг"
+   },
+   "unit": {
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
+   },
+   "basePrice": 32000,
+   "template": "bakery",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "shokolad-plitka-90-g",
+   "category": "sweets",
+   "name": {
+    "uz": "Shokolad plitka 90 g",
+    "uz-Cyrl": "Шоколад плитка 90 г",
+    "ru": "Шоколад плитка 90 г"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 16000,
+   "template": "bakery",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "konfet-karamel-1-kg",
+   "category": "sweets",
+   "name": {
+    "uz": "Konfet karamel 1 kg",
+    "uz-Cyrl": "Конфет карамел 1 кг",
+    "ru": "Конфеты карамель 1 кг"
+   },
+   "unit": {
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
+   },
+   "basePrice": 32000,
+   "template": "bakery",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "konfet-shokoladli-1-kg",
+   "category": "sweets",
+   "name": {
+    "uz": "Konfet shokoladli 1 kg",
+    "uz-Cyrl": "Конфет шоколадли 1 кг",
+    "ru": "Конфеты шоколадные 1 кг"
+   },
+   "unit": {
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
+   },
+   "basePrice": 70400,
+   "template": "bakery",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "holva-1-kg",
+   "category": "sweets",
+   "name": {
+    "uz": "Holva 1 kg",
+    "uz-Cyrl": "Ҳолва 1 кг",
+    "ru": "Халва 1 кг"
+   },
+   "unit": {
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
+   },
+   "basePrice": 38000,
+   "template": "bakery",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "navvot-1-kg",
+   "category": "sweets",
+   "name": {
+    "uz": "Navvot 1 kg",
+    "uz-Cyrl": "Наввот 1 кг",
+    "ru": "Нават 1 кг"
+   },
+   "unit": {
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
+   },
+   "basePrice": 26000,
+   "template": "bakery",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "parvarda-1-kg",
+   "category": "sweets",
+   "name": {
+    "uz": "Parvarda 1 kg",
+    "uz-Cyrl": "Парварда 1 кг",
+    "ru": "Парварда 1 кг"
+   },
+   "unit": {
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
+   },
+   "basePrice": 24000,
+   "template": "bakery",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "chak-chak-1-kg",
+   "category": "sweets",
+   "name": {
+    "uz": "Chak-chak 1 kg",
+    "uz-Cyrl": "Чак-чак 1 кг",
+    "ru": "Чак-чак 1 кг"
+   },
+   "unit": {
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
+   },
+   "basePrice": 45000,
+   "template": "bakery",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "paxlava-1-kg",
+   "category": "sweets",
+   "name": {
+    "uz": "Paxlava 1 kg",
+    "uz-Cyrl": "Пахлава 1 кг",
+    "ru": "Пахлава 1 кг"
+   },
+   "unit": {
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
+   },
+   "basePrice": 85000,
+   "template": "bakery",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "quritilgan-meva-mayiz-1-kg",
+   "category": "sweets",
+   "name": {
+    "uz": "Quritilgan meva mayiz 1 kg",
+    "uz-Cyrl": "Қуритилган мева майиз 1 кг",
+    "ru": "Сухофрукты изюм 1 кг"
+   },
+   "unit": {
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
+   },
+   "basePrice": 45000,
+   "template": "bakery",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "quritilgan-meva-turshak-1-kg",
+   "category": "sweets",
+   "name": {
+    "uz": "Quritilgan meva turshak 1 kg",
+    "uz-Cyrl": "Қуритилган мева туршак 1 кг",
+    "ru": "Сухофрукты курага 1 кг"
+   },
+   "unit": {
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
+   },
+   "basePrice": 67500,
+   "template": "bakery",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "quritilgan-meva-orik-1-kg",
+   "category": "sweets",
+   "name": {
+    "uz": "Quritilgan meva o'rik 1 kg",
+    "uz-Cyrl": "Қуритилган мева ўрик 1 кг",
+    "ru": "Сухофрукты урюк 1 кг"
+   },
+   "unit": {
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
+   },
+   "basePrice": 49500,
+   "template": "bakery",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "yongoq-yeryongoq-1-kg",
+   "category": "sweets",
+   "name": {
+    "uz": "Yong'oq yeryong'oq 1 kg",
+    "uz-Cyrl": "Ёнғоқ ерёнғоқ 1 кг",
+    "ru": "Орехи арахис 1 кг"
+   },
+   "unit": {
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
+   },
+   "basePrice": 38000,
+   "template": "bakery",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "yongoq-bodom-1-kg",
+   "category": "sweets",
+   "name": {
+    "uz": "Yong'oq bodom 1 kg",
+    "uz-Cyrl": "Ёнғоқ бодом 1 кг",
+    "ru": "Орехи миндаль 1 кг"
+   },
+   "unit": {
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
+   },
+   "basePrice": 129000,
+   "template": "bakery",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "yongoq-pista-1-kg",
+   "category": "sweets",
+   "name": {
+    "uz": "Yong'oq pista 1 kg",
+    "uz-Cyrl": "Ёнғоқ писта 1 кг",
+    "ru": "Орехи фисташки 1 кг"
+   },
+   "unit": {
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
+   },
+   "basePrice": 209000,
+   "template": "bakery",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "yongoq-yongoq-magzi-1-kg",
+   "category": "sweets",
+   "name": {
+    "uz": "Yong'oq yong'oq mag'zi 1 kg",
+    "uz-Cyrl": "Ёнғоқ ёнғоқ мағзи 1 кг",
+    "ru": "Орехи грецкий орех 1 кг"
+   },
+   "unit": {
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
+   },
+   "basePrice": 91200,
+   "template": "bakery",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "osh",
+   "category": "food",
+   "name": {
+    "uz": "Osh",
+    "uz-Cyrl": "Ош",
+    "ru": "Плов"
+   },
+   "unit": {
+    "uz": "porsiya",
+    "uz-Cyrl": "порсия",
+    "ru": "порция"
+   },
+   "basePrice": 32000,
+   "template": "fast_food",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "lagmon",
+   "category": "food",
+   "name": {
+    "uz": "Lag'mon",
+    "uz-Cyrl": "Лағмон",
+    "ru": "Лагман"
+   },
+   "unit": {
+    "uz": "porsiya",
+    "uz-Cyrl": "порсия",
+    "ru": "порция"
+   },
+   "basePrice": 30000,
+   "template": "fast_food",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "shorva",
+   "category": "food",
+   "name": {
+    "uz": "Sho'rva",
+    "uz-Cyrl": "Шўрва",
+    "ru": "Шурпа"
+   },
+   "unit": {
+    "uz": "porsiya",
+    "uz-Cyrl": "порсия",
+    "ru": "порция"
+   },
+   "basePrice": 30000,
+   "template": "fast_food",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "manti",
+   "category": "food",
+   "name": {
+    "uz": "Manti",
+    "uz-Cyrl": "Манти",
+    "ru": "Манты"
+   },
+   "unit": {
+    "uz": "porsiya",
+    "uz-Cyrl": "порсия",
+    "ru": "порция"
+   },
+   "basePrice": 28000,
+   "template": "fast_food",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "chuchvara",
+   "category": "food",
+   "name": {
+    "uz": "Chuchvara",
+    "uz-Cyrl": "Чучвара",
+    "ru": "Чучвара"
+   },
+   "unit": {
+    "uz": "porsiya",
+    "uz-Cyrl": "порсия",
+    "ru": "порция"
+   },
+   "basePrice": 24000,
+   "template": "fast_food",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "shashlik-mol",
+   "category": "food",
+   "name": {
+    "uz": "Shashlik mol",
+    "uz-Cyrl": "Шашлик мол",
+    "ru": "Шашлык говяжий"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 16000,
+   "template": "fast_food",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "shashlik-qoy",
+   "category": "food",
+   "name": {
+    "uz": "Shashlik qo'y",
+    "uz-Cyrl": "Шашлик қўй",
+    "ru": "Шашлык бараний"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 18400,
+   "template": "fast_food",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "shashlik-tovuq",
+   "category": "food",
+   "name": {
+    "uz": "Shashlik tovuq",
+    "uz-Cyrl": "Шашлик товуқ",
+    "ru": "Шашлык куриный"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 12000,
+   "template": "fast_food",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "norin",
+   "category": "food",
+   "name": {
+    "uz": "Norin",
+    "uz-Cyrl": "Норин",
+    "ru": "Нарын"
+   },
+   "unit": {
+    "uz": "porsiya",
+    "uz-Cyrl": "порсия",
+    "ru": "порция"
+   },
+   "basePrice": 35000,
+   "template": "fast_food",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "dimlama",
+   "category": "food",
+   "name": {
+    "uz": "Dimlama",
+    "uz-Cyrl": "Димлама",
+    "ru": "Дымляма"
+   },
+   "unit": {
+    "uz": "porsiya",
+    "uz-Cyrl": "порсия",
+    "ru": "порция"
+   },
+   "basePrice": 34000,
+   "template": "fast_food",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "lavash-tovuqli",
+   "category": "food",
+   "name": {
+    "uz": "Lavash tovuqli",
+    "uz-Cyrl": "Лаваш товуқли",
+    "ru": "Лаваш с курицей"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 30000,
+   "template": "fast_food",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "lavash-goshtli",
+   "category": "food",
+   "name": {
+    "uz": "Lavash go'shtli",
+    "uz-Cyrl": "Лаваш гўштли",
+    "ru": "Лаваш с мясом"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 36000,
+   "template": "fast_food",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "burger",
+   "category": "food",
+   "name": {
+    "uz": "Burger",
+    "uz-Cyrl": "Бургер",
+    "ru": "Бургер"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 32000,
+   "template": "fast_food",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "hot-dog",
+   "category": "food",
+   "name": {
+    "uz": "Hot-dog",
+    "uz-Cyrl": "Ҳот-дог",
+    "ru": "Хот-дог"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 15000,
+   "template": "fast_food",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "pitsa-orta",
+   "category": "food",
+   "name": {
+    "uz": "Pitsa o'rta",
+    "uz-Cyrl": "Питса ўрта",
+    "ru": "Пицца средняя"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 70000,
+   "template": "fast_food",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "pitsa-katta",
+   "category": "food",
+   "name": {
+    "uz": "Pitsa katta",
+    "uz-Cyrl": "Питса катта",
+    "ru": "Пицца большая"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 102000,
+   "template": "fast_food",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "kartoshka-fri",
+   "category": "food",
+   "name": {
+    "uz": "Kartoshka fri",
+    "uz-Cyrl": "Картошка фри",
+    "ru": "Картофель фри"
+   },
+   "unit": {
+    "uz": "porsiya",
+    "uz-Cyrl": "порсия",
+    "ru": "порция"
+   },
+   "basePrice": 14000,
+   "template": "fast_food",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "salat-achchiq-chuchuk",
+   "category": "food",
+   "name": {
+    "uz": "Salat achchiq-chuchuk",
+    "uz-Cyrl": "Салат аччиқ-чучук",
+    "ru": "Салат аччик-чучук"
+   },
+   "unit": {
+    "uz": "porsiya",
+    "uz-Cyrl": "порсия",
+    "ru": "порция"
+   },
+   "basePrice": 10000,
+   "template": "fast_food",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "salat-olivye",
+   "category": "food",
+   "name": {
+    "uz": "Salat olivye",
+    "uz-Cyrl": "Салат оливе",
+    "ru": "Салат оливье"
+   },
+   "unit": {
+    "uz": "porsiya",
+    "uz-Cyrl": "порсия",
+    "ru": "порция"
+   },
+   "basePrice": 15000,
+   "template": "fast_food",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "choy-choynak",
+   "category": "food",
+   "name": {
+    "uz": "Choy choynak",
+    "uz-Cyrl": "Чой чойнак",
+    "ru": "Чай чайник"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 5000,
+   "template": "fast_food",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "tushlik-toplami",
+   "category": "food",
+   "name": {
+    "uz": "Tushlik to'plami",
+    "uz-Cyrl": "Тушлик тўплами",
+    "ru": "Бизнес-ланч"
+   },
+   "unit": {
+    "uz": "to'plam",
+    "uz-Cyrl": "тўплам",
+    "ru": "комплект"
+   },
+   "basePrice": 38000,
+   "template": "fast_food",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "erkaklar-koylagi",
+   "category": "clothing",
+   "name": {
+    "uz": "Erkaklar ko'ylagi",
+    "uz-Cyrl": "Эркаклар кўйлаги",
+    "ru": "Рубашка мужская"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 150000,
+   "template": "sewing",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "erkaklar-shimi",
+   "category": "clothing",
+   "name": {
+    "uz": "Erkaklar shimi",
+    "uz-Cyrl": "Эркаклар шими",
+    "ru": "Брюки мужские"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 190000,
+   "template": "sewing",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "jinsi-shim",
+   "category": "clothing",
+   "name": {
+    "uz": "Jinsi shim",
+    "uz-Cyrl": "Жинси шим",
+    "ru": "Джинсы"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 220000,
+   "template": "sewing",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "futbolka",
+   "category": "clothing",
+   "name": {
+    "uz": "Futbolka",
+    "uz-Cyrl": "Футболка",
+    "ru": "Футболка"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 70000,
+   "template": "sewing",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "erkaklar-kostyumi",
+   "category": "clothing",
+   "name": {
+    "uz": "Erkaklar kostyumi",
+    "uz-Cyrl": "Эркаклар костюми",
+    "ru": "Костюм мужской"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 900000,
+   "template": "sewing",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "ayollar-koylagi",
+   "category": "clothing",
+   "name": {
+    "uz": "Ayollar ko'ylagi",
+    "uz-Cyrl": "Аёллар кўйлаги",
+    "ru": "Платье женское"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 280000,
+   "template": "sewing",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "milliy-koylak-atlas",
+   "category": "clothing",
+   "name": {
+    "uz": "Milliy ko'ylak (atlas)",
+    "uz-Cyrl": "Миллий кўйлак (атлас)",
+    "ru": "Платье национальное (атлас)"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 350000,
+   "template": "sewing",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "ayollar-bluzkasi",
+   "category": "clothing",
+   "name": {
+    "uz": "Ayollar bluzkasi",
+    "uz-Cyrl": "Аёллар блузкаси",
+    "ru": "Блузка женская"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 140000,
+   "template": "sewing",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "yubka",
+   "category": "clothing",
+   "name": {
+    "uz": "Yubka",
+    "uz-Cyrl": "Юбка",
+    "ru": "Юбка"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 130000,
+   "template": "sewing",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "kurtka-kuzgi",
+   "category": "clothing",
+   "name": {
+    "uz": "Kurtka kuzgi",
+    "uz-Cyrl": "Куртка кузги",
+    "ru": "Куртка осенняя"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 380000,
+   "template": "sewing",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "kurtka-qishki",
+   "category": "clothing",
+   "name": {
+    "uz": "Kurtka qishki",
+    "uz-Cyrl": "Куртка қишки",
+    "ru": "Куртка зимняя"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 608000,
+   "template": "sewing",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "palto",
+   "category": "clothing",
+   "name": {
+    "uz": "Palto",
+    "uz-Cyrl": "Палто",
+    "ru": "Пальто"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 750000,
+   "template": "sewing",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "sviter",
+   "category": "clothing",
+   "name": {
+    "uz": "Sviter",
+    "uz-Cyrl": "Свитер",
+    "ru": "Свитер"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 180000,
+   "template": "sewing",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "sport-kostyumi",
+   "category": "clothing",
+   "name": {
+    "uz": "Sport kostyumi",
+    "uz-Cyrl": "Спорт костюми",
+    "ru": "Спортивный костюм"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 300000,
+   "template": "sewing",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "bolalar-koylagi",
+   "category": "clothing",
+   "name": {
+    "uz": "Bolalar ko'ylagi",
+    "uz-Cyrl": "Болалар кўйлаги",
+    "ru": "Детская рубашка"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 80000,
+   "template": "sewing",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "bolalar-shimi",
+   "category": "clothing",
+   "name": {
+    "uz": "Bolalar shimi",
+    "uz-Cyrl": "Болалар шими",
+    "ru": "Детская брюки"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 88000,
+   "template": "sewing",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "bolalar-kombinezoni",
+   "category": "clothing",
+   "name": {
+    "uz": "Bolalar kombinezoni",
+    "uz-Cyrl": "Болалар комбинезони",
+    "ru": "Детская комбинезон"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 144000,
+   "template": "sewing",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "maktab-formasi",
+   "category": "clothing",
+   "name": {
+    "uz": "Maktab formasi",
+    "uz-Cyrl": "Мактаб формаси",
+    "ru": "Школьная форма"
+   },
+   "unit": {
+    "uz": "to'plam",
+    "uz-Cyrl": "тўплам",
+    "ru": "комплект"
+   },
+   "basePrice": 320000,
+   "template": "sewing",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "ich-kiyim-toplami",
+   "category": "clothing",
+   "name": {
+    "uz": "Ich kiyim to'plami",
+    "uz-Cyrl": "Ич кийим тўплами",
+    "ru": "Комплект нижнего белья"
+   },
+   "unit": {
+    "uz": "to'plam",
+    "uz-Cyrl": "тўплам",
+    "ru": "комплект"
+   },
+   "basePrice": 60000,
+   "template": "sewing",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "paypoq",
+   "category": "clothing",
+   "name": {
+    "uz": "Paypoq",
+    "uz-Cyrl": "Пайпоқ",
+    "ru": "Носки"
+   },
+   "unit": {
+    "uz": "juft",
+    "uz-Cyrl": "жуфт",
+    "ru": "пара"
+   },
+   "basePrice": 8000,
+   "template": "sewing",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "doppi",
+   "category": "clothing",
+   "name": {
+    "uz": "Do'ppi",
+    "uz-Cyrl": "Дўппи",
+    "ru": "Тюбетейка"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 50000,
+   "template": "sewing",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "chopon",
+   "category": "clothing",
+   "name": {
+    "uz": "Chopon",
+    "uz-Cyrl": "Чопон",
+    "ru": "Чапан"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 450000,
+   "template": "sewing",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "ish-kiyimi-spetsovka",
+   "category": "clothing",
+   "name": {
+    "uz": "Ish kiyimi (spetsovka)",
+    "uz-Cyrl": "Иш кийими (спетсовка)",
+    "ru": "Спецодежда"
+   },
+   "unit": {
+    "uz": "to'plam",
+    "uz-Cyrl": "тўплам",
+    "ru": "комплект"
+   },
+   "basePrice": 260000,
+   "template": "sewing",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "romol",
+   "category": "clothing",
+   "name": {
+    "uz": "Ro'mol",
+    "uz-Cyrl": "Рўмол",
+    "ru": "Платок"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 60000,
+   "template": "sewing",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "erkaklar-tuflisi",
+   "category": "footwear",
+   "name": {
+    "uz": "Erkaklar tuflisi",
+    "uz-Cyrl": "Эркаклар туфлиси",
+    "ru": "Туфли мужские"
+   },
+   "unit": {
+    "uz": "juft",
+    "uz-Cyrl": "жуфт",
+    "ru": "пара"
+   },
+   "basePrice": 350000,
+   "template": "footwear",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "ayollar-tuflisi",
+   "category": "footwear",
+   "name": {
+    "uz": "Ayollar tuflisi",
+    "uz-Cyrl": "Аёллар туфлиси",
+    "ru": "Туфли женские"
+   },
+   "unit": {
+    "uz": "juft",
+    "uz-Cyrl": "жуфт",
+    "ru": "пара"
+   },
+   "basePrice": 320000,
+   "template": "footwear",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "krossovka",
+   "category": "footwear",
+   "name": {
+    "uz": "Krossovka",
+    "uz-Cyrl": "Кроссовка",
+    "ru": "Кроссовки"
+   },
+   "unit": {
+    "uz": "juft",
+    "uz-Cyrl": "жуфт",
+    "ru": "пара"
+   },
+   "basePrice": 380000,
+   "template": "footwear",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "bolalar-poyabzali",
+   "category": "footwear",
+   "name": {
+    "uz": "Bolalar poyabzali",
+    "uz-Cyrl": "Болалар поябзали",
+    "ru": "Обувь детская"
+   },
+   "unit": {
+    "uz": "juft",
+    "uz-Cyrl": "жуфт",
+    "ru": "пара"
+   },
+   "basePrice": 180000,
+   "template": "footwear",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "etik-erkaklar-qishki",
+   "category": "footwear",
+   "name": {
+    "uz": "Etik erkaklar qishki",
+    "uz-Cyrl": "Этик эркаклар қишки",
+    "ru": "Сапоги мужские зимние"
+   },
+   "unit": {
+    "uz": "juft",
+    "uz-Cyrl": "жуфт",
+    "ru": "пара"
+   },
+   "basePrice": 520000,
+   "template": "footwear",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "etik-ayollar-qishki",
+   "category": "footwear",
+   "name": {
+    "uz": "Etik ayollar qishki",
+    "uz-Cyrl": "Этик аёллар қишки",
+    "ru": "Сапоги женские зимние"
+   },
+   "unit": {
+    "uz": "juft",
+    "uz-Cyrl": "жуфт",
+    "ru": "пара"
+   },
+   "basePrice": 572000,
+   "template": "footwear",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "shippak",
+   "category": "footwear",
+   "name": {
+    "uz": "Shippak",
+    "uz-Cyrl": "Шиппак",
+    "ru": "Тапочки"
+   },
+   "unit": {
+    "uz": "juft",
+    "uz-Cyrl": "жуфт",
+    "ru": "пара"
+   },
+   "basePrice": 35000,
+   "template": "footwear",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "sandal",
+   "category": "footwear",
+   "name": {
+    "uz": "Sandal",
+    "uz-Cyrl": "Сандал",
+    "ru": "Сандалии"
+   },
+   "unit": {
+    "uz": "juft",
+    "uz-Cyrl": "жуфт",
+    "ru": "пара"
+   },
+   "basePrice": 150000,
+   "template": "footwear",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "kalish",
+   "category": "footwear",
+   "name": {
+    "uz": "Kalish",
+    "uz-Cyrl": "Калиш",
+    "ru": "Калоши"
+   },
+   "unit": {
+    "uz": "juft",
+    "uz-Cyrl": "жуфт",
+    "ru": "пара"
+   },
+   "basePrice": 45000,
+   "template": "footwear",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "mahsi",
+   "category": "footwear",
+   "name": {
+    "uz": "Mahsi",
+    "uz-Cyrl": "Маҳси",
+    "ru": "Махси"
+   },
+   "unit": {
+    "uz": "juft",
+    "uz-Cyrl": "жуфт",
+    "ru": "пара"
+   },
+   "basePrice": 260000,
+   "template": "footwear",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "ish-poyabzali",
+   "category": "footwear",
+   "name": {
+    "uz": "Ish poyabzali",
+    "uz-Cyrl": "Иш поябзали",
+    "ru": "Обувь рабочая"
+   },
+   "unit": {
+    "uz": "juft",
+    "uz-Cyrl": "жуфт",
+    "ru": "пара"
+   },
+   "basePrice": 240000,
+   "template": "footwear",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "poyabzal-tamiri",
+   "category": "footwear",
+   "name": {
+    "uz": "Poyabzal ta'miri",
+    "uz-Cyrl": "Поябзал таъмири",
+    "ru": "Ремонт обуви"
+   },
+   "unit": {
+    "uz": "xizmat",
+    "uz-Cyrl": "хизмат",
+    "ru": "услуга"
+   },
+   "basePrice": 40000,
+   "template": "footwear",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "paxta-gazlama-chit-1-m",
+   "category": "textile",
+   "name": {
+    "uz": "Paxta gazlama (chit) 1 m",
+    "uz-Cyrl": "Пахта газлама (чит) 1 м",
+    "ru": "Ткань хлопковая (ситец) 1 м"
+   },
+   "unit": {
+    "uz": "m",
+    "uz-Cyrl": "метр",
+    "ru": "метр"
+   },
+   "basePrice": 18000,
+   "template": "textile",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "atlas-1-m",
+   "category": "textile",
+   "name": {
+    "uz": "Atlas 1 m",
+    "uz-Cyrl": "Атлас 1 м",
+    "ru": "Атлас 1 м"
+   },
+   "unit": {
+    "uz": "m",
+    "uz-Cyrl": "метр",
+    "ru": "метр"
+   },
+   "basePrice": 120000,
+   "template": "textile",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "adras-1-m",
+   "category": "textile",
+   "name": {
+    "uz": "Adras 1 m",
+    "uz-Cyrl": "Адрас 1 м",
+    "ru": "Адрас 1 м"
+   },
+   "unit": {
+    "uz": "m",
+    "uz-Cyrl": "метр",
+    "ru": "метр"
+   },
+   "basePrice": 90000,
+   "template": "textile",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "baxmal-1-m",
+   "category": "textile",
+   "name": {
+    "uz": "Baxmal 1 m",
+    "uz-Cyrl": "Бахмал 1 м",
+    "ru": "Бархат 1 м"
+   },
+   "unit": {
+    "uz": "m",
+    "uz-Cyrl": "метр",
+    "ru": "метр"
+   },
+   "basePrice": 110000,
+   "template": "textile",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "kostyumbop-gazlama-1-m",
+   "category": "textile",
+   "name": {
+    "uz": "Kostyumbop gazlama 1 m",
+    "uz-Cyrl": "Костюмбоп газлама 1 м",
+    "ru": "Ткань костюмная 1 м"
+   },
+   "unit": {
+    "uz": "m",
+    "uz-Cyrl": "метр",
+    "ru": "метр"
+   },
+   "basePrice": 95000,
+   "template": "textile",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "trikotaj-mato-1-kg",
+   "category": "textile",
+   "name": {
+    "uz": "Trikotaj mato 1 kg",
+    "uz-Cyrl": "Трикотаж мато 1 кг",
+    "ru": "Трикотажное полотно 1 кг"
+   },
+   "unit": {
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
+   },
+   "basePrice": 75000,
+   "template": "textile",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "ip-kalava-1-kg",
+   "category": "textile",
+   "name": {
+    "uz": "Ip-kalava 1 kg",
+    "uz-Cyrl": "Ип-калава 1 кг",
+    "ru": "Пряжа хлопковая 1 кг"
+   },
+   "unit": {
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
+   },
+   "basePrice": 42000,
+   "template": "textile",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "tikuv-ipi-1-dona",
+   "category": "textile",
+   "name": {
+    "uz": "Tikuv ipi 1 dona",
+    "uz-Cyrl": "Тикув ипи 1 дона",
+    "ru": "Нитки швейные 1 штука"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 6000,
+   "template": "textile",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "choyshab-toplami",
+   "category": "textile",
+   "name": {
+    "uz": "Choyshab to'plami",
+    "uz-Cyrl": "Чойшаб тўплами",
+    "ru": "Комплект постельного белья"
+   },
+   "unit": {
+    "uz": "to'plam",
+    "uz-Cyrl": "тўплам",
+    "ru": "комплект"
+   },
+   "basePrice": 280000,
+   "template": "textile",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "korpa",
+   "category": "textile",
+   "name": {
+    "uz": "Ko'rpa",
+    "uz-Cyrl": "Кўрпа",
+    "ru": "Одеяло"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 350000,
+   "template": "textile",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "yostiq",
+   "category": "textile",
+   "name": {
+    "uz": "Yostiq",
+    "uz-Cyrl": "Ёстиқ",
+    "ru": "Подушка"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 90000,
+   "template": "textile",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "sochiq",
+   "category": "textile",
+   "name": {
+    "uz": "Sochiq",
+    "uz-Cyrl": "Сочиқ",
+    "ru": "Полотенце"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 45000,
+   "template": "textile",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "parda-1-m",
+   "category": "textile",
+   "name": {
+    "uz": "Parda 1 m",
+    "uz-Cyrl": "Парда 1 м",
+    "ru": "Шторы 1 м"
+   },
+   "unit": {
+    "uz": "m",
+    "uz-Cyrl": "метр",
+    "ru": "метр"
+   },
+   "basePrice": 70000,
+   "template": "textile",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "gilam-2x3-m",
+   "category": "textile",
+   "name": {
+    "uz": "Gilam 2x3 m",
+    "uz-Cyrl": "Гилам 2х3 м",
+    "ru": "Ковёр 2x3 м"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 1500000,
+   "template": "textile",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "dasturxon",
+   "category": "textile",
+   "name": {
+    "uz": "Dasturxon",
+    "uz-Cyrl": "Дастурхон",
+    "ru": "Скатерть"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 80000,
+   "template": "textile",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "sement-m400-50-kg",
+   "category": "building",
+   "name": {
+    "uz": "Sement M400 50 kg",
+    "uz-Cyrl": "Цемент М400 50 кг",
+    "ru": "Цемент M400 50 кг"
+   },
+   "unit": {
+    "uz": "qop",
+    "uz-Cyrl": "қоп",
+    "ru": "мешок"
+   },
+   "basePrice": 62000,
+   "template": "cement_brick",
+   "priceBasis": "statistics",
+   "producers": [
+    "200000015",
+    "200000016"
+   ]
+  },
+  {
+   "id": "sement-m450-50-kg",
+   "category": "building",
+   "name": {
+    "uz": "Sement M450 50 kg",
+    "uz-Cyrl": "Цемент М450 50 кг",
+    "ru": "Цемент M450 50 кг"
+   },
+   "unit": {
+    "uz": "qop",
+    "uz-Cyrl": "қоп",
+    "ru": "мешок"
+   },
+   "basePrice": 67000,
+   "template": "cement_brick",
+   "priceBasis": "statistics",
+   "producers": [
+    "200000015",
+    "200000016"
+   ]
+  },
+  {
+   "id": "sement-m500-50-kg",
+   "category": "building",
+   "name": {
+    "uz": "Sement M500 50 kg",
+    "uz-Cyrl": "Цемент М500 50 кг",
+    "ru": "Цемент M500 50 кг"
+   },
+   "unit": {
+    "uz": "qop",
+    "uz-Cyrl": "қоп",
+    "ru": "мешок"
+   },
+   "basePrice": 73200,
+   "template": "cement_brick",
+   "priceBasis": "statistics",
+   "producers": [
+    "200000015",
+    "200000016"
+   ]
+  },
+  {
+   "id": "gisht-pishiq",
+   "category": "building",
+   "name": {
+    "uz": "G'isht pishiq",
+    "uz-Cyrl": "Ғишт пишиқ",
+    "ru": "Кирпич жжёный"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 1500,
+   "template": "cement_brick",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "gisht-xom",
+   "category": "building",
+   "name": {
+    "uz": "G'isht xom",
+    "uz-Cyrl": "Ғишт хом",
+    "ru": "Кирпич сырцовый"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 675,
+   "template": "cement_brick",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "gisht-oblitsovka",
+   "category": "building",
+   "name": {
+    "uz": "G'isht oblitsovka",
+    "uz-Cyrl": "Ғишт облитсовка",
+    "ru": "Кирпич облицовочный"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 3600,
+   "template": "cement_brick",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "shlakoblok",
+   "category": "building",
+   "name": {
+    "uz": "Shlakoblok",
+    "uz-Cyrl": "Шлакоблок",
+    "ru": "Шлакоблок"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 5500,
+   "template": "cement_brick",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "gazoblok-1-m3",
+   "category": "building",
+   "name": {
+    "uz": "Gazoblok 1 m3",
+    "uz-Cyrl": "Газоблок 1 м3",
+    "ru": "Газоблок 1 м³"
+   },
+   "unit": {
+    "uz": "m3",
+    "uz-Cyrl": "м³",
+    "ru": "м³"
+   },
+   "basePrice": 780000,
+   "template": "cement_brick",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "qum-1-m3",
+   "category": "building",
+   "name": {
+    "uz": "Qum 1 m3",
+    "uz-Cyrl": "Қум 1 м3",
+    "ru": "Песок 1 м³"
+   },
+   "unit": {
+    "uz": "m3",
+    "uz-Cyrl": "м³",
+    "ru": "м³"
+   },
+   "basePrice": 120000,
+   "template": "building_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "shagal-1-m3",
+   "category": "building",
+   "name": {
+    "uz": "Shag'al 1 m3",
+    "uz-Cyrl": "Шағал 1 м3",
+    "ru": "Щебень 1 м³"
+   },
+   "unit": {
+    "uz": "m3",
+    "uz-Cyrl": "м³",
+    "ru": "м³"
+   },
+   "basePrice": 160000,
+   "template": "building_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "armatura-10-mm-1-tonna",
+   "category": "building",
+   "name": {
+    "uz": "Armatura 10 mm 1 tonna",
+    "uz-Cyrl": "Арматура 10 мм 1 тонна",
+    "ru": "Арматура 10 мм 1 тонна"
+   },
+   "unit": {
+    "uz": "tonna",
+    "uz-Cyrl": "тонна",
+    "ru": "тонна"
+   },
+   "basePrice": 9800000,
+   "template": "building_trade",
+   "priceBasis": null,
+   "producers": [
+    "200000019"
+   ]
+  },
+  {
+   "id": "armatura-12-mm-1-tonna",
+   "category": "building",
+   "name": {
+    "uz": "Armatura 12 mm 1 tonna",
+    "uz-Cyrl": "Арматура 12 мм 1 тонна",
+    "ru": "Арматура 12 мм 1 тонна"
+   },
+   "unit": {
+    "uz": "tonna",
+    "uz-Cyrl": "тонна",
+    "ru": "тонна"
+   },
+   "basePrice": 9700000,
+   "template": "building_trade",
+   "priceBasis": null,
+   "producers": [
+    "200000019"
+   ]
+  },
+  {
+   "id": "armatura-14-mm-1-tonna",
+   "category": "building",
+   "name": {
+    "uz": "Armatura 14 mm 1 tonna",
+    "uz-Cyrl": "Арматура 14 мм 1 тонна",
+    "ru": "Арматура 14 мм 1 тонна"
+   },
+   "unit": {
+    "uz": "tonna",
+    "uz-Cyrl": "тонна",
+    "ru": "тонна"
+   },
+   "basePrice": 9600000,
+   "template": "building_trade",
+   "priceBasis": null,
+   "producers": [
+    "200000019"
+   ]
+  },
+  {
+   "id": "metall-truba-1-m",
+   "category": "building",
+   "name": {
+    "uz": "Metall truba 1 m",
+    "uz-Cyrl": "Металл труба 1 м",
+    "ru": "Труба металлическая 1 м"
+   },
+   "unit": {
+    "uz": "m",
+    "uz-Cyrl": "метр",
+    "ru": "метр"
+   },
+   "basePrice": 45000,
+   "template": "building_trade",
+   "priceBasis": null,
+   "producers": [
+    "200000019"
+   ]
+  },
+  {
+   "id": "profnastil-1-m2",
+   "category": "building",
+   "name": {
+    "uz": "Profnastil 1 m2",
+    "uz-Cyrl": "Профнастил 1 м2",
+    "ru": "Профнастил 1 м²"
+   },
+   "unit": {
+    "uz": "m2",
+    "uz-Cyrl": "м²",
+    "ru": "м²"
+   },
+   "basePrice": 62000,
+   "template": "building_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "shifer-1-dona",
+   "category": "building",
+   "name": {
+    "uz": "Shifer 1 dona",
+    "uz-Cyrl": "Шифер 1 дона",
+    "ru": "Шифер 1 лист"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 68000,
+   "template": "building_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "gipsokarton-1-dona",
+   "category": "building",
+   "name": {
+    "uz": "Gipsokarton 1 dona",
+    "uz-Cyrl": "Гипсокартон 1 дона",
+    "ru": "Гипсокартон 1 лист"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 52000,
+   "template": "building_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "ohak-1-kg",
+   "category": "building",
+   "name": {
+    "uz": "Ohak 1 kg",
+    "uz-Cyrl": "Оҳак 1 кг",
+    "ru": "Известь 1 кг"
+   },
+   "unit": {
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
+   },
+   "basePrice": 1800,
+   "template": "building_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "gips-alebastr-30-kg",
+   "category": "building",
+   "name": {
+    "uz": "Gips (alebastr) 30 kg",
+    "uz-Cyrl": "Гипс (алебастр) 30 кг",
+    "ru": "Гипс (алебастр) 30 кг"
+   },
+   "unit": {
+    "uz": "qop",
+    "uz-Cyrl": "қоп",
+    "ru": "мешок"
+   },
+   "basePrice": 38000,
+   "template": "building_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "shpaklyovka-25-kg",
+   "category": "building",
+   "name": {
+    "uz": "Shpaklyovka 25 kg",
+    "uz-Cyrl": "Шпаклёвка 25 кг",
+    "ru": "Шпаклёвка 25 кг"
+   },
+   "unit": {
+    "uz": "qop",
+    "uz-Cyrl": "қоп",
+    "ru": "мешок"
+   },
+   "basePrice": 65000,
+   "template": "building_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "kafel-yelimi-25-kg",
+   "category": "building",
+   "name": {
+    "uz": "Kafel yelimi 25 kg",
+    "uz-Cyrl": "Кафел елими 25 кг",
+    "ru": "Клей плиточный 25 кг"
+   },
+   "unit": {
+    "uz": "qop",
+    "uz-Cyrl": "қоп",
+    "ru": "мешок"
+   },
+   "basePrice": 48000,
+   "template": "building_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "kafel-1-m2",
+   "category": "building",
+   "name": {
+    "uz": "Kafel 1 m2",
+    "uz-Cyrl": "Кафел 1 м2",
+    "ru": "Плитка керамическая 1 м²"
+   },
+   "unit": {
+    "uz": "m2",
+    "uz-Cyrl": "м²",
+    "ru": "м²"
+   },
+   "basePrice": 95000,
+   "template": "building_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "laminat-1-m2",
+   "category": "building",
+   "name": {
+    "uz": "Laminat 1 m2",
+    "uz-Cyrl": "Ламинат 1 м2",
+    "ru": "Ламинат 1 м²"
+   },
+   "unit": {
+    "uz": "m2",
+    "uz-Cyrl": "м²",
+    "ru": "м²"
+   },
+   "basePrice": 85000,
+   "template": "building_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "linoleum-1-m2",
+   "category": "building",
+   "name": {
+    "uz": "Linoleum 1 m2",
+    "uz-Cyrl": "Линолеум 1 м2",
+    "ru": "Линолеум 1 м²"
+   },
+   "unit": {
+    "uz": "m2",
+    "uz-Cyrl": "м²",
+    "ru": "м²"
+   },
+   "basePrice": 55000,
+   "template": "building_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "boyoq-suv-emulsiya-10-kg",
+   "category": "building",
+   "name": {
+    "uz": "Bo'yoq suv emulsiya 10 kg",
+    "uz-Cyrl": "Бўёқ сув эмулсия 10 кг",
+    "ru": "Краска водоэмульсионная 10 кг"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 180000,
+   "template": "building_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "boyoq-emal-10-kg",
+   "category": "building",
+   "name": {
+    "uz": "Bo'yoq emal 10 kg",
+    "uz-Cyrl": "Бўёқ эмал 10 кг",
+    "ru": "Краска эмаль 10 кг"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 342000,
+   "template": "building_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "yogoch-taxta-1-m3",
+   "category": "building",
+   "name": {
+    "uz": "Yog'och taxta 1 m3",
+    "uz-Cyrl": "Ёғоч тахта 1 м3",
+    "ru": "Доска обрезная 1 м³"
+   },
+   "unit": {
+    "uz": "m3",
+    "uz-Cyrl": "м³",
+    "ru": "м³"
+   },
+   "basePrice": 3600000,
+   "template": "building_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "fanera-1-dona",
+   "category": "building",
+   "name": {
+    "uz": "Fanera 1 dona",
+    "uz-Cyrl": "Фанера 1 дона",
+    "ru": "Фанера 1 лист"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 180000,
+   "template": "building_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "oyna-1-m2",
+   "category": "building",
+   "name": {
+    "uz": "Oyna 1 m2",
+    "uz-Cyrl": "Ойна 1 м2",
+    "ru": "Стекло 1 м²"
+   },
+   "unit": {
+    "uz": "m2",
+    "uz-Cyrl": "м²",
+    "ru": "м²"
+   },
+   "basePrice": 70000,
+   "template": "building_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "plastik-deraza-1-m2",
+   "category": "building",
+   "name": {
+    "uz": "Plastik deraza 1 m2",
+    "uz-Cyrl": "Пластик дераза 1 м2",
+    "ru": "Окно пластиковое 1 м²"
+   },
+   "unit": {
+    "uz": "m2",
+    "uz-Cyrl": "м²",
+    "ru": "м²"
+   },
+   "basePrice": 650000,
+   "template": "building_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "eshik-xona",
+   "category": "building",
+   "name": {
+    "uz": "Eshik xona",
+    "uz-Cyrl": "Эшик хона",
+    "ru": "Дверь межкомнатная"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 900000,
+   "template": "building_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "eshik-temir",
+   "category": "building",
+   "name": {
+    "uz": "Eshik temir",
+    "uz-Cyrl": "Эшик темир",
+    "ru": "Дверь металлическая"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 1980000,
+   "template": "building_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "elektr-kabeli-1-m",
+   "category": "building",
+   "name": {
+    "uz": "Elektr kabeli 1 m",
+    "uz-Cyrl": "Электр кабели 1 м",
+    "ru": "Кабель электрический 1 м"
+   },
+   "unit": {
+    "uz": "m",
+    "uz-Cyrl": "метр",
+    "ru": "метр"
+   },
+   "basePrice": 7000,
+   "template": "building_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "plastik-truba-1-m",
+   "category": "building",
+   "name": {
+    "uz": "Plastik truba 1 m",
+    "uz-Cyrl": "Пластик труба 1 м",
+    "ru": "Труба пластиковая 1 м"
+   },
+   "unit": {
+    "uz": "m",
+    "uz-Cyrl": "метр",
+    "ru": "метр"
+   },
+   "basePrice": 9000,
+   "template": "building_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "ruberoid-1-oram",
+   "category": "building",
+   "name": {
+    "uz": "Ruberoid 1 o'ram",
+    "uz-Cyrl": "Рубероид 1 ўрам",
+    "ru": "Рубероид 1 рулон"
+   },
+   "unit": {
+    "uz": "o'ram",
+    "uz-Cyrl": "ўрам",
+    "ru": "рулон"
+   },
+   "basePrice": 110000,
+   "template": "building_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "mix-1-kg",
+   "category": "building",
+   "name": {
+    "uz": "Mix 1 kg",
+    "uz-Cyrl": "Мих 1 кг",
+    "ru": "Гвозди 1 кг"
+   },
+   "unit": {
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
+   },
+   "basePrice": 16000,
+   "template": "building_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "divan",
+   "category": "furniture",
+   "name": {
+    "uz": "Divan",
+    "uz-Cyrl": "Диван",
+    "ru": "Диван"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 4500000,
+   "template": "furniture",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "kreslo",
+   "category": "furniture",
+   "name": {
+    "uz": "Kreslo",
+    "uz-Cyrl": "Кресло",
+    "ru": "Кресло"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 1800000,
+   "template": "furniture",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "karavot-bir-kishilik",
+   "category": "furniture",
+   "name": {
+    "uz": "Karavot bir kishilik",
+    "uz-Cyrl": "Каравот бир кишилик",
+    "ru": "Кровать односпальная"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 2200000,
+   "template": "furniture",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "karavot-ikki-kishilik",
+   "category": "furniture",
+   "name": {
+    "uz": "Karavot ikki kishilik",
+    "uz-Cyrl": "Каравот икки кишилик",
+    "ru": "Кровать двуспальная"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 3520000,
+   "template": "furniture",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "matras",
+   "category": "furniture",
+   "name": {
+    "uz": "Matras",
+    "uz-Cyrl": "Матрас",
+    "ru": "Матрас"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 1600000,
+   "template": "furniture",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "shkaf-kiyim",
+   "category": "furniture",
+   "name": {
+    "uz": "Shkaf kiyim",
+    "uz-Cyrl": "Шкаф кийим",
+    "ru": "Шкаф для одежды"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 3200000,
+   "template": "furniture",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "shkaf-oshxona",
+   "category": "furniture",
+   "name": {
+    "uz": "Shkaf oshxona",
+    "uz-Cyrl": "Шкаф ошхона",
+    "ru": "Шкаф кухонный"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 1920000,
+   "template": "furniture",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "oshxona-mebeli-toplami",
+   "category": "furniture",
+   "name": {
+    "uz": "Oshxona mebeli to'plami",
+    "uz-Cyrl": "Ошхона мебели тўплами",
+    "ru": "Кухонный гарнитур"
+   },
+   "unit": {
+    "uz": "to'plam",
+    "uz-Cyrl": "тўплам",
+    "ru": "комплект"
+   },
+   "basePrice": 9500000,
+   "template": "furniture",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "stol-oshxona",
+   "category": "furniture",
+   "name": {
+    "uz": "Stol oshxona",
+    "uz-Cyrl": "Стол ошхона",
+    "ru": "Стол кухонный"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 1100000,
+   "template": "furniture",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "stol-yozuv",
+   "category": "furniture",
+   "name": {
+    "uz": "Stol yozuv",
+    "uz-Cyrl": "Стол ёзув",
+    "ru": "Стол письменный"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 990000,
+   "template": "furniture",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "stol-ofis",
+   "category": "furniture",
+   "name": {
+    "uz": "Stol ofis",
+    "uz-Cyrl": "Стол офис",
+    "ru": "Стол офисный"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 1320000,
+   "template": "furniture",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "stul",
+   "category": "furniture",
+   "name": {
+    "uz": "Stul",
+    "uz-Cyrl": "Стул",
+    "ru": "Стул"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 280000,
+   "template": "furniture",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "ofis-kreslosi",
+   "category": "furniture",
+   "name": {
+    "uz": "Ofis kreslosi",
+    "uz-Cyrl": "Офис креслоси",
+    "ru": "Кресло офисное"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 850000,
+   "template": "furniture",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "kitob-javoni",
+   "category": "furniture",
+   "name": {
+    "uz": "Kitob javoni",
+    "uz-Cyrl": "Китоб жавони",
+    "ru": "Книжный шкаф"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 1300000,
+   "template": "furniture",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "xontaxta",
+   "category": "furniture",
+   "name": {
+    "uz": "Xontaxta",
+    "uz-Cyrl": "Хонтахта",
+    "ru": "Хантахта"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 600000,
+   "template": "furniture",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "sori-tapchan",
+   "category": "furniture",
+   "name": {
+    "uz": "So'ri (tapchan)",
+    "uz-Cyrl": "Сўри (тапчан)",
+    "ru": "Топчан"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 2500000,
+   "template": "furniture",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "bolalar-karavoti",
+   "category": "furniture",
+   "name": {
+    "uz": "Bolalar karavoti",
+    "uz-Cyrl": "Болалар каравоти",
+    "ru": "Кроватка детская"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 1400000,
+   "template": "furniture",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "maktab-partasi",
+   "category": "furniture",
+   "name": {
+    "uz": "Maktab partasi",
+    "uz-Cyrl": "Мактаб партаси",
+    "ru": "Парта школьная"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 650000,
+   "template": "furniture",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "smartfon-arzon",
+   "category": "electronics",
+   "name": {
+    "uz": "Smartfon arzon",
+    "uz-Cyrl": "Смартфон арзон",
+    "ru": "Смартфон бюджетный"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 1900000,
+   "template": "electronics_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "smartfon-orta",
+   "category": "electronics",
+   "name": {
+    "uz": "Smartfon o'rta",
+    "uz-Cyrl": "Смартфон ўрта",
+    "ru": "Смартфон средний"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 3990000,
+   "template": "electronics_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "smartfon-qimmat",
+   "category": "electronics",
+   "name": {
+    "uz": "Smartfon qimmat",
+    "uz-Cyrl": "Смартфон қиммат",
+    "ru": "Смартфон флагман"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 12400000,
+   "template": "electronics_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "tugmali-telefon",
+   "category": "electronics",
+   "name": {
+    "uz": "Tugmali telefon",
+    "uz-Cyrl": "Тугмали телефон",
+    "ru": "Телефон кнопочный"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 280000,
+   "template": "electronics_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "noutbuk-ofis",
+   "category": "electronics",
+   "name": {
+    "uz": "Noutbuk ofis",
+    "uz-Cyrl": "Ноутбук офис",
+    "ru": "Ноутбук офисный"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 6500000,
+   "template": "electronics_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "noutbuk-oyin",
+   "category": "electronics",
+   "name": {
+    "uz": "Noutbuk o'yin",
+    "uz-Cyrl": "Ноутбук ўйин",
+    "ru": "Ноутбук игровой"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 15600000,
+   "template": "electronics_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "planshet",
+   "category": "electronics",
+   "name": {
+    "uz": "Planshet",
+    "uz-Cyrl": "Планшет",
+    "ru": "Планшет"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 2800000,
+   "template": "electronics_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "televizor-32-dyuym",
+   "category": "electronics",
+   "name": {
+    "uz": "Televizor 32 dyuym",
+    "uz-Cyrl": "Телевизор 32 дюйм",
+    "ru": "Телевизор 32 дюйма"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 2200000,
+   "template": "electronics_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "televizor-43-dyuym",
+   "category": "electronics",
+   "name": {
+    "uz": "Televizor 43 dyuym",
+    "uz-Cyrl": "Телевизор 43 дюйм",
+    "ru": "Телевизор 43 дюйма"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 3740000,
+   "template": "electronics_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "televizor-55-dyuym",
+   "category": "electronics",
+   "name": {
+    "uz": "Televizor 55 dyuym",
+    "uz-Cyrl": "Телевизор 55 дюйм",
+    "ru": "Телевизор 55 дюймов"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 6160000,
+   "template": "electronics_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "monitor-24-dyuym",
+   "category": "electronics",
+   "name": {
+    "uz": "Monitor 24 dyuym",
+    "uz-Cyrl": "Монитор 24 дюйм",
+    "ru": "Монитор 24 дюйма"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 1700000,
+   "template": "electronics_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "printer",
+   "category": "electronics",
+   "name": {
+    "uz": "Printer",
+    "uz-Cyrl": "Принтер",
+    "ru": "Принтер"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 2400000,
+   "template": "electronics_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "simsiz-quloqchin",
+   "category": "electronics",
+   "name": {
+    "uz": "Simsiz quloqchin",
+    "uz-Cyrl": "Симсиз қулоқчин",
+    "ru": "Наушники беспроводные"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 350000,
+   "template": "electronics_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "aqlli-soat",
+   "category": "electronics",
+   "name": {
+    "uz": "Aqlli soat",
+    "uz-Cyrl": "Ақлли соат",
+    "ru": "Умные часы"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 600000,
+   "template": "electronics_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "powerbank",
+   "category": "electronics",
+   "name": {
+    "uz": "Powerbank",
+    "uz-Cyrl": "Поwербанк",
+    "ru": "Повербанк"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 220000,
+   "template": "electronics_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "zaryadlovchi-qurilma",
+   "category": "electronics",
+   "name": {
+    "uz": "Zaryadlovchi qurilma",
+    "uz-Cyrl": "Зарядловчи қурилма",
+    "ru": "Зарядное устройство"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 90000,
+   "template": "electronics_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "telefon-gilofi",
+   "category": "electronics",
+   "name": {
+    "uz": "Telefon g'ilofi",
+    "uz-Cyrl": "Телефон ғилофи",
+    "ru": "Чехол для телефона"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 40000,
+   "template": "electronics_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "wi-fi-router",
+   "category": "electronics",
+   "name": {
+    "uz": "Wi-Fi router",
+    "uz-Cyrl": "Wи-Фи роутер",
+    "ru": "Wi-Fi роутер"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 380000,
+   "template": "electronics_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "fleshka-64-gb",
+   "category": "electronics",
+   "name": {
+    "uz": "Fleshka 64 GB",
+    "uz-Cyrl": "Флешка 64 ГБ",
+    "ru": "Флешка 64 ГБ"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 95000,
+   "template": "electronics_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "kuzatuv-kamerasi",
+   "category": "electronics",
+   "name": {
+    "uz": "Kuzatuv kamerasi",
+    "uz-Cyrl": "Кузатув камераси",
+    "ru": "Камера видеонаблюдения"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 550000,
+   "template": "electronics_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "muzlatgich-bir-kamerali",
+   "category": "appliances",
+   "name": {
+    "uz": "Muzlatgich bir kamerali",
+    "uz-Cyrl": "Музлатгич бир камерали",
+    "ru": "Холодильник однокамерный"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 3200000,
+   "template": "electronics_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "muzlatgich-ikki-kamerali",
+   "category": "appliances",
+   "name": {
+    "uz": "Muzlatgich ikki kamerali",
+    "uz-Cyrl": "Музлатгич икки камерали",
+    "ru": "Холодильник двухкамерный"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 5440000,
+   "template": "electronics_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "kir-yuvish-mashinasi-yarim-avtomat",
+   "category": "appliances",
+   "name": {
+    "uz": "Kir yuvish mashinasi yarim avtomat",
+    "uz-Cyrl": "Кир ювиш машинаси ярим автомат",
+    "ru": "Стиральная машина полуавтомат"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 1500000,
+   "template": "electronics_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "kir-yuvish-mashinasi-avtomat",
+   "category": "appliances",
+   "name": {
+    "uz": "Kir yuvish mashinasi avtomat",
+    "uz-Cyrl": "Кир ювиш машинаси автомат",
+    "ru": "Стиральная машина автомат"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 3900000,
+   "template": "electronics_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "konditsioner-9-ming-btu",
+   "category": "appliances",
+   "name": {
+    "uz": "Konditsioner 9 ming BTU",
+    "uz-Cyrl": "Кондитсионер 9 минг БТУ",
+    "ru": "Кондиционер 9 тыс. BTU"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 4200000,
+   "template": "electronics_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "konditsioner-12-ming-btu",
+   "category": "appliances",
+   "name": {
+    "uz": "Konditsioner 12 ming BTU",
+    "uz-Cyrl": "Кондитсионер 12 минг БТУ",
+    "ru": "Кондиционер 12 тыс. BTU"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 4830000,
+   "template": "electronics_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "konditsioner-18-ming-btu",
+   "category": "appliances",
+   "name": {
+    "uz": "Konditsioner 18 ming BTU",
+    "uz-Cyrl": "Кондитсионер 18 минг БТУ",
+    "ru": "Кондиционер 18 тыс. BTU"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 7140000,
+   "template": "electronics_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "gaz-plitasi",
+   "category": "appliances",
+   "name": {
+    "uz": "Gaz plitasi",
+    "uz-Cyrl": "Газ плитаси",
+    "ru": "Плита газовая"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 2600000,
+   "template": "electronics_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "mikrotolqinli-pech",
+   "category": "appliances",
+   "name": {
+    "uz": "Mikroto'lqinli pech",
+    "uz-Cyrl": "Микротўлқинли печ",
+    "ru": "Микроволновая печь"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 1100000,
+   "template": "electronics_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "changyutgich",
+   "category": "appliances",
+   "name": {
+    "uz": "Changyutgich",
+    "uz-Cyrl": "Чангютгич",
+    "ru": "Пылесос"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 1300000,
+   "template": "electronics_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "dazmol",
+   "category": "appliances",
+   "name": {
+    "uz": "Dazmol",
+    "uz-Cyrl": "Дазмол",
+    "ru": "Утюг"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 320000,
+   "template": "electronics_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "elektr-choynak",
+   "category": "appliances",
+   "name": {
+    "uz": "Elektr choynak",
+    "uz-Cyrl": "Электр чойнак",
+    "ru": "Чайник электрический"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 220000,
+   "template": "electronics_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "blender",
+   "category": "appliances",
+   "name": {
+    "uz": "Blender",
+    "uz-Cyrl": "Блендер",
+    "ru": "Блендер"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 380000,
+   "template": "electronics_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "gosht-maydalagich",
+   "category": "appliances",
+   "name": {
+    "uz": "Go'sht maydalagich",
+    "uz-Cyrl": "Гўшт майдалагич",
+    "ru": "Мясорубка"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 750000,
+   "template": "electronics_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "suv-isitgich-ariston",
+   "category": "appliances",
+   "name": {
+    "uz": "Suv isitgich (ariston)",
+    "uz-Cyrl": "Сув иситгич (аристон)",
+    "ru": "Водонагреватель"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 1700000,
+   "template": "electronics_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "isitgich-obogrevatel",
+   "category": "appliances",
+   "name": {
+    "uz": "Isitgich (obogrevatel)",
+    "uz-Cyrl": "Иситгич (обогревател)",
+    "ru": "Обогреватель"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 450000,
+   "template": "electronics_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "ventilyator",
+   "category": "appliances",
+   "name": {
+    "uz": "Ventilyator",
+    "uz-Cyrl": "Вентилятор",
+    "ru": "Вентилятор"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 350000,
+   "template": "electronics_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "tikuv-mashinasi",
+   "category": "appliances",
+   "name": {
+    "uz": "Tikuv mashinasi",
+    "uz-Cyrl": "Тикув машинаси",
+    "ru": "Швейная машина"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 2300000,
+   "template": "electronics_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "gaz-qozoni-kotyol",
+   "category": "appliances",
+   "name": {
+    "uz": "Gaz qozoni (kotyol)",
+    "uz-Cyrl": "Газ қозони (котёл)",
+    "ru": "Котёл газовый"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 5200000,
+   "template": "electronics_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "led-lampa",
+   "category": "appliances",
+   "name": {
+    "uz": "LED lampa",
+    "uz-Cyrl": "ЛЕД лампа",
+    "ru": "Лампа светодиодная"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 12000,
+   "template": "electronics_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "sovun-atir",
+   "category": "hygiene",
+   "name": {
+    "uz": "Sovun atir",
+    "uz-Cyrl": "Совун атир",
+    "ru": "Мыло туалетное"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 6000,
+   "template": "cosmetics_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "sovun-xojalik",
+   "category": "hygiene",
+   "name": {
+    "uz": "Sovun xo'jalik",
+    "uz-Cyrl": "Совун хўжалик",
+    "ru": "Мыло хозяйственное"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 4200,
+   "template": "cosmetics_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "shampun-400-ml",
+   "category": "hygiene",
+   "name": {
+    "uz": "Shampun 400 ml",
+    "uz-Cyrl": "Шампун 400 мл",
+    "ru": "Шампунь 400 мл"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 32000,
+   "template": "cosmetics_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "tish-pastasi",
+   "category": "hygiene",
+   "name": {
+    "uz": "Tish pastasi",
+    "uz-Cyrl": "Тиш пастаси",
+    "ru": "Зубная паста"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 16000,
+   "template": "cosmetics_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "tish-chotkasi",
+   "category": "hygiene",
+   "name": {
+    "uz": "Tish cho'tkasi",
+    "uz-Cyrl": "Тиш чўткаси",
+    "ru": "Зубная щётка"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 9000,
+   "template": "cosmetics_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "kir-yuvish-kukuni-400-g",
+   "category": "hygiene",
+   "name": {
+    "uz": "Kir yuvish kukuni 400 g",
+    "uz-Cyrl": "Кир ювиш кукуни 400 г",
+    "ru": "Стиральный порошок 400 г"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 14000,
+   "template": "cosmetics_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "kir-yuvish-kukuni-3-kg",
+   "category": "hygiene",
+   "name": {
+    "uz": "Kir yuvish kukuni 3 kg",
+    "uz-Cyrl": "Кир ювиш кукуни 3 кг",
+    "ru": "Стиральный порошок 3 кг"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 84000,
+   "template": "cosmetics_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "idish-yuvish-vositasi-0-5-litr",
+   "category": "hygiene",
+   "name": {
+    "uz": "Idish yuvish vositasi 0.5 litr",
+    "uz-Cyrl": "Идиш ювиш воситаси 0.5 литр",
+    "ru": "Средство для мытья посуды 0,5 литра"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 14000,
+   "template": "cosmetics_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "hojatxona-qogozi-4-dona",
+   "category": "hygiene",
+   "name": {
+    "uz": "Hojatxona qog'ozi 4 dona",
+    "uz-Cyrl": "Ҳожатхона қоғози 4 дона",
+    "ru": "Туалетная бумага 4 рулона"
+   },
+   "unit": {
+    "uz": "to'plam",
+    "uz-Cyrl": "тўплам",
+    "ru": "комплект"
+   },
+   "basePrice": 12000,
+   "template": "cosmetics_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "salfetka",
+   "category": "hygiene",
+   "name": {
+    "uz": "Salfetka",
+    "uz-Cyrl": "Салфетка",
+    "ru": "Салфетки"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 6000,
+   "template": "cosmetics_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "bolalar-tagligi-pampers-50-dona",
+   "category": "hygiene",
+   "name": {
+    "uz": "Bolalar tagligi (pampers) 50 dona",
+    "uz-Cyrl": "Болалар таглиги (памперс) 50 дона",
+    "ru": "Подгузники 50 штук"
+   },
+   "unit": {
+    "uz": "quti",
+    "uz-Cyrl": "қути",
+    "ru": "коробка"
+   },
+   "basePrice": 190000,
+   "template": "cosmetics_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "gigiyenik-prokladka",
+   "category": "hygiene",
+   "name": {
+    "uz": "Gigiyenik prokladka",
+    "uz-Cyrl": "Гигиеник прокладка",
+    "ru": "Прокладки гигиенические"
+   },
+   "unit": {
+    "uz": "quti",
+    "uz-Cyrl": "қути",
+    "ru": "коробка"
+   },
+   "basePrice": 16000,
+   "template": "cosmetics_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "dezodorant",
+   "category": "hygiene",
+   "name": {
+    "uz": "Dezodorant",
+    "uz-Cyrl": "Дезодорант",
+    "ru": "Дезодорант"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 35000,
+   "template": "cosmetics_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "krem-yuz-uchun",
+   "category": "hygiene",
+   "name": {
+    "uz": "Krem (yuz uchun)",
+    "uz-Cyrl": "Крем (юз учун)",
+    "ru": "Крем для лица"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 45000,
+   "template": "cosmetics_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "atir-50-ml",
+   "category": "hygiene",
+   "name": {
+    "uz": "Atir 50 ml",
+    "uz-Cyrl": "Атир 50 мл",
+    "ru": "Духи 50 мл"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 350000,
+   "template": "cosmetics_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "lab-boyogi",
+   "category": "hygiene",
+   "name": {
+    "uz": "Lab bo'yog'i",
+    "uz-Cyrl": "Лаб бўёғи",
+    "ru": "Губная помада"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 60000,
+   "template": "cosmetics_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "soch-boyogi",
+   "category": "hygiene",
+   "name": {
+    "uz": "Soch bo'yog'i",
+    "uz-Cyrl": "Соч бўёғи",
+    "ru": "Краска для волос"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 38000,
+   "template": "cosmetics_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "ustara-bir-martalik-5-dona",
+   "category": "hygiene",
+   "name": {
+    "uz": "Ustara (bir martalik) 5 dona",
+    "uz-Cyrl": "Устара (бир марталик) 5 дона",
+    "ru": "Бритвы одноразовые 5 штук"
+   },
+   "unit": {
+    "uz": "to'plam",
+    "uz-Cyrl": "тўплам",
+    "ru": "комплект"
+   },
+   "basePrice": 22000,
+   "template": "cosmetics_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "xlorli-tozalagich-1-litr",
+   "category": "hygiene",
+   "name": {
+    "uz": "Xlorli tozalagich 1 litr",
+    "uz-Cyrl": "Хлорли тозалагич 1 литр",
+    "ru": "Отбеливатель хлорный 1 литр"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 9000,
+   "template": "cosmetics_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "soch-olish-erkaklar",
+   "category": "services",
+   "name": {
+    "uz": "Soch olish erkaklar",
+    "uz-Cyrl": "Соч олиш эркаклар",
+    "ru": "Стрижка мужская"
+   },
+   "unit": {
+    "uz": "xizmat",
+    "uz-Cyrl": "хизмат",
+    "ru": "услуга"
+   },
+   "basePrice": 40000,
+   "template": "beauty_service",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "soch-olish-ayollar",
+   "category": "services",
+   "name": {
+    "uz": "Soch olish ayollar",
+    "uz-Cyrl": "Соч олиш аёллар",
+    "ru": "Стрижка женская"
+   },
+   "unit": {
+    "uz": "xizmat",
+    "uz-Cyrl": "хизмат",
+    "ru": "услуга"
+   },
+   "basePrice": 80000,
+   "template": "beauty_service",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "soch-olish-bolalar",
+   "category": "services",
+   "name": {
+    "uz": "Soch olish bolalar",
+    "uz-Cyrl": "Соч олиш болалар",
+    "ru": "Стрижка детская"
+   },
+   "unit": {
+    "uz": "xizmat",
+    "uz-Cyrl": "хизмат",
+    "ru": "услуга"
+   },
+   "basePrice": 30000,
+   "template": "beauty_service",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "soch-boyash",
+   "category": "services",
+   "name": {
+    "uz": "Soch bo'yash",
+    "uz-Cyrl": "Соч бўяш",
+    "ru": "Окрашивание волос"
+   },
+   "unit": {
+    "uz": "xizmat",
+    "uz-Cyrl": "хизмат",
+    "ru": "услуга"
+   },
+   "basePrice": 250000,
+   "template": "beauty_service",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "manikyur",
+   "category": "services",
+   "name": {
+    "uz": "Manikyur",
+    "uz-Cyrl": "Маникюр",
+    "ru": "Маникюр"
+   },
+   "unit": {
+    "uz": "xizmat",
+    "uz-Cyrl": "хизмат",
+    "ru": "услуга"
+   },
+   "basePrice": 90000,
+   "template": "beauty_service",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "pedikyur",
+   "category": "services",
+   "name": {
+    "uz": "Pedikyur",
+    "uz-Cyrl": "Педикюр",
+    "ru": "Педикюр"
+   },
+   "unit": {
+    "uz": "xizmat",
+    "uz-Cyrl": "хизмат",
+    "ru": "услуга"
+   },
+   "basePrice": 120000,
+   "template": "beauty_service",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "kelin-pardozi",
+   "category": "services",
+   "name": {
+    "uz": "Kelin pardozi",
+    "uz-Cyrl": "Келин пардози",
+    "ru": "Свадебный макияж"
+   },
+   "unit": {
+    "uz": "xizmat",
+    "uz-Cyrl": "хизмат",
+    "ru": "услуга"
+   },
+   "basePrice": 800000,
+   "template": "beauty_service",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "massaj-1-soat",
+   "category": "services",
+   "name": {
+    "uz": "Massaj 1 soat",
+    "uz-Cyrl": "Массаж 1 соат",
+    "ru": "Массаж 1 час"
+   },
+   "unit": {
+    "uz": "soat",
+    "uz-Cyrl": "соат",
+    "ru": "час"
+   },
+   "basePrice": 150000,
+   "template": "beauty_service",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "hammom",
+   "category": "services",
+   "name": {
+    "uz": "Hammom",
+    "uz-Cyrl": "Ҳаммом",
+    "ru": "Баня"
+   },
+   "unit": {
+    "uz": "xizmat",
+    "uz-Cyrl": "хизмат",
+    "ru": "услуга"
+   },
+   "basePrice": 40000,
+   "template": "beauty_service",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "kiyim-tikish-koylak",
+   "category": "services",
+   "name": {
+    "uz": "Kiyim tikish (ko'ylak)",
+    "uz-Cyrl": "Кийим тикиш (кўйлак)",
+    "ru": "Пошив платья"
+   },
+   "unit": {
+    "uz": "xizmat",
+    "uz-Cyrl": "хизмат",
+    "ru": "услуга"
+   },
+   "basePrice": 180000,
+   "template": "sewing",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "kiyim-tamiri",
+   "category": "services",
+   "name": {
+    "uz": "Kiyim ta'miri",
+    "uz-Cyrl": "Кийим таъмири",
+    "ru": "Ремонт одежды"
+   },
+   "unit": {
+    "uz": "xizmat",
+    "uz-Cyrl": "хизмат",
+    "ru": "услуга"
+   },
+   "basePrice": 30000,
+   "template": "sewing",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "kimyoviy-tozalash",
+   "category": "services",
+   "name": {
+    "uz": "Kimyoviy tozalash",
+    "uz-Cyrl": "Кимёвий тозалаш",
+    "ru": "Химчистка"
+   },
+   "unit": {
+    "uz": "xizmat",
+    "uz-Cyrl": "хизмат",
+    "ru": "услуга"
+   },
+   "basePrice": 60000,
+   "template": "beauty_service",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "gilam-yuvish-1-m2",
+   "category": "services",
+   "name": {
+    "uz": "Gilam yuvish 1 m2",
+    "uz-Cyrl": "Гилам ювиш 1 м2",
+    "ru": "Стирка ковров 1 м²"
+   },
+   "unit": {
+    "uz": "m2",
+    "uz-Cyrl": "м²",
+    "ru": "м²"
+   },
+   "basePrice": 8000,
+   "template": "beauty_service",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "telefon-tamiri-ekran-almashtirish",
+   "category": "services",
+   "name": {
+    "uz": "Telefon ta'miri (ekran almashtirish)",
+    "uz-Cyrl": "Телефон таъмири (экран алмаштириш)",
+    "ru": "Ремонт телефона (замена экрана)"
+   },
+   "unit": {
+    "uz": "xizmat",
+    "uz-Cyrl": "хизмат",
+    "ru": "услуга"
+   },
+   "basePrice": 350000,
+   "template": "appliance_repair",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "muzlatgich-tamiri",
+   "category": "services",
+   "name": {
+    "uz": "Muzlatgich ta'miri",
+    "uz-Cyrl": "Музлатгич таъмири",
+    "ru": "Ремонт холодильника"
+   },
+   "unit": {
+    "uz": "xizmat",
+    "uz-Cyrl": "хизмат",
+    "ru": "услуга"
+   },
+   "basePrice": 300000,
+   "template": "appliance_repair",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "konditsioner-ornatish",
+   "category": "services",
+   "name": {
+    "uz": "Konditsioner o'rnatish",
+    "uz-Cyrl": "Кондитсионер ўрнатиш",
+    "ru": "Установка кондиционера"
+   },
+   "unit": {
+    "uz": "xizmat",
+    "uz-Cyrl": "хизмат",
+    "ru": "услуга"
+   },
+   "basePrice": 450000,
+   "template": "appliance_repair",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "kir-yuvish-mashinasi-tamiri",
+   "category": "services",
+   "name": {
+    "uz": "Kir yuvish mashinasi ta'miri",
+    "uz-Cyrl": "Кир ювиш машинаси таъмири",
+    "ru": "Ремонт стиральной машины"
+   },
+   "unit": {
+    "uz": "xizmat",
+    "uz-Cyrl": "хизмат",
+    "ru": "услуга"
+   },
+   "basePrice": 280000,
+   "template": "appliance_repair",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "santexnik-chaqiruvi",
+   "category": "services",
+   "name": {
+    "uz": "Santexnik chaqiruvi",
+    "uz-Cyrl": "Сантехник чақируви",
+    "ru": "Вызов сантехника"
+   },
+   "unit": {
+    "uz": "xizmat",
+    "uz-Cyrl": "хизмат",
+    "ru": "услуга"
+   },
+   "basePrice": 150000,
+   "template": "appliance_repair",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "elektrik-chaqiruvi",
+   "category": "services",
+   "name": {
+    "uz": "Elektrik chaqiruvi",
+    "uz-Cyrl": "Электрик чақируви",
+    "ru": "Вызов электрика"
+   },
+   "unit": {
+    "uz": "xizmat",
+    "uz-Cyrl": "хизмат",
+    "ru": "услуга"
+   },
+   "basePrice": 150000,
+   "template": "appliance_repair",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "fotosurat-hujjat-uchun",
+   "category": "services",
+   "name": {
+    "uz": "Fotosurat (hujjat uchun)",
+    "uz-Cyrl": "Фотосурат (ҳужжат учун)",
+    "ru": "Фото на документы"
+   },
+   "unit": {
+    "uz": "xizmat",
+    "uz-Cyrl": "хизмат",
+    "ru": "услуга"
+   },
+   "basePrice": 20000,
+   "template": "beauty_service",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "nusxa-kochirish-1-bet",
+   "category": "services",
+   "name": {
+    "uz": "Nusxa ko'chirish 1 bet",
+    "uz-Cyrl": "Нусха кўчириш 1 бет",
+    "ru": "Ксерокопия 1 страница"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 500,
+   "template": "beauty_service",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "toyxona-ijarasi-1-kishi",
+   "category": "services",
+   "name": {
+    "uz": "To'yxona ijarasi (1 kishi)",
+    "uz-Cyrl": "Тўйхона ижараси (1 киши)",
+    "ru": "Аренда тоя (на 1 гостя)"
+   },
+   "unit": {
+    "uz": "xizmat",
+    "uz-Cyrl": "хизмат",
+    "ru": "услуга"
+   },
+   "basePrice": 120000,
+   "template": "fast_food",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "repetitor-1-soat",
+   "category": "services",
+   "name": {
+    "uz": "Repetitor 1 soat",
+    "uz-Cyrl": "Репетитор 1 соат",
+    "ru": "Репетитор 1 час"
+   },
+   "unit": {
+    "uz": "soat",
+    "uz-Cyrl": "соат",
+    "ru": "час"
+   },
+   "basePrice": 80000,
+   "template": "beauty_service",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "uy-tozalash",
+   "category": "services",
+   "name": {
+    "uz": "Uy tozalash",
+    "uz-Cyrl": "Уй тозалаш",
+    "ru": "Уборка квартиры"
+   },
+   "unit": {
+    "uz": "xizmat",
+    "uz-Cyrl": "хизмат",
+    "ru": "услуга"
+   },
+   "basePrice": 300000,
+   "template": "beauty_service",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "motor-moyi-4-litr",
+   "category": "auto",
+   "name": {
+    "uz": "Motor moyi 4 litr",
+    "uz-Cyrl": "Мотор мойи 4 литр",
+    "ru": "Масло моторное 4 литра"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 320000,
+   "template": "auto_parts",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "moy-filtri",
+   "category": "auto",
+   "name": {
+    "uz": "Moy filtri",
+    "uz-Cyrl": "Мой филтри",
+    "ru": "Фильтр масляный"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 45000,
+   "template": "auto_parts",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "havo-filtri",
+   "category": "auto",
+   "name": {
+    "uz": "Havo filtri",
+    "uz-Cyrl": "Ҳаво филтри",
+    "ru": "Фильтр воздушный"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 55000,
+   "template": "auto_parts",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "akkumulyator-60-asoat",
+   "category": "auto",
+   "name": {
+    "uz": "Akkumulyator 60 A·soat",
+    "uz-Cyrl": "Аккумулятор 60 А·соат",
+    "ru": "Аккумулятор 60 А·ч"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 850000,
+   "template": "auto_parts",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "shina-r13",
+   "category": "auto",
+   "name": {
+    "uz": "Shina R13",
+    "uz-Cyrl": "Шина Р13",
+    "ru": "Шина R13"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 420000,
+   "template": "auto_parts",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "shina-r14",
+   "category": "auto",
+   "name": {
+    "uz": "Shina R14",
+    "uz-Cyrl": "Шина Р14",
+    "ru": "Шина R14"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 483000,
+   "template": "auto_parts",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "shina-r15",
+   "category": "auto",
+   "name": {
+    "uz": "Shina R15",
+    "uz-Cyrl": "Шина Р15",
+    "ru": "Шина R15"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 567000,
+   "template": "auto_parts",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "shina-r16",
+   "category": "auto",
+   "name": {
+    "uz": "Shina R16",
+    "uz-Cyrl": "Шина Р16",
+    "ru": "Шина R16"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 672000,
+   "template": "auto_parts",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "tormoz-kolodkasi",
+   "category": "auto",
+   "name": {
+    "uz": "Tormoz kolodkasi",
+    "uz-Cyrl": "Тормоз колодкаси",
+    "ru": "Колодки тормозные"
+   },
+   "unit": {
+    "uz": "to'plam",
+    "uz-Cyrl": "тўплам",
+    "ru": "комплект"
+   },
+   "basePrice": 180000,
+   "template": "auto_parts",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "sham-svecha-4-dona",
+   "category": "auto",
+   "name": {
+    "uz": "Sham (svecha) 4 dona",
+    "uz-Cyrl": "Шам (свеча) 4 дона",
+    "ru": "Свечи зажигания 4 штуки"
+   },
+   "unit": {
+    "uz": "to'plam",
+    "uz-Cyrl": "тўплам",
+    "ru": "комплект"
+   },
+   "basePrice": 120000,
+   "template": "auto_parts",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "antifriz-5-litr",
+   "category": "auto",
+   "name": {
+    "uz": "Antifriz 5 litr",
+    "uz-Cyrl": "Антифриз 5 литр",
+    "ru": "Антифриз 5 литров"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 110000,
+   "template": "auto_parts",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "oyna-tozalagich-dvornik",
+   "category": "auto",
+   "name": {
+    "uz": "Oyna tozalagich (dvornik)",
+    "uz-Cyrl": "Ойна тозалагич (дворник)",
+    "ru": "Щётки стеклоочистителя"
+   },
+   "unit": {
+    "uz": "juft",
+    "uz-Cyrl": "жуфт",
+    "ru": "пара"
+   },
+   "basePrice": 70000,
+   "template": "auto_parts",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "avto-lampa",
+   "category": "auto",
+   "name": {
+    "uz": "Avto lampa",
+    "uz-Cyrl": "Авто лампа",
+    "ru": "Лампа автомобильная"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 25000,
+   "template": "auto_parts",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "gaz-balon-uskunasi-metan",
+   "category": "auto",
+   "name": {
+    "uz": "Gaz balon uskunasi (metan)",
+    "uz-Cyrl": "Газ балон ускунаси (метан)",
+    "ru": "Газобаллонное оборудование (метан)"
+   },
+   "unit": {
+    "uz": "to'plam",
+    "uz-Cyrl": "тўплам",
+    "ru": "комплект"
+   },
+   "basePrice": 6500000,
+   "template": "auto_parts",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "moy-almashtirish",
+   "category": "auto",
+   "name": {
+    "uz": "Moy almashtirish",
+    "uz-Cyrl": "Мой алмаштириш",
+    "ru": "Замена масла"
+   },
+   "unit": {
+    "uz": "xizmat",
+    "uz-Cyrl": "хизмат",
+    "ru": "услуга"
+   },
+   "basePrice": 60000,
+   "template": "auto_service",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "avtomoyka",
+   "category": "auto",
+   "name": {
+    "uz": "Avtomoyka",
+    "uz-Cyrl": "Автомойка",
+    "ru": "Автомойка"
+   },
+   "unit": {
+    "uz": "xizmat",
+    "uz-Cyrl": "хизмат",
+    "ru": "услуга"
+   },
+   "basePrice": 50000,
+   "template": "auto_service",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "vulkanizatsiya-1-gildirak",
+   "category": "auto",
+   "name": {
+    "uz": "Vulkanizatsiya (1 g'ildirak)",
+    "uz-Cyrl": "Вулканизация (1 ғилдирак)",
+    "ru": "Шиномонтаж (1 колесо)"
+   },
+   "unit": {
+    "uz": "xizmat",
+    "uz-Cyrl": "хизмат",
+    "ru": "услуга"
+   },
+   "basePrice": 30000,
+   "template": "auto_service",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "razval-sxojdeniye",
+   "category": "auto",
+   "name": {
+    "uz": "Razval-sxojdeniye",
+    "uz-Cyrl": "Развал-схождение",
+    "ru": "Развал-схождение"
+   },
+   "unit": {
+    "uz": "xizmat",
+    "uz-Cyrl": "хизмат",
+    "ru": "услуга"
+   },
+   "basePrice": 150000,
+   "template": "auto_service",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "kuzov-boyash-1-detal",
+   "category": "auto",
+   "name": {
+    "uz": "Kuzov bo'yash (1 detal)",
+    "uz-Cyrl": "Кузов бўяш (1 детал)",
+    "ru": "Покраска кузова (1 деталь)"
+   },
+   "unit": {
+    "uz": "xizmat",
+    "uz-Cyrl": "хизмат",
+    "ru": "услуга"
+   },
+   "basePrice": 900000,
+   "template": "auto_service",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "dvigatel-diagnostikasi",
+   "category": "auto",
+   "name": {
+    "uz": "Dvigatel diagnostikasi",
+    "uz-Cyrl": "Двигател диагностикаси",
+    "ru": "Диагностика двигателя"
+   },
+   "unit": {
+    "uz": "xizmat",
+    "uz-Cyrl": "хизмат",
+    "ru": "услуга"
+   },
+   "basePrice": 100000,
+   "template": "auto_service",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "yengil-avtomobil-damas",
+   "category": "auto",
+   "name": {
+    "uz": "Yengil avtomobil Damas",
+    "uz-Cyrl": "Енгил автомобил Дамас",
+    "ru": "Легковой автомобиль Damas"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 105000000,
+   "template": "auto_parts",
+   "priceBasis": null,
+   "producers": [
+    "200000025"
+   ]
+  },
+  {
+   "id": "yengil-avtomobil-cobalt",
+   "category": "auto",
+   "name": {
+    "uz": "Yengil avtomobil Cobalt",
+    "uz-Cyrl": "Енгил автомобил Cобалт",
+    "ru": "Легковой автомобиль Cobalt"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 160000000,
+   "template": "auto_parts",
+   "priceBasis": null,
+   "producers": [
+    "200000025"
+   ]
+  },
+  {
+   "id": "yengil-avtomobil-onix",
+   "category": "auto",
+   "name": {
+    "uz": "Yengil avtomobil Onix",
+    "uz-Cyrl": "Енгил автомобил Оних",
+    "ru": "Легковой автомобиль Onix"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 200000000,
+   "template": "auto_parts",
+   "priceBasis": null,
+   "producers": [
+    "200000025"
+   ]
+  },
+  {
+   "id": "yengil-avtomobil-tracker",
+   "category": "auto",
+   "name": {
+    "uz": "Yengil avtomobil Tracker",
+    "uz-Cyrl": "Енгил автомобил Траcкер",
+    "ru": "Легковой автомобиль Tracker"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 273000000,
+   "template": "auto_parts",
+   "priceBasis": null,
+   "producers": [
+    "200000025"
+   ]
+  },
+  {
+   "id": "benzin-ai-80-1-litr",
+   "category": "fuel",
+   "name": {
+    "uz": "Benzin AI-80 1 litr",
+    "uz-Cyrl": "Бензин АИ-80 1 литр",
+    "ru": "Бензин АИ-80 1 литр"
+   },
+   "unit": {
+    "uz": "litr",
+    "uz-Cyrl": "литр",
+    "ru": "литр"
+   },
+   "basePrice": 8500,
+   "template": "fuel_retail",
+   "priceBasis": "statistics",
+   "producers": [
+    "200000012"
+   ]
+  },
+  {
+   "id": "benzin-ai-92-1-litr",
+   "category": "fuel",
+   "name": {
+    "uz": "Benzin AI-92 1 litr",
+    "uz-Cyrl": "Бензин АИ-92 1 литр",
+    "ru": "Бензин АИ-92 1 литр"
+   },
+   "unit": {
+    "uz": "litr",
+    "uz-Cyrl": "литр",
+    "ru": "литр"
+   },
+   "basePrice": 11500,
+   "template": "fuel_retail",
+   "priceBasis": "statistics",
+   "producers": [
+    "200000012"
+   ]
+  },
+  {
+   "id": "benzin-ai-95-1-litr",
+   "category": "fuel",
+   "name": {
+    "uz": "Benzin AI-95 1 litr",
+    "uz-Cyrl": "Бензин АИ-95 1 литр",
+    "ru": "Бензин АИ-95 1 литр"
+   },
+   "unit": {
+    "uz": "litr",
+    "uz-Cyrl": "литр",
+    "ru": "литр"
+   },
+   "basePrice": 13600,
+   "template": "fuel_retail",
+   "priceBasis": "statistics",
+   "producers": [
+    "200000012"
+   ]
+  },
+  {
+   "id": "dizel-yoqilgisi-1-litr",
+   "category": "fuel",
+   "name": {
+    "uz": "Dizel yoqilg'isi 1 litr",
+    "uz-Cyrl": "Дизел ёқилғиси 1 литр",
+    "ru": "Дизельное топливо 1 литр"
+   },
+   "unit": {
+    "uz": "litr",
+    "uz-Cyrl": "литр",
+    "ru": "литр"
+   },
+   "basePrice": 13000,
+   "template": "fuel_retail",
+   "priceBasis": "statistics",
+   "producers": [
+    "200000012"
+   ]
+  },
+  {
+   "id": "metan-siqilgan-gaz-1-m3",
+   "category": "fuel",
+   "name": {
+    "uz": "Metan (siqilgan gaz) 1 m3",
+    "uz-Cyrl": "Метан (сиқилган газ) 1 м3",
+    "ru": "Метан (сжатый газ) 1 м³"
+   },
+   "unit": {
+    "uz": "m3",
+    "uz-Cyrl": "м³",
+    "ru": "м³"
+   },
+   "basePrice": 4500,
+   "template": "fuel_retail",
+   "priceBasis": "statistics",
+   "producers": []
+  },
+  {
+   "id": "propan-suyultirilgan-gaz-1-litr",
+   "category": "fuel",
+   "name": {
+    "uz": "Propan (suyultirilgan gaz) 1 litr",
+    "uz-Cyrl": "Пропан (суюлтирилган газ) 1 литр",
+    "ru": "Пропан (сжиженный газ) 1 литр"
+   },
+   "unit": {
+    "uz": "litr",
+    "uz-Cyrl": "литр",
+    "ru": "литр"
+   },
+   "basePrice": 6500,
+   "template": "fuel_retail",
+   "priceBasis": "statistics",
+   "producers": [
+    "200000013"
+   ]
+  },
+  {
+   "id": "maishiy-gaz-baloni-50-litr",
+   "category": "fuel",
+   "name": {
+    "uz": "Maishiy gaz baloni 50 litr",
+    "uz-Cyrl": "Маиший газ балони 50 литр",
+    "ru": "Баллон бытового газа 50 литров"
+   },
+   "unit": {
+    "uz": "balon",
+    "uz-Cyrl": "балон",
+    "ru": "баллон"
+   },
+   "basePrice": 190000,
+   "template": "fuel_retail",
+   "priceBasis": "tariff",
+   "producers": [
+    "200000013"
+   ]
+  },
+  {
+   "id": "komir-mahalliy-1-tonna",
+   "category": "fuel",
+   "name": {
+    "uz": "Ko'mir mahalliy 1 tonna",
+    "uz-Cyrl": "Кўмир маҳаллий 1 тонна",
+    "ru": "Уголь местный 1 тонна"
+   },
+   "unit": {
+    "uz": "tonna",
+    "uz-Cyrl": "тонна",
+    "ru": "тонна"
+   },
+   "basePrice": 900000,
+   "template": "fuel_retail",
+   "priceBasis": "statistics",
+   "producers": [
+    "200000014"
+   ]
+  },
+  {
+   "id": "komir-briket-1-tonna",
+   "category": "fuel",
+   "name": {
+    "uz": "Ko'mir briket 1 tonna",
+    "uz-Cyrl": "Кўмир брикет 1 тонна",
+    "ru": "Уголь брикет 1 тонна"
+   },
+   "unit": {
+    "uz": "tonna",
+    "uz-Cyrl": "тонна",
+    "ru": "тонна"
+   },
+   "basePrice": 1350000,
+   "template": "fuel_retail",
+   "priceBasis": "statistics",
+   "producers": [
+    "200000014"
+   ]
+  },
+  {
+   "id": "otin-1-m3",
+   "category": "fuel",
+   "name": {
+    "uz": "O'tin 1 m3",
+    "uz-Cyrl": "Ўтин 1 м3",
+    "ru": "Дрова 1 м³"
+   },
+   "unit": {
+    "uz": "m3",
+    "uz-Cyrl": "м³",
+    "ru": "м³"
+   },
+   "basePrice": 650000,
+   "template": "fuel_retail",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "elektromobil-quvvatlash-1-kvtsoat",
+   "category": "fuel",
+   "name": {
+    "uz": "Elektromobil quvvatlash 1 kVt·soat",
+    "uz-Cyrl": "Электромобил қувватлаш 1 кВт·соат",
+    "ru": "Зарядка электромобиля 1 кВт·ч"
+   },
+   "unit": {
+    "uz": "kVt·soat",
+    "uz-Cyrl": "кВт·соат",
+    "ru": "кВт·ч"
+   },
+   "basePrice": 2500,
+   "template": "fuel_retail",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "elektr-energiyasi-aholi-200-kvtsoatgacha",
+   "category": "utilities",
+   "name": {
+    "uz": "Elektr energiyasi aholi 200 kVt·soatgacha",
+    "uz-Cyrl": "Электр энергияси аҳоли 200 кВт·соатгача",
+    "ru": "Электроэнергия население до 200 кВт·ч"
+   },
+   "unit": {
+    "uz": "kVt·soat",
+    "uz-Cyrl": "кВт·соат",
+    "ru": "кВт·ч"
+   },
+   "basePrice": 600,
+   "template": "electricity",
+   "priceBasis": "tariff",
+   "producers": [
+    "200000001"
+   ]
+  },
+  {
+   "id": "elektr-energiyasi-aholi-200-kvtsoatdan-yuqori",
+   "category": "utilities",
+   "name": {
+    "uz": "Elektr energiyasi aholi 200 kVt·soatdan yuqori",
+    "uz-Cyrl": "Электр энергияси аҳоли 200 кВт·соатдан юқори",
+    "ru": "Электроэнергия население свыше 200 кВт·ч"
+   },
+   "unit": {
+    "uz": "kVt·soat",
+    "uz-Cyrl": "кВт·соат",
+    "ru": "кВт·ч"
+   },
+   "basePrice": 1000,
+   "template": "electricity",
+   "priceBasis": "tariff",
+   "producers": [
+    "200000001"
+   ]
+  },
+  {
+   "id": "elektr-energiyasi-yuridik-shaxslar",
+   "category": "utilities",
+   "name": {
+    "uz": "Elektr energiyasi yuridik shaxslar",
+    "uz-Cyrl": "Электр энергияси юридик шахслар",
+    "ru": "Электроэнергия юридические лица"
+   },
+   "unit": {
+    "uz": "kVt·soat",
+    "uz-Cyrl": "кВт·соат",
+    "ru": "кВт·ч"
+   },
+   "basePrice": 1000,
+   "template": "electricity",
+   "priceBasis": "tariff",
+   "producers": [
+    "200000001"
+   ]
+  },
+  {
+   "id": "elektr-energiyasini-uzatish-1-kvtsoat",
+   "category": "utilities",
+   "name": {
+    "uz": "Elektr energiyasini uzatish 1 kVt·soat",
+    "uz-Cyrl": "Электр энергиясини узатиш 1 кВт·соат",
+    "ru": "Передача электроэнергии 1 кВт·ч"
+   },
+   "unit": {
+    "uz": "kVt·soat",
+    "uz-Cyrl": "кВт·соат",
+    "ru": "кВт·ч"
+   },
+   "basePrice": 95,
+   "template": "electricity",
+   "priceBasis": "tariff",
+   "producers": [
+    "200000002"
+   ]
+  },
+  {
+   "id": "tabiiy-gaz-aholi-1-m3",
+   "category": "utilities",
+   "name": {
+    "uz": "Tabiiy gaz aholi 1 m3",
+    "uz-Cyrl": "Табиий газ аҳоли 1 м3",
+    "ru": "Природный газ население 1 м³"
+   },
+   "unit": {
+    "uz": "m3",
+    "uz-Cyrl": "м³",
+    "ru": "м³"
+   },
+   "basePrice": 1500,
+   "template": "gas_supply",
+   "priceBasis": "tariff",
+   "producers": [
+    "200000003"
+   ]
+  },
+  {
+   "id": "tabiiy-gaz-yuridik-shaxslar-1-m3",
+   "category": "utilities",
+   "name": {
+    "uz": "Tabiiy gaz yuridik shaxslar 1 m3",
+    "uz-Cyrl": "Табиий газ юридик шахслар 1 м3",
+    "ru": "Природный газ юридические лица 1 м³"
+   },
+   "unit": {
+    "uz": "m3",
+    "uz-Cyrl": "м³",
+    "ru": "м³"
+   },
+   "basePrice": 2400,
+   "template": "gas_supply",
+   "priceBasis": "tariff",
+   "producers": [
+    "200000003"
+   ]
+  },
+  {
+   "id": "gazni-magistral-orqali-tashish-1000-m3",
+   "category": "utilities",
+   "name": {
+    "uz": "Gazni magistral orqali tashish 1000 m3",
+    "uz-Cyrl": "Газни магистрал орқали ташиш 1000 м3",
+    "ru": "Транспортировка газа по магистрали 1000 м³"
+   },
+   "unit": {
+    "uz": "xizmat",
+    "uz-Cyrl": "хизмат",
+    "ru": "услуга"
+   },
+   "basePrice": 180000,
+   "template": "gas_supply",
+   "priceBasis": "tariff",
+   "producers": [
+    "200000004"
+   ]
+  },
+  {
+   "id": "ichimlik-suvi-aholi-1-m3",
+   "category": "utilities",
+   "name": {
+    "uz": "Ichimlik suvi aholi 1 m3",
+    "uz-Cyrl": "Ичимлик суви аҳоли 1 м3",
+    "ru": "Питьевая вода население 1 м³"
+   },
+   "unit": {
+    "uz": "m3",
+    "uz-Cyrl": "м³",
+    "ru": "м³"
+   },
+   "basePrice": 2800,
+   "template": "water_supply",
+   "priceBasis": "tariff",
+   "producers": [
+    "200000006"
+   ]
+  },
+  {
+   "id": "ichimlik-suvi-yuridik-shaxslar-1-m3",
+   "category": "utilities",
+   "name": {
+    "uz": "Ichimlik suvi yuridik shaxslar 1 m3",
+    "uz-Cyrl": "Ичимлик суви юридик шахслар 1 м3",
+    "ru": "Питьевая вода юридические лица 1 м³"
+   },
+   "unit": {
+    "uz": "m3",
+    "uz-Cyrl": "м³",
+    "ru": "м³"
+   },
+   "basePrice": 7000,
+   "template": "water_supply",
+   "priceBasis": "tariff",
+   "producers": [
+    "200000006"
+   ]
+  },
+  {
+   "id": "oqova-suv-xizmati-1-m3",
+   "category": "utilities",
+   "name": {
+    "uz": "Oqova suv xizmati 1 m3",
+    "uz-Cyrl": "Оқова сув хизмати 1 м3",
+    "ru": "Водоотведение 1 м³"
+   },
+   "unit": {
+    "uz": "m3",
+    "uz-Cyrl": "м³",
+    "ru": "м³"
+   },
+   "basePrice": 1600,
+   "template": "water_supply",
+   "priceBasis": "tariff",
+   "producers": [
+    "200000006"
+   ]
+  },
+  {
+   "id": "issiqlik-energiyasi-1-gkal",
+   "category": "utilities",
+   "name": {
+    "uz": "Issiqlik energiyasi 1 Gkal",
+    "uz-Cyrl": "Иссиқлик энергияси 1 Гкал",
+    "ru": "Тепловая энергия 1 Гкал"
+   },
+   "unit": {
+    "uz": "Gkal",
+    "uz-Cyrl": "Гкал",
+    "ru": "Гкал"
+   },
+   "basePrice": 310000,
+   "template": "electricity",
+   "priceBasis": "tariff",
+   "producers": [
+    "200000007"
+   ]
+  },
+  {
+   "id": "issiq-suv-1-m3",
+   "category": "utilities",
+   "name": {
+    "uz": "Issiq suv 1 m3",
+    "uz-Cyrl": "Иссиқ сув 1 м3",
+    "ru": "Горячая вода 1 м³"
+   },
+   "unit": {
+    "uz": "m3",
+    "uz-Cyrl": "м³",
+    "ru": "м³"
+   },
+   "basePrice": 14000,
+   "template": "electricity",
+   "priceBasis": "tariff",
+   "producers": [
+    "200000007"
+   ]
+  },
+  {
+   "id": "chiqindi-olib-ketish-1-kishi-oyiga",
+   "category": "utilities",
+   "name": {
+    "uz": "Chiqindi olib ketish (1 kishi, oyiga)",
+    "uz-Cyrl": "Чиқинди олиб кетиш (1 киши, ойига)",
+    "ru": "Вывоз мусора (1 человек, в месяц)"
+   },
+   "unit": {
+    "uz": "oy",
+    "uz-Cyrl": "ой",
+    "ru": "месяц"
+   },
+   "basePrice": 7500,
+   "template": "electricity",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "temir-yolda-yuk-tashish-1-tonna-km",
+   "category": "transport",
+   "name": {
+    "uz": "Temir yo'lda yuk tashish 1 tonna-km",
+    "uz-Cyrl": "Темир йўлда юк ташиш 1 тонна-км",
+    "ru": "Грузоперевозка по железной дороге 1 тонно-км"
+   },
+   "unit": {
+    "uz": "km",
+    "uz-Cyrl": "км",
+    "ru": "км"
+   },
+   "basePrice": 420,
+   "template": "freight",
+   "priceBasis": "tariff",
+   "producers": [
+    "200000005"
+   ]
+  },
+  {
+   "id": "poyezd-chiptasi-toshkent-samarqand",
+   "category": "transport",
+   "name": {
+    "uz": "Poyezd chiptasi Toshkent–Samarqand",
+    "uz-Cyrl": "Поезд чиптаси Тошкент–Самарқанд",
+    "ru": "Билет на поезд Ташкент–Самарканд"
+   },
+   "unit": {
+    "uz": "chipta",
+    "uz-Cyrl": "чипта",
+    "ru": "билет"
+   },
+   "basePrice": 110000,
+   "template": "freight",
+   "priceBasis": "tariff",
+   "producers": [
+    "200000005"
+   ]
+  },
+  {
+   "id": "poyezd-chiptasi-toshkent-buxoro",
+   "category": "transport",
+   "name": {
+    "uz": "Poyezd chiptasi Toshkent–Buxoro",
+    "uz-Cyrl": "Поезд чиптаси Тошкент–Бухоро",
+    "ru": "Билет на поезд Ташкент–Бухара"
+   },
+   "unit": {
+    "uz": "chipta",
+    "uz-Cyrl": "чипта",
+    "ru": "билет"
+   },
+   "basePrice": 170000,
+   "template": "freight",
+   "priceBasis": "tariff",
+   "producers": [
+    "200000005"
+   ]
+  },
+  {
+   "id": "poyezd-chiptasi-toshkent-andijon",
+   "category": "transport",
+   "name": {
+    "uz": "Poyezd chiptasi Toshkent–Andijon",
+    "uz-Cyrl": "Поезд чиптаси Тошкент–Андижон",
+    "ru": "Билет на поезд Ташкент–Андижан"
+   },
+   "unit": {
+    "uz": "chipta",
+    "uz-Cyrl": "чипта",
+    "ru": "билет"
+   },
+   "basePrice": 138000,
+   "template": "freight",
+   "priceBasis": "tariff",
+   "producers": [
+    "200000005"
+   ]
+  },
+  {
+   "id": "yuk-mashinasi-shahar-ichida-1-reys",
+   "category": "transport",
+   "name": {
+    "uz": "Yuk mashinasi (shahar ichida, 1 reys)",
+    "uz-Cyrl": "Юк машинаси (шаҳар ичида, 1 рейс)",
+    "ru": "Грузовик (по городу, 1 рейс)"
+   },
+   "unit": {
+    "uz": "xizmat",
+    "uz-Cyrl": "хизмат",
+    "ru": "услуга"
+   },
+   "basePrice": 250000,
+   "template": "freight",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "yuk-tashish-shaharlararo-1-tonna-km",
+   "category": "transport",
+   "name": {
+    "uz": "Yuk tashish shaharlararo 1 tonna-km",
+    "uz-Cyrl": "Юк ташиш шаҳарлараро 1 тонна-км",
+    "ru": "Грузоперевозка междугородная 1 тонно-км"
+   },
+   "unit": {
+    "uz": "km",
+    "uz-Cyrl": "км",
+    "ru": "км"
+   },
+   "basePrice": 1300,
+   "template": "freight",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "taksi-1-km",
+   "category": "transport",
+   "name": {
+    "uz": "Taksi 1 km",
+    "uz-Cyrl": "Такси 1 км",
+    "ru": "Такси 1 км"
+   },
+   "unit": {
+    "uz": "km",
+    "uz-Cyrl": "км",
+    "ru": "км"
+   },
+   "basePrice": 3200,
+   "template": "freight",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "avtobus-chiptasi-shahar",
+   "category": "transport",
+   "name": {
+    "uz": "Avtobus chiptasi (shahar)",
+    "uz-Cyrl": "Автобус чиптаси (шаҳар)",
+    "ru": "Билет на автобус (городской)"
+   },
+   "unit": {
+    "uz": "chipta",
+    "uz-Cyrl": "чипта",
+    "ru": "билет"
+   },
+   "basePrice": 2000,
+   "template": "freight",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "metro-chiptasi",
+   "category": "transport",
+   "name": {
+    "uz": "Metro chiptasi",
+    "uz-Cyrl": "Метро чиптаси",
+    "ru": "Билет на метро"
+   },
+   "unit": {
+    "uz": "chipta",
+    "uz-Cyrl": "чипта",
+    "ru": "билет"
+   },
+   "basePrice": 2000,
+   "template": "freight",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "kuryer-yetkazib-berish",
+   "category": "transport",
+   "name": {
+    "uz": "Kuryer yetkazib berish",
+    "uz-Cyrl": "Курер етказиб бериш",
+    "ru": "Курьерская доставка"
+   },
+   "unit": {
+    "uz": "xizmat",
+    "uz-Cyrl": "хизмат",
+    "ru": "услуга"
+   },
+   "basePrice": 20000,
+   "template": "freight",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "aeroport-yolovchi-yigimi",
+   "category": "transport",
+   "name": {
+    "uz": "Aeroport yo'lovchi yig'imi",
+    "uz-Cyrl": "Аэропорт йўловчи йиғими",
+    "ru": "Аэропортовый сбор с пассажира"
+   },
+   "unit": {
+    "uz": "xizmat",
+    "uz-Cyrl": "хизмат",
+    "ru": "услуга"
+   },
+   "basePrice": 95000,
+   "template": "freight",
+   "priceBasis": "tariff",
+   "producers": [
+    "200000008"
+   ]
+  },
+  {
+   "id": "samolyotga-yer-usti-xizmati",
+   "category": "transport",
+   "name": {
+    "uz": "Samolyotga yer usti xizmati",
+    "uz-Cyrl": "Самолётга ер усти хизмати",
+    "ru": "Наземное обслуживание самолёта"
+   },
+   "unit": {
+    "uz": "xizmat",
+    "uz-Cyrl": "хизмат",
+    "ru": "услуга"
+   },
+   "basePrice": 14000000,
+   "template": "freight",
+   "priceBasis": "tariff",
+   "producers": [
+    "200000008"
+   ]
+  },
+  {
+   "id": "aeronavigatsiya-xizmati-100-km",
+   "category": "transport",
+   "name": {
+    "uz": "Aeronavigatsiya xizmati 100 km",
+    "uz-Cyrl": "Аэронавигатсия хизмати 100 км",
+    "ru": "Аэронавигационное обслуживание 100 км"
+   },
+   "unit": {
+    "uz": "xizmat",
+    "uz-Cyrl": "хизмат",
+    "ru": "услуга"
+   },
+   "basePrice": 520000,
+   "template": "freight",
+   "priceBasis": "tariff",
+   "producers": [
+    "200000009"
+   ]
+  },
+  {
+   "id": "internet-magistrali-1-mbit-s-oyiga",
+   "category": "transport",
+   "name": {
+    "uz": "Internet magistrali 1 Mbit/s (oyiga)",
+    "uz-Cyrl": "Интернет магистрали 1 Мбит/с (ойига)",
+    "ru": "Магистральный интернет 1 Мбит/с (в месяц)"
+   },
+   "unit": {
+    "uz": "oy",
+    "uz-Cyrl": "ой",
+    "ru": "месяц"
+   },
+   "basePrice": 28000,
+   "template": "freight",
+   "priceBasis": "tariff",
+   "producers": [
+    "200000010"
+   ]
+  },
+  {
+   "id": "uy-interneti-100-mbit-s-oyiga",
+   "category": "transport",
+   "name": {
+    "uz": "Uy interneti 100 Mbit/s (oyiga)",
+    "uz-Cyrl": "Уй интернети 100 Мбит/с (ойига)",
+    "ru": "Домашний интернет 100 Мбит/с (в месяц)"
+   },
+   "unit": {
+    "uz": "oy",
+    "uz-Cyrl": "ой",
+    "ru": "месяц"
+   },
+   "basePrice": 110000,
+   "template": "freight",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "simli-telefon-abonent-tolovi",
+   "category": "transport",
+   "name": {
+    "uz": "Simli telefon abonent to'lovi",
+    "uz-Cyrl": "Симли телефон абонент тўлови",
+    "ru": "Абонентская плата за стационарный телефон"
+   },
+   "unit": {
+    "uz": "oy",
+    "uz-Cyrl": "ой",
+    "ru": "месяц"
+   },
+   "basePrice": 12000,
+   "template": "freight",
+   "priceBasis": "tariff",
+   "producers": [
+    "200000010"
+   ]
+  },
+  {
+   "id": "mobil-aloqa-tarifi-oyiga",
+   "category": "transport",
+   "name": {
+    "uz": "Mobil aloqa tarifi (oyiga)",
+    "uz-Cyrl": "Мобил алоқа тарифи (ойига)",
+    "ru": "Тариф мобильной связи (в месяц)"
+   },
+   "unit": {
+    "uz": "oy",
+    "uz-Cyrl": "ой",
+    "ru": "месяц"
+   },
+   "basePrice": 50000,
+   "template": "freight",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "xat-jonatish-respublika-ichida",
+   "category": "transport",
+   "name": {
+    "uz": "Xat jo'natish (respublika ichida)",
+    "uz-Cyrl": "Хат жўнатиш (республика ичида)",
+    "ru": "Отправка письма (по республике)"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 6000,
+   "template": "freight",
+   "priceBasis": "tariff",
+   "producers": [
+    "200000011"
+   ]
+  },
+  {
+   "id": "posilka-jonatish-1-kg",
+   "category": "transport",
+   "name": {
+    "uz": "Posilka jo'natish 1 kg",
+    "uz-Cyrl": "Посилка жўнатиш 1 кг",
+    "ru": "Отправка посылки 1 кг"
+   },
+   "unit": {
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
+   },
+   "basePrice": 18000,
+   "template": "freight",
+   "priceBasis": "tariff",
+   "producers": [
+    "200000011"
+   ]
+  },
+  {
+   "id": "ammiakli-selitra-50-kg",
+   "category": "agro",
+   "name": {
+    "uz": "Ammiakli selitra 50 kg",
+    "uz-Cyrl": "Аммиакли селитра 50 кг",
+    "ru": "Аммиачная селитра 50 кг"
+   },
+   "unit": {
+    "uz": "qop",
+    "uz-Cyrl": "қоп",
+    "ru": "мешок"
+   },
+   "basePrice": 190000,
+   "template": "crop_farming",
+   "priceBasis": "statistics",
+   "producers": [
+    "200000020"
+   ]
+  },
+  {
+   "id": "karbamid-50-kg",
+   "category": "agro",
+   "name": {
+    "uz": "Karbamid 50 kg",
+    "uz-Cyrl": "Карбамид 50 кг",
+    "ru": "Карбамид 50 кг"
+   },
+   "unit": {
+    "uz": "qop",
+    "uz-Cyrl": "қоп",
+    "ru": "мешок"
+   },
+   "basePrice": 260000,
+   "template": "crop_farming",
+   "priceBasis": "statistics",
+   "producers": [
+    "200000020"
+   ]
+  },
+  {
+   "id": "kaliy-xlorid-50-kg",
+   "category": "agro",
+   "name": {
+    "uz": "Kaliy xlorid 50 kg",
+    "uz-Cyrl": "Калий хлорид 50 кг",
+    "ru": "Хлористый калий 50 кг"
+   },
+   "unit": {
+    "uz": "qop",
+    "uz-Cyrl": "қоп",
+    "ru": "мешок"
+   },
+   "basePrice": 230000,
+   "template": "crop_farming",
+   "priceBasis": "statistics",
+   "producers": [
+    "200000021"
+   ]
+  },
+  {
+   "id": "ammofos-50-kg",
+   "category": "agro",
+   "name": {
+    "uz": "Ammofos 50 kg",
+    "uz-Cyrl": "Аммофос 50 кг",
+    "ru": "Аммофос 50 кг"
+   },
+   "unit": {
+    "uz": "qop",
+    "uz-Cyrl": "қоп",
+    "ru": "мешок"
+   },
+   "basePrice": 420000,
+   "template": "crop_farming",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "gong-1-tonna",
+   "category": "agro",
+   "name": {
+    "uz": "Go'ng 1 tonna",
+    "uz-Cyrl": "Гўнг 1 тонна",
+    "ru": "Навоз 1 тонна"
+   },
+   "unit": {
+    "uz": "tonna",
+    "uz-Cyrl": "тонна",
+    "ru": "тонна"
+   },
+   "basePrice": 250000,
+   "template": "crop_farming",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "kartoshka-urugi-1-kg",
+   "category": "agro",
+   "name": {
+    "uz": "Kartoshka urug'i 1 kg",
+    "uz-Cyrl": "Картошка уруғи 1 кг",
+    "ru": "Картофель семенной 1 кг"
+   },
+   "unit": {
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
+   },
+   "basePrice": 12000,
+   "template": "crop_farming",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "bugdoy-urugi-1-kg",
+   "category": "agro",
+   "name": {
+    "uz": "Bug'doy urug'i 1 kg",
+    "uz-Cyrl": "Буғдой уруғи 1 кг",
+    "ru": "Семена пшеницы 1 кг"
+   },
+   "unit": {
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
+   },
+   "basePrice": 6500,
+   "template": "crop_farming",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "sabzavot-urugi-paket",
+   "category": "agro",
+   "name": {
+    "uz": "Sabzavot urug'i (paket)",
+    "uz-Cyrl": "Сабзавот уруғи (пакет)",
+    "ru": "Семена овощей (пакет)"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 8000,
+   "template": "crop_farming",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "kochat-mevali-daraxt",
+   "category": "agro",
+   "name": {
+    "uz": "Ko'chat (mevali daraxt)",
+    "uz-Cyrl": "Кўчат (мевали дарахт)",
+    "ru": "Саженец плодового дерева"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 35000,
+   "template": "crop_farming",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "issiqxona-plyonkasi-1-m2",
+   "category": "agro",
+   "name": {
+    "uz": "Issiqxona plyonkasi 1 m2",
+    "uz-Cyrl": "Иссиқхона плёнкаси 1 м2",
+    "ru": "Плёнка тепличная 1 м²"
+   },
+   "unit": {
+    "uz": "m2",
+    "uz-Cyrl": "м²",
+    "ru": "м²"
+   },
+   "basePrice": 4500,
+   "template": "crop_farming",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "tomchilatib-sugorish-lentasi-100-m",
+   "category": "agro",
+   "name": {
+    "uz": "Tomchilatib sug'orish lentasi 100 m",
+    "uz-Cyrl": "Томчилатиб суғориш лентаси 100 м",
+    "ru": "Лента капельного орошения 100 м"
+   },
+   "unit": {
+    "uz": "o'ram",
+    "uz-Cyrl": "ўрам",
+    "ru": "рулон"
+   },
+   "basePrice": 90000,
+   "template": "crop_farming",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "pestitsid-1-litr",
+   "category": "agro",
+   "name": {
+    "uz": "Pestitsid 1 litr",
+    "uz-Cyrl": "Пеститсид 1 литр",
+    "ru": "Пестицид 1 литр"
+   },
+   "unit": {
+    "uz": "litr",
+    "uz-Cyrl": "литр",
+    "ru": "литр"
+   },
+   "basePrice": 180000,
+   "template": "crop_farming",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "aralash-yem-40-kg",
+   "category": "agro",
+   "name": {
+    "uz": "Aralash yem 40 kg",
+    "uz-Cyrl": "Аралаш ем 40 кг",
+    "ru": "Комбикорм 40 кг"
+   },
+   "unit": {
+    "uz": "qop",
+    "uz-Cyrl": "қоп",
+    "ru": "мешок"
+   },
+   "basePrice": 190000,
+   "template": "livestock",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "kepak-1-kg",
+   "category": "agro",
+   "name": {
+    "uz": "Kepak 1 kg",
+    "uz-Cyrl": "Кепак 1 кг",
+    "ru": "Отруби 1 кг"
+   },
+   "unit": {
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
+   },
+   "basePrice": 3200,
+   "template": "livestock",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "beda-pichan-1-bog",
+   "category": "agro",
+   "name": {
+    "uz": "Beda (pichan) 1 bog'",
+    "uz-Cyrl": "Беда (пичан) 1 боғ",
+    "ru": "Сено люцерновое 1 тюк"
+   },
+   "unit": {
+    "uz": "bog'",
+    "uz-Cyrl": "боғ",
+    "ru": "пучок"
+   },
+   "basePrice": 35000,
+   "template": "livestock",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "kunjara-1-kg",
+   "category": "agro",
+   "name": {
+    "uz": "Kunjara 1 kg",
+    "uz-Cyrl": "Кунжара 1 кг",
+    "ru": "Жмых 1 кг"
+   },
+   "unit": {
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
+   },
+   "basePrice": 6000,
+   "template": "livestock",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "joja-bir-kunlik",
+   "category": "agro",
+   "name": {
+    "uz": "Jo'ja (bir kunlik)",
+    "uz-Cyrl": "Жўжа (бир кунлик)",
+    "ru": "Цыплёнок суточный"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 9000,
+   "template": "livestock",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "qoy-tirik-vazn-1-kg",
+   "category": "agro",
+   "name": {
+    "uz": "Qo'y (tirik vazn) 1 kg",
+    "uz-Cyrl": "Қўй (тирик вазн) 1 кг",
+    "ru": "Баран (живой вес) 1 кг"
+   },
+   "unit": {
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
+   },
+   "basePrice": 52000,
+   "template": "livestock",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "buzoq",
+   "category": "agro",
+   "name": {
+    "uz": "Buzoq",
+    "uz-Cyrl": "Бузоқ",
+    "ru": "Телёнок"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 6500000,
+   "template": "livestock",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "paxta-tolasi-1-tonna",
+   "category": "agro",
+   "name": {
+    "uz": "Paxta tolasi 1 tonna",
+    "uz-Cyrl": "Пахта толаси 1 тонна",
+    "ru": "Хлопковое волокно 1 тонна"
+   },
+   "unit": {
+    "uz": "tonna",
+    "uz-Cyrl": "тонна",
+    "ru": "тонна"
+   },
+   "basePrice": 24000000,
+   "template": "crop_farming",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "bugdoy-1-tonna",
+   "category": "agro",
+   "name": {
+    "uz": "Bug'doy 1 tonna",
+    "uz-Cyrl": "Буғдой 1 тонна",
+    "ru": "Пшеница 1 тонна"
+   },
+   "unit": {
+    "uz": "tonna",
+    "uz-Cyrl": "тонна",
+    "ru": "тонна"
+   },
+   "basePrice": 3600000,
+   "template": "crop_farming",
+   "priceBasis": "statistics",
+   "producers": []
+  },
+  {
+   "id": "qozon-5-litr",
+   "category": "household",
+   "name": {
+    "uz": "Qozon 5 litr",
+    "uz-Cyrl": "Қозон 5 литр",
+    "ru": "Казан 5 литров"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 250000,
+   "template": "grocery_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "qozon-10-litr",
+   "category": "household",
+   "name": {
+    "uz": "Qozon 10 litr",
+    "uz-Cyrl": "Қозон 10 литр",
+    "ru": "Казан 10 литров"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 450000,
+   "template": "grocery_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "choynak-chinni",
+   "category": "household",
+   "name": {
+    "uz": "Choynak (chinni)",
+    "uz-Cyrl": "Чойнак (чинни)",
+    "ru": "Чайник заварочный (фарфор)"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 70000,
+   "template": "grocery_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "piyola-6-dona",
+   "category": "household",
+   "name": {
+    "uz": "Piyola 6 dona",
+    "uz-Cyrl": "Пиёла 6 дона",
+    "ru": "Пиалы 6 штук"
+   },
+   "unit": {
+    "uz": "to'plam",
+    "uz-Cyrl": "тўплам",
+    "ru": "комплект"
+   },
+   "basePrice": 60000,
+   "template": "grocery_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "lagan",
+   "category": "household",
+   "name": {
+    "uz": "Lagan",
+    "uz-Cyrl": "Лаган",
+    "ru": "Ляган"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 90000,
+   "template": "grocery_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "tova",
+   "category": "household",
+   "name": {
+    "uz": "Tova",
+    "uz-Cyrl": "Това",
+    "ru": "Сковорода"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 160000,
+   "template": "grocery_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "pichoq",
+   "category": "household",
+   "name": {
+    "uz": "Pichoq",
+    "uz-Cyrl": "Пичоқ",
+    "ru": "Нож"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 60000,
+   "template": "grocery_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "chelak",
+   "category": "household",
+   "name": {
+    "uz": "Chelak",
+    "uz-Cyrl": "Челак",
+    "ru": "Ведро"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 30000,
+   "template": "grocery_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "supurgi",
+   "category": "household",
+   "name": {
+    "uz": "Supurgi",
+    "uz-Cyrl": "Супурги",
+    "ru": "Веник"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 20000,
+   "template": "grocery_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "termos-1-litr",
+   "category": "household",
+   "name": {
+    "uz": "Termos 1 litr",
+    "uz-Cyrl": "Термос 1 литр",
+    "ru": "Термос 1 литр"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 130000,
+   "template": "grocery_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "gugurt-10-quti",
+   "category": "household",
+   "name": {
+    "uz": "Gugurt 10 quti",
+    "uz-Cyrl": "Гугурт 10 қути",
+    "ru": "Спички 10 коробков"
+   },
+   "unit": {
+    "uz": "to'plam",
+    "uz-Cyrl": "тўплам",
+    "ru": "комплект"
+   },
+   "basePrice": 5000,
+   "template": "grocery_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "sham-4-dona",
+   "category": "household",
+   "name": {
+    "uz": "Sham 4 dona",
+    "uz-Cyrl": "Шам 4 дона",
+    "ru": "Свечи 4 штуки"
+   },
+   "unit": {
+    "uz": "to'plam",
+    "uz-Cyrl": "тўплам",
+    "ru": "комплект"
+   },
+   "basePrice": 12000,
+   "template": "grocery_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "batareyka-4-dona",
+   "category": "household",
+   "name": {
+    "uz": "Batareyka 4 dona",
+    "uz-Cyrl": "Батарейка 4 дона",
+    "ru": "Батарейки 4 штуки"
+   },
+   "unit": {
+    "uz": "to'plam",
+    "uz-Cyrl": "тўплам",
+    "ru": "комплект"
+   },
+   "basePrice": 20000,
+   "template": "grocery_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "plastik-paket-100-dona",
+   "category": "household",
+   "name": {
+    "uz": "Plastik paket 100 dona",
+    "uz-Cyrl": "Пластик пакет 100 дона",
+    "ru": "Пакеты полиэтиленовые 100 штук"
+   },
+   "unit": {
+    "uz": "to'plam",
+    "uz-Cyrl": "тўплам",
+    "ru": "комплект"
+   },
+   "basePrice": 15000,
+   "template": "grocery_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "daftar-12-varaq",
+   "category": "household",
+   "name": {
+    "uz": "Daftar 12 varaq",
+    "uz-Cyrl": "Дафтар 12 варақ",
+    "ru": "Тетрадь 12 листов"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 2500,
+   "template": "grocery_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "daftar-48-varaq",
+   "category": "household",
+   "name": {
+    "uz": "Daftar 48 varaq",
+    "uz-Cyrl": "Дафтар 48 варақ",
+    "ru": "Тетрадь 48 листов"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 6500,
+   "template": "grocery_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "ruchka",
+   "category": "household",
+   "name": {
+    "uz": "Ruchka",
+    "uz-Cyrl": "Ручка",
+    "ru": "Ручка шариковая"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 3000,
+   "template": "grocery_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "qalam",
+   "category": "household",
+   "name": {
+    "uz": "Qalam",
+    "uz-Cyrl": "Қалам",
+    "ru": "Карандаш"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 2000,
+   "template": "grocery_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "a4-qogoz-500-varaq",
+   "category": "household",
+   "name": {
+    "uz": "A4 qog'oz 500 varaq",
+    "uz-Cyrl": "А4 қоғоз 500 варақ",
+    "ru": "Бумага А4 500 листов"
+   },
+   "unit": {
+    "uz": "quti",
+    "uz-Cyrl": "қути",
+    "ru": "коробка"
+   },
+   "basePrice": 62000,
+   "template": "grocery_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "maktab-sumkasi",
+   "category": "household",
+   "name": {
+    "uz": "Maktab sumkasi",
+    "uz-Cyrl": "Мактаб сумкаси",
+    "ru": "Рюкзак школьный"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 220000,
+   "template": "grocery_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "darslik",
+   "category": "household",
+   "name": {
+    "uz": "Darslik",
+    "uz-Cyrl": "Дарслик",
+    "ru": "Учебник"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 45000,
+   "template": "grocery_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "oyinchoq-mashina",
+   "category": "household",
+   "name": {
+    "uz": "O'yinchoq mashina",
+    "uz-Cyrl": "Ўйинчоқ машина",
+    "ru": "Игрушечная машинка"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 50000,
+   "template": "grocery_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "bolalar-velosipedi",
+   "category": "household",
+   "name": {
+    "uz": "Bolalar velosipedi",
+    "uz-Cyrl": "Болалар велосипеди",
+    "ru": "Велосипед детский"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 950000,
+   "template": "grocery_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "velosiped",
+   "category": "household",
+   "name": {
+    "uz": "Velosiped",
+    "uz-Cyrl": "Велосипед",
+    "ru": "Велосипед"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 2400000,
+   "template": "grocery_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "paratsetamol-10-tabletka",
+   "category": "pharmacy",
+   "name": {
+    "uz": "Paratsetamol 10 tabletka",
+    "uz-Cyrl": "Паратсетамол 10 таблетка",
+    "ru": "Парацетамол 10 таблеток"
+   },
+   "unit": {
+    "uz": "quti",
+    "uz-Cyrl": "қути",
+    "ru": "коробка"
+   },
+   "basePrice": 4000,
+   "template": "grocery_trade",
+   "priceBasis": "statistics",
+   "producers": []
+  },
+  {
+   "id": "analgin-10-tabletka",
+   "category": "pharmacy",
+   "name": {
+    "uz": "Analgin 10 tabletka",
+    "uz-Cyrl": "Аналгин 10 таблетка",
+    "ru": "Анальгин 10 таблеток"
+   },
+   "unit": {
+    "uz": "quti",
+    "uz-Cyrl": "қути",
+    "ru": "коробка"
+   },
+   "basePrice": 5000,
+   "template": "grocery_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "sitramon-10-tabletka",
+   "category": "pharmacy",
+   "name": {
+    "uz": "Sitramon 10 tabletka",
+    "uz-Cyrl": "Ситрамон 10 таблетка",
+    "ru": "Цитрамон 10 таблеток"
+   },
+   "unit": {
+    "uz": "quti",
+    "uz-Cyrl": "қути",
+    "ru": "коробка"
+   },
+   "basePrice": 5500,
+   "template": "grocery_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "aktivlangan-komir-10-tabletka",
+   "category": "pharmacy",
+   "name": {
+    "uz": "Aktivlangan ko'mir 10 tabletka",
+    "uz-Cyrl": "Активланган кўмир 10 таблетка",
+    "ru": "Активированный уголь 10 таблеток"
+   },
+   "unit": {
+    "uz": "quti",
+    "uz-Cyrl": "қути",
+    "ru": "коробка"
+   },
+   "basePrice": 3000,
+   "template": "grocery_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "ibuprofen-20-tabletka",
+   "category": "pharmacy",
+   "name": {
+    "uz": "Ibuprofen 20 tabletka",
+    "uz-Cyrl": "Ибупрофен 20 таблетка",
+    "ru": "Ибупрофен 20 таблеток"
+   },
+   "unit": {
+    "uz": "quti",
+    "uz-Cyrl": "қути",
+    "ru": "коробка"
+   },
+   "basePrice": 14000,
+   "template": "grocery_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "yod-25-ml",
+   "category": "pharmacy",
+   "name": {
+    "uz": "Yod 25 ml",
+    "uz-Cyrl": "Ёд 25 мл",
+    "ru": "Йод 25 мл"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 6000,
+   "template": "grocery_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "bint",
+   "category": "pharmacy",
+   "name": {
+    "uz": "Bint",
+    "uz-Cyrl": "Бинт",
+    "ru": "Бинт"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 4000,
+   "template": "grocery_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "paxta-100-g",
+   "category": "pharmacy",
+   "name": {
+    "uz": "Paxta 100 g",
+    "uz-Cyrl": "Пахта 100 г",
+    "ru": "Вата 100 г"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 8000,
+   "template": "grocery_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "tibbiy-niqob-50-dona",
+   "category": "pharmacy",
+   "name": {
+    "uz": "Tibbiy niqob 50 dona",
+    "uz-Cyrl": "Тиббий ниқоб 50 дона",
+    "ru": "Маски медицинские 50 штук"
+   },
+   "unit": {
+    "uz": "quti",
+    "uz-Cyrl": "қути",
+    "ru": "коробка"
+   },
+   "basePrice": 25000,
+   "template": "grocery_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "termometr",
+   "category": "pharmacy",
+   "name": {
+    "uz": "Termometr",
+    "uz-Cyrl": "Термометр",
+    "ru": "Термометр"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 30000,
+   "template": "grocery_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "tonometr",
+   "category": "pharmacy",
+   "name": {
+    "uz": "Tonometr",
+    "uz-Cyrl": "Тонометр",
+    "ru": "Тонометр"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 320000,
+   "template": "grocery_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "vitamin-c-20-tabletka",
+   "category": "pharmacy",
+   "name": {
+    "uz": "Vitamin C 20 tabletka",
+    "uz-Cyrl": "Витамин C 20 таблетка",
+    "ru": "Витамин C 20 таблеток"
+   },
+   "unit": {
+    "uz": "quti",
+    "uz-Cyrl": "қути",
+    "ru": "коробка"
+   },
+   "basePrice": 15000,
+   "template": "grocery_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "shprits-10-dona",
+   "category": "pharmacy",
+   "name": {
+    "uz": "Shprits 10 dona",
+    "uz-Cyrl": "Шпритс 10 дона",
+    "ru": "Шприцы 10 штук"
+   },
+   "unit": {
+    "uz": "to'plam",
+    "uz-Cyrl": "тўплам",
+    "ru": "комплект"
+   },
+   "basePrice": 9000,
+   "template": "grocery_trade",
+   "priceBasis": null,
+   "producers": []
+  },
+  {
+   "id": "insulin-1-flakon",
+   "category": "pharmacy",
+   "name": {
+    "uz": "Insulin 1 flakon",
+    "uz-Cyrl": "Инсулин 1 флакон",
+    "ru": "Инсулин 1 флакон"
+   },
+   "unit": {
+    "uz": "dona",
+    "uz-Cyrl": "дона",
+    "ru": "штука"
+   },
+   "basePrice": 110000,
+   "template": "grocery_trade",
+   "priceBasis": "statistics",
+   "producers": []
+  }
+ ]
+}

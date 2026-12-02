@@ -806,6 +806,62 @@ Input: `{ "price": 95000 }`. Output `200`:
 
 ---
 
+## Bozor kuzatuvi (2026-12-04)
+
+O'zbekistonda keng tarqalgan 499 ta mahsulot va xizmatning oyma-oy narxlari. Har bir kirgan foydalanuvchi ko'ra oladi. Bu yerda **hech bir sotuvchining nomi chiqmaydi**: faqat eng past, median va eng yuqori narx hamda rasmiy narx. Hozircha ma'lumot mock; API o'zgarmaydi.
+
+Nom va birlik `Accept-Language` tilida keladi. Narxlar so'mda, butun son.
+
+### `GET /monitoring/categories`
+
+```json
+{ "categories": [ { "id": "bread", "name": "Non va un mahsulotlari", "products": 19 } ] }
+```
+
+25 ta kategoriya, katalog tartibida.
+
+### `GET /monitoring/products`
+
+Parametrlar (hammasi ixtiyoriy): `q` — nom bo'yicha qidiruv (uch tilning istalganida), `category` — kategoriya `id` si, `priceBasis` — `tariff` yoki `statistics`, `page` (1 dan), `pageSize` (standart 50, ko'pi bilan 100).
+
+```json
+{
+  "total": 499, "page": 1, "pageSize": 50, "month": "2026-12",
+  "products": [
+    {
+      "id": "tandir-non", "name": "Tandir non", "unit": "dona", "category": "bread", "priceBasis": "statistics",
+      "price": { "min": 4210, "median": 4340, "max": 4460, "sellers": 3 },
+      "officialPrice": 4470,
+      "changePercent": 0
+    }
+  ]
+}
+```
+
+| Maydon | Ma'nosi |
+|---|---|
+| `month` | Narxlar qaysi oyga tegishli (eng oxirgi oy) |
+| `price` | Shu oydagi eng past, median, eng yuqori narx va sotuvchilar soni |
+| `priceBasis` | `tariff` — davlat belgilagan tarif; `statistics` — davlat e'lon qiladigan o'rtacha narx; `null` — rasmiy narx yo'q |
+| `officialPrice` | Rasmiy narx yoki `null` |
+| `changePercent` | Median narxning oldingi oyga nisbatan o'zgarishi, foizda |
+
+### `GET /monitoring/products/:id`
+
+Parametr: `months` — nechta oxirgi oy, 1 dan 24 gacha, standart 4.
+
+```json
+{
+  "product": { "id": "kartoshka-1-kg", "name": "Kartoshka 1 kg", "unit": "kg", "category": "produce", "priceBasis": "statistics" },
+  "months": [
+    { "month": "2026-09", "min": 4630, "median": 4770, "max": 5140, "average": 4794, "sellers": 5, "officialPrice": 4730 },
+    { "month": "2026-10", "min": 4780, "median": 4980, "max": 5450, "average": 5018, "sellers": 5, "officialPrice": 4970 }
+  ]
+}
+```
+
+Diagramma uchun: X o'qida oylar, median chiziq, `min`–`max` oralig'i yarim shaffof soha, rasmiy narx punktir chiziq. Topilmasa `404 MONITORED_PRODUCT_NOT_FOUND`; noto'g'ri parametr `400 VALIDATION_ERROR`.
+
 ## 8. Fayl yuklash
 
 ### `POST /products/:id/upload`

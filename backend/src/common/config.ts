@@ -112,6 +112,11 @@ const schema = z.object({
   WEB_SEARCH_MODEL: z.string().default('google/gemini-3.5-flash-lite'),
 
   /** Recurring collection in the worker: official prices and the product catalogue (data/catalog.json). */
+  /** On start, fill the monitoring tables with mock data when they are empty (see MonitoringService.seed). */
+  MONITORING_SEED_MOCK: z
+    .string()
+    .default('true')
+    .transform((v) => v === 'true'),
   SCHEDULER_ENABLED: z
     .string()
     .default('true')

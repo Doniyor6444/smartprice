@@ -212,6 +212,141 @@ Ustun mavqeli korxonalar reyestri (hozir namunaviy ma'lumot, 25 yozuv). Output `
 
 Faqat o'qish uchun jadval. Sinovda shu STIR lardan biri bilan yuridik shaxs ro'yxatdan o'tkazilsa, u `pending` bo'lib "Kutilmoqda" tabida chiqadi.
 
+## 5. Regulyator: monopolistlar narxi oyma-oy (2026-12-04)
+
+Regulyator bo'limi faqat **monopolistlarni** ko'rsatadi: kim, qaysi mahsulot, qaysi oyda qancha narx qo'ygan. Boshqa sotuvchilar (tadbirkorlar) hech qachon nomi bilan chiqmaydi, faqat nomsiz "bozor narxi" sifatida. Hozircha ma'lumot **mock** (25 monopolist, ularning 55 mahsuloti, 12 oy); API haqiqiy ma'lumotga o'tganda o'zgarmaydi.
+
+Barcha so'rovlar admin tokeni bilan. Umumiy parametr: `months` — nechta oxirgi oy ko'rsatilsin, 1 dan 24 gacha, **standart 4**. Mahsulot nomi va birligi `Accept-Language` tilida keladi. Narxlar so'mda, butun son.
+
+| Ekran | Endpoint |
+|---|---|
+| Umumiy ko'rsatkichlar | `GET /admin/regulator/summary` |
+| Ogohlantirishlar | `GET /admin/regulator/alerts` |
+| Monopolistlar ro'yxati | `GET /admin/regulator/monopolists` |
+| Bitta monopolist (asosiy diagramma) | `GET /admin/regulator/monopolists/:id` |
+| Bitta mahsulot bo'yicha solishtirish | `GET /admin/regulator/products/:id` |
+
+### Ogohlantirish nima
+
+Ikki xil signal bor. Bular **qoidabuzarlik xulosasi emas**, odam ko'rib chiqishi kerak bo'lgan oylar (qonuniy chegaralar 4-bosqichda qo'shiladi):
+
+| `kind` | Ma'nosi | `percent` |
+|---|---|---|
+| `sharp_rise` | Narx bir oyda 15% yoki undan ko'p oshgan | oldingi oyga nisbatan o'sish |
+| `above_official` | Narx rasmiy narxdan 5% dan ko'p yuqori | rasmiy narxdan oshgan qismi |
+
+Rasmiy narx ikki xil bo'ladi (`priceBasis`): `tariff` — davlat belgilagan tarif (elektr, gaz, suv), `statistics` — davlat e'lon qiladigan o'rtacha narx (un, shakar, sement). `null` bo'lsa rasmiy narx yo'q.
+
+### `GET /admin/regulator/summary`
+
+```json
+{
+  "months": ["2026-09", "2026-10", "2026-11", "2026-12"],
+  "monopolists": 25,
+  "products": 55,
+  "alerts": 18,
+  "alertsByMonth": [
+    { "month": "2026-09", "sharp_rise": 1, "above_official": 2 },
+    { "month": "2026-10", "sharp_rise": 1, "above_official": 3 },
+    { "month": "2026-11", "sharp_rise": 2, "above_official": 4 },
+    { "month": "2026-12", "sharp_rise": 0, "above_official": 5 }
+  ]
+}
+```
+
+`alertsByMonth` — ustunli diagramma uchun (oy bo'yicha ikki rangli ustun).
+
+### `GET /admin/regulator/alerts`
+
+Parametrlar: `months`, `kind` (`sharp_rise` yoki `above_official`, ixtiyoriy). Yangi oy tepada, bir oy ichida foizi kattasi tepada.
+
+```json
+{
+  "months": ["2026-09", "2026-10", "2026-11", "2026-12"],
+  "alerts": [
+    {
+      "month": "2026-10", "kind": "sharp_rise", "percent": 17.8,
+      "product": { "id": "sement-m400-50-kg", "name": "Sement M400 50 kg", "unit": "qop", "category": "building", "priceBasis": "statistics" },
+      "seller": { "id": "mon-200000015", "name": "Demo Sement Zavodi AJ", "stir": "200000015", "market": "Portlandsement", "region": "Toshkent viloyati" },
+      "price": 61600, "previousPrice": 52300, "officialPrice": 57300
+    }
+  ]
+}
+```
+
+### `GET /admin/regulator/monopolists`
+
+Ogohlantirishi borlar tepada.
+
+```json
+{
+  "months": ["2026-09", "2026-10", "2026-11", "2026-12"],
+  "monopolists": [
+    { "id": "mon-200000015", "name": "Demo Sement Zavodi AJ", "stir": "200000015", "market": "Portlandsement", "region": "Toshkent viloyati", "products": 3, "alerts": 4, "changePercent": 2.1 }
+  ]
+}
+```
+
+`changePercent` — ko'rsatilgan davrda shu monopolist narxlarining o'rtacha o'zgarishi.
+
+### `GET /admin/regulator/monopolists/:id` — asosiy diagramma
+
+Bitta monopolistning har bir mahsuloti bo'yicha oyma-oy narx. `prices`, `official`, `market` massivlari `months` bilan bir xil tartibda va uzunlikda; qiymat yo'q joyda `null`.
+
+```json
+{
+  "monopolist": { "id": "mon-200000015", "name": "Demo Sement Zavodi AJ", "stir": "200000015", "market": "Portlandsement", "region": "Toshkent viloyati" },
+  "months": ["2026-09", "2026-10", "2026-11", "2026-12"],
+  "products": [
+    {
+      "id": "sement-m400-50-kg", "name": "Sement M400 50 kg", "unit": "qop", "category": "building", "priceBasis": "statistics",
+      "prices":   [52300, 61600, 59800, 59300],
+      "official": [59600, 57300, 55700, 55300],
+      "market":   [63300, 61100, 59700, 59300],
+      "changePercent": 13.4,
+      "alerts": [
+        { "month": "2026-10", "kind": "sharp_rise", "percent": 17.8 },
+        { "month": "2026-10", "kind": "above_official", "percent": 7.5 }
+      ]
+    }
+  ]
+}
+```
+
+- `prices` — monopolist narxi. `official` — rasmiy narx. `market` — boshqa (nomsiz) sotuvchilarning median narxi; tarifli mahsulotda boshqa sotuvchi yo'q, shuning uchun `null`.
+- `changePercent` — davr boshidagi oydan oxirgi oygacha o'zgarish.
+- Ogohlantirishi bor mahsulotlar tepada.
+- Topilmasa: `404 MONOPOLIST_NOT_FOUND`.
+
+### `GET /admin/regulator/products/:id`
+
+Bitta mahsulotni sotadigan barcha monopolistlar yonma-yon, rasmiy narx va nomsiz bozor oralig'i bilan.
+
+```json
+{
+  "product": { "id": "shakar-1-kg", "name": "Shakar 1 kg", "unit": "dona", "category": "staples", "priceBasis": "statistics" },
+  "months": ["2026-09", "2026-10", "2026-11", "2026-12"],
+  "sellers": [
+    { "id": "mon-200000017", "name": "Demo Shakar Kombinati MChJ", "stir": "200000017", "market": "Shakar", "region": "Xorazm viloyati", "prices": [11400, 11400, 13600, 13400], "changePercent": 17.5, "alerts": [ { "month": "2026-11", "kind": "sharp_rise", "percent": 19.3 } ] }
+  ],
+  "official": [12800, 12800, 12700, 12600],
+  "market": [ { "min": 12500, "median": 13000, "max": 13600, "sellers": 5 } ]
+}
+```
+
+Mahsulotni hech bir monopolist sotmasa: `404 MONITORED_PRODUCT_NOT_FOUND`.
+
+### Diagrammalar qanday bo'lishi kerak
+
+- **Standart ko'rinish — oxirgi 4 oy.** Tepada davr tanlagich: 4 oy / 6 oy / 12 oy (`months` parametri). Tanlov o'zgarganda faqat ma'lumot qayta yuklanadi, sahifa sakramaydi.
+- **Asosiy diagramma (bitta mahsulot):** chiziqli grafik, X o'qida oylar ("Sen", "Okt", "Noy", "Dek"), Y o'qida so'm. Uch chiziq: monopolist narxi (qalin, asosiy rang), rasmiy narx (punktir), bozor medianasi (ingichka, kulrang). Har nuqtada qiymat ko'rinadi (4 oyda nuqtalar kam, yozuv sig'adi); sichqoncha yoki barmoq bilan ustiga borganda uchala qiymat va farq foizi chiqadi.
+- **Ogohlantirish belgisi:** `alerts` dagi oy nuqtasi ajratib ko'rsatiladi (qizil halqa va belgi), ustiga borganda sababi: "Bir oyda +17,8%" yoki "Rasmiy narxdan 7,5% yuqori". Faqat rangga tayanmang, belgi va yozuv ham bo'lsin.
+- **Monopolist sahifasi:** tepada nomi, STIR, bozori; pastda mahsulotlar kartochkalari — har birida kichik grafik (sparkline), oxirgi narx, davrdagi o'zgarish foizi (yashil/qizil strelka bilan) va ogohlantirish soni. Kartochka bosilganda katta grafik ochiladi.
+- **Jadval ko'rinishi:** grafik yonida almashtirgich — "Grafik / Jadval". Jadvalda qatorlar mahsulot, ustunlar oylar, katakda narx; ogohlantirishli katak fon bilan ajratilgan. Bu "qaysi oyda qancha bo'lgan" degan savolga eng tez javob.
+- **Umumiy sahifa:** to'rtta ko'rsatkich kartochkasi (monopolistlar, mahsulotlar, ogohlantirishlar, shundan keskin o'sish) va `alertsByMonth` bo'yicha ustunli diagramma; pastda oxirgi ogohlantirishlar ro'yxati.
+- **Holatlar:** yuklanayotganda grafik shaklidagi skeleton; ma'lumot bo'lmasa (`months: []`) "Hozircha ma'lumot yo'q" degan tushuntirish; xatoda qayta urinish tugmasi.
+- Raqamlar `61 600 so'm` ko'rinishida, foizlar bir xonali kasr bilan. Oy nomlari interfeys tilida.
+
 ## Xato kodlari (admin panelga tegishlilari)
 
 | HTTP | `code` | Qachon |

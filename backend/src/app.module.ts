@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { CommonModule } from './common/common.module';
 import { HealthController } from './health.controller';
 import { AdminModule } from './modules/admin/admin.module';
+import { MonitoringModule } from './modules/monitoring/monitoring.module';
 import { AiModule } from './modules/ai/ai.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { CatalogService } from './modules/catalog/catalog.service';
@@ -34,7 +35,7 @@ import { UserModule } from './modules/user/user.module';
  * global modules; the feature services below depend on each other directly and share one container.
  */
 @Module({
-  imports: [CommonModule, AiModule, KnowledgeModule, JobModule, UserModule, AuthModule, OrganizationModule, AdminModule],
+  imports: [CommonModule, AiModule, KnowledgeModule, JobModule, UserModule, AuthModule, OrganizationModule, AdminModule, MonitoringModule],
   controllers: [HealthController, ProductController, CostTemplateController, CostController, ChatController, ReportController, UploadController],
   providers: [
     ProductNormalizer,

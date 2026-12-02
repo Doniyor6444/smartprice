@@ -10,10 +10,10 @@ Egasining topshirig'i (`~/Documents/claude uchun.odt`): Google orqali kirish va 
 |---|---|---|
 | 1 | Auth va RBAC | **Bajarildi** (pastda) |
 | 2 | Ollama provayderi, mahsulot turiga qarab savollar | **Bajarildi**, haqiqiy `qwen3:8b` bilan sinaldi (pastda) |
-| 3 | Mock data (~500 mahsulot, oyma-oy narxlar) | Boshlanmagan |
+| 3 | Mock data (~500 mahsulot, oyma-oy narxlar) | **Bajarildi** (2026-12-04), pastda |
 | 4 | Qonuniy tannarx va narx qoidalari | Boshlanmagan |
 | 5 | Taqqoslash API (raqobatchilar, davlat narxi, marja, foyda va zarar) | Boshlanmagan |
-| 6 | Admin panel diagrammalari va regulyator API | Boshlanmagan |
+| 6 | Admin panel diagrammalari va regulyator API | **Qisman**: regulyator API tayyor (3-bosqich bilan birga); anonim tadbirkorlar diagrammalari qolgan |
 | 7 | Lokal model uchun internet qidiruvi | Boshlanmagan |
 | 8 | Frontend uchun yakuniy md va API hujjati | Har bosqichda to'ldirib boriladi |
 
@@ -66,6 +66,19 @@ Tekshiruv (shu kompyuterda): `npm run lint` toza, `npm run build` o'tdi, `npm te
 **Tekshirilmagan:** haqiqiy Google tokeni bilan kirish (`GOOGLE_CLIENT_ID` hali yo'q; tekshiruvchi faqat lokal kalit bilan sinalgan, Google'ning o'z kalitlari bilan emas).
 
 **Keyinga qoldirilgan mayda kamchiliklar:** bloklash paytida uchib ketayotgan so'rov keshni qayta yozsa, bloklangan foydalanuvchi 60 soniyagacha ishlashi mumkin; bir vaqtda ikki marta birinchi kirish `500` berishi mumkin; almashgan refresh token 30 soniya ichida bir necha marta ishlatilishi mumkin; ism va rasm keyingi kirishlarda yangilanmaydi; eski refresh tokenlar bazadan tozalanmaydi. Hal qilinmagan savollar: istalgan foydalanuvchi istalgan STIR ni egallashi mumkin (egalik isboti yo'q, admin bo'shata olmaydi); tadbirkor keyin yuridik shaxsga o'ta olmaydi. Serverga chiqarilmagan: production serverda hali eski (sessiyali) versiya ishlayapti va hozirgi frontend (`frontend/`) yangi backend bilan ishlamaydi, to kirish ekrani qo'shilmaguncha. Chiqarishda serverdagi `backend/.env` ga `JWT_SECRET`, `GOOGLE_CLIENT_ID`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` qo'shilishi shart (JWT_SECRET siz production ishga tushmaydi).
+
+### 3-bosqich: mock ma'lumot va bozor kuzatuvi (bajarildi, 2026-12-04)
+
+- **Katalog:** `backend/data/mock-market.json` — 25 kategoriya, 499 mahsulot va xizmat, nomlari o'zbek (lotin, kirill) va rus tilida. 55 tasini reyestrdagi monopolistlar ishlab chiqaradi, 24 tasi davlat tarifi, 56 tasida davlat e'lon qiladigan o'rtacha narx bor. Narxlar taxminiy, statistika emas.
+- **Sotuvchilar:** reyestrdagi 25 monopolist (nomi bilan) va 72 nomsiz tadbirkor.
+- **Narxlar:** 12 oy, 24 300 qator (mahsulot × sotuvchi × oy): narx, tannarx, sotilgan hajm. Yillik o'sish 6–14%, meva-sabzavotda mavsumiylik, tarifda pog'onali o'zgarish. Har ishga tushirishda bir xil natija.
+- **Ataylab qo'yilgan 6 ta holat** (oxirgi 4 oyda): sement, shakar, un — keskin o'sish; gaz, benzin, issiq suv — rasmiy narxdan yuqori. Jami 18 ta ogohlantirish.
+- **API:** `/monitoring/categories`, `/monitoring/products`, `/monitoring/products/:id` (hamma uchun, nomsiz); `/admin/regulator/summary`, `/alerts`, `/monopolists`, `/monopolists/:id`, `/products/:id` (admin). Standart davr oxirgi 4 oy, `months=1..24`.
+- **Shu bosqichda qo'shimcha:** `GET /products` (mahsulotlarim); erkin suhbatda modelning o'ziga yozgan inglizcha eslatmasi javob bo'lib ketmaydigan qilindi (serverdagi jonli sinovda topildi).
+- **Testlar:** 378 unit, 121 e2e.
+- **Server:** `CHAT_MODE=guided` yoqildi (savollarni ilova beradi, model javobni o'qiydi); Tailscale o'rnatildi, lekin hisobga kirish egadan kutilmoqda — ungacha server noutbukdagi modelni ko'rmaydi va OpenRouter bilan ishlaydi.
+
+Cheklovlar: ma'lumot mock; ogohlantirish chegaralari (15%, 5%) vaqtinchalik, qonuniy qoidalar 4-bosqichda; "regulyator" alohida rol emas, admin hisobi bilan kiriladi; avtomatik to'ldirish joriy oygacha, oy o'tgach yangilash uchun `npm run seed:mock`.
 
 ## 2026-11-16: ma'lumot aniqligi, katalog, interfeys
 

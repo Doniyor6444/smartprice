@@ -10,6 +10,7 @@ Object.assign(process.env, {
   AI_PROVIDER: 'fake',
   RUN_WORKER_IN_API: 'true',
   SCHEDULER_ENABLED: 'false',
+  MONITORING_SEED_MOCK: 'false',
   RATE_LIMIT_PER_MINUTE: '100000',
   LOGIN_ATTEMPTS_PER_IP_PER_HOUR: '100000',
   AUTH_IDENTITY: 'fake',

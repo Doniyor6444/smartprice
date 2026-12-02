@@ -250,3 +250,78 @@ model Job {
   @@index([productId])
   @@map("jobs")
 }
+
+/// MOCK DATA for market monitoring: a good or service whose price is followed month by month.
+/// Filled from data/mock-market.json by MonitoringService.seed; real collected data will replace it.
+model MonitoredProduct {
+  id           String  @id
+  category     String
+  nameUz       String  @map("name_uz")
+  nameCyrl     String  @map("name_cyrl")
+  nameRu       String  @map("name_ru")
+  unitUz       String  @map("unit_uz")
+  unitCyrl     String  @map("unit_cyrl")
+  unitRu       String  @map("unit_ru")
+  costTemplate String  @map("cost_template")
+  /// "tariff" (the state sets the price), "statistics" (the state publishes an average) or null.
+  priceBasis   String? @map("price_basis")
+  basePrice    BigInt  @map("base_price")
+  /// Order in the catalogue file.
+  position     Int
+
+  prices   MonitoredPrice[]
+  official MonitoredOfficialPrice[]
+
+  @@index([category])
+  @@map("monitored_products")
+}
+
+/// MOCK DATA: who sells monitored products. Monopolists come from the dominant-entity registry and are
+/// named; entrepreneurs are never shown by name.
+model MonitoredSeller {
+  id     String  @id
+  /// "monopolist" or "entrepreneur".
+  kind   String
+  name   String
+  stir   String? @unique
+  region String
+  market String?
+
+  prices MonitoredPrice[]
+
+  @@index([kind])
+  @@map("monitored_sellers")
+}
+
+/// MOCK DATA: one seller's price for one product in one month.
+model MonitoredPrice {
+  productId String   @map("product_id")
+  sellerId  String   @map("seller_id")
+  /// First day of the month.
+  month     DateTime @db.Date
+  price     BigInt
+  unitCost  BigInt   @map("unit_cost")
+  /// Units sold in the month.
+  volume    Int
+
+  product MonitoredProduct @relation(fields: [productId], references: [id], onDelete: Cascade)
+  seller  MonitoredSeller  @relation(fields: [sellerId], references: [id], onDelete: Cascade)
+
+  @@id([productId, sellerId, month])
+  @@index([sellerId, month])
+  @@index([month])
+  @@map("monitored_prices")
+}
+
+/// MOCK DATA: the official price of a product in a month, a tariff or a published average.
+model MonitoredOfficialPrice {
+  productId String   @map("product_id")
+  month     DateTime @db.Date
+  price     BigInt
+  basis     String
+
+  product MonitoredProduct @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@id([productId, month])
+  @@map("monitored_official_prices")
+}

@@ -100,7 +100,15 @@ Xarajatlar jadvali:
 - **Qonuniylik belgisi** (4-bosqichda qo'shiladi): narx Vazirlar Mahkamasining 722-son va 54-son qarorlari talablariga mosligi, monopolist uchun rentabellik chegarasi, buzilish bo'lsa aniq sababi.
 - Hisobotni chop etish yoki PDF sifatida saqlash (brauzerning o'zida, chop etish uchun alohida ko'rinish bilan).
 
-### 3.8. Profil
+### 3.8. Bozor kuzatuvi
+
+- Keng tarqalgan 499 ta mahsulot va xizmat katalogi: kategoriyalar (25 ta), qidiruv (uch tilda), "faqat tarifli" va "rasmiy narxi bor" filtrlari.
+- Ro'yxatda har mahsulot uchun: oxirgi oydagi median narx, eng past va eng yuqori narx, rasmiy narx (bo'lsa), bir oydagi o'zgarish foizi (strelka bilan).
+- Mahsulot sahifasi: oyma-oy grafik (standart oxirgi 4 oy; 6 va 12 oyga almashtirish mumkin) — median chiziq, eng past–eng yuqori oraliq, rasmiy narx punktir chiziq.
+- Hech bir sotuvchining nomi ko'rsatilmaydi; API ham bermaydi.
+- Tadbirkor o'z mahsuloti narxini shu grafik bilan solishtira oladi (5-bosqichda backend tayyor solishtirish beradi).
+
+### 3.9. Profil
 
 - Ism, email, hisob turi, korxona nomi va STIR, monopolist holati.
 - Til va mavzu tanlash. Chiqish.
@@ -116,11 +124,20 @@ Hozir tayyor funksiyalar:
 - **Monopolist qarori:** tasdiqlash yoki rad etish, izoh bilan; qarorni keyin o'zgartirish mumkin.
 - **Ustun mavqedagi korxonalar reyestri:** ko'rish.
 
+**Regulyator bo'limi (API tayyor, `ADMIN_API.md` 5-bo'lim):**
+
+- **Umumiy sahifa:** to'rtta ko'rsatkich (monopolistlar soni, kuzatuvdagi mahsulotlar, ogohlantirishlar, shundan keskin o'sishlar) va oylar bo'yicha ogohlantirishlar ustunli diagrammasi.
+- **Monopolistlar ro'yxati:** nomi, STIR, bozori, hududi, mahsulotlar soni, ogohlantirishlar soni, davrdagi o'rtacha narx o'zgarishi. Ogohlantirishi borlar tepada.
+- **Monopolist sahifasi:** har mahsulot uchun **oyma-oy narx grafigi** — monopolist narxi, rasmiy narx va nomsiz bozor medianasi bir grafikda. Standart ko'rinish **oxirgi 4 oy**, 6 va 12 oyga almashtiriladi. Yonida "Grafik / Jadval" almashtirgichi: jadvalda qaysi oyda qancha bo'lgani aniq raqamlarda.
+- **Mahsulot bo'yicha solishtirish:** shu mahsulotni sotadigan barcha monopolistlar bir grafikda, boshqa sotuvchilar faqat nomsiz narx oralig'i sifatida.
+- **Ogohlantirishlar:** bir oyda 15% va undan ko'p o'sish, rasmiy narxdan 5% dan ko'p yuqori narx. Grafikda shu oy nuqtasi ajratiladi, sababi yozuv bilan ko'rsatiladi. Bu signal, hukm emas — matnda ham shunday yozilsin.
+- Tadbirkorlar bu bo'limda hech qachon nomi bilan ko'rinmaydi.
+- Dizayn: zamonaviy boshqaruv paneli uslubi — toza kartochkalar, yumshoq soyalar, bir xil rang tizimi (asosiy rang monopolist chizig'i, kulrang bozor, qizil faqat ogohlantirish uchun), grafiklarda silliq paydo bo'lish animatsiyasi (`prefers-reduced-motion` da o'chadi), ustiga borganda tooltip, telefon va planshetda ham o'qiladigan o'lcham.
+
 Keyingi bosqichlarda qo'shiladi (API tayyor bo'lganda shu hujjat yangilanadi):
 
 - **Oddiy tadbirkorlar bo'yicha umumiy manzara:** ism va korxona ko'rsatilmaydi (anonim), faqat diagrammalar — toifalar bo'yicha o'rtacha tannarx, marja, narx taqsimoti, faollik.
-- **Monopolistlar:** alohida ro'yxat, har biri uchun ma'lumotlari va narxlari ochiq.
-- **Nazoratchi ko'rinishi:** faqat monopolistlar; mahsulotlar bo'yicha **oyma-oy narx** grafigi va jadvali. Faqat narx ko'rsatiladi, do'kon nomi ko'rsatilmaydi. Keskin o'sish yoki chegaradan oshish ajratib ko'rsatiladi.
+- **Qonuniylik tekshiruvi:** monopolist narxining qonuniy chegaralarga mosligi (4-bosqich).
 
 ## 5. Har ekranda bo'lishi shart bo'lgan holatlar
 

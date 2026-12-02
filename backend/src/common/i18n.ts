@@ -57,6 +57,8 @@ const messages = {
   USER_NOT_FOUND: { uz: 'Foydalanuvchi topilmadi', 'uz-Cyrl': 'Фойдаланувчи топилмади', ru: 'Пользователь не найден' },
   ORGANIZATION_NOT_FOUND: { uz: 'Tashkilot topilmadi', 'uz-Cyrl': 'Ташкилот топилмади', ru: 'Организация не найдена' },
   PRODUCT_NOT_FOUND: { uz: 'Mahsulot topilmadi', 'uz-Cyrl': 'Маҳсулот топилмади', ru: 'Товар не найден' },
+  MONITORED_PRODUCT_NOT_FOUND: { uz: 'Kuzatuvdagi mahsulot topilmadi', 'uz-Cyrl': 'Кузатувдаги маҳсулот топилмади', ru: 'Товар в мониторинге не найден' },
+  MONOPOLIST_NOT_FOUND: { uz: 'Monopolist topilmadi', 'uz-Cyrl': 'Монополист топилмади', ru: 'Монополист не найден' },
   COST_NOT_FOUND: { uz: 'Xarajat topilmadi', 'uz-Cyrl': 'Харажат топилмади', ru: 'Расход не найден' },
   JOB_NOT_FOUND: { uz: 'Vazifa topilmadi', 'uz-Cyrl': 'Вазифа топилмади', ru: 'Задача не найдена' },
   VALIDATION_ERROR: {

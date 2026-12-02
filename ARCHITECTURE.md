@@ -226,3 +226,33 @@ Yangi modullar (`auth`, `user`, `organization`, `admin`) alohida Nest modullari;
 | Boshqariladigan suhbat | Savolni kod beradi, model faqat (1) mahsulot turini aniqlaydi, (2) shu mahsulot uchun xarajat nomlarini topadi (savol gapini kod tuzadi; `AI_QUESTION_LOCALES`, standart `ru`, chunki `qwen3:8b` o'zbekchada sifatsiz), (3) murakkab javobdan miqdor va narxni ajratadi. Ko'paytirish va birlik almashtirish kodda (`answer-reader.ts`); solishtirib bo'lmaydigan birliklarda hech narsa yozilmaydi, jami summa so'raladi. Modelga ishonilmaydi: u qaytargan har bir son foydalanuvchi xabarida yozilgan bo'lishi shart; foiz, valyuta, kunlik/haftalik/yillik summa yozilmaydi |
 | Savollar manbai | `QuestionService`: mahsulotning o'z savollari (`products.cost_questions`, AI yozgan) → tur shabloni (`data/cost-templates.json`, 24 tur, uch tilda) → umumiy checklist (shablon qamramagan kategoriyalar). Shablon savoli kaliti bilan (`answered_components`), umumiy savol kategoriyasi bilan yopiladi |
 | Yangi tur qo'shish | `cost-templates.json` ga yozuv (kalit so'zlar va komponentlar); kod o'zgarmaydi. Fayl `gen_templates.py` kabi skript bilan ham, qo'lda ham tahrirlanadi; yuklashda Zod tekshiradi |
+
+## 13. Bozor kuzatuvi va mock ma'lumot (2026-12-04)
+
+`modules/monitoring` — keng tarqalgan mahsulot va xizmatlarning oyma-oy narxlari. Ikki xil o'quvchi bor:
+
+| Kim | Yo'l | Nimani ko'radi |
+|---|---|---|
+| Har bir kirgan foydalanuvchi | `/monitoring/*` | Bozor: eng past, median, eng yuqori narx va rasmiy narx. Sotuvchi nomi yo'q |
+| Admin (regulyator) | `/admin/regulator/*` | Monopolistlar nomi bilan, narxi oyma-oy, ogohlantirishlar. Tadbirkorlar faqat nomsiz bozor narxi sifatida |
+
+Fayllar:
+
+| Fayl | Vazifasi |
+|---|---|
+| `data/mock-market.json` | Katalog: 25 kategoriya, 499 mahsulot (uch tilda nom, birlik, taxminiy narx, xarajat shabloni, rasmiy narx turi, ishlab chiqaruvchi monopolistlar) |
+| `mock-market.ts` | Sof funksiya `buildMockMarket`: katalogdan sotuvchilar (25 monopolist reyestrdan + 72 nomsiz tadbirkor), oylik narxlar, rasmiy narxlar. Tasodifiylik mahsulot va sotuvchi `id` sidan hisoblanadi, shuning uchun har safar bir xil natija chiqadi |
+| `alerts.ts` | Sof funksiya `detectAlerts`: bir oyda 15% va undan ko'p o'sish, rasmiy narxdan 5% dan ko'p yuqori narx |
+| `monitoring.service.ts` | `seed` (jadvallarni to'ldiradi) va o'qish so'rovlari |
+| `monitoring.controller.ts`, `regulator.controller.ts` | HTTP yo'llari |
+
+Jadvallar: `monitored_products`, `monitored_sellers`, `monitored_prices` (mahsulot × sotuvchi × oy: narx, tannarx, sotilgan hajm), `monitored_official_prices`. Foydalanuvchilarning haqiqiy mahsulotlari (`products`) bilan aralashmaydi.
+
+Qoidalar:
+
+- **O'qiydigan kod ma'lumot mock ekanini bilmaydi.** Haqiqiy yig'ilgan narxlar shu jadvallarga yozilsa, API o'zgarmaydi.
+- **Anonimlik so'rov darajasida:** `/monitoring` javoblari faqat agregat (SQL `min`, `max`, `percentile_cont`); tadbirkor nomi hech bir javobga tushmaydi, testlar buni tekshiradi.
+- **Ogohlantirish — signal, hukm emas.** Qonuniy chegaralar (VM 722-son, 54-son) 4-bosqichda alohida qoidalar sifatida qo'shiladi.
+- **Mock ichida ataylab qo'yilgan 6 ta holat** bor (sement, shakar, un, gaz, benzin, issiq suv), hammasi oxirgi 4 oy ichida; regulyator ekrani bo'sh ko'rinmasligi va testlar aniq raqamlarni tekshira olishi uchun.
+- Server ishga tushganda jadvallar bo'sh bo'lsa, o'zi to'ldiradi (`MONITORING_SEED_MOCK`, joriy oygacha 12 oy). Qayta to'ldirish: `npm run seed:mock -- --until=2026-12 --months=12`.
+- Oy solishtirishda sana matn sifatida uzatiladi va bazada `::date` ga aylantiriladi; JS `Date` yuborilsa, sessiya vaqt mintaqasi tufayli birinchi oy tushib qoladi.
