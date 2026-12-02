@@ -14,6 +14,7 @@ import { CostController } from './modules/cost/cost.controller';
 import { CostService } from './modules/cost/cost.service';
 import { JobModule } from './modules/job/job.module';
 import { KnowledgeModule } from './modules/knowledge/knowledge.module';
+import { OrganizationModule } from './modules/organization/organization.module';
 import { MarketService } from './modules/market/market.service';
 import { ProductNormalizer } from './modules/product/product-normalizer';
 import { ProductController } from './modules/product/product.controller';
@@ -33,7 +34,7 @@ import { UserModule } from './modules/user/user.module';
  * global modules; the feature services below depend on each other directly and share one container.
  */
 @Module({
-  imports: [CommonModule, AiModule, KnowledgeModule, JobModule, UserModule, AuthModule],
+  imports: [CommonModule, AiModule, KnowledgeModule, JobModule, UserModule, AuthModule, OrganizationModule],
   controllers: [HealthController, SessionController, ProductController, CostController, ChatController, ReportController, UploadController],
   providers: [
     ProductNormalizer,

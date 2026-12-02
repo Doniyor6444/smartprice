@@ -1,5 +1,6 @@
 import { Global, Module } from '@nestjs/common';
 import { AuthGuard } from '../../common/auth/auth.guard';
+import { OnboardedGuard } from '../../common/auth/onboarded.guard';
 import { IpLimiter } from '../../common/auth/ip-limit';
 import { RolesGuard } from '../../common/auth/roles.guard';
 import { APP_CONFIG, AppConfig } from '../../common/config';
@@ -24,8 +25,9 @@ import { TokenService } from './token.service';
     AuthService,
     AuthGuard,
     RolesGuard,
+    OnboardedGuard,
     IpLimiter,
   ],
-  exports: [TokenService, AuthService, AuthGuard, RolesGuard, IpLimiter],
+  exports: [TokenService, AuthService, AuthGuard, RolesGuard, OnboardedGuard, IpLimiter],
 })
 export class AuthModule {}

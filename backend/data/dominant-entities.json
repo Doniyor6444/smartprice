@@ -1,0 +1,177 @@
+[
+  {
+    "stir": "200000001",
+    "name": "Demo Hududiy Elektr Tarmoqlari AJ",
+    "market": "Elektr energiyasini taqsimlash",
+    "region": "Respublika",
+    "source": "mock"
+  },
+  {
+    "stir": "200000002",
+    "name": "Demo Milliy Elektr Tarmoqlari AJ",
+    "market": "Elektr energiyasini uzatish",
+    "region": "Respublika",
+    "source": "mock"
+  },
+  {
+    "stir": "200000003",
+    "name": "Demo Hududiy Gaz Ta'minoti AJ",
+    "market": "Tabiiy gazni yetkazib berish",
+    "region": "Respublika",
+    "source": "mock"
+  },
+  {
+    "stir": "200000004",
+    "name": "Demo Magistral Gaz Transporti AJ",
+    "market": "Tabiiy gazni quvurlar orqali tashish",
+    "region": "Respublika",
+    "source": "mock"
+  },
+  {
+    "stir": "200000005",
+    "name": "Demo Temir Yo'llari AJ",
+    "market": "Temir yo'l orqali yuk va yo'lovchi tashish",
+    "region": "Respublika",
+    "source": "mock"
+  },
+  {
+    "stir": "200000006",
+    "name": "Demo Suv Ta'minoti AJ",
+    "market": "Ichimlik suvi va oqova xizmatlari",
+    "region": "Respublika",
+    "source": "mock"
+  },
+  {
+    "stir": "200000007",
+    "name": "Demo Toshkent Issiqlik Ta'minoti DUK",
+    "market": "Issiqlik energiyasi",
+    "region": "Toshkent shahri",
+    "source": "mock"
+  },
+  {
+    "stir": "200000008",
+    "name": "Demo Xalqaro Aeroportlar AJ",
+    "market": "Aeroport xizmatlari",
+    "region": "Respublika",
+    "source": "mock"
+  },
+  {
+    "stir": "200000009",
+    "name": "Demo Aeronavigatsiya Markazi DUK",
+    "market": "Aeronavigatsiya xizmatlari",
+    "region": "Respublika",
+    "source": "mock"
+  },
+  {
+    "stir": "200000010",
+    "name": "Demo Milliy Telekom AJ",
+    "market": "Simli aloqa va internet magistrali",
+    "region": "Respublika",
+    "source": "mock"
+  },
+  {
+    "stir": "200000011",
+    "name": "Demo Pochta Aloqasi AJ",
+    "market": "Universal pochta xizmatlari",
+    "region": "Respublika",
+    "source": "mock"
+  },
+  {
+    "stir": "200000012",
+    "name": "Demo Neft Mahsulotlari AJ",
+    "market": "Benzin va dizel yoqilg'isi ishlab chiqarish",
+    "region": "Respublika",
+    "source": "mock"
+  },
+  {
+    "stir": "200000013",
+    "name": "Demo Suyultirilgan Gaz Ta'minoti MChJ",
+    "market": "Suyultirilgan gaz",
+    "region": "Respublika",
+    "source": "mock"
+  },
+  {
+    "stir": "200000014",
+    "name": "Demo Ko'mir Sanoati AJ",
+    "market": "Ko'mir qazib olish va sotish",
+    "region": "Respublika",
+    "source": "mock"
+  },
+  {
+    "stir": "200000015",
+    "name": "Demo Sement Zavodi AJ",
+    "market": "Portlandsement",
+    "region": "Toshkent viloyati",
+    "source": "mock"
+  },
+  {
+    "stir": "200000016",
+    "name": "Demo Janubiy Sement AJ",
+    "market": "Portlandsement",
+    "region": "Qashqadaryo viloyati",
+    "source": "mock"
+  },
+  {
+    "stir": "200000017",
+    "name": "Demo Shakar Kombinati MChJ",
+    "market": "Shakar",
+    "region": "Xorazm viloyati",
+    "source": "mock"
+  },
+  {
+    "stir": "200000018",
+    "name": "Demo Oq Shakar MChJ",
+    "market": "Shakar",
+    "region": "Toshkent viloyati",
+    "source": "mock"
+  },
+  {
+    "stir": "200000019",
+    "name": "Demo Metallurgiya Kombinati AJ",
+    "market": "Qora metall prokati, armatura",
+    "region": "Toshkent viloyati",
+    "source": "mock"
+  },
+  {
+    "stir": "200000020",
+    "name": "Demo Mineral O'g'itlar AJ",
+    "market": "Azotli o'g'itlar",
+    "region": "Navoiy viloyati",
+    "source": "mock"
+  },
+  {
+    "stir": "200000021",
+    "name": "Demo Kaliy O'g'itlari AJ",
+    "market": "Kaliyli o'g'itlar",
+    "region": "Qashqadaryo viloyati",
+    "source": "mock"
+  },
+  {
+    "stir": "200000022",
+    "name": "Demo Yog'-Moy Kombinati AJ",
+    "market": "Paxta yog'i",
+    "region": "Farg'ona viloyati",
+    "source": "mock"
+  },
+  {
+    "stir": "200000023",
+    "name": "Demo Don Mahsulotlari AJ",
+    "market": "Un (birinchi nav)",
+    "region": "Respublika",
+    "source": "mock"
+  },
+  {
+    "stir": "200000024",
+    "name": "Demo Tuz Sanoati MChJ",
+    "market": "Osh tuzi",
+    "region": "Qoraqalpog'iston Respublikasi",
+    "source": "mock"
+  },
+  {
+    "stir": "200000025",
+    "name": "Demo Avtomobil Zavodi AJ",
+    "market": "Yengil avtomobillar",
+    "region": "Andijon viloyati",
+    "source": "mock"
+  }
+]
