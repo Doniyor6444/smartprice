@@ -71,7 +71,10 @@ export class OllamaProvider implements AiProvider {
     // A small model sometimes misses the schema; telling it what was wrong usually fixes the second answer.
     for (let attempt = 0; attempt < 2; attempt++) {
       const response = await this.post({ messages, format, stream: false, options: { temperature: 0 } }, params.signal);
-      const body = (await response.json().catch(() => ({}))) as Chunk;
+      const body = (await response.json().catch((error: unknown) => {
+        if (params.signal?.aborted) throw new AiError('Ollama did not answer in time', this.name, error);
+        return {};
+      })) as Chunk;
       const raw = body.message?.content ?? '';
       try {
         return params.schema.parse(parseJson(raw));
@@ -92,8 +95,10 @@ export class OllamaProvider implements AiProvider {
       const response = await this.post({ messages, stream: true, ...(tools.length ? { tools } : {}) }, params.signal);
       let text = '';
       const calls: ToolCall[] = [];
+      let finished = false;
       for await (const chunk of ndjson(response)) {
         if (chunk.error) throw new AiError(chunk.error, this.name);
+        if (chunk.done) finished = true;
         const delta = chunk.message?.content;
         if (delta) {
           text += delta;
@@ -102,6 +107,7 @@ export class OllamaProvider implements AiProvider {
         calls.push(...(chunk.message?.tool_calls ?? []));
       }
 
+      if (!finished && (text || calls.length)) throw new AiError('the reply was cut short', this.name);
       if (calls.length === 0) {
         if (!text.trim()) throw new AiError('model returned an empty reply', this.name);
         return text;
@@ -166,7 +172,10 @@ export class OllamaProvider implements AiProvider {
         signal: signal ?? AbortSignal.timeout(this.timeoutMs),
       });
     } catch (error) {
-      // A timeout or a dropped connection: the machine is busy, asleep or gone. Do not queue more work on it.
+      // Running out of time (ours or the caller's) says the model is slow, not that the server is gone:
+      // only a refused or dropped connection takes the provider out of service.
+      const name = (error as Error)?.name;
+      if (name === 'AbortError' || name === 'TimeoutError') throw new AiError('Ollama did not answer in time', this.name, error);
       throw this.unreachable(error);
     }
     if (!response.ok) {

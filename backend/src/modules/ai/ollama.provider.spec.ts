@@ -166,7 +166,32 @@ describe('OllamaProvider', () => {
     });
   });
 
+  describe('a slow answer is not an unreachable server', () => {
+    const slow = (ms: number, content: string) =>
+      ollama.raw((_b, _r, response) => void setTimeout(() => response.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify({ message: { content }, done: true })), ms));
+
+    it('keeps the provider in service after the caller\'s deadline or cancellation', async () => {
+      slow(300, '{"amount": 1, "unit": "kg"}');
+      await expect(extract({ signal: AbortSignal.timeout(50) })).rejects.toMatchObject({ provider: 'ollama' });
+      expect(provider.status().ok).toBe(true);
+      ollama.json('{"amount": 2, "unit": "kg"}');
+      expect(await extract()).toEqual({ amount: 2, unit: 'kg' });
+    });
+
+    it('keeps the provider in service when the retry runs out of time', async () => {
+      slow(150, 'not json');
+      slow(150, 'not json either');
+      await expect(extract({ signal: AbortSignal.timeout(220) })).rejects.toMatchObject({ provider: 'ollama' });
+      expect(provider.status().ok).toBe(true);
+    });
+  });
+
   describe('chat', () => {
+    it('does not pass off a reply that was cut short as complete', async () => {
+      ollama.raw((_b, _r, response) => response.writeHead(200, { 'content-type': 'application/x-ndjson' }).end('{"message":{"content":"Rahmat, yozib "},"done":false}\n'));
+      await expect(provider.chat(chatParams())).rejects.toThrow(/cut short/);
+    });
+
     it('streams the reply as it is written and returns the whole text', async () => {
       ollama.stream({ content: 'Assalomu ' }, { content: 'alaykum!' });
       const pieces: string[] = [];

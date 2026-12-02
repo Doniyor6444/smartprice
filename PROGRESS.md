@@ -29,11 +29,11 @@ Dizayn: `docs/superpowers/specs/2026-12-03-local-llm-guided-chat-design.md`. Arx
 - "250 gramm, kilosi 7500" kabi javobdan model faqat sonlarni ajratadi, hisobni kod qiladi.
 - Yo'l-yo'lakay tuzatildi: qoidaga asoslangan zaxira suhbat kirillcha "нет", "да", "йўқ" ni tushunmas edi (`\b` faqat lotin harflarini biladi).
 
-Tekshiruv (shu kompyuterda): `npm run lint` toza, `npm run build` o'tdi, `npm test` 327 / 327, `npm run test:e2e` 99 / 99. Qurilgan server soxta Ollama serveriga ulanib ishga tushirildi: `/health` → `ollama ok`, mahsulot yaratildi, AI yozgan savollar bilan suhbat, `200 gramm, kilosi 12000` → 2 400 so'm yozildi.
+Tekshiruv (shu kompyuterda): `npm run lint` toza, `npm run build` o'tdi, `npm test` 359 / 359, `npm run test:e2e` 105 / 105. Mustaqil tekshiruvdan keyin tuzatildi: model aytgan har bir son foydalanuvchi xabarida bo'lishi shart (o'ylab topilgan summa yozilmaydi); "45.000" endi 45 000 deb o'qiladi; "3 kun", "2 ishchi", "10%", "100$", "kuniga 50 ming" summa sifatida yozilmaydi; "oyiga 3 mln" oylik xarajat bo'lib yoziladi; qo'lda kiritilgan xarajat o'z kategoriyasidagi savollarni yopadi; sekin javob Ollama'ni 60 soniyaga o'chirib qo'ymaydi (faqat ulanish xatosi). Qurilgan server soxta Ollama serveriga ulanib ishga tushirildi: `/health` → `ollama ok`, mahsulot yaratildi, AI yozgan savollar bilan suhbat, `200 gramm, kilosi 12000` → 2 400 so'm yozildi.
 
 **Tekshirilmagan:** haqiqiy `qwen3:8b`. Bu kompyuter va noutbuk (`100.94.184.4`) hali bitta Tailscale tarmog'ida emas, Ollama javob bermayapti. Shuning uchun noma'lum: model savollarni qanchalik yaxshi yozadi, javoblarni qanchalik to'g'ri o'qiydi, mahsulot yaratish necha soniya oladi (endi unda 2–3 ta model chaqiruvi bor). Serverga chiqarilmagan.
 
-Ma'lum cheklovlar: AI yozgan savollar yaratilgan tilda qoladi (til almashtirilsa tarjima qilinmaydi); foydalanuvchi xarajatni chatdan tashqari qo'lda qo'shsa, shu haqidagi savol baribir so'raladi; lokal model uchun internet qidiruvi 7-bosqichda.
+Ma'lum cheklovlar: AI yozgan savollar yaratilgan tilda qoladi (til almashtirilsa tarjima qilinmaydi); so'z bilan yozilgan sonlar ("bir yarim metr") o'qilmaydi, jami summa so'raladi; mahsulot yaratish ketma-ket 2–3 model chaqiruvini kutadi; bir vaqtda yuborilgan ikki xabar bitta javobni ikki marta yozishi mumkin; shablon almashtirilganda avval yozilgan xarajatlar qoladi; lokal model uchun internet qidiruvi 7-bosqichda.
 
 ### 1-bosqich: Auth va RBAC (bajarildi)
 

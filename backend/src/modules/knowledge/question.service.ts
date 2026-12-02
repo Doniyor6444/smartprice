@@ -51,7 +51,8 @@ export class QuestionService {
   /** Every question, with whether it has been dealt with. */
   private all(product: QuestionState, locale: Locale): Array<CostQuestion & { settled: boolean }> {
     const components = this.own(product) ?? this.templates.components(product.costTemplate, locale);
-    const covered = new Set<string>(components.map((c) => c.category));
+    // Only questions that will be asked cover a category; an optional one must not hide a required general question.
+    const covered = new Set<string>(components.filter((c) => c.required).map((c) => c.category));
     const businessType = product.businessType ?? this.templates.summary(product.costTemplate, locale)?.businessType;
     const general = this.knowledge.items(businessType, locale).filter((item) => !covered.has(item.category));
     return [
@@ -78,6 +79,11 @@ export class QuestionService {
   missingRequired(product: QuestionState): string[] {
     const open = this.all(product, 'uz').filter((q) => q.required && !q.settled);
     return [...new Set(open.map((q) => (q.component ? q.key : q.category)))];
+  }
+
+  /** Keys of the product's own or template questions in these categories: what a cost entered by hand settles. */
+  componentKeys(product: QuestionState, categories: readonly string[]): string[] {
+    return (this.own(product) ?? this.templates.components(product.costTemplate, 'uz')).filter((c) => categories.includes(c.category)).map((c) => c.key);
   }
 
   /** The cost categories those open questions belong to, for clients that show what is missing. */

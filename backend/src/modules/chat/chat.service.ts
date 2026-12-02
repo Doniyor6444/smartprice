@@ -223,8 +223,11 @@ export class ChatService {
       case 'add_cost': {
         // The guide cannot ask a follow-up about batch size, so a batch is taken to be one month's volume.
         const batchSize = action.item.per === 'batch' ? (before.monthlyVolume ?? 1) : undefined;
-        await this.runTool(productId, 'add_cost', { name: action.item.name, category: action.item.category, type: action.item.type, amount: action.amount, per: action.item.per, batchSize, hint: action.note }, locale, emit);
-        if (action.item.component) await this.products.markAnswered(productId, [action.item.key]);
+        const cost = { name: action.item.name, category: action.item.category, type: action.per ? 'fixed' : action.item.type, amount: action.amount, per: action.per ?? action.item.per, batchSize, hint: action.note };
+        const result = await this.runTool(productId, 'add_cost', cost, locale, emit, !action.item.component);
+        // Nothing was saved (the sum was refused): say so by asking again, never "yozib oldim".
+        if (!result.startsWith('{"ok":true')) action = { type: 'none' };
+        else if (action.item.component) await this.products.markAnswered(productId, [action.item.key]);
         break;
       }
       case 'skip':
@@ -259,7 +262,7 @@ export class ChatService {
           : `Asked about the cost "${item.name}" (${item.per === 'month' ? 'a sum per month' : item.per === 'batch' ? 'a sum per batch' : 'a sum per one unit of the product'}).\nQuestion: ${item.question}`;
     try {
       const reading = await this.ai.extract({ task: 'read_answer', tier: 'fast', system: READER_SYSTEM, prompt: `${asked}\nAnswer: ${message}`, schema: readingSchema });
-      return toAction(reading, state);
+      return toAction(reading, state, message);
     } catch (error) {
       this.logger.warn(`could not read an answer: ${(error as Error).message}`);
       return { type: 'none' };
@@ -313,7 +316,7 @@ export class ChatService {
   }
 
   /** Executes a tool call and returns what the model should know next. Failures are reported to the model, not thrown. */
-  private async runTool(productId: string, name: string, input: unknown, locale: Locale, emit: Emit): Promise<string> {
+  private async runTool(productId: string, name: string, input: unknown, locale: Locale, emit: Emit, settlesCategory = true): Promise<string> {
     if (ACTIVITY[name]) emit('activity', { kind: ACTIVITY[name] });
     try {
       switch (name) {
@@ -329,7 +332,7 @@ export class ChatService {
           return this.progressNote(productId, locale);
         }
         case 'add_cost': {
-          const cost = await this.costs.addConfirmed(productId, input as z.infer<typeof costShape>, 'ai');
+          const cost = await this.costs.addConfirmed(productId, costShape.parse(input), 'ai', settlesCategory);
           emit('cost_added', { cost });
           return this.progressNote(productId, locale);
         }

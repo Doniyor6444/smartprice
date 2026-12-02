@@ -25,7 +25,7 @@ export const createProductSchema = z.object({ name: z.string().trim().min(2).max
 export const updateProductSchema = z.object({
   ...details,
   /** Id from GET /cost-templates, or null to go back to the general checklist. */
-  costTemplate: z.string().trim().max(60).nullable().optional(),
+  costTemplate: z.string().trim().min(1).max(60).nullable().optional(),
   rates: z.object({ taxPercent: percent, commissionPercent: percent, defectPercent: percent }).partial().optional(),
 });
 
@@ -71,12 +71,13 @@ export class ProductService {
   ) {}
 
   async create(userId: string, input: z.infer<typeof createProductSchema>, locale: Locale) {
-    const normalized = await this.normalizer.normalize(input.name);
     // Templates steer the guided conversation only; a free conversation keeps the general checklist.
-    const costTemplate = this.questions.guided ? await this.templates.detect(input.name, input.businessType) : null;
+    const [normalized, costTemplate] = await Promise.all([this.normalizer.normalize(input.name), this.questions.guided ? this.templates.detect(input.name, input.businessType) : null]);
     // The model writes the questions for this very product; the template is its example and the fallback.
     const costQuestions = this.questions.guided ? await this.generator.generate(input.name, input.businessType, costTemplate, locale) : null;
-    const first = this.questions.pending({ businessType: input.businessType ?? null, addressedCategories: [], costTemplate, answeredComponents: [], costQuestions }, locale)[0];
+    // Open with the question the first answer will be recorded under: the conversation walks the required ones.
+    const open = this.questions.pending({ businessType: input.businessType ?? null, addressedCategories: [], costTemplate, answeredComponents: [], costQuestions }, locale);
+    const first = open.find((item) => item.required) ?? open[0];
     const firstMessage = openingQuestion({ unit: input.unit ?? null, monthlyVolume: input.monthlyVolume ?? null }, first.question, locale);
     const id = newId('prd');
     const [product] = await this.prisma.$transaction([
@@ -126,12 +127,18 @@ export class ProductService {
     return this.refreshStage(product.id);
   }
 
+  /**
+   * Records that whole cost categories are dealt with (a cost entered by hand, a category declined).
+   * That also settles the template's or the model's questions in those categories, which nothing else
+   * outside the guided conversation could do.
+   */
   async markAddressed(productId: string, categories: string[]): Promise<void> {
     if (categories.length === 0) return;
-    const product = await this.prisma.product.findUniqueOrThrow({ where: { id: productId }, select: { addressedCategories: true } });
+    const product = await this.prisma.product.findUniqueOrThrow({ where: { id: productId } });
     const merged = [...new Set([...product.addressedCategories, ...categories])];
-    if (merged.length !== product.addressedCategories.length) {
-      await this.prisma.product.update({ where: { id: productId }, data: { addressedCategories: merged } });
+    const answered = [...new Set([...product.answeredComponents, ...this.questions.componentKeys(product, categories)])];
+    if (merged.length !== product.addressedCategories.length || answered.length !== product.answeredComponents.length) {
+      await this.prisma.product.update({ where: { id: productId }, data: { addressedCategories: merged, answeredComponents: answered } });
     }
   }
 

@@ -17,7 +17,6 @@ const generatedSchema = z.object({
         hint: z.string().trim().min(3).max(300).describe('One sentence that helps a seller who does not know the figure work it out'),
         category: z.enum(COST_CATEGORIES),
         per: z.enum(['unit', 'month']).describe('unit: the cost of one unit of the product. month: a sum paid per month'),
-        required: z.boolean().describe('false only for a cost many such sellers do not have'),
       }),
     )
     .max(20),
@@ -95,7 +94,8 @@ export class QuestionGenerator {
         category: item.category,
         per: item.per,
         type: item.per === 'month' ? 'fixed' : 'variable',
-        required: item.required,
+        // Always asked: a seller without this cost says so. An optional question would never be asked at all.
+        required: true,
       }));
     } catch (error) {
       this.logger.warn(`could not write questions for "${productName}": ${(error as Error).message}`);

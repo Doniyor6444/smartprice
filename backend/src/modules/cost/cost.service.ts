@@ -77,9 +77,10 @@ export class CostService {
   }
 
   /** A cost stated by the user (or read from their words by the assistant): counted immediately. */
-  async addConfirmed(productId: string, input: CostShape, source: 'user' | 'ai' = 'user'): Promise<CostDto> {
+  async addConfirmed(productId: string, input: CostShape, source: 'user' | 'ai' = 'user', settlesCategory = true): Promise<CostDto> {
     const cost = await this.prisma.cost.create({ data: { ...toRow(input), id: newId('cst'), productId, source, status: 'confirmed' } });
-    await this.afterChange(productId, [input.category]);
+    // The answer to one template question (flour) leaves the others of its category (yeast) open.
+    await this.afterChange(productId, settlesCategory ? [input.category] : []);
     return toCostDto(cost);
   }
 

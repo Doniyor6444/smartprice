@@ -63,6 +63,13 @@ describe('questions written by the model for one product', () => {
   });
 });
 
+describe('questions the model marks optional', () => {
+  it('are asked all the same: every written question is required, the seller can still say there is no such cost', async () => {
+    const { generator } = build(() => ({ questions: [q('a1', { required: false }), q('b1', { required: false }), q('c1', { required: false })] }));
+    expect((await generator.generate('Non', null, null, 'uz'))!.every((x) => x.required)).toBe(true);
+  });
+});
+
 describe('the question list of a product with its own questions', () => {
   const stored = [
     { key: 'q1', name: 'Asalari uyasi', question: 'Uya necha so\'m?', hint: 'h', category: 'material', per: 'unit', type: 'variable', required: true },
@@ -78,6 +85,19 @@ describe('the question list of a product with its own questions', () => {
     expect(keys).toContain('inbound_delivery');
     expect(keys).not.toContain('raw_materials');
     expect(questions.progress(product({ answeredComponents: ['q1'] }), 'uz')).toMatchObject({ generatedByAi: true, answered: 1, template: { id: 'livestock' } });
+  });
+
+  it('does not let an optional question hide a required general one of the same category', () => {
+    const optionalLogistics = [...stored, { key: 'q3', name: 'Kuryer', question: 'Kuryer necha so\'m?', hint: 'h', category: 'logistics', per: 'unit', type: 'variable', required: false }];
+    const p = product({ costQuestions: optionalLogistics });
+    expect(questions.pending(p, 'uz').map((x) => x.key)).toContain('inbound_delivery');
+    expect(questions.missingRequired(p)).toContain('logistics');
+  });
+
+  it('names the questions of a category, so that a cost entered by hand can settle them', () => {
+    expect(questions.componentKeys(product(), ['material'])).toEqual(['q1']);
+    expect(questions.componentKeys(product({ costQuestions: null }), ['material'])).toEqual(['young', 'feed']);
+    expect(questions.componentKeys(product({ costQuestions: null, costTemplate: null }), ['material'])).toEqual([]);
   });
 
   it('falls back to the template when what is stored is unusable', () => {

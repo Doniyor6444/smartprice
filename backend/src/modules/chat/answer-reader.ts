@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { MAX_MONEY } from '../../common/domain';
-import { currentTopic, GuideAction, GuideState, NO, som, UNSURE, YES } from './guided-fallback';
+import { currentTopic, GuideAction, GuideState, NO, OTHER_PERIOD, parseNumber, som, UNSURE, YES } from './guided-fallback';
 
 /**
  * What a model is asked to pull out of the seller's answer. It only reads: quantities and prices are
@@ -48,53 +48,93 @@ const MEASURES: Array<{ dimension: string; factor: number; exact: string[]; stem
   { dimension: 'length', factor: 1000, exact: ['m', 'м'], stems: ['metr', 'метр'] },
   { dimension: 'piece', factor: 1, exact: ['ta', 'шт', 'pcs', 'sht'], stems: ['dona', 'дона', 'штук'] },
 ];
-/** Words that are a measure but have no fixed size; they only match themselves. */
-const LOOSE_MEASURES = ['qop', 'меш', 'list', 'лист', 'foiz', 'процент', 'quti', 'короб', 'paket', 'пакет', 'juft', 'пар'];
-
-const word = (unit: string) => unit.toLowerCase().replace(/[^\p{L}]/gu, '');
+const word = (unit: string) => unit.toLowerCase().replace(/[^\p{L}\p{N}²³]/gu, '');
 const measureOf = (unit: string) => {
   const w = word(unit);
+  // "m2", "sm3", "м²" are areas and volumes: none of the plain measures above.
+  if (/[\d²³]/.test(w)) return undefined;
   return MEASURES.find((m) => m.exact.includes(w) || m.stems.some((stem) => w.startsWith(stem)));
 };
 
 /** `quantity` expressed in the measure the price is quoted for, or null when the two cannot be compared. */
 export function convert(quantity: number, from: string | null | undefined, to: string | null | undefined): number | null {
-  if (!from || !to || word(from) === word(to)) return quantity;
+  if (!from && !to) return quantity;
+  if (!from || !to) return null; // one measure missing: "250 g" at "7 500" per what?
+  if (word(from) === word(to)) return quantity;
   const [a, b] = [measureOf(from), measureOf(to)];
   if (!a || !b || a.dimension !== b.dimension) return null;
   return (quantity * a.factor) / b.factor;
 }
 
-/**
- * Whether the simple rules read this answer to a cost question correctly: a bare sum of money, or a
- * plain yes / no / "I don't know". Anything with a quantity ("250 gramm, kilosi 7500") is not plain:
- * the rules would take the first number for the amount.
- */
-export function isPlainAnswer(message: string): boolean {
-  const text = message
+const MULTIPLIERS: Array<[RegExp, number]> = [
+  [/^(ming|минг|тыс|k$)/, 1e3],
+  [/^(mln|million|млн|миллион)/, 1e6],
+  [/^(mlrd|milliard|млрд|миллиард)/, 1e9],
+];
+/** Words that may stand next to a sum of money without changing what it means. */
+const FILLER = /^(taxminan|taxminiy|atrofida|chamasi|jami|hammasi|bo'ladi|ketadi|chiqadi|тахминан|атрофида|жами|примерно|около|где-то|всего|итого|выходит|уходит|ну|ha|да)$/;
+const CURRENCY = /so'?m|sum\b|сум|сўм|uzs/g;
+const NOT_SOM = /[%$€₽]|foiz|фоиз|процент|dollar|доллар|usd|yevro|евро|eur|rubl|рубл/i;
+const PER_MONTH = /(oyiga|oylik|bir oyda|har oy|ойига|ойлик|в месяц|за месяц|ежемесячно|помесячно)/i;
+const NUMBER = /\d[\d  ]*(?:[.,]\d+)*/g;
+
+const clean = (message: string) =>
+  message
     .trim()
     .toLowerCase()
-    .replace(/[ʻʼ’‘`]/g, "'")
-    .replace(/so'?m|sum\b|сум|сўм|uzs/g, ' ');
-  const numbers = text.match(/\d[\d\s.,]*/g) ?? [];
+    .replace(/[ʻʼ’‘`]/g, "'");
+
+/** Every value a number in the message can stand for: as written, and with the multiplier word after it. */
+function numbersIn(message: string): number[] {
+  const values: number[] = [];
+  for (const match of clean(message).matchAll(/(\d[\d  ]*(?:[.,]\d+)*)\s*(\p{L}+)?/gu)) {
+    const value = parseNumber(match[1]);
+    if (value === null) continue;
+    values.push(value);
+    const multiplier = MULTIPLIERS.find(([pattern]) => pattern.test(match[2] ?? ''));
+    if (multiplier) values.push(value * multiplier[1]);
+  }
+  return values;
+}
+
+/**
+ * Whether the simple rules read this answer to a cost question correctly: a bare sum of money (with
+ * "ming", "so'm", "taxminan" at most), or a plain yes / no / "I don't know". Anything else (a quantity,
+ * a period, a count of people, a percentage, a range) is not plain: the rules would take its number
+ * for so'm.
+ */
+export function isPlainAnswer(message: string): boolean {
+  const text = clean(message);
+  const numbers = text.match(NUMBER) ?? [];
   if (numbers.length === 0) return NO.test(text) || YES.test(text) || UNSURE.test(text);
-  if (numbers.length > 1) return false;
-  const words = text.split(/[^\p{L}%]+/u).filter(Boolean);
-  return !words.some((w) => w === '%' || measureOf(w) !== undefined || LOOSE_MEASURES.some((stem) => w.startsWith(stem)));
+  if (numbers.length > 1 || NOT_SOM.test(text) || /[-–—]\s*\d|\d\s*[-–—]/.test(text)) return false;
+  const words = text
+    .replace(CURRENCY, ' ')
+    .split(/[^\p{L}']+/u)
+    .filter(Boolean);
+  return words.every((w) => FILLER.test(w) || MULTIPLIERS.some(([pattern]) => pattern.test(w)));
 }
 
 const plain = (value: number) => String(Math.round(value * 1000) / 1000).replace('.', ',');
 
-/** Turns what the model read into the same actions the rules produce, refusing anything it cannot stand behind. */
-export function toAction(reading: Reading, state: GuideState): GuideAction {
+/**
+ * Turns what the model read into the same actions the rules produce. The model is not trusted: every
+ * number it reports must be one the seller wrote, a percentage or a foreign currency is never so'm,
+ * and a figure per day, week or year is not recorded at all.
+ */
+export function toAction(reading: Reading, state: GuideState, message: string): GuideAction {
   const topic = currentTopic(state);
+  const written = numbersIn(message);
+  const said = (value: number) => written.some((n) => Math.abs(n - value) <= 1e-6 * Math.max(1, Math.abs(value)));
+
   if (topic === 'unit') {
     const unit = reading.unit?.trim().toLowerCase();
-    return unit && unit.length <= 30 ? { type: 'set_unit', unit } : { type: 'none' };
+    return unit && unit.length <= 30 && /^[\p{L}\p{N} .'-]+$/u.test(unit) ? { type: 'set_unit', unit } : { type: 'none' };
   }
   if (topic === 'volume') {
     const volume = reading.monthlyVolume ?? (reading.kind === 'amount' ? reading.amount : null);
-    return volume && Number.isInteger(volume) && volume >= 1 && volume <= 100_000_000 ? { type: 'set_volume', monthlyVolume: volume } : { type: 'none' };
+    const usable = volume && Number.isInteger(volume) && volume >= 1 && volume <= 100_000_000 && said(volume) && !OTHER_PERIOD.test(message);
+    return usable ? { type: 'set_volume', monthlyVolume: volume } : { type: 'none' };
   }
   if (topic !== 'cost') return { type: 'none' };
 
@@ -102,15 +142,20 @@ export function toAction(reading: Reading, state: GuideState): GuideAction {
   if (reading.kind === 'none') return { type: 'skip', item };
   if (reading.kind === 'unknown') return { type: 'unsure', item };
   if (reading.kind !== 'amount' && reading.kind !== 'calculation') return { type: 'none' };
+  if (NOT_SOM.test(message) || OTHER_PERIOD.test(message)) return { type: 'none' };
 
+  // "oyiga 3 mln" answering a per-unit question is a monthly cost, not three million per unit.
+  const per = item.per === 'unit' && PER_MONTH.test(message) ? ({ per: 'month' } as const) : {};
   const valid = (amount: number) => Number.isFinite(amount) && Math.round(amount) >= 1 && amount <= MAX_MONEY;
-  if (reading.quantity && reading.price && reading.quantity > 0 && reading.price > 0) {
-    const quantity = convert(reading.quantity, reading.quantityUnit, reading.priceUnit);
-    if (quantity === null) return { type: 'none' };
-    const amount = quantity * reading.price;
-    const unit = reading.quantityUnit ?? reading.priceUnit ?? '';
-    return valid(amount) ? { type: 'add_cost', item, amount: Math.round(amount), note: `${plain(reading.quantity)} ${unit} × ${som(reading.price)}`.replace(/\s+/g, ' ') } : { type: 'none' };
+  if (reading.kind === 'calculation') {
+    const { quantity, price } = reading;
+    if (!quantity || !price || quantity <= 0 || price <= 0 || !said(quantity) || !said(price)) return { type: 'none' };
+    const converted = convert(quantity, reading.quantityUnit, reading.priceUnit);
+    if (converted === null) return { type: 'none' };
+    const amount = converted * price;
+    const unit = (reading.quantityUnit ?? '').slice(0, 12);
+    return valid(amount) ? { type: 'add_cost', item, amount: Math.round(amount), note: `${plain(quantity)} ${unit} × ${som(price)}`.replace(/\s+/g, ' '), ...per } : { type: 'none' };
   }
-  if (reading.kind === 'amount' && reading.amount != null && valid(reading.amount)) return { type: 'add_cost', item, amount: Math.round(reading.amount) };
+  if (reading.amount != null && valid(reading.amount) && said(reading.amount)) return { type: 'add_cost', item, amount: Math.round(reading.amount), ...per };
   return { type: 'none' };
 }

@@ -115,7 +115,10 @@ describe('guided conversation: the application asks the questions of the product
 
     it('refuses a reading whose units cannot be compared', async () => {
       api.fake.onExtract('read_answer', () => ({ kind: 'calculation', quantity: 2, quantityUnit: 'qop', price: 50000, priceUnit: 'kg' }));
-      expect(added(await chat('2 мешка, кило по 50 тысяч'))).toEqual([]);
+      const events = await chat('2 мешка, кило по 50 тысяч');
+      expect(added(events)).toEqual([]);
+      expect(readAnswers()).toBe(1);
+      expect(text(events)).toMatch(/напишите сумму в сумах/);
     });
 
     it('quotes the official price when the seller does not know and one is on record', async () => {
@@ -134,6 +137,56 @@ describe('guided conversation: the application asks the questions of the product
       const progress = (await api.get(`/products/${id}/questions`, ru)).body;
       expect(progress.current.key).toBe('energy');
       expect(progress.answered).toBe(1);
+    });
+  });
+
+  describe('answers that must not turn into wrong figures', () => {
+    let id: string;
+    beforeAll(async () => {
+      id = (await api.send('POST', '/products', { name: 'Tandir non', unit: 'dona', monthlyVolume: 3000 })).body.id;
+    });
+    const costs = async () => (await api.get(`/products/${id}/costs`)).body.confirmed;
+
+    it('ignores a number the model made up', async () => {
+      api.fake.onExtract('read_answer', () => ({ kind: 'amount', amount: 777_777 }));
+      const events = await api.chat(id, 'bozorda un narxi qancha ekan?');
+      expect(added(events)).toEqual([]);
+      expect(await costs()).toEqual([]);
+    });
+
+    it('does not record "3 kun" or "2 ishchi" as so\'m', async () => {
+      expect(added(await api.chat(id, '3 kun'))).toEqual([]);
+      expect(added(await api.chat(id, '2 ishchi'))).toEqual([]);
+      expect(await costs()).toEqual([]);
+    });
+
+    it('does not claim to have saved a sum the cost sheet refused', async () => {
+      const events = await api.chat(id, '99999999999999999999999');
+      expect(added(events)).toEqual([]);
+      expect(text(events)).not.toMatch(/yozib oldim/);
+      expect((await api.get(`/products/${id}/questions`)).body.current.key).toBe('flour');
+    });
+
+    it('reads a sum written with thousands separators in full', async () => {
+      expect(added(await api.chat(id, '1.875'))).toEqual([expect.objectContaining({ name: 'Un', amount: 1875 })]);
+    });
+
+    it('lets costs entered by hand settle the questions of their category, so the product is not stuck', async () => {
+      expect((await api.get(`/products/${id}/questions`)).body.current.key).toBe('ingredients');
+      await api.send('POST', `/products/${id}/costs`, { name: 'Gaz', category: 'utilities', type: 'fixed', amount: 900_000, per: 'month' });
+      for (const category of ['material', 'packaging', 'labor', 'logistics', 'tax', 'other']) await api.send('POST', `/products/${id}/costs/skip`, { category });
+      const progress = (await api.get(`/products/${id}/questions`)).body;
+      expect(progress).toMatchObject({ answered: 8, total: 8, current: null });
+      expect((await api.get(`/products/${id}`)).body.stage).toBe('ready_for_market');
+    });
+  });
+
+  describe('a template whose first question is optional', () => {
+    it('opens with the question the first answer will be recorded under', async () => {
+      const { body } = await api.send('POST', '/products', { name: 'Sigir', unit: 'bosh', monthlyVolume: 10 });
+      expect(body.costTemplate).toBe('livestock');
+      expect(body.firstMessage).toMatch(/yem-xashak/);
+      expect(added(await api.chat(body.id, '12 ming'))).toEqual([expect.objectContaining({ name: 'Yem-xashak', amount: 12_000 })]);
     });
   });
 
@@ -159,6 +212,7 @@ describe('guided conversation: the application asks the questions of the product
       expect(changed.status).toBe(200);
       expect(changed.body.costTemplate).toBe('sewing');
       expect((await api.get(`/products/${body.id}/questions`)).body.current.key).toBe('fabric');
+      expect((await api.send('PATCH', `/products/${body.id}`, { costTemplate: '' })).status).toBe(400);
       const wrong = await api.send('PATCH', `/products/${body.id}`, { costTemplate: 'spaceship' });
       expect(wrong.status).toBe(400);
       expect(wrong.body.error.code).toBe('VALIDATION_ERROR');
