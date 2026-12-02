@@ -2,6 +2,7 @@ import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import { API_PREFIX, createApp } from '../src/bootstrap';
 import { PrismaService } from '../src/common/prisma.service';
 import { RedisService } from '../src/common/redis.service';
+import { AdminBootstrapService } from '../src/modules/admin/admin-bootstrap.service';
 import { AiService } from '../src/modules/ai/ai.service';
 import type { FakeAiProvider } from '../src/modules/ai/fake.provider';
 
@@ -55,6 +56,7 @@ export async function createClient(): Promise<TestClient> {
   const redis = app.get(RedisService);
   await prisma.$executeRawUnsafe('TRUNCATE users, sessions, listings RESTART IDENTITY CASCADE');
   await redis.client.flushdb();
+  await app.get(AdminBootstrapService).ensureAdmin(); // the truncate above removed the administrator created at start
   const fake = app.get(AiService).fake;
 
   const call = async (method: string, path: string, body: unknown, headers: Record<string, string>) => {

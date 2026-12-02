@@ -16,6 +16,7 @@
     "collect": "node dist/scripts/collect.js",
     "refresh": "node dist/scripts/refresh.js",
     "enrich": "node dist/scripts/enrich.js",
+    "admin:create": "node dist/scripts/admin-create.js",
     "loadtest": "node dist/scripts/loadtest.js",
     "fixtures": "node dist/scripts/capture-fixtures.js"
   },

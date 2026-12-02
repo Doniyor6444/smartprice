@@ -14,6 +14,8 @@ Object.assign(process.env, {
   LOGIN_ATTEMPTS_PER_IP_PER_HOUR: '100000',
   AUTH_IDENTITY: 'fake',
   AUTH_DEV_LOGIN: 'false',
+  ADMIN_EMAIL: 'admin@test.uz',
+  ADMIN_PASSWORD: 'test-admin-password',
   UPLOAD_DIR: 'uploads-test',
 });
 process.chdir(path.resolve(__dirname, '..'));
