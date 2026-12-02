@@ -13,12 +13,14 @@ import type { AiToolDef } from '../ai/types';
 import { CalculationService } from '../calculation/calculation.service';
 import { WebPriceSearch } from '../collector/web-search';
 import { CostService } from '../cost/cost.service';
-import { KnowledgeService } from '../knowledge/knowledge.service';
+import { QuestionService } from '../knowledge/question.service';
 import { MarketService } from '../market/market.service';
 import { computeStats } from '../market/stats';
 import { ProductService, toProductDto } from '../product/product.service';
 import { ReferenceService } from '../reference/reference.service';
-import { decide, GuideState, nextStep, reply as guideReply } from './guided-fallback';
+import type { CostQuestion } from '../knowledge/cost-template.service';
+import { isPlainAnswer, READER_SYSTEM, readingSchema, toAction } from './answer-reader';
+import { currentTopic, decide, GuideAction, GuideState, nextStep, reply as guideReply, som, UNSURE } from './guided-fallback';
 import { buildSystemPrompt, staticPrompt } from './prompt';
 
 /** Things the user did in the interface that the assistant should react to, sent instead of a typed message. */
@@ -124,7 +126,7 @@ export class ChatService {
     private readonly products: ProductService,
     private readonly costs: CostService,
     private readonly calculations: CalculationService,
-    private readonly knowledge: KnowledgeService,
+    private readonly questions: QuestionService,
     private readonly market: MarketService,
     private readonly reference: ReferenceService,
     private readonly web: WebPriceSearch,
@@ -145,7 +147,11 @@ export class ChatService {
     let text = '';
     let acted = false;
     let spoke = false;
-    try {
+    if (this.questions.guided) {
+      // The application leads: it asks the product's questions in order and a model only reads the answers.
+      if (message) text = await this.guidedTurn(product.id, message, locale, emit, true);
+    } else {
+      try {
       if (!this.ai.available) throw new Error('no AI provider is configured');
       text = await this.ai.chat({
         tier: this.config.CHAT_TIER,
@@ -185,6 +191,7 @@ export class ChatService {
         text = await this.guidedTurn(product.id, message, locale, emit);
       }
     }
+    }
 
     if (!text.trim()) {
       // The model acted but never got to say anything: ask the next question instead of leaving the user waiting.
@@ -198,9 +205,14 @@ export class ChatService {
   }
 
   /** A turn answered by the rule-based guide instead of a model. Same checklist, same tools, same events. */
-  private async guidedTurn(productId: string, message: string, locale: Locale, emit: Emit): Promise<string> {
+  private async guidedTurn(productId: string, message: string, locale: Locale, emit: Emit, withModel = false): Promise<string> {
     const before = await this.guideState(productId, locale);
-    const action = decide(message, before);
+    const topic = currentTopic(before);
+    // The rules would take "250" for the amount in "250 gramm, kilosi 7500"; such answers go to the model only.
+    let action: GuideAction = withModel && topic === 'cost' && !isPlainAnswer(message) ? { type: 'none' } : decide(message, before);
+    if (withModel && action.type === 'none' && (topic === 'cost' || topic === 'unit' || topic === 'volume') && !UNSURE.test(message) && this.ai.available) {
+      action = await this.readAnswer(message, before, topic);
+    }
     switch (action.type) {
       case 'set_unit':
         await this.runTool(productId, 'set_product_details', { unit: action.unit }, locale, emit);
@@ -211,21 +223,59 @@ export class ChatService {
       case 'add_cost': {
         // The guide cannot ask a follow-up about batch size, so a batch is taken to be one month's volume.
         const batchSize = action.item.per === 'batch' ? (before.monthlyVolume ?? 1) : undefined;
-        await this.runTool(productId, 'add_cost', { name: action.item.name, category: action.item.category, type: action.item.type, amount: action.amount, per: action.item.per, batchSize }, locale, emit);
+        await this.runTool(productId, 'add_cost', { name: action.item.name, category: action.item.category, type: action.item.type, amount: action.amount, per: action.item.per, batchSize, hint: action.note }, locale, emit);
+        if (action.item.component) await this.products.markAnswered(productId, [action.item.key]);
         break;
       }
       case 'skip':
-        await this.runTool(productId, 'skip_cost_category', { category: action.item.category }, locale, emit);
+        // A template question is settled by its own key: declining flour must not silence the other materials.
+        if (action.item.component) await this.products.markAnswered(productId, [action.item.key]);
+        else await this.runTool(productId, 'skip_cost_category', { category: action.item.category }, locale, emit);
         break;
       case 'start_market':
         await this.runTool(productId, 'start_market_analysis', {}, locale, emit);
         break;
+      case 'unsure':
       case 'none':
         break;
     }
-    const text = guideReply(message, action, before, await this.guideState(productId, locale), locale);
+    let text = guideReply(message, action, before, await this.guideState(productId, locale), locale);
+    if (topic === 'cost' && (action.type === 'unsure' || (action.type === 'none' && UNSURE.test(message)))) {
+      const official = await this.officialPrice(productId, before.pending[0], locale);
+      if (official) text = `${official} ${text}`;
+    }
     emit('token', { text });
     return text;
+  }
+
+  /** Has a model read an answer the rules could not. It only extracts; `toAction` does the arithmetic and the checks. */
+  private async readAnswer(message: string, state: GuideState, topic: 'cost' | 'unit' | 'volume'): Promise<GuideAction> {
+    const item = state.pending[0];
+    const asked =
+      topic === 'unit'
+        ? 'Asked: the measure the product is sold in (unit).'
+        : topic === 'volume'
+          ? 'Asked: how many units are sold per month (monthlyVolume).'
+          : `Asked about the cost "${item.name}" (${item.per === 'month' ? 'a sum per month' : item.per === 'batch' ? 'a sum per batch' : 'a sum per one unit of the product'}).\nQuestion: ${item.question}`;
+    try {
+      const reading = await this.ai.extract({ task: 'read_answer', tier: 'fast', system: READER_SYSTEM, prompt: `${asked}\nAnswer: ${message}`, schema: readingSchema });
+      return toAction(reading, state);
+    } catch (error) {
+      this.logger.warn(`could not read an answer: ${(error as Error).message}`);
+      return { type: 'none' };
+    }
+  }
+
+  /** One line quoting the official benchmark for what a question is about, when there is one on record. */
+  private async officialPrice(productId: string, item: CostQuestion, locale: Locale): Promise<string | null> {
+    if (!item.referenceQuery) return null;
+    const product = await this.prisma.product.findUniqueOrThrow({ where: { id: productId }, select: { region: true } });
+    const [hit] = await this.reference.lookup(item.referenceQuery, product.region).catch(() => []);
+    if (!hit) return null;
+    const price = som(hit.price);
+    if (locale === 'ru') return `По официальным данным: ${hit.name} — ${price} сум${hit.unit ? ` за ${hit.unit}` : ''} (${hit.source}, ${hit.date}).`;
+    if (locale === 'uz-Cyrl') return `Расмий маълумотга кўра: ${hit.name} — ${price} сўм${hit.unit ? ` / ${hit.unit}` : ''} (${hit.source}, ${hit.date}).`;
+    return `Rasmiy ma'lumotga ko'ra: ${hit.name} — ${price} so'm${hit.unit ? ` / ${hit.unit}` : ''} (${hit.source}, ${hit.date}).`;
   }
 
   private async guideState(productId: string, locale: Locale): Promise<GuideState> {
@@ -236,7 +286,7 @@ export class ChatService {
       monthlyVolume: product.monthlyVolume,
       stage: product.stage,
       unitCost: calc.unitCost,
-      pending: this.knowledge.pending(product.businessType, product.addressedCategories, locale).filter((item) => item.required),
+      pending: this.questions.pending(product, locale).filter((item) => item.required),
       awaitingSuggestions: costs.suggested.length,
     };
   }
@@ -248,7 +298,7 @@ export class ChatService {
         product: toProductDto(product),
         confirmed: costs.confirmed,
         suggested: costs.suggested,
-        pending: this.knowledge.pending(product.businessType, product.addressedCategories, locale),
+        pending: this.questions.pending(product, locale),
         onlineCheck: !this.web.enabled ? 'unavailable' : (await this.redis.getJson<boolean>(this.checkedKey(productId))) ? 'done' : 'not_done',
       },
     );
@@ -346,7 +396,7 @@ export class ChatService {
   /** Short status for the model after a state change: the stage and what to ask next. */
   private async progressNote(productId: string, locale: Locale, note?: string): Promise<string> {
     const product = await this.prisma.product.findUniqueOrThrow({ where: { id: productId }, include: { costs: { where: { status: 'suggested' }, select: { id: true } } } });
-    const pending = this.knowledge.pending(product.businessType, product.addressedCategories, locale);
+    const pending = this.questions.pending(product, locale);
     return JSON.stringify({
       ok: true,
       ...(note ? { note } : {}),

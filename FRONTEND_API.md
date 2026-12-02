@@ -333,6 +333,46 @@ Input (hammasi ixtiyoriy):
 
 Output `200`: yangilangan `Product`.
 
+`costTemplate` ni ham shu yerda o'zgartirish mumkin (`GET /cost-templates` dagi `id`, yoki `null`). Noma'lum `id` → `400 VALIDATION_ERROR`. Tur qo'lda o'zgartirilsa, AI shu mahsulot uchun yozgan savollar o'rniga tanlangan tur savollari so'raladi va savollar boshidan boshlanadi (yozilgan xarajatlar o'chmaydi).
+
+### Mahsulot turi va savollar (2026-12-03)
+
+`Product` da yangi maydon: `"costTemplate": "bakery" | null` — faoliyat turi (non va qandolat, sement ishlab chiqarish, kiyim savdosi, elektr energiyasi va h.k., jami 24 ta). Backend uni mahsulot nomidan aniqlaydi; chat savollari shunga qarab beriladi.
+
+Savollar qayerdan keladi:
+
+1. **AI yozadi.** Mahsulot yaratilganda model aynan shu mahsulot uchun 3–8 ta savol yozadi (asal uchun: asalari oilasi, shakar siropi, banka). Savollar foydalanuvchi tilida (`Accept-Language`) yoziladi va keyin o'zgarmaydi.
+2. **Tur shabloni.** Model javob bermasa, shu tur uchun tayyor savollar so'raladi (uch tilda).
+3. **Umumiy ro'yxat.** Yuqoridagilar qamramagan xarajatlar (ijara, soliq, yetkazib berish) har doim oxirida so'raladi.
+
+Savolni har doim backend beradi va javobni o'zi yozib boradi; chat hodisalari (3-bo'lim) o'zgarmagan. Bu rejim server sozlamasiga bog'liq (`CHAT_MODE`); o'chiq bo'lsa `costTemplate` har doim `null` va suhbat avvalgidek ishlaydi.
+
+#### `GET /cost-templates`
+
+Turlar ro'yxati (foydalanuvchi turni qo'lda tuzatishi uchun).
+
+```json
+{ "templates": [{ "id": "bakery", "name": "Non va qandolat", "businessType": "production" }] }
+```
+
+#### `GET /products/:id/questions`
+
+Savollar bo'yicha holat — progress chizig'i uchun. Faqat majburiy savollar sanaladi.
+
+```json
+{
+  "template": { "id": "bakery", "name": "Non va qandolat", "businessType": "production" },
+  "generatedByAi": true,
+  "answered": 3,
+  "total": 8,
+  "current": { "key": "q4", "name": "Qadoq", "question": "Bitta qadoq necha so'm?", "hint": "Ulgurji narxni yozing." }
+}
+```
+
+`template: null` — mahsulot hech bir turga tushmadi. `current: null` — barcha majburiy savollar yopilgan. O'lchov birligi va oylik hajm savollari bu hisobga kirmaydi (ular `Product.unit` va `monthlyVolume` da ko'rinadi). Har chat javobidan (`done` hodisasi) keyin qayta so'rang.
+
+Foydalanuvchi javobi misollari, backend hammasini tushunadi: `45 ming`, `1,2 mln`, `yo'q` (bunday xarajat yo'q), `bilmayman` (maslahat va bor bo'lsa rasmiy narx qaytadi), `250 gramm, kilosi 7500` (summani backend o'zi hisoblaydi: 1 875 so'm).
+
 ---
 
 ## 3. Suhbat
@@ -779,7 +819,7 @@ Eslatma: `xlsx` va `csv` AI siz ham o'qiladi. `pdf` va rasmlar uchun AI kaliti k
 
 ## 9. Xizmat endpointlari
 
-- `GET /health` → `{ "status": "ok", "database": true, "redis": true, "ai": true }`. `ai: false` — AI kaliti sozlanmagan, zaxira rejim ishlayapti.
+- `GET /health` → `{ "status": "ok", "database": true, "redis": true, "ai": true, "aiProviders": [{ "name": "ollama", "ok": true }, { "name": "openrouter", "ok": true }] }`. `ai: false` — hech bir AI xizmati sozlanmagan, zaxira rejim ishlayapti. `aiProviders` — xizmatlar so'raladigan tartibda; `ok: false` — hozir javob bermayapti (masalan, lokal model turgan kompyuter o'chiq), so'rovlar keyingisiga o'tadi.
 - `GET /docs` (prefikssiz: `http://localhost:4000/docs`) — Swagger.
 
 ---

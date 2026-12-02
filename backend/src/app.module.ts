@@ -18,7 +18,7 @@ import { KnowledgeModule } from './modules/knowledge/knowledge.module';
 import { OrganizationModule } from './modules/organization/organization.module';
 import { MarketService } from './modules/market/market.service';
 import { ProductNormalizer } from './modules/product/product-normalizer';
-import { ProductController } from './modules/product/product.controller';
+import { CostTemplateController, ProductController } from './modules/product/product.controller';
 import { ProductService } from './modules/product/product.service';
 import { ReferenceService } from './modules/reference/reference.service';
 import { Advisor } from './modules/report/advisor';
@@ -35,7 +35,7 @@ import { UserModule } from './modules/user/user.module';
  */
 @Module({
   imports: [CommonModule, AiModule, KnowledgeModule, JobModule, UserModule, AuthModule, OrganizationModule, AdminModule],
-  controllers: [HealthController, ProductController, CostController, ChatController, ReportController, UploadController],
+  controllers: [HealthController, ProductController, CostTemplateController, CostController, ChatController, ReportController, UploadController],
   providers: [
     ProductNormalizer,
     ProductService,

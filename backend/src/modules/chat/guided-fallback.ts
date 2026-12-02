@@ -1,6 +1,6 @@
 import type { Locale } from '../../common/i18n';
 import { parsePrice } from '../collector/price-parser';
-import type { LocalizedChecklistItem } from '../knowledge/knowledge.service';
+import type { CostQuestion } from '../knowledge/cost-template.service';
 
 /**
  * Rule-based conversation used when no language model can answer (no key, outage, quota).
@@ -13,23 +13,25 @@ export interface GuideState {
   monthlyVolume: number | null;
   stage: string;
   unitCost: number;
-  pending: LocalizedChecklistItem[];
+  pending: CostQuestion[];
   awaitingSuggestions: number;
 }
 
 export type GuideAction =
   | { type: 'set_unit'; unit: string }
   | { type: 'set_volume'; monthlyVolume: number }
-  | { type: 'add_cost'; item: LocalizedChecklistItem; amount: number }
-  | { type: 'skip'; item: LocalizedChecklistItem }
+  | { type: 'add_cost'; item: CostQuestion; amount: number; note?: string }
+  | { type: 'skip'; item: CostQuestion }
+  | { type: 'unsure'; item: CostQuestion }
   | { type: 'start_market' }
   | { type: 'none' };
 
 type Topic = 'unit' | 'volume' | 'suggestions' | 'cost' | 'market';
 
-const NO = /^(yo'?q|yoq|йўқ|йук|нет|no|kerak emas|керак эмас|не нужно|mavjud emas)\b/i;
-const YES = /^(ha|xa|ҳа|да|yes|ok|mayli|майли|boshla|бошла|хорошо|давай|albatta|албатта)\b/i;
-const UNSURE = /(bilmayman|bilmadim|bilmasam|билмайман|билмадим|не знаю|не уверен|qancha bo'ladi|yordam ber|помоги|подскаж)/i;
+// `\b` knows only Latin letters, so the end of a Cyrillic word is checked with a lookahead.
+export const NO = /^(yo'?q|yoq|йўқ|йук|нет|no|kerak emas|керак эмас|не нужно|mavjud emas)(?!\p{L})/iu;
+export const YES = /^(ha|xa|ҳа|да|yes|ok|mayli|майли|boshla|бошла|хорошо|давай|albatta|албатта)(?!\p{L})/iu;
+export const UNSURE = /(bilmayman|bilmadim|bilmasam|билмайман|билмадим|не знаю|не уверен|qancha bo'ladi|yordam ber|помоги|подскаж)/i;
 
 /** What the previous question was about, derived from the state alone (the guide always asks in this order). */
 export function currentTopic(state: GuideState): Topic {
@@ -73,7 +75,7 @@ export function decide(message: string, state: GuideState): GuideAction {
   return { type: 'none' };
 }
 
-const som = (value: number) => Math.round(value).toLocaleString('ru-RU').replace(/\u00a0|\u202f/g, ' ');
+export const som = (value: number) => Math.round(value).toLocaleString('ru-RU').replace(/\u00a0|\u202f/g, ' ');
 
 const TEXT = {
   uz: {
@@ -129,7 +131,8 @@ export function reply(message: string, action: GuideAction, before: GuideState, 
   const text = TEXT[locale];
   const parts: string[] = [];
 
-  if (action.type === 'add_cost') parts.push(text.saved(action.item.name, action.amount));
+  if (action.type === 'unsure') return text.hint(action.item.hint);
+  if (action.type === 'add_cost') parts.push(action.note ? text.saved(action.item.name, action.amount).replace(/\.$/, ` (${action.note}).`) : text.saved(action.item.name, action.amount));
   else if (action.type === 'skip') parts.push(text.skipped);
   else if (action.type === 'start_market') return text.started;
   else if (action.type === 'none') {

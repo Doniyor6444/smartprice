@@ -213,3 +213,16 @@ Har so'rov: Authorization: Bearer → AuthGuard → RolesGuard (@Roles) → Onbo
 
 Yangi modullar (`auth`, `user`, `organization`, `admin`) alohida Nest modullari; eski xususiyatlar hozircha `AppModule` da, tegilganda ko'chiriladi.
 
+## 12. Lokal model va boshqariladigan suhbat (2026-12-03)
+
+| Mavzu | Qaror |
+|---|---|
+| Provayderlar | `AI_PROVIDERS` (masalan `ollama,openrouter`) tartibida so'raladi. Har biri `AiProvider` interfeysini bajaradi; yangi xizmat = bitta sinf va `buildProviders` da bitta qator |
+| Ollama | `OllamaProvider`: Ollama'ning o'z `/api/chat` yo'li, `think: false` (o'ylash rejimi javobni bir necha baravar sekinlashtiradi), tuzilgan javob `format` dagi JSON sxema bilan, Zod tekshiradi, sxemaga tushmasa bir marta qayta so'raydi |
+| Tez voz kechish | So'rovdan oldin `/api/version` 3 soniyada tekshiriladi (oxirgi 30 soniyada javob bergan bo'lsa tekshirilmaydi). Ulanmasa yoki vaqt tugasa provayder 60 soniya chetlab o'tiladi |
+| Vaqt chegarasi | Har provayderning o'z chegarasi (`OLLAMA_TIMEOUT_MS`, `AI_TIMEOUT_MS`): sekin birinchi provayder keyingisining vaqtini yemaydi |
+| Lokal model qila olmaydigan ish | Internet qidiruvi, rasm va PDF: `OllamaProvider` darhol rad etadi, so'rov keyingi provayderga o'tadi |
+| Suhbat rejimi | `CHAT_MODE=auto|guided|free`. `auto`: birinchi provayder Ollama bo'lsa `guided`. `free` — avvalgi rejim (katta model vositalar bilan o'zi boshqaradi) |
+| Boshqariladigan suhbat | Savolni kod beradi, model faqat (1) mahsulot turini aniqlaydi, (2) shu mahsulot uchun savollarni yozadi, (3) murakkab javobdan miqdor va narxni ajratadi. Ko'paytirish va birlik almashtirish kodda (`answer-reader.ts`); solishtirib bo'lmaydigan birliklarda hech narsa yozilmaydi, jami summa so'raladi |
+| Savollar manbai | `QuestionService`: mahsulotning o'z savollari (`products.cost_questions`, AI yozgan) → tur shabloni (`data/cost-templates.json`, 24 tur, uch tilda) → umumiy checklist (shablon qamramagan kategoriyalar). Shablon savoli kaliti bilan (`answered_components`), umumiy savol kategoriyasi bilan yopiladi |
+| Yangi tur qo'shish | `cost-templates.json` ga yozuv (kalit so'zlar va komponentlar); kod o'zgarmaydi. Fayl `gen_templates.py` kabi skript bilan ham, qo'lda ham tahrirlanadi; yuklashda Zod tekshiradi |

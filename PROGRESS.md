@@ -9,7 +9,7 @@ Egasining topshirig'i (`~/Documents/claude uchun.odt`): Google orqali kirish va 
 | # | Bosqich | Holat |
 |---|---|---|
 | 1 | Auth va RBAC | **Bajarildi** (pastda) |
-| 2 | Ollama provayderi, mahsulot turiga qarab savollar | Boshlanmagan |
+| 2 | Ollama provayderi, mahsulot turiga qarab savollar | **Kod tayyor**; haqiqiy `qwen3:8b` bilan sinalmagan (pastda) |
 | 3 | Mock data (~500 mahsulot, oyma-oy narxlar) | Boshlanmagan |
 | 4 | Qonuniy tannarx va narx qoidalari | Boshlanmagan |
 | 5 | Taqqoslash API (raqobatchilar, davlat narxi, marja, foyda va zarar) | Boshlanmagan |
@@ -18,6 +18,22 @@ Egasining topshirig'i (`~/Documents/claude uchun.odt`): Google orqali kirish va 
 | 8 | Frontend uchun yakuniy md va API hujjati | Har bosqichda to'ldirib boriladi |
 
 Egasining qarorlari: anonim sessiya yo'q; admin panel o'sha domenda `/admin` yo'lida, alohida UX/UI, email va parol bilan; monopolist = STIR reyestrda + admin tasdig'i; yangi ochiq repo `github.com/Doniyor6444/smartprice` (`origin`; eski repo `old-origin`).
+
+### 2-bosqich: lokal model va mahsulotga qarab savollar (kod tayyor)
+
+Dizayn: `docs/superpowers/specs/2026-12-03-local-llm-guided-chat-design.md`. Arxitektura: `ARCHITECTURE.md` 12-bo'lim. Frontend uchun: `FRONTEND_API.md` "Mahsulot turi va savollar".
+
+- `OllamaProvider` (`/api/chat`, `think: false`, JSON sxema), provayderlar zanjiri `AI_PROVIDERS=ollama,openrouter`, tez voz kechish (60 s), `/health` da `aiProviders`.
+- 24 ta faoliyat turi shabloni (`backend/data/cost-templates.json`), nomdan tur aniqlash (kalit so'zlar, noaniq bo'lsa model).
+- Egasining qarori (2026-12-03): **savolni AI yozsin.** Mahsulot yaratilganda model shu mahsulot uchun savollarni yozadi (`generate_cost_questions`); shablon unga namuna va zaxira. Savolni navbat bilan kod beradi, javobni kod yozadi.
+- "250 gramm, kilosi 7500" kabi javobdan model faqat sonlarni ajratadi, hisobni kod qiladi.
+- Yo'l-yo'lakay tuzatildi: qoidaga asoslangan zaxira suhbat kirillcha "нет", "да", "йўқ" ni tushunmas edi (`\b` faqat lotin harflarini biladi).
+
+Tekshiruv (shu kompyuterda): `npm run lint` toza, `npm run build` o'tdi, `npm test` 327 / 327, `npm run test:e2e` 99 / 99. Qurilgan server soxta Ollama serveriga ulanib ishga tushirildi: `/health` → `ollama ok`, mahsulot yaratildi, AI yozgan savollar bilan suhbat, `200 gramm, kilosi 12000` → 2 400 so'm yozildi.
+
+**Tekshirilmagan:** haqiqiy `qwen3:8b`. Bu kompyuter va noutbuk (`100.94.184.4`) hali bitta Tailscale tarmog'ida emas, Ollama javob bermayapti. Shuning uchun noma'lum: model savollarni qanchalik yaxshi yozadi, javoblarni qanchalik to'g'ri o'qiydi, mahsulot yaratish necha soniya oladi (endi unda 2–3 ta model chaqiruvi bor). Serverga chiqarilmagan.
+
+Ma'lum cheklovlar: AI yozgan savollar yaratilgan tilda qoladi (til almashtirilsa tarjima qilinmaydi); foydalanuvchi xarajatni chatdan tashqari qo'lda qo'shsa, shu haqidagi savol baribir so'raladi; lokal model uchun internet qidiruvi 7-bosqichda.
 
 ### 1-bosqich: Auth va RBAC (bajarildi)
 

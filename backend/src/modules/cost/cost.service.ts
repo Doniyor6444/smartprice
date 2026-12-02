@@ -5,7 +5,7 @@ import { CostCategory, costShape, CostShape, money } from '../../common/domain';
 import { AppError } from '../../common/errors';
 import { newId } from '../../common/ids';
 import { PrismaService } from '../../common/prisma.service';
-import { KnowledgeService } from '../knowledge/knowledge.service';
+import { QuestionService } from '../knowledge/question.service';
 import { ProductService } from '../product/product.service';
 
 export const createCostSchema = costShape;
@@ -60,7 +60,7 @@ export class CostService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly products: ProductService,
-    private readonly knowledge: KnowledgeService,
+    private readonly questions: QuestionService,
   ) {}
 
   async list(productId: string) {
@@ -72,7 +72,7 @@ export class CostService {
     return {
       confirmed: dtos.filter((c) => c.status === 'confirmed'),
       suggested: dtos.filter((c) => c.status === 'suggested'),
-      missingCategories: this.knowledge.missingRequiredCategories(product.businessType, product.addressedCategories),
+      missingCategories: this.questions.missingCategories(product),
     };
   }
 

@@ -4,6 +4,7 @@ import type { Locale } from '../../common/i18n';
 import { AiService } from '../ai/ai.service';
 import { CostQuestion, CostTemplateService, CostTemplateSummary } from './cost-template.service';
 import { KnowledgeService } from './knowledge.service';
+import { storedQuestionsSchema } from './question-generator';
 
 /** The part of a product that decides which questions remain. */
 export interface QuestionState {
@@ -11,10 +12,14 @@ export interface QuestionState {
   addressedCategories: string[];
   costTemplate: string | null;
   answeredComponents: string[];
+  /** Questions a model wrote for this product; when usable they are asked instead of the template's. */
+  costQuestions?: unknown;
 }
 
 export interface QuestionProgress {
   template: CostTemplateSummary | null;
+  /** True when the questions were written by a model for this very product, false when they come from the template or the general checklist. */
+  generatedByAi: boolean;
   answered: number;
   total: number;
   current: { key: string; name: string; question: string; hint: string } | null;
@@ -45,7 +50,7 @@ export class QuestionService {
 
   /** Every question, with whether it has been dealt with. */
   private all(product: QuestionState, locale: Locale): Array<CostQuestion & { settled: boolean }> {
-    const components = this.templates.components(product.costTemplate, locale);
+    const components = this.own(product) ?? this.templates.components(product.costTemplate, locale);
     const covered = new Set<string>(components.map((c) => c.category));
     const businessType = product.businessType ?? this.templates.summary(product.costTemplate, locale)?.businessType;
     const general = this.knowledge.items(businessType, locale).filter((item) => !covered.has(item.category));
@@ -53,6 +58,13 @@ export class QuestionService {
       ...components.map((c) => ({ ...c, settled: product.answeredComponents.includes(c.key) })),
       ...general.map((item) => ({ ...item, component: false, settled: product.addressedCategories.includes(item.category) })),
     ];
+  }
+
+  /** The product's own questions, already in the seller's language, or null when it has none that can be used. */
+  private own(product: QuestionState): CostQuestion[] | null {
+    if (!product.costQuestions) return null;
+    const parsed = storedQuestionsSchema.safeParse(product.costQuestions);
+    return parsed.success ? parsed.data.map((item) => ({ ...item, hidden: false, component: true })) : null;
   }
 
   /** Questions not dealt with yet, in asking order. */
@@ -68,11 +80,18 @@ export class QuestionService {
     return [...new Set(open.map((q) => (q.component ? q.key : q.category)))];
   }
 
+  /** The cost categories those open questions belong to, for clients that show what is missing. */
+  missingCategories(product: QuestionState): string[] {
+    const open = this.all(product, 'uz').filter((q) => q.required && !q.settled);
+    return [...new Set(open.map((q) => q.category))];
+  }
+
   progress(product: QuestionState, locale: Locale): QuestionProgress {
     const required = this.all(product, locale).filter((q) => q.required);
     const current = required.find((q) => !q.settled);
     return {
       template: this.templates.summary(product.costTemplate, locale),
+      generatedByAi: this.own(product) !== null,
       answered: required.filter((q) => q.settled).length,
       total: required.length,
       current: current ? { key: current.key, name: current.name, question: current.question, hint: current.hint } : null,

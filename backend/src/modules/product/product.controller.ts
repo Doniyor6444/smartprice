@@ -7,6 +7,8 @@ import { OnboardedGuard } from '../../common/auth/onboarded.guard';
 import { Roles, RolesGuard } from '../../common/auth/roles.guard';
 import { Lang } from '../../common/request-context';
 import { jsonSchemaOf, parseInput } from '../../common/zod';
+import { CostTemplateService } from '../knowledge/cost-template.service';
+import { QuestionService } from '../knowledge/question.service';
 import { MarketService } from '../market/market.service';
 import { createProductSchema, ProductService, toProductDto, updateProductSchema } from './product.service';
 
@@ -19,6 +21,7 @@ export class ProductController {
   constructor(
     private readonly products: ProductService,
     private readonly market: MarketService,
+    private readonly questions: QuestionService,
   ) {}
 
   @Post()
@@ -41,5 +44,26 @@ export class ProductController {
   async update(@UserId() userId: string, @Param('id') id: string, @Body() body: unknown) {
     const product = await this.products.getOwned(userId, id);
     return toProductDto(await this.products.update(product, parseInput(updateProductSchema, body)));
+  }
+
+  @Get(':id/questions')
+  @ApiOperation({ summary: 'Progress through the cost questions: the template in use, how many required questions are settled, and the current one' })
+  async progress(@UserId() userId: string, @Lang() locale: Locale, @Param('id') id: string) {
+    return this.questions.progress(await this.products.getOwned(userId, id), locale);
+  }
+}
+
+@ApiTags('product')
+@ApiBearerAuth()
+@UseGuards(AuthGuard, RolesGuard, OnboardedGuard)
+@Roles('user')
+@Controller('cost-templates')
+export class CostTemplateController {
+  constructor(private readonly templates: CostTemplateService) {}
+
+  @Get()
+  @ApiOperation({ summary: 'Kinds of business the cost questions are tailored to; use an id as `costTemplate` on a product' })
+  list(@Lang() locale: Locale) {
+    return { templates: this.templates.list(locale) };
   }
 }

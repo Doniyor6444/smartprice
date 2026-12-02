@@ -112,6 +112,12 @@ model Product {
   commissionPercent   Float    @default(0) @map("commission_percent")
   defectPercent       Float    @default(0) @map("defect_percent")
   addressedCategories String[] @default([]) @map("addressed_categories")
+  /// Id of the entry in data/cost-templates.json whose questions this product is asked; null = general checklist only.
+  costTemplate        String?  @map("cost_template")
+  /// Keys of the template's questions already answered or declined.
+  answeredComponents  String[] @default([]) @map("answered_components")
+  /// Cost questions a model wrote for this product, in the seller's language; asked instead of the template's.
+  costQuestions       Json?    @map("cost_questions")
   createdAt           DateTime @default(now()) @map("created_at")
 
   session      Session?      @relation(fields: [sessionId], references: [id], onDelete: Cascade)
