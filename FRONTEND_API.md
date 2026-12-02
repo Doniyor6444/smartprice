@@ -341,7 +341,7 @@ Output `200`: yangilangan `Product`.
 
 Savollar qayerdan keladi:
 
-1. **AI yozadi.** Mahsulot yaratilganda model aynan shu mahsulot uchun 3–8 ta savol yozadi (asal uchun: asalari oilasi, shakar siropi, banka). Savollar foydalanuvchi tilida (`Accept-Language`) yoziladi va keyin o'zgarmaydi.
+1. **AI topadi.** Mahsulot yaratilganda model aynan shu mahsulot uchun 3–8 ta xarajat nomini topadi (asal uchun: asalari oilasi, shakar, banka); backend har biridan savol tuzadi (`«Мука»: сколько сумов уходит на единицу товара?`). Hozir faqat rus tilida yoqilgan (`Accept-Language: ru`): lokal model o'zbekcha nomlarni sifatsiz yozadi, shuning uchun o'zbekchada 2-band ishlaydi. Savollar yaratilgan tilda qoladi.
 2. **Tur shabloni.** Model javob bermasa, shu tur uchun tayyor savollar so'raladi (uch tilda).
 3. **Umumiy ro'yxat.** Yuqoridagilar qamramagan xarajatlar (ijara, soliq, yetkazib berish) har doim oxirida so'raladi.
 
@@ -365,7 +365,7 @@ Savollar bo'yicha holat — progress chizig'i uchun. Faqat majburiy savollar san
   "generatedByAi": true,
   "answered": 3,
   "total": 8,
-  "current": { "key": "q4", "name": "Qadoq", "question": "Bitta qadoq necha so'm?", "hint": "Ulgurji narxni yozing." }
+  "current": { "key": "q4", "name": "Упаковка", "question": "«Упаковка»: сколько сумов уходит на единицу товара?", "hint": "Разделите месячный расход на количество, проданное за месяц, — получится сумма на единицу." }
 }
 ```
 

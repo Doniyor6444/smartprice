@@ -9,7 +9,7 @@ Egasining topshirig'i (`~/Documents/claude uchun.odt`): Google orqali kirish va 
 | # | Bosqich | Holat |
 |---|---|---|
 | 1 | Auth va RBAC | **Bajarildi** (pastda) |
-| 2 | Ollama provayderi, mahsulot turiga qarab savollar | **Kod tayyor**; haqiqiy `qwen3:8b` bilan sinalmagan (pastda) |
+| 2 | Ollama provayderi, mahsulot turiga qarab savollar | **Bajarildi**, haqiqiy `qwen3:8b` bilan sinaldi (pastda) |
 | 3 | Mock data (~500 mahsulot, oyma-oy narxlar) | Boshlanmagan |
 | 4 | Qonuniy tannarx va narx qoidalari | Boshlanmagan |
 | 5 | Taqqoslash API (raqobatchilar, davlat narxi, marja, foyda va zarar) | Boshlanmagan |
@@ -19,7 +19,7 @@ Egasining topshirig'i (`~/Documents/claude uchun.odt`): Google orqali kirish va 
 
 Egasining qarorlari: anonim sessiya yo'q; admin panel o'sha domenda `/admin` yo'lida, alohida UX/UI, email va parol bilan; monopolist = STIR reyestrda + admin tasdig'i; yangi ochiq repo `github.com/Doniyor6444/smartprice` (`origin`; eski repo `old-origin`).
 
-### 2-bosqich: lokal model va mahsulotga qarab savollar (kod tayyor)
+### 2-bosqich: lokal model va mahsulotga qarab savollar (bajarildi)
 
 Dizayn: `docs/superpowers/specs/2026-12-03-local-llm-guided-chat-design.md`. Arxitektura: `ARCHITECTURE.md` 12-bo'lim. Frontend uchun: `FRONTEND_API.md` "Mahsulot turi va savollar".
 
@@ -31,9 +31,26 @@ Dizayn: `docs/superpowers/specs/2026-12-03-local-llm-guided-chat-design.md`. Arx
 
 Tekshiruv (shu kompyuterda): `npm run lint` toza, `npm run build` o'tdi, `npm test` 359 / 359, `npm run test:e2e` 105 / 105. Mustaqil tekshiruvdan keyin tuzatildi: model aytgan har bir son foydalanuvchi xabarida bo'lishi shart (o'ylab topilgan summa yozilmaydi); "45.000" endi 45 000 deb o'qiladi; "3 kun", "2 ishchi", "10%", "100$", "kuniga 50 ming" summa sifatida yozilmaydi; "oyiga 3 mln" oylik xarajat bo'lib yoziladi; qo'lda kiritilgan xarajat o'z kategoriyasidagi savollarni yopadi; sekin javob Ollama'ni 60 soniyaga o'chirib qo'ymaydi (faqat ulanish xatosi). Qurilgan server soxta Ollama serveriga ulanib ishga tushirildi: `/health` → `ollama ok`, mahsulot yaratildi, AI yozgan savollar bilan suhbat, `200 gramm, kilosi 12000` → 2 400 so'm yozildi.
 
-**Tekshirilmagan:** haqiqiy `qwen3:8b`. Bu kompyuter va noutbuk (`100.94.184.4`) hali bitta Tailscale tarmog'ida emas, Ollama javob bermayapti. Shuning uchun noma'lum: model savollarni qanchalik yaxshi yozadi, javoblarni qanchalik to'g'ri o'qiydi, mahsulot yaratish necha soniya oladi (endi unda 2–3 ta model chaqiruvi bor). Serverga chiqarilmagan.
+**Haqiqiy `qwen3:8b` bilan sinov (2026-12-03, noutbuk `win-or9ehquth8q`, Tailscale `100.64.238.76:11434`, ~46 token/s):**
 
-Ma'lum cheklovlar: AI yozgan savollar yaratilgan tilda qoladi (til almashtirilsa tarjima qilinmaydi); so'z bilan yozilgan sonlar ("bir yarim metr") o'qilmaydi, jami summa so'raladi; mahsulot yaratish ketma-ket 2–3 model chaqiruvini kutadi; bir vaqtda yuborilgan ikki xabar bitta javobni ikki marta yozishi mumkin; shablon almashtirilganda avval yozilgan xarajatlar qoladi; lokal model uchun internet qidiruvi 7-bosqichda.
+| O'lchov | Natija |
+|---|---|
+| Murakkab javobni o'qish ("250 грамм, килограмм по 7500", "1,8 метр, метри 35 минг", "200 gramm, kilosi 12000") | 3 tilda to'g'ri, 1,0–1,5 s |
+| "bunaqa xarajatim yo'q", "такого расхода нет" | to'g'ri o'tkazib yuborildi, 0,4–0,5 s |
+| "oyiga 2 mln", "в месяц 6 млн" | oylik xarajat bo'lib yozildi, 0,7 s |
+| Oddiy javob ("35 ming", "билмайман", "йўқ") | modelsiz, 0,0 s |
+| Mahsulot yaratish, rus tili (AI xarajat nomlarini topadi) | 6,5 s |
+| Mahsulot yaratish, o'zbek tili (shablon) | 1,4–2,3 s |
+| Model birinchi marta yuklanganda | 35 s gacha (keyin `OLLAMA_KEEP_ALIVE=30m` xotirada ushlab turadi) |
+
+**Model sifati bo'yicha xulosa.** `qwen3:8b` o'zbekcha to'liq savol yoza olmaydi: bitta ma'nosiz gapni 6 marta takrorladi ("Bir bosh tog' asali yasash uchun necha so'mlik tayyor asal ketadi?"). Faqat xarajat nomlarini so'raganda: rus tilida yaxshi ("Сахар для кормления пчёл", "Стеклянные банки с крышкой", "Работа пасечника"), o'zbekchada yaroqsiz ("Ko'ylak uchun poyiz", "sifatli qaytma", "шифер ҳужуми", ba'zan inglizcha). Shuning uchun:
+
+- Model endi faqat **qisqa xarajat nomlarini** topadi; savol gapini kod tuzadi (`«Мука»: сколько сумов уходит на единицу товара?`). Takror, mahsulot nomining o'zi, boshqa alifbodagi nom rad etiladi; 3 tadan kam qolsa shablon so'raladi.
+- Standart sozlama `AI_QUESTION_LOCALES=ru`: AI nomlari faqat rus tilida ishlatiladi, o'zbekchada (lotin va kirill) qo'lda yozilgan 24 ta shablon so'raladi. O'zbekchada ham yoqish: `AI_QUESTION_LOCALES=ru,uz,uz-Cyrl` (sifat yuqoridagidek bo'ladi).
+
+**Tekshirilmagan:** serverga chiqarilmagan (production server Tailscale tarmog'ida emas); OpenRouter zaxirasiga o'tish haqiqiy kalit bilan sinalmagan (faqat testlarda); bir vaqtda bir nechta foydalanuvchi bilan noutbukdagi model tezligi o'lchanmagan.
+
+Ma'lum cheklovlar: AI topgan xarajat nomlari yaratilgan tilda qoladi (til almashtirilsa tarjima qilinmaydi); so'z bilan yozilgan sonlar ("bir yarim metr") o'qilmaydi, jami summa so'raladi; mahsulot yaratish ketma-ket 2–3 model chaqiruvini kutadi; bir vaqtda yuborilgan ikki xabar bitta javobni ikki marta yozishi mumkin; shablon almashtirilganda avval yozilgan xarajatlar qoladi; lokal model uchun internet qidiruvi 7-bosqichda.
 
 ### 1-bosqich: Auth va RBAC (bajarildi)
 

@@ -69,6 +69,16 @@ const schema = z.object({
    * `free`: a large model leads the conversation with tools. `auto`: guided when Ollama answers first.
    */
   CHAT_MODE: z.enum(['auto', 'guided', 'free']).default('auto'),
+  /**
+   * Languages in which a model names the costs of each new product (guided mode). In the others the
+   * hand-written templates are asked. Measured 2026-12-03: qwen3:8b names costs well in Russian and
+   * poorly in Uzbek, hence the default.
+   */
+  AI_QUESTION_LOCALES: z
+    .string()
+    .default('ru')
+    .transform((v) => v.split(',').map((name) => name.trim()).filter(Boolean))
+    .pipe(z.array(z.enum(['uz', 'uz-Cyrl', 'ru']))),
   /** Address of the Ollama server, e.g. http://100.94.184.4:11434 (a laptop reached over Tailscale). */
   OLLAMA_BASE_URL: z.string().url().optional(),
   OLLAMA_MODEL: z.string().default('qwen3:8b'),

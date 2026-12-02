@@ -7,9 +7,8 @@ import { QuestionGenerator } from './question-generator';
 import { QuestionService } from './question.service';
 
 const config = loadConfig({ DATABASE_URL: 'x' });
-const q = (name: string, extra: Record<string, unknown> = {}) => ({ name, question: `${name} uchun necha so'm ketadi?`, hint: 'Taxminiy summani yozing.', category: 'material', per: 'unit', required: true, ...extra });
 
-function build(answer?: (params: ExtractParams<unknown>) => unknown) {
+function build(answer?: (params: ExtractParams<unknown>) => unknown, env: Record<string, string> = { AI_QUESTION_LOCALES: 'uz,uz-Cyrl,ru' }) {
   const calls: ExtractParams<unknown>[] = [];
   const provider: AiProvider = {
     name: 'fake',
@@ -23,50 +22,54 @@ function build(answer?: (params: ExtractParams<unknown>) => unknown) {
   };
   const ai = new AiService(config, [provider]);
   const templates = new CostTemplateService(config, ai);
-  return { generator: new QuestionGenerator(ai, templates), questions: new QuestionService(config, new KnowledgeService(config), templates, ai), calls };
+  return { generator: new QuestionGenerator(loadConfig({ DATABASE_URL: 'x', ...env }), ai, templates), questions: new QuestionService(config, new KnowledgeService(config), templates, ai), calls };
 }
 
-describe('questions written by the model for one product', () => {
-  it('become keyed questions, with the cost type following from how the cost is counted', async () => {
-    const { generator, calls } = build(() => ({ questions: [q('Asalari uyasi'), q('Shakar siropi'), q('Banka va qopqoq', { category: 'packaging' }), q('Asalarichi ish haqi', { category: 'labor', per: 'month' })] }));
-    const result = await generator.generate('Tog\' asali', null, 'livestock', 'uz');
+describe('cost questions for one product, from items the model names', () => {
+  const item = (name: string, extra: Record<string, unknown> = {}) => ({ name, category: 'material', per: 'unit', ...extra });
+
+  it('asks the model only for short names and builds the questions itself', async () => {
+    const { generator, calls } = build(() => ({ items: [item('Пчелосемьи'), item('Сахар для подкормки'), item('Стеклянные банки', { category: 'packaging' }), item('Работа пасечника', { category: 'labor', per: 'month' })] }));
+    const result = (await generator.generate('Мёд горный', null, 'livestock', 'ru'))!;
     expect(result).toHaveLength(4);
-    expect(result![0]).toEqual({ key: 'q1', name: 'Asalari uyasi', question: "Asalari uyasi uchun necha so'm ketadi?", hint: 'Taxminiy summani yozing.', category: 'material', per: 'unit', type: 'variable', required: true });
-    expect(result![3]).toMatchObject({ key: 'q4', per: 'month', type: 'fixed' });
+    expect(result[0]).toEqual({ key: 'q1', name: 'Пчелосемьи', question: '«Пчелосемьи»: сколько сумов уходит на единицу товара?', hint: expect.stringMatching(/Разделите/), category: 'material', per: 'unit', type: 'variable', required: true });
+    expect(result[3]).toMatchObject({ key: 'q4', per: 'month', type: 'fixed', question: '«Работа пасечника»: сколько сумов уходит в месяц?' });
     expect(calls[0].task).toBe('generate_cost_questions');
-    expect(calls[0].prompt).toContain("Tog' asali");
-    expect(calls[0].system).toMatch(/Uzbek.*Latin/);
-    expect(calls[0].prompt).toContain('Yem-xashak'); // the matching template is shown as an example
-  });
-
-  it('are written in the language of the seller', async () => {
-    const { generator, calls } = build(() => ({ questions: [q('a1'), q('b1'), q('c1')] }));
-    await generator.generate('Мёд', null, null, 'ru');
+    expect(calls[0].prompt).toContain('Мёд горный');
     expect(calls[0].system).toMatch(/Russian/);
-    await generator.generate('Асал', null, null, 'uz-Cyrl');
-    expect(calls[1].system).toMatch(/Uzbek.*Cyrillic/);
+    expect(calls[0].prompt).toContain('Корма'); // the matching template's items are the example
   });
 
-  it('lose entries that are not questions or repeat one another, and keep at most eight', async () => {
-    const many = Array.from({ length: 11 }, (_, i) => q(`Xarajat ${i}`));
-    const { generator } = build(() => ({ questions: [q('Un'), { ...q('Gap'), question: 'Bu savol emas' }, q('un'), ...many] }));
-    const result = (await generator.generate('Non', null, null, 'uz'))!;
-    expect(result.map((x) => x.name).slice(0, 2)).toEqual(['Un', 'Xarajat 0']);
+  it('builds the questions in the seller\'s language', async () => {
+    const uz = build(() => ({ items: [item('Asalari oilasi'), item('Shakar'), item('Shisha banka')] }));
+    expect((await uz.generator.generate("Tog' asali", null, null, 'uz'))![0].question).toBe("«Asalari oilasi»: bir birlik mahsulotga necha so'm ketadi?");
+    expect(uz.calls[0].system).toMatch(/Uzbek.*Latin/);
+    const cyr = build(() => ({ items: [item('Асалари оиласи'), item('Шакар'), item('Шиша банка', { per: 'month' })] }));
+    const result = (await cyr.generator.generate('Асал', null, null, 'uz-Cyrl'))!;
+    expect(result[2].question).toBe('«Шиша банка»: ойига жами неча сўм сарфлайсиз?');
+    expect(cyr.calls[0].system).toMatch(/Uzbek.*Cyrillic/);
+  });
+
+  it('drops names that repeat, restate the product, or are in the wrong script, and keeps at most eight', async () => {
+    const many = Array.from({ length: 11 }, (_, i) => item(`Расход номер ${i}`));
+    const { generator } = build(() => ({ items: [item('Мука'), item('мука'), item('Тандырная лепёшка'), item('Bee colonies'), item('X'), ...many] }));
+    const result = (await generator.generate('Тандырная лепёшка', null, null, 'ru'))!;
+    expect(result.map((x) => x.name).slice(0, 2)).toEqual(['Мука', 'Расход номер 0']);
     expect(result).toHaveLength(8);
-    expect(result.map((x) => x.key)).toEqual(['q1', 'q2', 'q3', 'q4', 'q5', 'q6', 'q7', 'q8']);
+    const latin = build(() => ({ items: [item('Un'), item('Электр'), item('Gaz'), item('Qadoq')] }));
+    expect((await latin.generator.generate('Non', null, null, 'uz'))!.map((x) => x.name)).toEqual(['Un', 'Gaz', 'Qadoq']);
   });
 
-  it('are refused when fewer than three usable ones remain, or the model fails', async () => {
-    expect(await build(() => ({ questions: [q('Un'), q('un'), { ...q('x1'), question: 'yo\'q' }] })).generator.generate('Non', null, null, 'uz')).toBeNull();
-    expect(await build().generator.generate('Non', null, null, 'uz')).toBeNull();
-    expect(await build(() => ({ questions: 'nonsense' })).generator.generate('Non', null, null, 'uz')).toBeNull();
+  it('gives up when fewer than three usable names remain, or the model fails', async () => {
+    expect(await build(() => ({ items: [item('Мука'), item('мука'), item('Flour')] })).generator.generate('Хлеб', null, null, 'ru')).toBeNull();
+    expect(await build().generator.generate('Хлеб', null, null, 'ru')).toBeNull();
+    expect(await build(() => ({ items: 'nonsense' })).generator.generate('Хлеб', null, null, 'ru')).toBeNull();
   });
-});
 
-describe('questions the model marks optional', () => {
-  it('are asked all the same: every written question is required, the seller can still say there is no such cost', async () => {
-    const { generator } = build(() => ({ questions: [q('a1', { required: false }), q('b1', { required: false }), q('c1', { required: false })] }));
-    expect((await generator.generate('Non', null, null, 'uz'))!.every((x) => x.required)).toBe(true);
+  it('is used only for the languages the model writes well; the others get the hand-written template', async () => {
+    const { generator, calls } = build(() => ({ items: [item('Un'), item('Gaz'), item('Qadoq')] }), { AI_QUESTION_LOCALES: 'ru' });
+    expect(await generator.generate('Non', null, 'bakery', 'uz')).toBeNull();
+    expect(calls).toHaveLength(0);
   });
 });
 

@@ -248,25 +248,27 @@ describe('free conversation stays as it was', () => {
   });
 });
 
-describe('guided conversation with questions the model wrote for the product', () => {
+describe('guided conversation with questions built from the items the model named', () => {
   let api: TestClient;
-  const question = (name: string, extra: Record<string, unknown> = {}) => ({ name, question: `${name} uchun necha so'm ketadi?`, hint: 'Taxminan yozing.', category: 'material', per: 'unit', required: true, ...extra });
+  const item = (name: string, extra: Record<string, unknown> = {}) => ({ name, category: 'material', per: 'unit', ...extra });
 
   beforeAll(async () => {
     api = await createClient();
-    api.app.get<AppConfig>(APP_CONFIG).CHAT_MODE = 'guided';
-    api.fake.onExtract('generate_cost_questions', () => ({ questions: [question('Asalari oilasi'), question('Shakar siropi'), question('Shisha banka', { category: 'packaging' })] }));
+    const config = api.app.get<AppConfig>(APP_CONFIG);
+    config.CHAT_MODE = 'guided';
+    config.AI_QUESTION_LOCALES = ['uz', 'ru'];
+    api.fake.onExtract('generate_cost_questions', () => ({ items: [item('Asalari oilasi'), item('Shakar siropi'), item('Shisha banka', { category: 'packaging' })] }));
   });
   afterAll(() => api.close());
 
-  it('asks the model\'s questions, in its words, and records answers under its names', async () => {
+  it('asks about the model\'s items and records answers under their names', async () => {
     const { body } = await api.send('POST', '/products', { name: "Tog' asali", unit: 'kg', monthlyVolume: 200 });
-    expect(body.firstMessage).toBe("Asalari oilasi uchun necha so'm ketadi?");
+    expect(body.firstMessage).toBe("«Asalari oilasi»: bir birlik mahsulotga necha so'm ketadi?");
     expect((await api.get(`/products/${body.id}/questions`)).body).toMatchObject({ generatedByAi: true, current: { key: 'q1', name: 'Asalari oilasi' } });
 
     const events = await api.chat(body.id, '20 ming');
     expect(events.find((e) => e.event === 'cost_added')!.data.cost).toMatchObject({ name: 'Asalari oilasi', amount: 20_000, category: 'material' });
-    expect(events.filter((e) => e.event === 'token').map((e) => e.data.text).join('')).toMatch(/Shakar siropi uchun necha so'm ketadi\?/);
+    expect(events.filter((e) => e.event === 'token').map((e) => e.data.text).join('')).toMatch(/«Shakar siropi»: bir birlik mahsulotga/);
     const call = api.fake.extractCalls.find((c) => c.task === 'generate_cost_questions')!;
     expect(call.prompt).toContain("Tog' asali");
   });
@@ -275,5 +277,10 @@ describe('guided conversation with questions the model wrote for the product', (
     const { body } = await api.send('POST', '/products', { name: "Tog' asali" });
     await api.send('PATCH', `/products/${body.id}`, { costTemplate: 'bakery' });
     expect((await api.get(`/products/${body.id}/questions`)).body).toMatchObject({ generatedByAi: false, current: { key: 'flour' } });
+  });
+
+  it('uses the hand-written template in a language the model is not trusted to write', async () => {
+    const { body } = await api.send('POST', '/products', { name: 'Асал', unit: 'кг', monthlyVolume: 200 }, { 'accept-language': 'uz-Cyrl' });
+    expect((await api.get(`/products/${body.id}/questions`)).body.generatedByAi).toBe(false);
   });
 });
