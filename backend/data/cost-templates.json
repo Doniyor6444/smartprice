@@ -1,0 +1,3229 @@
+{
+ "version": 1,
+ "templates": [
+  {
+   "id": "bakery",
+   "name": {
+    "uz": "Non va qandolat",
+    "uz-Cyrl": "Нон ва қандолат",
+    "ru": "Хлеб и кондитерские изделия"
+   },
+   "businessType": "production",
+   "keywords": [
+    "non",
+    "patir",
+    "tort",
+    "somsa",
+    "pishiriq",
+    "shirinlik",
+    "pechenye",
+    "bulochka",
+    "kulcha",
+    "pirog",
+    "keks",
+    "хлеб",
+    "лепешка",
+    "лепёшка",
+    "торт",
+    "самса",
+    "выпечка",
+    "печенье",
+    "булочка",
+    "пирог",
+    "кекс",
+    "пирожное"
+   ],
+   "components": [
+    {
+     "key": "flour",
+     "category": "material",
+     "type": "variable",
+     "per": "unit",
+     "required": true,
+     "name": {
+      "uz": "Un",
+      "uz-Cyrl": "Ун",
+      "ru": "Мука"
+     },
+     "question": {
+      "uz": "Bir birlik mahsulotga qancha un ketadi va 1 kg necha so'mdan olasiz? Jami summani so'mda yozsangiz ham bo'ladi.",
+      "uz-Cyrl": "Бир бирлик маҳсулотга қанча ун кетади ва 1 кг неча сўмдан оласиз? Жами суммани сўмда ёзсангиз ҳам бўлади.",
+      "ru": "Сколько муки уходит на единицу товара и почём вы берёте 1 кг? Можно написать и просто общую сумму в сумах."
+     },
+     "hint": {
+      "uz": "Masalan: 250 gramm, 1 kg uni 7 500 so'm.",
+      "uz-Cyrl": "Масалан: 250 грамм, 1 кг уни 7 500 сўм.",
+      "ru": "Например: 250 грамм, 1 кг муки 7 500 сум."
+     },
+     "referenceQuery": "bug'doy uni"
+    },
+    {
+     "key": "ingredients",
+     "category": "material",
+     "type": "variable",
+     "per": "unit",
+     "required": true,
+     "name": {
+      "uz": "Boshqa masalliqlar",
+      "uz-Cyrl": "Бошқа масаллиқлар",
+      "ru": "Прочие ингредиенты"
+     },
+     "question": {
+      "uz": "Bir birlik mahsulotga boshqa masalliqlar (yog', shakar, tuxum, xamirturush, krem) uchun necha so'm ketadi?",
+      "uz-Cyrl": "Бир бирлик маҳсулотга бошқа масаллиқлар (ёғ, шакар, тухум, хамиртуруш, крем) учун неча сўм кетади?",
+      "ru": "Сколько сумов на единицу товара уходит на прочие ингредиенты (масло, сахар, яйца, дрожжи, крем)?"
+     },
+     "hint": {
+      "uz": "Bir xamir (partiya) uchun ketgan masalliqlar narxini undan chiqadigan mahsulot soniga bo'ling.",
+      "uz-Cyrl": "Бир хамир (партия) учун кетган масаллиқлар нархини ундан чиқадиган маҳсулот сонига бўлинг.",
+      "ru": "Разделите стоимость ингредиентов на один замес на количество изделий из него."
+     }
+    },
+    {
+     "key": "oven_energy",
+     "category": "utilities",
+     "type": "fixed",
+     "per": "month",
+     "required": true,
+     "name": {
+      "uz": "Gaz va elektr",
+      "uz-Cyrl": "Газ ва электр",
+      "ru": "Газ и электричество"
+     },
+     "question": {
+      "uz": "Oyiga tandir yoki pech uchun gaz va elektr uchun jami necha so'm sarflaysiz?",
+      "uz-Cyrl": "Ойига тандир ёки печ учун газ ва электр учун жами неча сўм сарфлайсиз?",
+      "ru": "Сколько сумов в месяц уходит на газ и электричество для тандыра или печи?"
+     },
+     "hint": {
+      "uz": "Oxirgi oyda shu maqsadda qilgan to'lovlaringizni qo'shib chiqing.",
+      "uz-Cyrl": "Охирги ойда шу мақсадда қилган тўловларингизни қўшиб чиқинг.",
+      "ru": "Сложите все выплаты на это за прошлый месяц."
+     }
+    },
+    {
+     "key": "packaging",
+     "category": "packaging",
+     "type": "variable",
+     "per": "unit",
+     "required": true,
+     "name": {
+      "uz": "Qadoqlash",
+      "uz-Cyrl": "Қадоқлаш",
+      "ru": "Упаковка"
+     },
+     "question": {
+      "uz": "Bir birlik mahsulotga qadoq (quti, paket, qog'oz) uchun necha so'm ketadi?",
+      "uz-Cyrl": "Бир бирлик маҳсулотга қадоқ (қути, пакет, қоғоз) учун неча сўм кетади?",
+      "ru": "Сколько сумов на единицу товара уходит на упаковку (коробка, пакет, бумага)?"
+     },
+     "hint": {
+      "uz": "Oylik xarajatni bir oyda sotiladigan miqdorga bo'lsangiz, bir birlikka to'g'ri keladigan summa chiqadi.",
+      "uz-Cyrl": "Ойлик харажатни бир ойда сотиладиган миқдорга бўлсангиз, бир бирликка тўғри келадиган сумма чиқади.",
+      "ru": "Разделите месячный расход на количество, проданное за месяц, — получится сумма на единицу."
+     }
+    },
+    {
+     "key": "labor",
+     "category": "labor",
+     "type": "fixed",
+     "per": "month",
+     "required": true,
+     "name": {
+      "uz": "Ish haqi",
+      "uz-Cyrl": "Иш ҳақи",
+      "ru": "Зарплата"
+     },
+     "question": {
+      "uz": "Oyiga novvoy va yordamchilar ish haqi (soliqlari bilan) uchun jami necha so'm sarflaysiz?",
+      "uz-Cyrl": "Ойига новвой ва ёрдамчилар иш ҳақи (солиқлари билан) учун жами неча сўм сарфлайсиз?",
+      "ru": "Сколько сумов в месяц уходит на зарплату пекарей и помощников (с налогами)?"
+     },
+     "hint": {
+      "uz": "O'zingiz ishlasangiz, o'zingizga to'lamoqchi bo'lgan oylikni ham qo'shing.",
+      "uz-Cyrl": "Ўзингиз ишласангиз, ўзингизга тўламоқчи бўлган ойликни ҳам қўшинг.",
+      "ru": "Если работаете сами, добавьте и ту зарплату, которую хотите платить себе."
+     }
+    }
+   ]
+  },
+  {
+   "id": "fast_food",
+   "name": {
+    "uz": "Tayyor taom va fastfud",
+    "uz-Cyrl": "Тайёр таом ва фастфуд",
+    "ru": "Готовая еда и фастфуд"
+   },
+   "businessType": "production",
+   "keywords": [
+    "lavash",
+    "burger",
+    "xot-dog",
+    "hot-dog",
+    "shaurma",
+    "pitsa",
+    "osh",
+    "palov",
+    "shashlik",
+    "kabob",
+    "manti",
+    "chuchvara",
+    "norin",
+    "sho'rva",
+    "salat",
+    "лаваш",
+    "бургер",
+    "хот-дог",
+    "шаурма",
+    "пицца",
+    "плов",
+    "шашлык",
+    "манты",
+    "суп",
+    "салат",
+    "обед"
+   ],
+   "components": [
+    {
+     "key": "ingredients",
+     "category": "material",
+     "type": "variable",
+     "per": "unit",
+     "required": true,
+     "name": {
+      "uz": "Masalliqlar",
+      "uz-Cyrl": "Масаллиқлар",
+      "ru": "Продукты"
+     },
+     "question": {
+      "uz": "Bir birlik mahsulotga masalliqlar (go'sht, sabzavot, non, sous) uchun necha so'm ketadi?",
+      "uz-Cyrl": "Бир бирлик маҳсулотга масаллиқлар (гўшт, сабзавот, нон, соус) учун неча сўм кетади?",
+      "ru": "Сколько сумов на единицу товара уходит на продукты (мясо, овощи, лепёшка, соус)?"
+     },
+     "hint": {
+      "uz": "Bir qozon yoki partiya uchun ketgan masalliqlar narxini porsiyalar soniga bo'ling.",
+      "uz-Cyrl": "Бир қозон ёки партия учун кетган масаллиқлар нархини порсиялар сонига бўлинг.",
+      "ru": "Разделите стоимость продуктов на один казан или партию на число порций."
+     }
+    },
+    {
+     "key": "packaging",
+     "category": "packaging",
+     "type": "variable",
+     "per": "unit",
+     "required": true,
+     "name": {
+      "uz": "Qadoqlash",
+      "uz-Cyrl": "Қадоқлаш",
+      "ru": "Упаковка"
+     },
+     "question": {
+      "uz": "Bir birlik mahsulotga bir martalik idish, salfetka va paket uchun necha so'm ketadi?",
+      "uz-Cyrl": "Бир бирлик маҳсулотга бир марталик идиш, салфетка ва пакет учун неча сўм кетади?",
+      "ru": "Сколько сумов на единицу товара уходит на одноразовую посуду, салфетки и пакет?"
+     },
+     "hint": {
+      "uz": "Oylik xarajatni bir oyda sotiladigan miqdorga bo'lsangiz, bir birlikka to'g'ri keladigan summa chiqadi.",
+      "uz-Cyrl": "Ойлик харажатни бир ойда сотиладиган миқдорга бўлсангиз, бир бирликка тўғри келадиган сумма чиқади.",
+      "ru": "Разделите месячный расход на количество, проданное за месяц, — получится сумма на единицу."
+     }
+    },
+    {
+     "key": "kitchen_energy",
+     "category": "utilities",
+     "type": "fixed",
+     "per": "month",
+     "required": true,
+     "name": {
+      "uz": "Gaz, elektr va suv",
+      "uz-Cyrl": "Газ, электр ва сув",
+      "ru": "Газ, электричество и вода"
+     },
+     "question": {
+      "uz": "Oyiga oshxona uchun gaz, elektr va suv uchun jami necha so'm sarflaysiz?",
+      "uz-Cyrl": "Ойига ошхона учун газ, электр ва сув учун жами неча сўм сарфлайсиз?",
+      "ru": "Сколько сумов в месяц уходит на газ, электричество и воду для кухни?"
+     },
+     "hint": {
+      "uz": "Oxirgi oyda shu maqsadda qilgan to'lovlaringizni qo'shib chiqing.",
+      "uz-Cyrl": "Охирги ойда шу мақсадда қилган тўловларингизни қўшиб чиқинг.",
+      "ru": "Сложите все выплаты на это за прошлый месяц."
+     }
+    },
+    {
+     "key": "labor",
+     "category": "labor",
+     "type": "fixed",
+     "per": "month",
+     "required": true,
+     "name": {
+      "uz": "Ish haqi",
+      "uz-Cyrl": "Иш ҳақи",
+      "ru": "Зарплата"
+     },
+     "question": {
+      "uz": "Oyiga oshpaz va xizmatchilar ish haqi (soliqlari bilan) uchun jami necha so'm sarflaysiz?",
+      "uz-Cyrl": "Ойига ошпаз ва хизматчилар иш ҳақи (солиқлари билан) учун жами неча сўм сарфлайсиз?",
+      "ru": "Сколько сумов в месяц уходит на зарплату поваров и персонала (с налогами)?"
+     },
+     "hint": {
+      "uz": "O'zingiz ishlasangiz, o'zingizga to'lamoqchi bo'lgan oylikni ham qo'shing.",
+      "uz-Cyrl": "Ўзингиз ишласангиз, ўзингизга тўламоқчи бўлган ойликни ҳам қўшинг.",
+      "ru": "Если работаете сами, добавьте и ту зарплату, которую хотите платить себе."
+     }
+    }
+   ]
+  },
+  {
+   "id": "grocery_trade",
+   "name": {
+    "uz": "Oziq-ovqat savdosi",
+    "uz-Cyrl": "Озиқ-овқат савдоси",
+    "ru": "Торговля продуктами"
+   },
+   "businessType": "trade",
+   "keywords": [
+    "guruch",
+    "shakar",
+    "un",
+    "yog'",
+    "choy",
+    "makaron",
+    "tuxum",
+    "tuz",
+    "konserva",
+    "ichimlik",
+    "sharbat",
+    "suv",
+    "qahva",
+    "oziq-ovqat",
+    "рис",
+    "сахар",
+    "мука",
+    "масло",
+    "чай",
+    "макароны",
+    "яйца",
+    "соль",
+    "консервы",
+    "напиток",
+    "сок",
+    "вода",
+    "кофе",
+    "продукты"
+   ],
+   "components": [
+    {
+     "key": "purchase",
+     "category": "material",
+     "type": "variable",
+     "per": "unit",
+     "required": true,
+     "name": {
+      "uz": "Xarid narxi",
+      "uz-Cyrl": "Харид нархи",
+      "ru": "Закупочная цена"
+     },
+     "question": {
+      "uz": "Bir birlik tovarni yetkazib beruvchidan necha so'mdan olasiz?",
+      "uz-Cyrl": "Бир бирлик товарни етказиб берувчидан неча сўмдан оласиз?",
+      "ru": "По какой цене вы закупаете единицу товара у поставщика?"
+     },
+     "hint": {
+      "uz": "Oxirgi xarid hujjatidagi narxni yozing. Dollarda olsangiz, so'mga aylantiring.",
+      "uz-Cyrl": "Охирги харид ҳужжатидаги нархни ёзинг. Долларда олсангиз, сўмга айлантиринг.",
+      "ru": "Напишите цену из последней закупки. Если платите в долларах, переведите в сумы."
+     }
+    },
+    {
+     "key": "delivery",
+     "category": "logistics",
+     "type": "variable",
+     "per": "unit",
+     "required": true,
+     "name": {
+      "uz": "Yetkazib keltirish",
+      "uz-Cyrl": "Етказиб келтириш",
+      "ru": "Доставка товара"
+     },
+     "question": {
+      "uz": "Bir birlik tovarni omboringizgacha olib kelish necha so'mga tushadi?",
+      "uz-Cyrl": "Бир бирлик товарни омборингизгача олиб келиш неча сўмга тушади?",
+      "ru": "Во сколько сумов обходится доставка единицы товара до вашего склада?"
+     },
+     "hint": {
+      "uz": "Bir partiyani olib kelish xarajatini partiyadagi tovar soniga bo'ling.",
+      "uz-Cyrl": "Бир партияни олиб келиш харажатини партиядаги товар сонига бўлинг.",
+      "ru": "Разделите стоимость доставки партии на количество товара в партии."
+     }
+    },
+    {
+     "key": "spoilage",
+     "category": "other",
+     "type": "variable",
+     "per": "unit",
+     "required": false,
+     "name": {
+      "uz": "Buzilish va yo'qotish",
+      "uz-Cyrl": "Бузилиш ва йўқотиш",
+      "ru": "Порча и потери"
+     },
+     "question": {
+      "uz": "Bir birlik mahsulotga buzilgan, muddati o'tgan yoki sochilgan tovar uchun necha so'm ketadi?",
+      "uz-Cyrl": "Бир бирлик маҳсулотга бузилган, муддати ўтган ёки сочилган товар учун неча сўм кетади?",
+      "ru": "Сколько сумов на единицу товара уходит на испорченный, просроченный или рассыпанный товар?"
+     },
+     "hint": {
+      "uz": "Oyiga hisobdan chiqarilgan tovar summasini sotilgan miqdorga bo'ling. Yo'qotish bo'lmasa, \"yo'q\" deb yozing.",
+      "uz-Cyrl": "Ойига ҳисобдан чиқарилган товар суммасини сотилган миқдорга бўлинг. Йўқотиш бўлмаса, \"йўқ\" деб ёзинг.",
+      "ru": "Разделите сумму списанного за месяц товара на проданное количество. Если потерь нет, напишите «нет»."
+     }
+    },
+    {
+     "key": "packaging",
+     "category": "packaging",
+     "type": "variable",
+     "per": "unit",
+     "required": false,
+     "name": {
+      "uz": "Qadoqlash",
+      "uz-Cyrl": "Қадоқлаш",
+      "ru": "Упаковка"
+     },
+     "question": {
+      "uz": "Bir birlik mahsulotga paket va qadoq uchun necha so'm ketadi?",
+      "uz-Cyrl": "Бир бирлик маҳсулотга пакет ва қадоқ учун неча сўм кетади?",
+      "ru": "Сколько сумов на единицу товара уходит на пакеты и фасовку?"
+     },
+     "hint": {
+      "uz": "Oylik xarajatni bir oyda sotiladigan miqdorga bo'lsangiz, bir birlikka to'g'ri keladigan summa chiqadi.",
+      "uz-Cyrl": "Ойлик харажатни бир ойда сотиладиган миқдорга бўлсангиз, бир бирликка тўғри келадиган сумма чиқади.",
+      "ru": "Разделите месячный расход на количество, проданное за месяц, — получится сумма на единицу."
+     }
+    }
+   ]
+  },
+  {
+   "id": "meat_dairy",
+   "name": {
+    "uz": "Go'sht va sut mahsulotlari",
+    "uz-Cyrl": "Гўшт ва сут маҳсулотлари",
+    "ru": "Мясные и молочные продукты"
+   },
+   "businessType": "production",
+   "keywords": [
+    "go'sht",
+    "kolbasa",
+    "sosiska",
+    "qiyma",
+    "sut",
+    "qatiq",
+    "pishloq",
+    "tvorog",
+    "smetana",
+    "qaymoq",
+    "suzma",
+    "kefir",
+    "yogurt",
+    "tovuq go'shti",
+    "мясо",
+    "колбаса",
+    "сосиски",
+    "фарш",
+    "молоко",
+    "кефир",
+    "сыр",
+    "творог",
+    "сметана",
+    "сливки",
+    "йогурт",
+    "курица"
+   ],
+   "components": [
+    {
+     "key": "raw",
+     "category": "material",
+     "type": "variable",
+     "per": "unit",
+     "required": true,
+     "name": {
+      "uz": "Xomashyo",
+      "uz-Cyrl": "Хомашё",
+      "ru": "Сырьё"
+     },
+     "question": {
+      "uz": "Bir birlik mahsulotga qancha xomashyo (tirik vazndagi go'sht yoki xom sut) ketadi va 1 kg yoki 1 litrini necha so'mdan olasiz? Jami summani so'mda yozsangiz ham bo'ladi.",
+      "uz-Cyrl": "Бир бирлик маҳсулотга қанча хомашё (тирик вазндаги гўшт ёки хом сут) кетади ва 1 кг ёки 1 литрини неча сўмдан оласиз? Жами суммани сўмда ёзсангиз ҳам бўлади.",
+      "ru": "Сколько сырья (мяса в живом весе или сырого молока) уходит на единицу товара и почём вы берёте 1 кг или 1 литр? Можно написать и просто общую сумму в сумах."
+     },
+     "hint": {
+      "uz": "Masalan: 1 kg pishloqqa 10 litr sut, 1 litri 6 000 so'm.",
+      "uz-Cyrl": "Масалан: 1 кг пишлоққа 10 литр сут, 1 литри 6 000 сўм.",
+      "ru": "Например: на 1 кг сыра 10 литров молока, литр 6 000 сум."
+     },
+     "referenceQuery": "mol go'shti"
+    },
+    {
+     "key": "additives",
+     "category": "material",
+     "type": "variable",
+     "per": "unit",
+     "required": false,
+     "name": {
+      "uz": "Qo'shimchalar",
+      "uz-Cyrl": "Қўшимчалар",
+      "ru": "Добавки"
+     },
+     "question": {
+      "uz": "Bir birlik mahsulotga ziravor, tuz, zakvaska va boshqa qo'shimchalar uchun necha so'm ketadi?",
+      "uz-Cyrl": "Бир бирлик маҳсулотга зиравор, туз, закваска ва бошқа қўшимчалар учун неча сўм кетади?",
+      "ru": "Сколько сумов на единицу товара уходит на специи, соль, закваску и прочие добавки?"
+     },
+     "hint": {
+      "uz": "Oylik xarajatni bir oyda sotiladigan miqdorga bo'lsangiz, bir birlikka to'g'ri keladigan summa chiqadi.",
+      "uz-Cyrl": "Ойлик харажатни бир ойда сотиладиган миқдорга бўлсангиз, бир бирликка тўғри келадиган сумма чиқади.",
+      "ru": "Разделите месячный расход на количество, проданное за месяц, — получится сумма на единицу."
+     }
+    },
+    {
+     "key": "cold_storage",
+     "category": "utilities",
+     "type": "fixed",
+     "per": "month",
+     "required": true,
+     "name": {
+      "uz": "Sovutish va elektr",
+      "uz-Cyrl": "Совутиш ва электр",
+      "ru": "Холод и электричество"
+     },
+     "question": {
+      "uz": "Oyiga sovutgichlar, elektr va suv uchun jami necha so'm sarflaysiz?",
+      "uz-Cyrl": "Ойига совутгичлар, электр ва сув учун жами неча сўм сарфлайсиз?",
+      "ru": "Сколько сумов в месяц уходит на холодильники, электричество и воду?"
+     },
+     "hint": {
+      "uz": "Oxirgi oyda shu maqsadda qilgan to'lovlaringizni qo'shib chiqing.",
+      "uz-Cyrl": "Охирги ойда шу мақсадда қилган тўловларингизни қўшиб чиқинг.",
+      "ru": "Сложите все выплаты на это за прошлый месяц."
+     }
+    },
+    {
+     "key": "packaging",
+     "category": "packaging",
+     "type": "variable",
+     "per": "unit",
+     "required": true,
+     "name": {
+      "uz": "Qadoqlash",
+      "uz-Cyrl": "Қадоқлаш",
+      "ru": "Упаковка"
+     },
+     "question": {
+      "uz": "Bir birlik mahsulotga qadoq (plyonka, idish, yorliq) uchun necha so'm ketadi?",
+      "uz-Cyrl": "Бир бирлик маҳсулотга қадоқ (плёнка, идиш, ёрлиқ) учун неча сўм кетади?",
+      "ru": "Сколько сумов на единицу товара уходит на упаковку (плёнка, тара, этикетка)?"
+     },
+     "hint": {
+      "uz": "Oylik xarajatni bir oyda sotiladigan miqdorga bo'lsangiz, bir birlikka to'g'ri keladigan summa chiqadi.",
+      "uz-Cyrl": "Ойлик харажатни бир ойда сотиладиган миқдорга бўлсангиз, бир бирликка тўғри келадиган сумма чиқади.",
+      "ru": "Разделите месячный расход на количество, проданное за месяц, — получится сумма на единицу."
+     }
+    },
+    {
+     "key": "labor",
+     "category": "labor",
+     "type": "fixed",
+     "per": "month",
+     "required": true,
+     "name": {
+      "uz": "Ish haqi",
+      "uz-Cyrl": "Иш ҳақи",
+      "ru": "Зарплата"
+     },
+     "question": {
+      "uz": "Oyiga ishchilar ish haqi (soliqlari bilan) uchun jami necha so'm sarflaysiz?",
+      "uz-Cyrl": "Ойига ишчилар иш ҳақи (солиқлари билан) учун жами неча сўм сарфлайсиз?",
+      "ru": "Сколько сумов в месяц уходит на зарплату работников (с налогами)?"
+     },
+     "hint": {
+      "uz": "O'zingiz ishlasangiz, o'zingizga to'lamoqchi bo'lgan oylikni ham qo'shing.",
+      "uz-Cyrl": "Ўзингиз ишласангиз, ўзингизга тўламоқчи бўлган ойликни ҳам қўшинг.",
+      "ru": "Если работаете сами, добавьте и ту зарплату, которую хотите платить себе."
+     }
+    },
+    {
+     "key": "vet",
+     "category": "other",
+     "type": "fixed",
+     "per": "month",
+     "required": false,
+     "name": {
+      "uz": "Veterinariya va sertifikat",
+      "uz-Cyrl": "Ветеринария ва сертификат",
+      "ru": "Ветеринария и сертификаты"
+     },
+     "question": {
+      "uz": "Oyiga veterinariya tekshiruvi, laboratoriya va sertifikatlar uchun jami necha so'm sarflaysiz?",
+      "uz-Cyrl": "Ойига ветеринария текшируви, лаборатория ва сертификатлар учун жами неча сўм сарфлайсиз?",
+      "ru": "Сколько сумов в месяц уходит на ветконтроль, лабораторию и сертификаты?"
+     },
+     "hint": {
+      "uz": "Oxirgi oyda shu maqsadda qilgan to'lovlaringizni qo'shib chiqing.",
+      "uz-Cyrl": "Охирги ойда шу мақсадда қилган тўловларингизни қўшиб чиқинг.",
+      "ru": "Сложите все выплаты на это за прошлый месяц."
+     }
+    }
+   ]
+  },
+  {
+   "id": "sewing",
+   "name": {
+    "uz": "Kiyim tikish",
+    "uz-Cyrl": "Кийим тикиш",
+    "ru": "Пошив одежды"
+   },
+   "businessType": "production",
+   "keywords": [
+    "ko'ylak",
+    "shim",
+    "kurtka",
+    "forma",
+    "libos",
+    "tikuv",
+    "futbolka",
+    "kostyum",
+    "xalat",
+    "pijama",
+    "bolalar kiyimi",
+    "kiyim",
+    "платье",
+    "рубашка",
+    "брюки",
+    "куртка",
+    "форма",
+    "пошив",
+    "футболка",
+    "костюм",
+    "халат",
+    "пижама",
+    "одежда"
+   ],
+   "components": [
+    {
+     "key": "fabric",
+     "category": "material",
+     "type": "variable",
+     "per": "unit",
+     "required": true,
+     "name": {
+      "uz": "Gazlama",
+      "uz-Cyrl": "Газлама",
+      "ru": "Ткань"
+     },
+     "question": {
+      "uz": "Bir birlik mahsulotga qancha gazlama ketadi va 1 metrini necha so'mdan olasiz? Jami summani so'mda yozsangiz ham bo'ladi.",
+      "uz-Cyrl": "Бир бирлик маҳсулотга қанча газлама кетади ва 1 метрини неча сўмдан оласиз? Жами суммани сўмда ёзсангиз ҳам бўлади.",
+      "ru": "Сколько ткани уходит на единицу товара и почём вы берёте 1 метр? Можно написать и просто общую сумму в сумах."
+     },
+     "hint": {
+      "uz": "Masalan: 1,8 metr, 1 metri 35 000 so'm.",
+      "uz-Cyrl": "Масалан: 1,8 метр, 1 метри 35 000 сўм.",
+      "ru": "Например: 1,8 метра, метр 35 000 сум."
+     }
+    },
+    {
+     "key": "trims",
+     "category": "material",
+     "type": "variable",
+     "per": "unit",
+     "required": true,
+     "name": {
+      "uz": "Furnitura",
+      "uz-Cyrl": "Фурнитура",
+      "ru": "Фурнитура"
+     },
+     "question": {
+      "uz": "Bir birlik mahsulotga furnitura (ip, tugma, molniya, rezina, yorliq) uchun necha so'm ketadi?",
+      "uz-Cyrl": "Бир бирлик маҳсулотга фурнитура (ип, тугма, молния, резина, ёрлиқ) учун неча сўм кетади?",
+      "ru": "Сколько сумов на единицу товара уходит на фурнитуру (нитки, пуговицы, молния, резинка, этикетка)?"
+     },
+     "hint": {
+      "uz": "Oylik xarajatni bir oyda sotiladigan miqdorga bo'lsangiz, bir birlikka to'g'ri keladigan summa chiqadi.",
+      "uz-Cyrl": "Ойлик харажатни бир ойда сотиладиган миқдорга бўлсангиз, бир бирликка тўғри келадиган сумма чиқади.",
+      "ru": "Разделите месячный расход на количество, проданное за месяц, — получится сумма на единицу."
+     }
+    },
+    {
+     "key": "tailor",
+     "category": "labor",
+     "type": "variable",
+     "per": "unit",
+     "required": true,
+     "name": {
+      "uz": "Tikuvchi haqi",
+      "uz-Cyrl": "Тикувчи ҳақи",
+      "ru": "Оплата швеи"
+     },
+     "question": {
+      "uz": "Bitta mahsulotni bichish va tikish uchun tikuvchiga necha so'm to'laysiz?",
+      "uz-Cyrl": "Битта маҳсулотни бичиш ва тикиш учун тикувчига неча сўм тўлайсиз?",
+      "ru": "Сколько сумов вы платите за раскрой и пошив одного изделия?"
+     },
+     "hint": {
+      "uz": "Oylik to'lasangiz, oylikni bir oyda tikiladigan mahsulot soniga bo'ling.",
+      "uz-Cyrl": "Ойлик тўласангиз, ойликни бир ойда тикиладиган маҳсулот сонига бўлинг.",
+      "ru": "Если платите оклад, разделите его на число изделий за месяц."
+     }
+    },
+    {
+     "key": "packaging",
+     "category": "packaging",
+     "type": "variable",
+     "per": "unit",
+     "required": false,
+     "name": {
+      "uz": "Qadoqlash",
+      "uz-Cyrl": "Қадоқлаш",
+      "ru": "Упаковка"
+     },
+     "question": {
+      "uz": "Bir birlik mahsulotga qadoq (paket, ilgich, quti) uchun necha so'm ketadi?",
+      "uz-Cyrl": "Бир бирлик маҳсулотга қадоқ (пакет, илгич, қути) учун неча сўм кетади?",
+      "ru": "Сколько сумов на единицу товара уходит на упаковку (пакет, вешалка, коробка)?"
+     },
+     "hint": {
+      "uz": "Oylik xarajatni bir oyda sotiladigan miqdorga bo'lsangiz, bir birlikka to'g'ri keladigan summa chiqadi.",
+      "uz-Cyrl": "Ойлик харажатни бир ойда сотиладиган миқдорга бўлсангиз, бир бирликка тўғри келадиган сумма чиқади.",
+      "ru": "Разделите месячный расход на количество, проданное за месяц, — получится сумма на единицу."
+     }
+    },
+    {
+     "key": "workshop_energy",
+     "category": "utilities",
+     "type": "fixed",
+     "per": "month",
+     "required": false,
+     "name": {
+      "uz": "Sex elektri",
+      "uz-Cyrl": "Сех электри",
+      "ru": "Электричество цеха"
+     },
+     "question": {
+      "uz": "Oyiga tikuv mashinalari va sex uchun elektr uchun jami necha so'm sarflaysiz?",
+      "uz-Cyrl": "Ойига тикув машиналари ва сех учун электр учун жами неча сўм сарфлайсиз?",
+      "ru": "Сколько сумов в месяц уходит на электричество для швейных машин и цеха?"
+     },
+     "hint": {
+      "uz": "Oxirgi oyda shu maqsadda qilgan to'lovlaringizni qo'shib chiqing.",
+      "uz-Cyrl": "Охирги ойда шу мақсадда қилган тўловларингизни қўшиб чиқинг.",
+      "ru": "Сложите все выплаты на это за прошлый месяц."
+     }
+    }
+   ]
+  },
+  {
+   "id": "clothing_trade",
+   "name": {
+    "uz": "Kiyim savdosi",
+    "uz-Cyrl": "Кийим савдоси",
+    "ru": "Торговля одеждой"
+   },
+   "businessType": "trade",
+   "keywords": [
+    "ko'ylak",
+    "shim",
+    "kurtka",
+    "futbolka",
+    "kostyum",
+    "palto",
+    "jinsi",
+    "sviter",
+    "kiyim",
+    "bolalar kiyimi",
+    "sumka",
+    "платье",
+    "рубашка",
+    "брюки",
+    "куртка",
+    "футболка",
+    "костюм",
+    "пальто",
+    "джинсы",
+    "свитер",
+    "одежда",
+    "сумка"
+   ],
+   "components": [
+    {
+     "key": "purchase",
+     "category": "material",
+     "type": "variable",
+     "per": "unit",
+     "required": true,
+     "name": {
+      "uz": "Xarid narxi",
+      "uz-Cyrl": "Харид нархи",
+      "ru": "Закупочная цена"
+     },
+     "question": {
+      "uz": "Bir birlik tovarni yetkazib beruvchidan necha so'mdan olasiz?",
+      "uz-Cyrl": "Бир бирлик товарни етказиб берувчидан неча сўмдан оласиз?",
+      "ru": "По какой цене вы закупаете единицу товара у поставщика?"
+     },
+     "hint": {
+      "uz": "Oxirgi xarid hujjatidagi narxni yozing. Dollarda olsangiz, so'mga aylantiring.",
+      "uz-Cyrl": "Охирги харид ҳужжатидаги нархни ёзинг. Долларда олсангиз, сўмга айлантиринг.",
+      "ru": "Напишите цену из последней закупки. Если платите в долларах, переведите в сумы."
+     }
+    },
+    {
+     "key": "delivery",
+     "category": "logistics",
+     "type": "variable",
+     "per": "unit",
+     "required": true,
+     "name": {
+      "uz": "Yetkazib keltirish",
+      "uz-Cyrl": "Етказиб келтириш",
+      "ru": "Доставка товара"
+     },
+     "question": {
+      "uz": "Bir birlik tovarni omboringizgacha olib kelish (kargo, bojxona) necha so'mga tushadi?",
+      "uz-Cyrl": "Бир бирлик товарни омборингизгача олиб келиш (карго, божхона) неча сўмга тушади?",
+      "ru": "Во сколько сумов обходится доставка единицы товара до вашего склада (карго, таможня)?"
+     },
+     "hint": {
+      "uz": "Bir partiyani olib kelish xarajatini partiyadagi tovar soniga bo'ling.",
+      "uz-Cyrl": "Бир партияни олиб келиш харажатини партиядаги товар сонига бўлинг.",
+      "ru": "Разделите стоимость доставки партии на количество товара в партии."
+     }
+    },
+    {
+     "key": "unsold",
+     "category": "other",
+     "type": "variable",
+     "per": "unit",
+     "required": false,
+     "name": {
+      "uz": "Sotilmay qolgan va qaytgan tovar",
+      "uz-Cyrl": "Сотилмай қолган ва қайтган товар",
+      "ru": "Остатки и возвраты"
+     },
+     "question": {
+      "uz": "Bir birlik mahsulotga sotilmay qolgan, chegirmada ketgan yoki qaytarilgan tovar uchun necha so'm ketadi?",
+      "uz-Cyrl": "Бир бирлик маҳсулотга сотилмай қолган, чегирмада кетган ёки қайтарилган товар учун неча сўм кетади?",
+      "ru": "Сколько сумов на единицу товара уходит на нераспроданный, уценённый или возвращённый товар?"
+     },
+     "hint": {
+      "uz": "Mavsum oxirida arzonga sotilgan tovardan ko'rilgan zarar summasini sotilgan miqdorga bo'ling.",
+      "uz-Cyrl": "Мавсум охирида арзонга сотилган товардан кўрилган зарар суммасини сотилган миқдорга бўлинг.",
+      "ru": "Разделите потери от распродажи остатков на проданное количество."
+     }
+    },
+    {
+     "key": "packaging",
+     "category": "packaging",
+     "type": "variable",
+     "per": "unit",
+     "required": false,
+     "name": {
+      "uz": "Qadoqlash",
+      "uz-Cyrl": "Қадоқлаш",
+      "ru": "Упаковка"
+     },
+     "question": {
+      "uz": "Bir birlik mahsulotga paket, ilgich va yorliq uchun necha so'm ketadi?",
+      "uz-Cyrl": "Бир бирлик маҳсулотга пакет, илгич ва ёрлиқ учун неча сўм кетади?",
+      "ru": "Сколько сумов на единицу товара уходит на пакеты, вешалки и бирки?"
+     },
+     "hint": {
+      "uz": "Oylik xarajatni bir oyda sotiladigan miqdorga bo'lsangiz, bir birlikka to'g'ri keladigan summa chiqadi.",
+      "uz-Cyrl": "Ойлик харажатни бир ойда сотиладиган миқдорга бўлсангиз, бир бирликка тўғри келадиган сумма чиқади.",
+      "ru": "Разделите месячный расход на количество, проданное за месяц, — получится сумма на единицу."
+     }
+    }
+   ]
+  },
+  {
+   "id": "footwear",
+   "name": {
+    "uz": "Poyabzal",
+    "uz-Cyrl": "Поябзал",
+    "ru": "Обувь"
+   },
+   "businessType": "trade",
+   "keywords": [
+    "poyabzal",
+    "tufli",
+    "krossovka",
+    "etik",
+    "botinka",
+    "shippak",
+    "sandal",
+    "kalish",
+    "mahsi",
+    "обувь",
+    "туфли",
+    "кроссовки",
+    "сапоги",
+    "ботинки",
+    "тапочки",
+    "сандалии",
+    "кеды"
+   ],
+   "components": [
+    {
+     "key": "purchase",
+     "category": "material",
+     "type": "variable",
+     "per": "unit",
+     "required": true,
+     "name": {
+      "uz": "Xarid narxi",
+      "uz-Cyrl": "Харид нархи",
+      "ru": "Закупочная цена"
+     },
+     "question": {
+      "uz": "Bir birlik tovarni yetkazib beruvchidan necha so'mdan olasiz?",
+      "uz-Cyrl": "Бир бирлик товарни етказиб берувчидан неча сўмдан оласиз?",
+      "ru": "По какой цене вы закупаете единицу товара у поставщика?"
+     },
+     "hint": {
+      "uz": "Oxirgi xarid hujjatidagi narxni yozing. Dollarda olsangiz, so'mga aylantiring.",
+      "uz-Cyrl": "Охирги харид ҳужжатидаги нархни ёзинг. Долларда олсангиз, сўмга айлантиринг.",
+      "ru": "Напишите цену из последней закупки. Если платите в долларах, переведите в сумы."
+     }
+    },
+    {
+     "key": "delivery",
+     "category": "logistics",
+     "type": "variable",
+     "per": "unit",
+     "required": true,
+     "name": {
+      "uz": "Yetkazib keltirish",
+      "uz-Cyrl": "Етказиб келтириш",
+      "ru": "Доставка товара"
+     },
+     "question": {
+      "uz": "Bir birlik tovarni omboringizgacha olib kelish (kargo, bojxona) necha so'mga tushadi?",
+      "uz-Cyrl": "Бир бирлик товарни омборингизгача олиб келиш (карго, божхона) неча сўмга тушади?",
+      "ru": "Во сколько сумов обходится доставка единицы товара до вашего склада (карго, таможня)?"
+     },
+     "hint": {
+      "uz": "Bir partiyani olib kelish xarajatini partiyadagi tovar soniga bo'ling.",
+      "uz-Cyrl": "Бир партияни олиб келиш харажатини партиядаги товар сонига бўлинг.",
+      "ru": "Разделите стоимость доставки партии на количество товара в партии."
+     }
+    },
+    {
+     "key": "unsold",
+     "category": "other",
+     "type": "variable",
+     "per": "unit",
+     "required": false,
+     "name": {
+      "uz": "Sotilmay qolgan o'lchamlar",
+      "uz-Cyrl": "Сотилмай қолган ўлчамлар",
+      "ru": "Неходовые размеры"
+     },
+     "question": {
+      "uz": "Bir birlik mahsulotga sotilmay qolgan o'lchamlar va qaytgan juftlar uchun necha so'm ketadi?",
+      "uz-Cyrl": "Бир бирлик маҳсулотга сотилмай қолган ўлчамлар ва қайтган жуфтлар учун неча сўм кетади?",
+      "ru": "Сколько сумов на единицу товара уходит на нераспроданные размеры и возвращённые пары?"
+     },
+     "hint": {
+      "uz": "Oylik xarajatni bir oyda sotiladigan miqdorga bo'lsangiz, bir birlikka to'g'ri keladigan summa chiqadi.",
+      "uz-Cyrl": "Ойлик харажатни бир ойда сотиладиган миқдорга бўлсангиз, бир бирликка тўғри келадиган сумма чиқади.",
+      "ru": "Разделите месячный расход на количество, проданное за месяц, — получится сумма на единицу."
+     }
+    },
+    {
+     "key": "packaging",
+     "category": "packaging",
+     "type": "variable",
+     "per": "unit",
+     "required": false,
+     "name": {
+      "uz": "Qadoqlash",
+      "uz-Cyrl": "Қадоқлаш",
+      "ru": "Упаковка"
+     },
+     "question": {
+      "uz": "Bir birlik mahsulotga quti va paket uchun necha so'm ketadi?",
+      "uz-Cyrl": "Бир бирлик маҳсулотга қути ва пакет учун неча сўм кетади?",
+      "ru": "Сколько сумов на единицу товара уходит на коробку и пакет?"
+     },
+     "hint": {
+      "uz": "Oylik xarajatni bir oyda sotiladigan miqdorga bo'lsangiz, bir birlikka to'g'ri keladigan summa chiqadi.",
+      "uz-Cyrl": "Ойлик харажатни бир ойда сотиладиган миқдорга бўлсангиз, бир бирликка тўғри келадиган сумма чиқади.",
+      "ru": "Разделите месячный расход на количество, проданное за месяц, — получится сумма на единицу."
+     }
+    }
+   ]
+  },
+  {
+   "id": "textile",
+   "name": {
+    "uz": "To'qimachilik",
+    "uz-Cyrl": "Тўқимачилик",
+    "ru": "Текстиль"
+   },
+   "businessType": "production",
+   "keywords": [
+    "ip",
+    "kalava",
+    "gazlama",
+    "mato",
+    "trikotaj",
+    "sochiq",
+    "choyshab",
+    "ko'rpa",
+    "parda",
+    "gilam",
+    "paypoq",
+    "ткань",
+    "пряжа",
+    "трикотаж",
+    "полотенце",
+    "постельное",
+    "одеяло",
+    "шторы",
+    "ковер",
+    "ковёр",
+    "носки"
+   ],
+   "components": [
+    {
+     "key": "fiber",
+     "category": "material",
+     "type": "variable",
+     "per": "unit",
+     "required": true,
+     "name": {
+      "uz": "Tola yoki ip",
+      "uz-Cyrl": "Тола ёки ип",
+      "ru": "Волокно или пряжа"
+     },
+     "question": {
+      "uz": "Bir birlik mahsulotga qancha paxta tolasi yoki ip ketadi va 1 kg necha so'mdan olasiz? Jami summani so'mda yozsangiz ham bo'ladi.",
+      "uz-Cyrl": "Бир бирлик маҳсулотга қанча пахта толаси ёки ип кетади ва 1 кг неча сўмдан оласиз? Жами суммани сўмда ёзсангиз ҳам бўлади.",
+      "ru": "Сколько хлопкового волокна или пряжи уходит на единицу товара и почём вы берёте 1 кг? Можно написать и просто общую сумму в сумах."
+     },
+     "hint": {
+      "uz": "Masalan: 1 metr matoga 180 gramm ip, 1 kg ip 42 000 so'm.",
+      "uz-Cyrl": "Масалан: 1 метр матога 180 грамм ип, 1 кг ип 42 000 сўм.",
+      "ru": "Например: на 1 метр ткани 180 грамм пряжи, 1 кг пряжи 42 000 сум."
+     },
+     "referenceQuery": "paxta tolasi"
+    },
+    {
+     "key": "dyes",
+     "category": "material",
+     "type": "variable",
+     "per": "unit",
+     "required": false,
+     "name": {
+      "uz": "Bo'yoq va kimyo",
+      "uz-Cyrl": "Бўёқ ва кимё",
+      "ru": "Красители и химия"
+     },
+     "question": {
+      "uz": "Bir birlik mahsulotga bo'yoq va kimyoviy moddalar uchun necha so'm ketadi?",
+      "uz-Cyrl": "Бир бирлик маҳсулотга бўёқ ва кимёвий моддалар учун неча сўм кетади?",
+      "ru": "Сколько сумов на единицу товара уходит на красители и химикаты?"
+     },
+     "hint": {
+      "uz": "Oylik xarajatni bir oyda sotiladigan miqdorga bo'lsangiz, bir birlikka to'g'ri keladigan summa chiqadi.",
+      "uz-Cyrl": "Ойлик харажатни бир ойда сотиладиган миқдорга бўлсангиз, бир бирликка тўғри келадиган сумма чиқади.",
+      "ru": "Разделите месячный расход на количество, проданное за месяц, — получится сумма на единицу."
+     }
+    },
+    {
+     "key": "energy",
+     "category": "utilities",
+     "type": "fixed",
+     "per": "month",
+     "required": true,
+     "name": {
+      "uz": "Elektr, gaz va suv",
+      "uz-Cyrl": "Электр, газ ва сув",
+      "ru": "Электричество, газ и вода"
+     },
+     "question": {
+      "uz": "Oyiga dastgohlar uchun elektr, gaz va suv uchun jami necha so'm sarflaysiz?",
+      "uz-Cyrl": "Ойига дастгоҳлар учун электр, газ ва сув учун жами неча сўм сарфлайсиз?",
+      "ru": "Сколько сумов в месяц уходит на электричество, газ и воду для станков?"
+     },
+     "hint": {
+      "uz": "Oxirgi oyda shu maqsadda qilgan to'lovlaringizni qo'shib chiqing.",
+      "uz-Cyrl": "Охирги ойда шу мақсадда қилган тўловларингизни қўшиб чиқинг.",
+      "ru": "Сложите все выплаты на это за прошлый месяц."
+     }
+    },
+    {
+     "key": "labor",
+     "category": "labor",
+     "type": "fixed",
+     "per": "month",
+     "required": true,
+     "name": {
+      "uz": "Ish haqi",
+      "uz-Cyrl": "Иш ҳақи",
+      "ru": "Зарплата"
+     },
+     "question": {
+      "uz": "Oyiga ishchilar ish haqi (soliqlari bilan) uchun jami necha so'm sarflaysiz?",
+      "uz-Cyrl": "Ойига ишчилар иш ҳақи (солиқлари билан) учун жами неча сўм сарфлайсиз?",
+      "ru": "Сколько сумов в месяц уходит на зарплату работников (с налогами)?"
+     },
+     "hint": {
+      "uz": "O'zingiz ishlasangiz, o'zingizga to'lamoqchi bo'lgan oylikni ham qo'shing.",
+      "uz-Cyrl": "Ўзингиз ишласангиз, ўзингизга тўламоқчи бўлган ойликни ҳам қўшинг.",
+      "ru": "Если работаете сами, добавьте и ту зарплату, которую хотите платить себе."
+     }
+    },
+    {
+     "key": "packaging",
+     "category": "packaging",
+     "type": "variable",
+     "per": "unit",
+     "required": false,
+     "name": {
+      "uz": "Qadoqlash",
+      "uz-Cyrl": "Қадоқлаш",
+      "ru": "Упаковка"
+     },
+     "question": {
+      "uz": "Bir birlik mahsulotga qadoq va yorliq uchun necha so'm ketadi?",
+      "uz-Cyrl": "Бир бирлик маҳсулотга қадоқ ва ёрлиқ учун неча сўм кетади?",
+      "ru": "Сколько сумов на единицу товара уходит на упаковку и этикетки?"
+     },
+     "hint": {
+      "uz": "Oylik xarajatni bir oyda sotiladigan miqdorga bo'lsangiz, bir birlikka to'g'ri keladigan summa chiqadi.",
+      "uz-Cyrl": "Ойлик харажатни бир ойда сотиладиган миқдорга бўлсангиз, бир бирликка тўғри келадиган сумма чиқади.",
+      "ru": "Разделите месячный расход на количество, проданное за месяц, — получится сумма на единицу."
+     }
+    }
+   ]
+  },
+  {
+   "id": "electronics_trade",
+   "name": {
+    "uz": "Elektronika savdosi",
+    "uz-Cyrl": "Электроника савдоси",
+    "ru": "Торговля электроникой"
+   },
+   "businessType": "trade",
+   "keywords": [
+    "telefon",
+    "smartfon",
+    "noutbuk",
+    "televizor",
+    "quloqchin",
+    "planshet",
+    "kompyuter",
+    "monitor",
+    "printer",
+    "soat",
+    "iphone",
+    "samsung",
+    "xiaomi",
+    "redmi",
+    "konditsioner",
+    "muzlatgich",
+    "kir yuvish mashinasi",
+    "телефон",
+    "смартфон",
+    "ноутбук",
+    "телевизор",
+    "наушники",
+    "планшет",
+    "компьютер",
+    "монитор",
+    "принтер",
+    "часы",
+    "кондиционер",
+    "холодильник",
+    "стиральная машина"
+   ],
+   "components": [
+    {
+     "key": "purchase",
+     "category": "material",
+     "type": "variable",
+     "per": "unit",
+     "required": true,
+     "name": {
+      "uz": "Xarid narxi",
+      "uz-Cyrl": "Харид нархи",
+      "ru": "Закупочная цена"
+     },
+     "question": {
+      "uz": "Bir birlik tovarni yetkazib beruvchidan necha so'mdan olasiz?",
+      "uz-Cyrl": "Бир бирлик товарни етказиб берувчидан неча сўмдан оласиз?",
+      "ru": "По какой цене вы закупаете единицу товара у поставщика?"
+     },
+     "hint": {
+      "uz": "Oxirgi xarid hujjatidagi narxni yozing. Dollarda olsangiz, so'mga aylantiring.",
+      "uz-Cyrl": "Охирги харид ҳужжатидаги нархни ёзинг. Долларда олсангиз, сўмга айлантиринг.",
+      "ru": "Напишите цену из последней закупки. Если платите в долларах, переведите в сумы."
+     }
+    },
+    {
+     "key": "delivery",
+     "category": "logistics",
+     "type": "variable",
+     "per": "unit",
+     "required": true,
+     "name": {
+      "uz": "Yetkazib keltirish",
+      "uz-Cyrl": "Етказиб келтириш",
+      "ru": "Доставка товара"
+     },
+     "question": {
+      "uz": "Bir birlik tovarni omboringizgacha olib kelish (kargo, bojxona, IMEI ro'yxati) necha so'mga tushadi?",
+      "uz-Cyrl": "Бир бирлик товарни омборингизгача олиб келиш (карго, божхона, ИМЕИ рўйхати) неча сўмга тушади?",
+      "ru": "Во сколько сумов обходится доставка единицы товара до вашего склада (карго, таможня, регистрация IMEI)?"
+     },
+     "hint": {
+      "uz": "Bir partiyani olib kelish xarajatini partiyadagi tovar soniga bo'ling.",
+      "uz-Cyrl": "Бир партияни олиб келиш харажатини партиядаги товар сонига бўлинг.",
+      "ru": "Разделите стоимость доставки партии на количество товара в партии."
+     }
+    },
+    {
+     "key": "warranty",
+     "category": "other",
+     "type": "variable",
+     "per": "unit",
+     "required": false,
+     "name": {
+      "uz": "Kafolat va nosozlik",
+      "uz-Cyrl": "Кафолат ва носозлик",
+      "ru": "Гарантия и брак"
+     },
+     "question": {
+      "uz": "Bir birlik mahsulotga kafolat bo'yicha ta'mirlash va nosoz chiqqan tovar uchun necha so'm ketadi?",
+      "uz-Cyrl": "Бир бирлик маҳсулотга кафолат бўйича таъмирлаш ва носоз чиққан товар учун неча сўм кетади?",
+      "ru": "Сколько сумов на единицу товара уходит на гарантийный ремонт и бракованный товар?"
+     },
+     "hint": {
+      "uz": "Oyiga kafolat bo'yicha ketgan xarajatni sotilgan tovar soniga bo'ling. Bo'lmasa, \"yo'q\" deb yozing.",
+      "uz-Cyrl": "Ойига кафолат бўйича кетган харажатни сотилган товар сонига бўлинг. Бўлмаса, \"йўқ\" деб ёзинг.",
+      "ru": "Разделите месячные расходы по гарантии на число проданных товаров. Если их нет, напишите «нет»."
+     }
+    },
+    {
+     "key": "packaging",
+     "category": "packaging",
+     "type": "variable",
+     "per": "unit",
+     "required": false,
+     "name": {
+      "uz": "Qadoqlash",
+      "uz-Cyrl": "Қадоқлаш",
+      "ru": "Упаковка"
+     },
+     "question": {
+      "uz": "Bir birlik mahsulotga paket va sovg'a aksessuarlar (g'ilof, oyna) uchun necha so'm ketadi?",
+      "uz-Cyrl": "Бир бирлик маҳсулотга пакет ва совға аксессуарлар (ғилоф, ойна) учун неча сўм кетади?",
+      "ru": "Сколько сумов на единицу товара уходит на пакет и подарочные аксессуары (чехол, стекло)?"
+     },
+     "hint": {
+      "uz": "Oylik xarajatni bir oyda sotiladigan miqdorga bo'lsangiz, bir birlikka to'g'ri keladigan summa chiqadi.",
+      "uz-Cyrl": "Ойлик харажатни бир ойда сотиладиган миқдорга бўлсангиз, бир бирликка тўғри келадиган сумма чиқади.",
+      "ru": "Разделите месячный расход на количество, проданное за месяц, — получится сумма на единицу."
+     }
+    }
+   ]
+  },
+  {
+   "id": "appliance_repair",
+   "name": {
+    "uz": "Ta'mirlash xizmati",
+    "uz-Cyrl": "Таъмирлаш хизмати",
+    "ru": "Ремонтные услуги"
+   },
+   "businessType": "service",
+   "keywords": [
+    "ta'mirlash",
+    "ta'mir",
+    "remont",
+    "usta",
+    "tuzatish",
+    "o'rnatish",
+    "montaj",
+    "ремонт",
+    "мастер",
+    "установка",
+    "монтаж",
+    "починка"
+   ],
+   "components": [
+    {
+     "key": "parts",
+     "category": "material",
+     "type": "variable",
+     "per": "unit",
+     "required": true,
+     "name": {
+      "uz": "Ehtiyot qism va materiallar",
+      "uz-Cyrl": "Эҳтиёт қисм ва материаллар",
+      "ru": "Запчасти и материалы"
+     },
+     "question": {
+      "uz": "Bitta buyurtmaga o'rtacha necha so'mlik ehtiyot qism va material ketadi?",
+      "uz-Cyrl": "Битта буюртмага ўртача неча сўмлик эҳтиёт қисм ва материал кетади?",
+      "ru": "На сколько сумов в среднем уходит запчастей и материалов на один заказ?"
+     },
+     "hint": {
+      "uz": "Mijoz ehtiyot qismni o'zi olsa, faqat sizning sarf materialingizni yozing.",
+      "uz-Cyrl": "Мижоз эҳтиёт қисмни ўзи олса, фақат сизнинг сарф материалингизни ёзинг.",
+      "ru": "Если запчасти покупает клиент, укажите только свои расходные материалы."
+     }
+    },
+    {
+     "key": "master",
+     "category": "labor",
+     "type": "variable",
+     "per": "unit",
+     "required": true,
+     "name": {
+      "uz": "Usta haqi",
+      "uz-Cyrl": "Уста ҳақи",
+      "ru": "Оплата мастера"
+     },
+     "question": {
+      "uz": "Bitta buyurtma uchun ustaga necha so'm to'lanadi?",
+      "uz-Cyrl": "Битта буюртма учун устага неча сўм тўланади?",
+      "ru": "Сколько сумов получает мастер за один заказ?"
+     },
+     "hint": {
+      "uz": "O'zingiz bajarsangiz, bir buyurtmaga sarflaydigan vaqtingiz qiymatini yozing.",
+      "uz-Cyrl": "Ўзингиз бажарсангиз, бир буюртмага сарфлайдиган вақтингиз қийматини ёзинг.",
+      "ru": "Если делаете сами, укажите стоимость своего времени на один заказ."
+     }
+    },
+    {
+     "key": "visit",
+     "category": "logistics",
+     "type": "variable",
+     "per": "unit",
+     "required": true,
+     "name": {
+      "uz": "Mijozga borish",
+      "uz-Cyrl": "Мижозга бориш",
+      "ru": "Выезд к клиенту"
+     },
+     "question": {
+      "uz": "Bitta buyurtma uchun yo'l xarajati (yoqilg'i, taksi) necha so'm?",
+      "uz-Cyrl": "Битта буюртма учун йўл харажати (ёқилғи, такси) неча сўм?",
+      "ru": "Сколько сумов уходит на дорогу (топливо, такси) на один заказ?"
+     },
+     "hint": {
+      "uz": "Oylik xarajatni bir oyda sotiladigan miqdorga bo'lsangiz, bir birlikka to'g'ri keladigan summa chiqadi.",
+      "uz-Cyrl": "Ойлик харажатни бир ойда сотиладиган миқдорга бўлсангиз, бир бирликка тўғри келадиган сумма чиқади.",
+      "ru": "Разделите месячный расход на количество, проданное за месяц, — получится сумма на единицу."
+     }
+    },
+    {
+     "key": "tools",
+     "category": "equipment",
+     "type": "fixed",
+     "per": "month",
+     "required": false,
+     "name": {
+      "uz": "Asbob-uskuna",
+      "uz-Cyrl": "Асбоб-ускуна",
+      "ru": "Инструмент"
+     },
+     "question": {
+      "uz": "Oyiga asbob-uskuna va ularning yangilanishi uchun jami necha so'm sarflaysiz?",
+      "uz-Cyrl": "Ойига асбоб-ускуна ва уларнинг янгиланиши учун жами неча сўм сарфлайсиз?",
+      "ru": "Сколько сумов в месяц уходит на инструмент и его обновление?"
+     },
+     "hint": {
+      "uz": "Oxirgi oyda shu maqsadda qilgan to'lovlaringizni qo'shib chiqing.",
+      "uz-Cyrl": "Охирги ойда шу мақсадда қилган тўловларингизни қўшиб чиқинг.",
+      "ru": "Сложите все выплаты на это за прошлый месяц."
+     }
+    }
+   ]
+  },
+  {
+   "id": "cement_brick",
+   "name": {
+    "uz": "Qurilish materiallari ishlab chiqarish",
+    "uz-Cyrl": "Қурилиш материаллари ишлаб чиқариш",
+    "ru": "Производство стройматериалов"
+   },
+   "businessType": "production",
+   "keywords": [
+    "sement",
+    "g'isht",
+    "beton",
+    "gazoblok",
+    "shlakoblok",
+    "penoblok",
+    "plitka",
+    "bruschatka",
+    "alebastr",
+    "gips",
+    "ohak",
+    "cherepitsa",
+    "temir-beton",
+    "цемент",
+    "кирпич",
+    "бетон",
+    "газоблок",
+    "шлакоблок",
+    "пеноблок",
+    "плитка",
+    "брусчатка",
+    "алебастр",
+    "гипс",
+    "известь",
+    "черепица",
+    "жби"
+   ],
+   "components": [
+    {
+     "key": "raw",
+     "category": "material",
+     "type": "variable",
+     "per": "unit",
+     "required": true,
+     "name": {
+      "uz": "Xomashyo",
+      "uz-Cyrl": "Хомашё",
+      "ru": "Сырьё"
+     },
+     "question": {
+      "uz": "Bir birlik mahsulotga xomashyo (klinker, ohaktosh, gil, qum, shag'al, sement) uchun necha so'm ketadi?",
+      "uz-Cyrl": "Бир бирлик маҳсулотга хомашё (клинкер, оҳактош, гил, қум, шағал, цемент) учун неча сўм кетади?",
+      "ru": "Сколько сумов на единицу товара уходит на сырьё (клинкер, известняк, глина, песок, щебень, цемент)?"
+     },
+     "hint": {
+      "uz": "Bir partiya uchun ketgan xomashyo narxini undan chiqqan mahsulot miqdoriga bo'ling.",
+      "uz-Cyrl": "Бир партия учун кетган хомашё нархини ундан чиққан маҳсулот миқдорига бўлинг.",
+      "ru": "Разделите стоимость сырья на партию на количество продукции из неё."
+     },
+     "referenceQuery": "sement"
+    },
+    {
+     "key": "energy",
+     "category": "utilities",
+     "type": "variable",
+     "per": "unit",
+     "required": true,
+     "name": {
+      "uz": "Gaz va elektr",
+      "uz-Cyrl": "Газ ва электр",
+      "ru": "Газ и электричество"
+     },
+     "question": {
+      "uz": "Bir birlik mahsulotga pishirish va maydalash uchun gaz, ko'mir va elektr uchun necha so'm ketadi?",
+      "uz-Cyrl": "Бир бирлик маҳсулотга пишириш ва майдалаш учун газ, кўмир ва электр учун неча сўм кетади?",
+      "ru": "Сколько сумов на единицу товара уходит на газ, уголь и электричество на обжиг и помол?"
+     },
+     "hint": {
+      "uz": "Oylik gaz va elektr to'lovini bir oyda ishlab chiqarilgan miqdorga bo'ling.",
+      "uz-Cyrl": "Ойлик газ ва электр тўловини бир ойда ишлаб чиқарилган миқдорга бўлинг.",
+      "ru": "Разделите месячную оплату газа и электричества на объём производства за месяц."
+     }
+    },
+    {
+     "key": "packaging",
+     "category": "packaging",
+     "type": "variable",
+     "per": "unit",
+     "required": false,
+     "name": {
+      "uz": "Qadoqlash",
+      "uz-Cyrl": "Қадоқлаш",
+      "ru": "Упаковка"
+     },
+     "question": {
+      "uz": "Bir birlik mahsulotga qop yoki taglik (palet) uchun necha so'm ketadi?",
+      "uz-Cyrl": "Бир бирлик маҳсулотга қоп ёки таглик (палет) учун неча сўм кетади?",
+      "ru": "Сколько сумов на единицу товара уходит на мешок или поддон?"
+     },
+     "hint": {
+      "uz": "Oylik xarajatni bir oyda sotiladigan miqdorga bo'lsangiz, bir birlikka to'g'ri keladigan summa chiqadi.",
+      "uz-Cyrl": "Ойлик харажатни бир ойда сотиладиган миқдорга бўлсангиз, бир бирликка тўғри келадиган сумма чиқади.",
+      "ru": "Разделите месячный расход на количество, проданное за месяц, — получится сумма на единицу."
+     }
+    },
+    {
+     "key": "labor",
+     "category": "labor",
+     "type": "fixed",
+     "per": "month",
+     "required": true,
+     "name": {
+      "uz": "Ish haqi",
+      "uz-Cyrl": "Иш ҳақи",
+      "ru": "Зарплата"
+     },
+     "question": {
+      "uz": "Oyiga ishchilar ish haqi (soliqlari bilan) uchun jami necha so'm sarflaysiz?",
+      "uz-Cyrl": "Ойига ишчилар иш ҳақи (солиқлари билан) учун жами неча сўм сарфлайсиз?",
+      "ru": "Сколько сумов в месяц уходит на зарплату работников (с налогами)?"
+     },
+     "hint": {
+      "uz": "O'zingiz ishlasangiz, o'zingizga to'lamoqchi bo'lgan oylikni ham qo'shing.",
+      "uz-Cyrl": "Ўзингиз ишласангиз, ўзингизга тўламоқчи бўлган ойликни ҳам қўшинг.",
+      "ru": "Если работаете сами, добавьте и ту зарплату, которую хотите платить себе."
+     }
+    },
+    {
+     "key": "equipment",
+     "category": "equipment",
+     "type": "fixed",
+     "per": "month",
+     "required": true,
+     "name": {
+      "uz": "Uskuna ta'miri va amortizatsiya",
+      "uz-Cyrl": "Ускуна таъмири ва амортизация",
+      "ru": "Ремонт и амортизация оборудования"
+     },
+     "question": {
+      "uz": "Oyiga uskunalarni ta'mirlash, ehtiyot qismlar va amortizatsiya uchun jami necha so'm sarflaysiz?",
+      "uz-Cyrl": "Ойига ускуналарни таъмирлаш, эҳтиёт қисмлар ва амортизация учун жами неча сўм сарфлайсиз?",
+      "ru": "Сколько сумов в месяц уходит на ремонт оборудования, запчасти и амортизацию?"
+     },
+     "hint": {
+      "uz": "Oxirgi oyda shu maqsadda qilgan to'lovlaringizni qo'shib chiqing.",
+      "uz-Cyrl": "Охирги ойда шу мақсадда қилган тўловларингизни қўшиб чиқинг.",
+      "ru": "Сложите все выплаты на это за прошлый месяц."
+     }
+    },
+    {
+     "key": "shipping",
+     "category": "logistics",
+     "type": "variable",
+     "per": "unit",
+     "required": true,
+     "name": {
+      "uz": "Yuklash va tashish",
+      "uz-Cyrl": "Юклаш ва ташиш",
+      "ru": "Погрузка и перевозка"
+     },
+     "question": {
+      "uz": "Bir birlik mahsulotga yuklash va xaridorgacha tashish uchun necha so'm ketadi?",
+      "uz-Cyrl": "Бир бирлик маҳсулотга юклаш ва харидоргача ташиш учун неча сўм кетади?",
+      "ru": "Сколько сумов на единицу товара уходит на погрузку и перевозку до покупателя?"
+     },
+     "hint": {
+      "uz": "Xaridor o'zi olib ketsa, faqat yuklash xarajatini yozing.",
+      "uz-Cyrl": "Харидор ўзи олиб кетса, фақат юклаш харажатини ёзинг.",
+      "ru": "Если покупатель вывозит сам, укажите только погрузку."
+     }
+    }
+   ]
+  },
+  {
+   "id": "building_trade",
+   "name": {
+    "uz": "Qurilish materiallari savdosi",
+    "uz-Cyrl": "Қурилиш материаллари савдоси",
+    "ru": "Торговля стройматериалами"
+   },
+   "businessType": "trade",
+   "keywords": [
+    "armatura",
+    "profil",
+    "shifer",
+    "bo'yoq",
+    "kraska",
+    "oboy",
+    "laminat",
+    "linoleum",
+    "truba",
+    "kabel",
+    "sement",
+    "g'isht",
+    "kafel",
+    "gipsokarton",
+    "арматура",
+    "профиль",
+    "шифер",
+    "краска",
+    "обои",
+    "ламинат",
+    "линолеум",
+    "труба",
+    "кабель",
+    "цемент",
+    "кирпич",
+    "кафель",
+    "гипсокартон"
+   ],
+   "components": [
+    {
+     "key": "purchase",
+     "category": "material",
+     "type": "variable",
+     "per": "unit",
+     "required": true,
+     "name": {
+      "uz": "Xarid narxi",
+      "uz-Cyrl": "Харид нархи",
+      "ru": "Закупочная цена"
+     },
+     "question": {
+      "uz": "Bir birlik tovarni yetkazib beruvchidan necha so'mdan olasiz?",
+      "uz-Cyrl": "Бир бирлик товарни етказиб берувчидан неча сўмдан оласиз?",
+      "ru": "По какой цене вы закупаете единицу товара у поставщика?"
+     },
+     "hint": {
+      "uz": "Oxirgi xarid hujjatidagi narxni yozing. Dollarda olsangiz, so'mga aylantiring.",
+      "uz-Cyrl": "Охирги харид ҳужжатидаги нархни ёзинг. Долларда олсангиз, сўмга айлантиринг.",
+      "ru": "Напишите цену из последней закупки. Если платите в долларах, переведите в сумы."
+     },
+     "referenceQuery": "armatura"
+    },
+    {
+     "key": "delivery",
+     "category": "logistics",
+     "type": "variable",
+     "per": "unit",
+     "required": true,
+     "name": {
+      "uz": "Yetkazib keltirish",
+      "uz-Cyrl": "Етказиб келтириш",
+      "ru": "Доставка товара"
+     },
+     "question": {
+      "uz": "Bir birlik tovarni omboringizgacha olib kelish (yuk mashinasi, vagon) necha so'mga tushadi?",
+      "uz-Cyrl": "Бир бирлик товарни омборингизгача олиб келиш (юк машинаси, вагон) неча сўмга тушади?",
+      "ru": "Во сколько сумов обходится доставка единицы товара до вашего склада (грузовик, вагон)?"
+     },
+     "hint": {
+      "uz": "Bir partiyani olib kelish xarajatini partiyadagi tovar soniga bo'ling.",
+      "uz-Cyrl": "Бир партияни олиб келиш харажатини партиядаги товар сонига бўлинг.",
+      "ru": "Разделите стоимость доставки партии на количество товара в партии."
+     }
+    },
+    {
+     "key": "loading",
+     "category": "labor",
+     "type": "variable",
+     "per": "unit",
+     "required": true,
+     "name": {
+      "uz": "Yuk ortish-tushirish",
+      "uz-Cyrl": "Юк ортиш-тушириш",
+      "ru": "Погрузка и разгрузка"
+     },
+     "question": {
+      "uz": "Bir birlik mahsulotga yuk ortish va tushirish uchun necha so'm ketadi?",
+      "uz-Cyrl": "Бир бирлик маҳсулотга юк ортиш ва тушириш учун неча сўм кетади?",
+      "ru": "Сколько сумов на единицу товара уходит на погрузку и разгрузку?"
+     },
+     "hint": {
+      "uz": "Oylik xarajatni bir oyda sotiladigan miqdorga bo'lsangiz, bir birlikka to'g'ri keladigan summa chiqadi.",
+      "uz-Cyrl": "Ойлик харажатни бир ойда сотиладиган миқдорга бўлсангиз, бир бирликка тўғри келадиган сумма чиқади.",
+      "ru": "Разделите месячный расход на количество, проданное за месяц, — получится сумма на единицу."
+     }
+    },
+    {
+     "key": "storage_loss",
+     "category": "other",
+     "type": "variable",
+     "per": "unit",
+     "required": false,
+     "name": {
+      "uz": "Singan va yaroqsiz tovar",
+      "uz-Cyrl": "Синган ва яроқсиз товар",
+      "ru": "Бой и порча"
+     },
+     "question": {
+      "uz": "Bir birlik mahsulotga saqlashda singan yoki yaroqsiz bo'lgan tovar uchun necha so'm ketadi?",
+      "uz-Cyrl": "Бир бирлик маҳсулотга сақлашда синган ёки яроқсиз бўлган товар учун неча сўм кетади?",
+      "ru": "Сколько сумов на единицу товара уходит на бой и порчу при хранении?"
+     },
+     "hint": {
+      "uz": "Oylik xarajatni bir oyda sotiladigan miqdorga bo'lsangiz, bir birlikka to'g'ri keladigan summa chiqadi.",
+      "uz-Cyrl": "Ойлик харажатни бир ойда сотиладиган миқдорга бўлсангиз, бир бирликка тўғри келадиган сумма чиқади.",
+      "ru": "Разделите месячный расход на количество, проданное за месяц, — получится сумма на единицу."
+     }
+    }
+   ]
+  },
+  {
+   "id": "furniture",
+   "name": {
+    "uz": "Mebel",
+    "uz-Cyrl": "Мебел",
+    "ru": "Мебель"
+   },
+   "businessType": "production",
+   "keywords": [
+    "mebel",
+    "shkaf",
+    "stol",
+    "stul",
+    "divan",
+    "karavot",
+    "kreslo",
+    "javon",
+    "komod",
+    "oshxona mebeli",
+    "eshik",
+    "мебель",
+    "шкаф",
+    "стол",
+    "стул",
+    "диван",
+    "кровать",
+    "кресло",
+    "полка",
+    "комод",
+    "кухня",
+    "дверь"
+   ],
+   "components": [
+    {
+     "key": "boards",
+     "category": "material",
+     "type": "variable",
+     "per": "unit",
+     "required": true,
+     "name": {
+      "uz": "Asosiy material",
+      "uz-Cyrl": "Асосий материал",
+      "ru": "Основной материал"
+     },
+     "question": {
+      "uz": "Bir birlik mahsulotga asosiy material (LDSP, MDF, yog'och, porolon, mato) uchun necha so'm ketadi?",
+      "uz-Cyrl": "Бир бирлик маҳсулотга асосий материал (ЛДСП, МДФ, ёғоч, поролон, мато) учун неча сўм кетади?",
+      "ru": "Сколько сумов на единицу товара уходит на основной материал (ЛДСП, МДФ, дерево, поролон, ткань)?"
+     },
+     "hint": {
+      "uz": "Masalan: 3 list LDSP, 1 listi 450 000 so'm.",
+      "uz-Cyrl": "Масалан: 3 лист ЛДСП, 1 листи 450 000 сўм.",
+      "ru": "Например: 3 листа ЛДСП, лист 450 000 сум."
+     }
+    },
+    {
+     "key": "fittings",
+     "category": "material",
+     "type": "variable",
+     "per": "unit",
+     "required": true,
+     "name": {
+      "uz": "Furnitura",
+      "uz-Cyrl": "Фурнитура",
+      "ru": "Фурнитура"
+     },
+     "question": {
+      "uz": "Bir birlik mahsulotga furnitura (petlya, tutqich, yo'naltirgich, kromka, yelim) uchun necha so'm ketadi?",
+      "uz-Cyrl": "Бир бирлик маҳсулотга фурнитура (петля, тутқич, йўналтиргич, кромка, елим) учун неча сўм кетади?",
+      "ru": "Сколько сумов на единицу товара уходит на фурнитуру (петли, ручки, направляющие, кромка, клей)?"
+     },
+     "hint": {
+      "uz": "Oylik xarajatni bir oyda sotiladigan miqdorga bo'lsangiz, bir birlikka to'g'ri keladigan summa chiqadi.",
+      "uz-Cyrl": "Ойлик харажатни бир ойда сотиладиган миқдорга бўлсангиз, бир бирликка тўғри келадиган сумма чиқади.",
+      "ru": "Разделите месячный расход на количество, проданное за месяц, — получится сумма на единицу."
+     }
+    },
+    {
+     "key": "craftsman",
+     "category": "labor",
+     "type": "variable",
+     "per": "unit",
+     "required": true,
+     "name": {
+      "uz": "Usta haqi",
+      "uz-Cyrl": "Уста ҳақи",
+      "ru": "Оплата мастера"
+     },
+     "question": {
+      "uz": "Bitta mahsulotni yasash uchun ustalarga necha so'm to'laysiz?",
+      "uz-Cyrl": "Битта маҳсулотни ясаш учун усталарга неча сўм тўлайсиз?",
+      "ru": "Сколько сумов вы платите мастерам за изготовление одного изделия?"
+     },
+     "hint": {
+      "uz": "Oylik xarajatni bir oyda sotiladigan miqdorga bo'lsangiz, bir birlikka to'g'ri keladigan summa chiqadi.",
+      "uz-Cyrl": "Ойлик харажатни бир ойда сотиладиган миқдорга бўлсангиз, бир бирликка тўғри келадиган сумма чиқади.",
+      "ru": "Разделите месячный расход на количество, проданное за месяц, — получится сумма на единицу."
+     }
+    },
+    {
+     "key": "install",
+     "category": "logistics",
+     "type": "variable",
+     "per": "unit",
+     "required": true,
+     "name": {
+      "uz": "Yetkazish va o'rnatish",
+      "uz-Cyrl": "Етказиш ва ўрнатиш",
+      "ru": "Доставка и сборка"
+     },
+     "question": {
+      "uz": "Bir birlik mahsulotga mijozga yetkazish va o'rnatish uchun necha so'm ketadi?",
+      "uz-Cyrl": "Бир бирлик маҳсулотга мижозга етказиш ва ўрнатиш учун неча сўм кетади?",
+      "ru": "Сколько сумов на единицу товара уходит на доставку клиенту и сборку?"
+     },
+     "hint": {
+      "uz": "Oylik xarajatni bir oyda sotiladigan miqdorga bo'lsangiz, bir birlikka to'g'ri keladigan summa chiqadi.",
+      "uz-Cyrl": "Ойлик харажатни бир ойда сотиладиган миқдорга бўлсангиз, бир бирликка тўғри келадиган сумма чиқади.",
+      "ru": "Разделите месячный расход на количество, проданное за месяц, — получится сумма на единицу."
+     }
+    },
+    {
+     "key": "workshop",
+     "category": "utilities",
+     "type": "fixed",
+     "per": "month",
+     "required": false,
+     "name": {
+      "uz": "Sex elektri",
+      "uz-Cyrl": "Сех электри",
+      "ru": "Электричество цеха"
+     },
+     "question": {
+      "uz": "Oyiga sex uchun elektr va dastgohlar ta'miri uchun jami necha so'm sarflaysiz?",
+      "uz-Cyrl": "Ойига сех учун электр ва дастгоҳлар таъмири учун жами неча сўм сарфлайсиз?",
+      "ru": "Сколько сумов в месяц уходит на электричество цеха и обслуживание станков?"
+     },
+     "hint": {
+      "uz": "Oxirgi oyda shu maqsadda qilgan to'lovlaringizni qo'shib chiqing.",
+      "uz-Cyrl": "Охирги ойда шу мақсадда қилган тўловларингизни қўшиб чиқинг.",
+      "ru": "Сложите все выплаты на это за прошлый месяц."
+     }
+    }
+   ]
+  },
+  {
+   "id": "cosmetics_trade",
+   "name": {
+    "uz": "Kosmetika va parfyumeriya",
+    "uz-Cyrl": "Косметика ва парфюмерия",
+    "ru": "Косметика и парфюмерия"
+   },
+   "businessType": "trade",
+   "keywords": [
+    "krem",
+    "shampun",
+    "atir",
+    "parfyum",
+    "pomada",
+    "kosmetika",
+    "sovun",
+    "tush",
+    "lak",
+    "balzam",
+    "dezodorant",
+    "крем",
+    "шампунь",
+    "духи",
+    "парфюм",
+    "помада",
+    "косметика",
+    "мыло",
+    "тушь",
+    "лак",
+    "бальзам",
+    "дезодорант"
+   ],
+   "components": [
+    {
+     "key": "purchase",
+     "category": "material",
+     "type": "variable",
+     "per": "unit",
+     "required": true,
+     "name": {
+      "uz": "Xarid narxi",
+      "uz-Cyrl": "Харид нархи",
+      "ru": "Закупочная цена"
+     },
+     "question": {
+      "uz": "Bir birlik tovarni yetkazib beruvchidan necha so'mdan olasiz?",
+      "uz-Cyrl": "Бир бирлик товарни етказиб берувчидан неча сўмдан оласиз?",
+      "ru": "По какой цене вы закупаете единицу товара у поставщика?"
+     },
+     "hint": {
+      "uz": "Oxirgi xarid hujjatidagi narxni yozing. Dollarda olsangiz, so'mga aylantiring.",
+      "uz-Cyrl": "Охирги харид ҳужжатидаги нархни ёзинг. Долларда олсангиз, сўмга айлантиринг.",
+      "ru": "Напишите цену из последней закупки. Если платите в долларах, переведите в сумы."
+     }
+    },
+    {
+     "key": "delivery",
+     "category": "logistics",
+     "type": "variable",
+     "per": "unit",
+     "required": true,
+     "name": {
+      "uz": "Yetkazib keltirish",
+      "uz-Cyrl": "Етказиб келтириш",
+      "ru": "Доставка товара"
+     },
+     "question": {
+      "uz": "Bir birlik tovarni omboringizgacha olib kelish (kargo, bojxona) necha so'mga tushadi?",
+      "uz-Cyrl": "Бир бирлик товарни омборингизгача олиб келиш (карго, божхона) неча сўмга тушади?",
+      "ru": "Во сколько сумов обходится доставка единицы товара до вашего склада (карго, таможня)?"
+     },
+     "hint": {
+      "uz": "Bir partiyani olib kelish xarajatini partiyadagi tovar soniga bo'ling.",
+      "uz-Cyrl": "Бир партияни олиб келиш харажатини партиядаги товар сонига бўлинг.",
+      "ru": "Разделите стоимость доставки партии на количество товара в партии."
+     }
+    },
+    {
+     "key": "certificates",
+     "category": "other",
+     "type": "fixed",
+     "per": "month",
+     "required": false,
+     "name": {
+      "uz": "Sertifikat va ruxsatnomalar",
+      "uz-Cyrl": "Сертификат ва рухсатномалар",
+      "ru": "Сертификаты и разрешения"
+     },
+     "question": {
+      "uz": "Oyiga sertifikat va ruxsatnomalar uchun jami necha so'm sarflaysiz?",
+      "uz-Cyrl": "Ойига сертификат ва рухсатномалар учун жами неча сўм сарфлайсиз?",
+      "ru": "Сколько сумов в месяц уходит на сертификаты и разрешения?"
+     },
+     "hint": {
+      "uz": "Oxirgi oyda shu maqsadda qilgan to'lovlaringizni qo'shib chiqing.",
+      "uz-Cyrl": "Охирги ойда шу мақсадда қилган тўловларингизни қўшиб чиқинг.",
+      "ru": "Сложите все выплаты на это за прошлый месяц."
+     }
+    },
+    {
+     "key": "expired",
+     "category": "other",
+     "type": "variable",
+     "per": "unit",
+     "required": false,
+     "name": {
+      "uz": "Muddati o'tgan tovar",
+      "uz-Cyrl": "Муддати ўтган товар",
+      "ru": "Просроченный товар"
+     },
+     "question": {
+      "uz": "Bir birlik mahsulotga muddati o'tib, hisobdan chiqarilgan tovar uchun necha so'm ketadi?",
+      "uz-Cyrl": "Бир бирлик маҳсулотга муддати ўтиб, ҳисобдан чиқарилган товар учун неча сўм кетади?",
+      "ru": "Сколько сумов на единицу товара уходит на списанный просроченный товар?"
+     },
+     "hint": {
+      "uz": "Oylik xarajatni bir oyda sotiladigan miqdorga bo'lsangiz, bir birlikka to'g'ri keladigan summa chiqadi.",
+      "uz-Cyrl": "Ойлик харажатни бир ойда сотиладиган миқдорга бўлсангиз, бир бирликка тўғри келадиган сумма чиқади.",
+      "ru": "Разделите месячный расход на количество, проданное за месяц, — получится сумма на единицу."
+     }
+    },
+    {
+     "key": "packaging",
+     "category": "packaging",
+     "type": "variable",
+     "per": "unit",
+     "required": false,
+     "name": {
+      "uz": "Qadoqlash",
+      "uz-Cyrl": "Қадоқлаш",
+      "ru": "Упаковка"
+     },
+     "question": {
+      "uz": "Bir birlik mahsulotga paket va sovg'a qadog'i uchun necha so'm ketadi?",
+      "uz-Cyrl": "Бир бирлик маҳсулотга пакет ва совға қадоғи учун неча сўм кетади?",
+      "ru": "Сколько сумов на единицу товара уходит на пакеты и подарочную упаковку?"
+     },
+     "hint": {
+      "uz": "Oylik xarajatni bir oyda sotiladigan miqdorga bo'lsangiz, bir birlikka to'g'ri keladigan summa chiqadi.",
+      "uz-Cyrl": "Ойлик харажатни бир ойда сотиладиган миқдорга бўлсангиз, бир бирликка тўғри келадиган сумма чиқади.",
+      "ru": "Разделите месячный расход на количество, проданное за месяц, — получится сумма на единицу."
+     }
+    }
+   ]
+  },
+  {
+   "id": "beauty_service",
+   "name": {
+    "uz": "Go'zallik xizmatlari",
+    "uz-Cyrl": "Гўзаллик хизматлари",
+    "ru": "Услуги красоты"
+   },
+   "businessType": "service",
+   "keywords": [
+    "soch",
+    "sartarosh",
+    "sartaroshxona",
+    "manikyur",
+    "pedikyur",
+    "makiyaj",
+    "salon",
+    "massaj",
+    "kiprik",
+    "qosh",
+    "epilyatsiya",
+    "стрижка",
+    "парикмахер",
+    "маникюр",
+    "педикюр",
+    "макияж",
+    "салон",
+    "массаж",
+    "ресницы",
+    "брови",
+    "эпиляция"
+   ],
+   "components": [
+    {
+     "key": "consumables",
+     "category": "material",
+     "type": "variable",
+     "per": "unit",
+     "required": true,
+     "name": {
+      "uz": "Sarf materiallari",
+      "uz-Cyrl": "Сарф материаллари",
+      "ru": "Расходные материалы"
+     },
+     "question": {
+      "uz": "Bitta mijozga o'rtacha necha so'mlik sarf materiali (bo'yoq, lak, krem, bir martalik buyum) ketadi?",
+      "uz-Cyrl": "Битта мижозга ўртача неча сўмлик сарф материали (бўёқ, лак, крем, бир марталик буюм) кетади?",
+      "ru": "На сколько сумов в среднем уходит расходников (краска, лак, крем, одноразовые принадлежности) на одного клиента?"
+     },
+     "hint": {
+      "uz": "Bir idish vositaning narxini u yetadigan mijozlar soniga bo'ling.",
+      "uz-Cyrl": "Бир идиш воситанинг нархини у етадиган мижозлар сонига бўлинг.",
+      "ru": "Разделите цену упаковки средства на число клиентов, на которых её хватает."
+     }
+    },
+    {
+     "key": "master",
+     "category": "labor",
+     "type": "variable",
+     "per": "unit",
+     "required": true,
+     "name": {
+      "uz": "Usta ulushi",
+      "uz-Cyrl": "Уста улуши",
+      "ru": "Доля мастера"
+     },
+     "question": {
+      "uz": "Bitta xizmat uchun ustaga necha so'm to'lanadi?",
+      "uz-Cyrl": "Битта хизмат учун устага неча сўм тўланади?",
+      "ru": "Сколько сумов получает мастер за одну услугу?"
+     },
+     "hint": {
+      "uz": "Usta foiz olsa, xizmat narxining shu foizini so'mda yozing.",
+      "uz-Cyrl": "Уста фоиз олса, хизмат нархининг шу фоизини сўмда ёзинг.",
+      "ru": "Если мастер работает за процент, укажите эту долю от цены услуги в сумах."
+     }
+    },
+    {
+     "key": "tools",
+     "category": "equipment",
+     "type": "fixed",
+     "per": "month",
+     "required": false,
+     "name": {
+      "uz": "Asbob va sterilizatsiya",
+      "uz-Cyrl": "Асбоб ва стерилизация",
+      "ru": "Инструмент и стерилизация"
+     },
+     "question": {
+      "uz": "Oyiga asbob-uskuna, sterilizatsiya va ularning yangilanishi uchun jami necha so'm sarflaysiz?",
+      "uz-Cyrl": "Ойига асбоб-ускуна, стерилизация ва уларнинг янгиланиши учун жами неча сўм сарфлайсиз?",
+      "ru": "Сколько сумов в месяц уходит на инструмент, стерилизацию и их обновление?"
+     },
+     "hint": {
+      "uz": "Oxirgi oyda shu maqsadda qilgan to'lovlaringizni qo'shib chiqing.",
+      "uz-Cyrl": "Охирги ойда шу мақсадда қилган тўловларингизни қўшиб чиқинг.",
+      "ru": "Сложите все выплаты на это за прошлый месяц."
+     }
+    }
+   ]
+  },
+  {
+   "id": "crop_farming",
+   "name": {
+    "uz": "Dehqonchilik",
+    "uz-Cyrl": "Деҳқончилик",
+    "ru": "Растениеводство"
+   },
+   "businessType": "production",
+   "keywords": [
+    "pomidor",
+    "bodring",
+    "kartoshka",
+    "piyoz",
+    "sabzi",
+    "karam",
+    "olma",
+    "uzum",
+    "qovun",
+    "tarvuz",
+    "o'rik",
+    "shaftoli",
+    "gilos",
+    "anor",
+    "limon",
+    "qulupnay",
+    "paxta",
+    "bug'doy",
+    "sholi",
+    "issiqxona",
+    "ko'kat",
+    "помидор",
+    "огурец",
+    "картофель",
+    "лук",
+    "морковь",
+    "капуста",
+    "яблоко",
+    "виноград",
+    "дыня",
+    "арбуз",
+    "абрикос",
+    "персик",
+    "черешня",
+    "гранат",
+    "лимон",
+    "клубника",
+    "хлопок",
+    "пшеница",
+    "теплица",
+    "зелень"
+   ],
+   "components": [
+    {
+     "key": "seeds",
+     "category": "material",
+     "type": "variable",
+     "per": "unit",
+     "required": true,
+     "name": {
+      "uz": "Urug' va ko'chat",
+      "uz-Cyrl": "Уруғ ва кўчат",
+      "ru": "Семена и рассада"
+     },
+     "question": {
+      "uz": "Bir birlik mahsulotga urug' yoki ko'chat uchun necha so'm ketadi?",
+      "uz-Cyrl": "Бир бирлик маҳсулотга уруғ ёки кўчат учун неча сўм кетади?",
+      "ru": "Сколько сумов на единицу товара уходит на семена или рассаду?"
+     },
+     "hint": {
+      "uz": "Mavsumda urug' va ko'chatga ketgan summani olingan hosil miqdoriga bo'ling.",
+      "uz-Cyrl": "Мавсумда уруғ ва кўчатга кетган суммани олинган ҳосил миқдорига бўлинг.",
+      "ru": "Разделите расходы на семена и рассаду за сезон на объём урожая."
+     }
+    },
+    {
+     "key": "fertilizer",
+     "category": "material",
+     "type": "variable",
+     "per": "unit",
+     "required": true,
+     "name": {
+      "uz": "O'g'it va himoya vositalari",
+      "uz-Cyrl": "Ўғит ва ҳимоя воситалари",
+      "ru": "Удобрения и защита растений"
+     },
+     "question": {
+      "uz": "Bir birlik mahsulotga o'g'it va kimyoviy himoya vositalari uchun necha so'm ketadi?",
+      "uz-Cyrl": "Бир бирлик маҳсулотга ўғит ва кимёвий ҳимоя воситалари учун неча сўм кетади?",
+      "ru": "Сколько сумов на единицу товара уходит на удобрения и средства защиты растений?"
+     },
+     "hint": {
+      "uz": "Mavsumda ketgan o'g'it va dori summasini hosil miqdoriga bo'ling.",
+      "uz-Cyrl": "Мавсумда кетган ўғит ва дори суммасини ҳосил миқдорига бўлинг.",
+      "ru": "Разделите расходы на удобрения и препараты за сезон на объём урожая."
+     },
+     "referenceQuery": "ammiakli selitra"
+    },
+    {
+     "key": "water_fuel",
+     "category": "utilities",
+     "type": "variable",
+     "per": "unit",
+     "required": true,
+     "name": {
+      "uz": "Suv, yoqilg'i va texnika",
+      "uz-Cyrl": "Сув, ёқилғи ва техника",
+      "ru": "Вода, топливо и техника"
+     },
+     "question": {
+      "uz": "Bir birlik mahsulotga sug'orish, yoqilg'i, texnika ijarasi va issiqxona isitish uchun necha so'm ketadi?",
+      "uz-Cyrl": "Бир бирлик маҳсулотга суғориш, ёқилғи, техника ижараси ва иссиқхона иситиш учун неча сўм кетади?",
+      "ru": "Сколько сумов на единицу товара уходит на полив, топливо, аренду техники и отопление теплицы?"
+     },
+     "hint": {
+      "uz": "Mavsumdagi jami xarajatni hosil miqdoriga bo'ling.",
+      "uz-Cyrl": "Мавсумдаги жами харажатни ҳосил миқдорига бўлинг.",
+      "ru": "Разделите расходы за сезон на объём урожая."
+     }
+    },
+    {
+     "key": "pickers",
+     "category": "labor",
+     "type": "variable",
+     "per": "unit",
+     "required": true,
+     "name": {
+      "uz": "Mavsumiy ishchilar",
+      "uz-Cyrl": "Мавсумий ишчилар",
+      "ru": "Сезонные рабочие"
+     },
+     "question": {
+      "uz": "Bir birlik mahsulotga ekish, parvarish va terim uchun ishchilar uchun necha so'm ketadi?",
+      "uz-Cyrl": "Бир бирлик маҳсулотга экиш, парвариш ва терим учун ишчилар учун неча сўм кетади?",
+      "ru": "Сколько сумов на единицу товара уходит на рабочих на посадку, уход и сбор?"
+     },
+     "hint": {
+      "uz": "Oylik xarajatni bir oyda sotiladigan miqdorga bo'lsangiz, bir birlikka to'g'ri keladigan summa chiqadi.",
+      "uz-Cyrl": "Ойлик харажатни бир ойда сотиладиган миқдорга бўлсангиз, бир бирликка тўғри келадиган сумма чиқади.",
+      "ru": "Разделите месячный расход на количество, проданное за месяц, — получится сумма на единицу."
+     }
+    },
+    {
+     "key": "land",
+     "category": "rent",
+     "type": "fixed",
+     "per": "month",
+     "required": false,
+     "name": {
+      "uz": "Yer ijarasi va soliq",
+      "uz-Cyrl": "Ер ижараси ва солиқ",
+      "ru": "Аренда земли и налог"
+     },
+     "question": {
+      "uz": "Oyiga yer ijarasi va yer solig'i uchun jami necha so'm sarflaysiz?",
+      "uz-Cyrl": "Ойига ер ижараси ва ер солиғи учун жами неча сўм сарфлайсиз?",
+      "ru": "Сколько сумов в месяц уходит на аренду земли и земельный налог?"
+     },
+     "hint": {
+      "uz": "Oxirgi oyda shu maqsadda qilgan to'lovlaringizni qo'shib chiqing.",
+      "uz-Cyrl": "Охирги ойда шу мақсадда қилган тўловларингизни қўшиб чиқинг.",
+      "ru": "Сложите все выплаты на это за прошлый месяц."
+     }
+    },
+    {
+     "key": "to_market",
+     "category": "logistics",
+     "type": "variable",
+     "per": "unit",
+     "required": true,
+     "name": {
+      "uz": "Bozorga tashish va idish",
+      "uz-Cyrl": "Бозорга ташиш ва идиш",
+      "ru": "Перевозка на рынок и тара"
+     },
+     "question": {
+      "uz": "Bir birlik mahsulotga yashik, to'r va bozorga tashish uchun necha so'm ketadi?",
+      "uz-Cyrl": "Бир бирлик маҳсулотга яшик, тўр ва бозорга ташиш учун неча сўм кетади?",
+      "ru": "Сколько сумов на единицу товара уходит на ящики, сетки и перевозку на рынок?"
+     },
+     "hint": {
+      "uz": "Oylik xarajatni bir oyda sotiladigan miqdorga bo'lsangiz, bir birlikka to'g'ri keladigan summa chiqadi.",
+      "uz-Cyrl": "Ойлик харажатни бир ойда сотиладиган миқдорга бўлсангиз, бир бирликка тўғри келадиган сумма чиқади.",
+      "ru": "Разделите месячный расход на количество, проданное за месяц, — получится сумма на единицу."
+     }
+    }
+   ]
+  },
+  {
+   "id": "livestock",
+   "name": {
+    "uz": "Chorvachilik va parrandachilik",
+    "uz-Cyrl": "Чорвачилик ва паррандачилик",
+    "ru": "Животноводство и птицеводство"
+   },
+   "businessType": "production",
+   "keywords": [
+    "qo'y",
+    "mol",
+    "sigir",
+    "buzoq",
+    "echki",
+    "tovuq",
+    "jo'ja",
+    "kurka",
+    "bedana",
+    "baliq",
+    "asal",
+    "asalari",
+    "chorva",
+    "parranda",
+    "quyon",
+    "корова",
+    "овца",
+    "баран",
+    "бычок",
+    "коза",
+    "курица",
+    "цыплята",
+    "индейка",
+    "перепел",
+    "рыба",
+    "мёд",
+    "мед",
+    "кролик",
+    "скот"
+   ],
+   "components": [
+    {
+     "key": "young",
+     "category": "material",
+     "type": "variable",
+     "per": "unit",
+     "required": false,
+     "name": {
+      "uz": "Yosh mol yoki jo'ja xaridi",
+      "uz-Cyrl": "Ёш мол ёки жўжа хариди",
+      "ru": "Покупка молодняка"
+     },
+     "question": {
+      "uz": "Bir birlik mahsulotga boqishga olingan yosh mol, jo'ja yoki chavoq uchun necha so'm ketadi?",
+      "uz-Cyrl": "Бир бирлик маҳсулотга боқишга олинган ёш мол, жўжа ёки чавоқ учун неча сўм кетади?",
+      "ru": "Сколько сумов на единицу товара уходит на купленный на откорм молодняк, цыплят или малька?"
+     },
+     "hint": {
+      "uz": "O'z xo'jaligingizda ko'paytirsangiz, \"yo'q\" deb yozing.",
+      "uz-Cyrl": "Ўз хўжалигингизда кўпайтирсангиз, \"йўқ\" деб ёзинг.",
+      "ru": "Если выращиваете собственный приплод, напишите «нет»."
+     }
+    },
+    {
+     "key": "feed",
+     "category": "material",
+     "type": "variable",
+     "per": "unit",
+     "required": true,
+     "name": {
+      "uz": "Yem-xashak",
+      "uz-Cyrl": "Ем-хашак",
+      "ru": "Корма"
+     },
+     "question": {
+      "uz": "Bir birlik mahsulot (bir bosh, 1 kg go'sht yoki 1 litr sut) uchun necha so'mlik yem-xashak ketadi?",
+      "uz-Cyrl": "Бир бирлик маҳсулот (бир бош, 1 кг гўшт ёки 1 литр сут) учун неча сўмлик ем-хашак кетади?",
+      "ru": "На сколько сумов уходит кормов на единицу продукции (одну голову, 1 кг мяса или 1 литр молока)?"
+     },
+     "hint": {
+      "uz": "Boqish davridagi jami yem xarajatini olingan mahsulot miqdoriga bo'ling.",
+      "uz-Cyrl": "Боқиш давридаги жами ем харажатини олинган маҳсулот миқдорига бўлинг.",
+      "ru": "Разделите все расходы на корм за период откорма на объём полученной продукции."
+     },
+     "referenceQuery": "yem"
+    },
+    {
+     "key": "vet",
+     "category": "other",
+     "type": "variable",
+     "per": "unit",
+     "required": true,
+     "name": {
+      "uz": "Veterinariya",
+      "uz-Cyrl": "Ветеринария",
+      "ru": "Ветеринария"
+     },
+     "question": {
+      "uz": "Bir birlik mahsulotga emlash, dori va veterinar xizmati uchun necha so'm ketadi?",
+      "uz-Cyrl": "Бир бирлик маҳсулотга эмлаш, дори ва ветеринар хизмати учун неча сўм кетади?",
+      "ru": "Сколько сумов на единицу товара уходит на прививки, лекарства и услуги ветеринара?"
+     },
+     "hint": {
+      "uz": "Oylik xarajatni bir oyda sotiladigan miqdorga bo'lsangiz, bir birlikka to'g'ri keladigan summa chiqadi.",
+      "uz-Cyrl": "Ойлик харажатни бир ойда сотиладиган миқдорга бўлсангиз, бир бирликка тўғри келадиган сумма чиқади.",
+      "ru": "Разделите месячный расход на количество, проданное за месяц, — получится сумма на единицу."
+     }
+    },
+    {
+     "key": "labor",
+     "category": "labor",
+     "type": "fixed",
+     "per": "month",
+     "required": true,
+     "name": {
+      "uz": "Ish haqi",
+      "uz-Cyrl": "Иш ҳақи",
+      "ru": "Зарплата"
+     },
+     "question": {
+      "uz": "Oyiga cho'pon va ishchilar ish haqi (soliqlari bilan) uchun jami necha so'm sarflaysiz?",
+      "uz-Cyrl": "Ойига чўпон ва ишчилар иш ҳақи (солиқлари билан) учун жами неча сўм сарфлайсиз?",
+      "ru": "Сколько сумов в месяц уходит на зарплату пастухов и рабочих (с налогами)?"
+     },
+     "hint": {
+      "uz": "O'zingiz ishlasangiz, o'zingizga to'lamoqchi bo'lgan oylikni ham qo'shing.",
+      "uz-Cyrl": "Ўзингиз ишласангиз, ўзингизга тўламоқчи бўлган ойликни ҳам қўшинг.",
+      "ru": "Если работаете сами, добавьте и ту зарплату, которую хотите платить себе."
+     }
+    },
+    {
+     "key": "to_market",
+     "category": "logistics",
+     "type": "variable",
+     "per": "unit",
+     "required": true,
+     "name": {
+      "uz": "Bozorga tashish",
+      "uz-Cyrl": "Бозорга ташиш",
+      "ru": "Перевозка на рынок"
+     },
+     "question": {
+      "uz": "Bir birlik mahsulotga bozorga yoki xaridorga tashish uchun necha so'm ketadi?",
+      "uz-Cyrl": "Бир бирлик маҳсулотга бозорга ёки харидорга ташиш учун неча сўм кетади?",
+      "ru": "Сколько сумов на единицу товара уходит на перевозку на рынок или покупателю?"
+     },
+     "hint": {
+      "uz": "Oylik xarajatni bir oyda sotiladigan miqdorga bo'lsangiz, bir birlikka to'g'ri keladigan summa chiqadi.",
+      "uz-Cyrl": "Ойлик харажатни бир ойда сотиладиган миқдорга бўлсангиз, бир бирликка тўғри келадиган сумма чиқади.",
+      "ru": "Разделите месячный расход на количество, проданное за месяц, — получится сумма на единицу."
+     }
+    }
+   ]
+  },
+  {
+   "id": "auto_parts",
+   "name": {
+    "uz": "Avtoehtiyot qismlar savdosi",
+    "uz-Cyrl": "Автоэҳтиёт қисмлар савдоси",
+    "ru": "Торговля автозапчастями"
+   },
+   "businessType": "trade",
+   "keywords": [
+    "ehtiyot qism",
+    "zapchast",
+    "shina",
+    "balon",
+    "akkumulyator",
+    "motor moyi",
+    "filtr",
+    "kolodka",
+    "amortizator",
+    "svecha",
+    "disk",
+    "antifriz",
+    "запчасть",
+    "запчасти",
+    "шина",
+    "шины",
+    "аккумулятор",
+    "моторное масло",
+    "фильтр",
+    "колодки",
+    "амортизатор",
+    "свечи",
+    "диски",
+    "антифриз"
+   ],
+   "components": [
+    {
+     "key": "purchase",
+     "category": "material",
+     "type": "variable",
+     "per": "unit",
+     "required": true,
+     "name": {
+      "uz": "Xarid narxi",
+      "uz-Cyrl": "Харид нархи",
+      "ru": "Закупочная цена"
+     },
+     "question": {
+      "uz": "Bir birlik tovarni yetkazib beruvchidan necha so'mdan olasiz?",
+      "uz-Cyrl": "Бир бирлик товарни етказиб берувчидан неча сўмдан оласиз?",
+      "ru": "По какой цене вы закупаете единицу товара у поставщика?"
+     },
+     "hint": {
+      "uz": "Oxirgi xarid hujjatidagi narxni yozing. Dollarda olsangiz, so'mga aylantiring.",
+      "uz-Cyrl": "Охирги харид ҳужжатидаги нархни ёзинг. Долларда олсангиз, сўмга айлантиринг.",
+      "ru": "Напишите цену из последней закупки. Если платите в долларах, переведите в сумы."
+     }
+    },
+    {
+     "key": "delivery",
+     "category": "logistics",
+     "type": "variable",
+     "per": "unit",
+     "required": true,
+     "name": {
+      "uz": "Yetkazib keltirish",
+      "uz-Cyrl": "Етказиб келтириш",
+      "ru": "Доставка товара"
+     },
+     "question": {
+      "uz": "Bir birlik tovarni omboringizgacha olib kelish (kargo, bojxona) necha so'mga tushadi?",
+      "uz-Cyrl": "Бир бирлик товарни омборингизгача олиб келиш (карго, божхона) неча сўмга тушади?",
+      "ru": "Во сколько сумов обходится доставка единицы товара до вашего склада (карго, таможня)?"
+     },
+     "hint": {
+      "uz": "Bir partiyani olib kelish xarajatini partiyadagi tovar soniga bo'ling.",
+      "uz-Cyrl": "Бир партияни олиб келиш харажатини партиядаги товар сонига бўлинг.",
+      "ru": "Разделите стоимость доставки партии на количество товара в партии."
+     }
+    },
+    {
+     "key": "returns",
+     "category": "other",
+     "type": "variable",
+     "per": "unit",
+     "required": false,
+     "name": {
+      "uz": "Qaytgan va nosoz tovar",
+      "uz-Cyrl": "Қайтган ва носоз товар",
+      "ru": "Возвраты и брак"
+     },
+     "question": {
+      "uz": "Bir birlik mahsulotga mos kelmay qaytgan yoki nosoz chiqqan qismlar uchun necha so'm ketadi?",
+      "uz-Cyrl": "Бир бирлик маҳсулотга мос келмай қайтган ёки носоз чиққан қисмлар учун неча сўм кетади?",
+      "ru": "Сколько сумов на единицу товара уходит на возвращённые или бракованные детали?"
+     },
+     "hint": {
+      "uz": "Oylik xarajatni bir oyda sotiladigan miqdorga bo'lsangiz, bir birlikka to'g'ri keladigan summa chiqadi.",
+      "uz-Cyrl": "Ойлик харажатни бир ойда сотиладиган миқдорга бўлсангиз, бир бирликка тўғри келадиган сумма чиқади.",
+      "ru": "Разделите месячный расход на количество, проданное за месяц, — получится сумма на единицу."
+     }
+    }
+   ]
+  },
+  {
+   "id": "auto_service",
+   "name": {
+    "uz": "Avtoservis",
+    "uz-Cyrl": "Автосервис",
+    "ru": "Автосервис"
+   },
+   "businessType": "service",
+   "keywords": [
+    "avtoservis",
+    "moy almashtirish",
+    "vulkanizatsiya",
+    "avtomoyka",
+    "moyka",
+    "kuzov",
+    "avtoelektrik",
+    "diagnostika",
+    "polirovka",
+    "tonirovka",
+    "автосервис",
+    "замена масла",
+    "шиномонтаж",
+    "автомойка",
+    "мойка",
+    "кузовной",
+    "автоэлектрик",
+    "диагностика",
+    "полировка",
+    "тонировка"
+   ],
+   "components": [
+    {
+     "key": "consumables",
+     "category": "material",
+     "type": "variable",
+     "per": "unit",
+     "required": true,
+     "name": {
+      "uz": "Sarf materiallari",
+      "uz-Cyrl": "Сарф материаллари",
+      "ru": "Расходные материалы"
+     },
+     "question": {
+      "uz": "Bitta avtomobilga o'rtacha necha so'mlik sarf materiali (moy, shampun, yamoq, kimyo) ketadi?",
+      "uz-Cyrl": "Битта автомобилга ўртача неча сўмлик сарф материали (мой, шампун, ямоқ, кимё) кетади?",
+      "ru": "На сколько сумов в среднем уходит расходников (масло, шампунь, заплатки, химия) на один автомобиль?"
+     },
+     "hint": {
+      "uz": "Mijoz ehtiyot qismni o'zi olib kelsa, faqat o'zingiz ishlatadigan materialni yozing.",
+      "uz-Cyrl": "Мижоз эҳтиёт қисмни ўзи олиб келса, фақат ўзингиз ишлатадиган материални ёзинг.",
+      "ru": "Если запчасти привозит клиент, укажите только свои материалы."
+     }
+    },
+    {
+     "key": "master",
+     "category": "labor",
+     "type": "variable",
+     "per": "unit",
+     "required": true,
+     "name": {
+      "uz": "Usta haqi",
+      "uz-Cyrl": "Уста ҳақи",
+      "ru": "Оплата мастера"
+     },
+     "question": {
+      "uz": "Bitta avtomobil uchun ustaga necha so'm to'lanadi?",
+      "uz-Cyrl": "Битта автомобил учун устага неча сўм тўланади?",
+      "ru": "Сколько сумов получает мастер за один автомобиль?"
+     },
+     "hint": {
+      "uz": "Oylik xarajatni bir oyda sotiladigan miqdorga bo'lsangiz, bir birlikka to'g'ri keladigan summa chiqadi.",
+      "uz-Cyrl": "Ойлик харажатни бир ойда сотиладиган миқдорга бўлсангиз, бир бирликка тўғри келадиган сумма чиқади.",
+      "ru": "Разделите месячный расход на количество, проданное за месяц, — получится сумма на единицу."
+     }
+    },
+    {
+     "key": "water_energy",
+     "category": "utilities",
+     "type": "fixed",
+     "per": "month",
+     "required": true,
+     "name": {
+      "uz": "Suv va elektr",
+      "uz-Cyrl": "Сув ва электр",
+      "ru": "Вода и электричество"
+     },
+     "question": {
+      "uz": "Oyiga suv, elektr va kompressor uchun jami necha so'm sarflaysiz?",
+      "uz-Cyrl": "Ойига сув, электр ва компрессор учун жами неча сўм сарфлайсиз?",
+      "ru": "Сколько сумов в месяц уходит на воду, электричество и компрессор?"
+     },
+     "hint": {
+      "uz": "Oxirgi oyda shu maqsadda qilgan to'lovlaringizni qo'shib chiqing.",
+      "uz-Cyrl": "Охирги ойда шу мақсадда қилган тўловларингизни қўшиб чиқинг.",
+      "ru": "Сложите все выплаты на это за прошлый месяц."
+     }
+    },
+    {
+     "key": "equipment",
+     "category": "equipment",
+     "type": "fixed",
+     "per": "month",
+     "required": false,
+     "name": {
+      "uz": "Uskuna",
+      "uz-Cyrl": "Ускуна",
+      "ru": "Оборудование"
+     },
+     "question": {
+      "uz": "Oyiga ko'targich, asboblar va ularning ta'miri uchun jami necha so'm sarflaysiz?",
+      "uz-Cyrl": "Ойига кўтаргич, асбоблар ва уларнинг таъмири учун жами неча сўм сарфлайсиз?",
+      "ru": "Сколько сумов в месяц уходит на подъёмник, инструмент и их ремонт?"
+     },
+     "hint": {
+      "uz": "Oxirgi oyda shu maqsadda qilgan to'lovlaringizni qo'shib chiqing.",
+      "uz-Cyrl": "Охирги ойда шу мақсадда қилган тўловларингизни қўшиб чиқинг.",
+      "ru": "Сложите все выплаты на это за прошлый месяц."
+     }
+    }
+   ]
+  },
+  {
+   "id": "freight",
+   "name": {
+    "uz": "Yuk va yo'lovchi tashish",
+    "uz-Cyrl": "Юк ва йўловчи ташиш",
+    "ru": "Перевозки"
+   },
+   "businessType": "service",
+   "keywords": [
+    "yuk tashish",
+    "tashish",
+    "yetkazib berish",
+    "dostavka",
+    "taksi",
+    "logistika",
+    "kuryer",
+    "evakuator",
+    "ko'chirish",
+    "грузоперевозки",
+    "перевозка",
+    "доставка",
+    "такси",
+    "логистика",
+    "курьер",
+    "эвакуатор",
+    "переезд"
+   ],
+   "components": [
+    {
+     "key": "fuel",
+     "category": "logistics",
+     "type": "variable",
+     "per": "unit",
+     "required": true,
+     "name": {
+      "uz": "Yoqilg'i",
+      "uz-Cyrl": "Ёқилғи",
+      "ru": "Топливо"
+     },
+     "question": {
+      "uz": "Bitta qatnov (yoki 1 km) uchun qancha yoqilg'i ketadi va 1 litri necha so'm? Jami summani so'mda yozsangiz ham bo'ladi.",
+      "uz-Cyrl": "Битта қатнов (ёки 1 км) учун қанча ёқилғи кетади ва 1 литри неча сўм? Жами суммани сўмда ёзсангиз ҳам бўлади.",
+      "ru": "Сколько топлива уходит на один рейс (или 1 км) и сколько стоит литр? Можно написать и просто общую сумму в сумах."
+     },
+     "hint": {
+      "uz": "Masalan: 12 litr, 1 litri 12 500 so'm.",
+      "uz-Cyrl": "Масалан: 12 литр, 1 литри 12 500 сўм.",
+      "ru": "Например: 12 литров, литр 12 500 сум."
+     },
+     "referenceQuery": "AI-92"
+    },
+    {
+     "key": "driver",
+     "category": "labor",
+     "type": "variable",
+     "per": "unit",
+     "required": true,
+     "name": {
+      "uz": "Haydovchi haqi",
+      "uz-Cyrl": "Ҳайдовчи ҳақи",
+      "ru": "Оплата водителя"
+     },
+     "question": {
+      "uz": "Bitta qatnov uchun haydovchiga necha so'm to'lanadi?",
+      "uz-Cyrl": "Битта қатнов учун ҳайдовчига неча сўм тўланади?",
+      "ru": "Сколько сумов получает водитель за один рейс?"
+     },
+     "hint": {
+      "uz": "O'zingiz haydasangiz, bir qatnovga sarflaydigan vaqtingiz qiymatini yozing.",
+      "uz-Cyrl": "Ўзингиз ҳайдасангиз, бир қатновга сарфлайдиган вақтингиз қийматини ёзинг.",
+      "ru": "Если ездите сами, укажите стоимость своего времени на рейс."
+     }
+    },
+    {
+     "key": "maintenance",
+     "category": "equipment",
+     "type": "fixed",
+     "per": "month",
+     "required": true,
+     "name": {
+      "uz": "Texnik xizmat va shina",
+      "uz-Cyrl": "Техник хизмат ва шина",
+      "ru": "Обслуживание и шины"
+     },
+     "question": {
+      "uz": "Oyiga moy almashtirish, ta'mir, shina va amortizatsiya uchun jami necha so'm sarflaysiz?",
+      "uz-Cyrl": "Ойига мой алмаштириш, таъмир, шина ва амортизация учун жами неча сўм сарфлайсиз?",
+      "ru": "Сколько сумов в месяц уходит на замену масла, ремонт, шины и амортизацию?"
+     },
+     "hint": {
+      "uz": "Oxirgi oyda shu maqsadda qilgan to'lovlaringizni qo'shib chiqing.",
+      "uz-Cyrl": "Охирги ойда шу мақсадда қилган тўловларингизни қўшиб чиқинг.",
+      "ru": "Сложите все выплаты на это за прошлый месяц."
+     }
+    },
+    {
+     "key": "fees",
+     "category": "other",
+     "type": "fixed",
+     "per": "month",
+     "required": false,
+     "name": {
+      "uz": "Sug'urta, litsenziya va to'lovlar",
+      "uz-Cyrl": "Суғурта, лицензия ва тўловлар",
+      "ru": "Страховка, лицензия и сборы"
+     },
+     "question": {
+      "uz": "Oyiga sug'urta, litsenziya, to'xtash joyi va yo'l to'lovlari uchun jami necha so'm sarflaysiz?",
+      "uz-Cyrl": "Ойига суғурта, лицензия, тўхташ жойи ва йўл тўловлари учун жами неча сўм сарфлайсиз?",
+      "ru": "Сколько сумов в месяц уходит на страховку, лицензию, стоянку и дорожные сборы?"
+     },
+     "hint": {
+      "uz": "Oxirgi oyda shu maqsadda qilgan to'lovlaringizni qo'shib chiqing.",
+      "uz-Cyrl": "Охирги ойда шу мақсадда қилган тўловларингизни қўшиб чиқинг.",
+      "ru": "Сложите все выплаты на это за прошлый месяц."
+     }
+    }
+   ]
+  },
+  {
+   "id": "electricity",
+   "name": {
+    "uz": "Elektr energiyasi",
+    "uz-Cyrl": "Электр энергияси",
+    "ru": "Электроэнергия"
+   },
+   "businessType": "production",
+   "keywords": [
+    "elektr",
+    "elektr energiyasi",
+    "elektr ta'minoti",
+    "kvt",
+    "kilovatt",
+    "электроэнергия",
+    "электричество",
+    "электроснабжение",
+    "квт",
+    "киловатт"
+   ],
+   "components": [
+    {
+     "key": "generation_fuel",
+     "category": "material",
+     "type": "variable",
+     "per": "unit",
+     "required": true,
+     "name": {
+      "uz": "Yoqilg'i yoki xarid qilingan energiya",
+      "uz-Cyrl": "Ёқилғи ёки харид қилинган энергия",
+      "ru": "Топливо или покупная энергия"
+     },
+     "question": {
+      "uz": "1 kVt·soat uchun yoqilg'i (gaz, ko'mir) yoki ishlab chiqaruvchidan xarid qilingan energiya necha so'mga tushadi?",
+      "uz-Cyrl": "1 кВт·соат учун ёқилғи (газ, кўмир) ёки ишлаб чиқарувчидан харид қилинган энергия неча сўмга тушади?",
+      "ru": "Во сколько сумов обходится топливо (газ, уголь) или покупная энергия на 1 кВт·ч?"
+     },
+     "hint": {
+      "uz": "Oylik yoqilg'i yoki energiya xaridi summasini bir oyda yetkazilgan kVt·soatga bo'ling.",
+      "uz-Cyrl": "Ойлик ёқилғи ёки энергия хариди суммасини бир ойда етказилган кВт·соатга бўлинг.",
+      "ru": "Разделите месячные затраты на топливо или покупную энергию на отпущенные за месяц кВт·ч."
+     }
+    },
+    {
+     "key": "losses",
+     "category": "logistics",
+     "type": "variable",
+     "per": "unit",
+     "required": true,
+     "name": {
+      "uz": "Uzatish va tarmoq yo'qotishlari",
+      "uz-Cyrl": "Узатиш ва тармоқ йўқотишлари",
+      "ru": "Передача и сетевые потери"
+     },
+     "question": {
+      "uz": "1 kVt·soatni iste'molchiga uzatish va tarmoqdagi yo'qotishlar necha so'mga tushadi?",
+      "uz-Cyrl": "1 кВт·соатни истеъмолчига узатиш ва тармоқдаги йўқотишлар неча сўмга тушади?",
+      "ru": "Во сколько сумов обходятся передача 1 кВт·ч потребителю и потери в сетях?"
+     },
+     "hint": {
+      "uz": "Yo'qotilgan energiya qiymatini iste'molchiga yetkazilgan kVt·soatga bo'ling.",
+      "uz-Cyrl": "Йўқотилган энергия қийматини истеъмолчига етказилган кВт·соатга бўлинг.",
+      "ru": "Разделите стоимость потерянной энергии на отпущенные потребителям кВт·ч."
+     }
+    },
+    {
+     "key": "network_repair",
+     "category": "equipment",
+     "type": "fixed",
+     "per": "month",
+     "required": true,
+     "name": {
+      "uz": "Tarmoq ta'miri va amortizatsiya",
+      "uz-Cyrl": "Тармоқ таъмири ва амортизация",
+      "ru": "Ремонт сетей и амортизация"
+     },
+     "question": {
+      "uz": "Oyiga tarmoq va uskunalarni ta'mirlash hamda amortizatsiya uchun jami necha so'm sarflaysiz?",
+      "uz-Cyrl": "Ойига тармоқ ва ускуналарни таъмирлаш ҳамда амортизация учун жами неча сўм сарфлайсиз?",
+      "ru": "Сколько сумов в месяц уходит на ремонт сетей и оборудования и амортизацию?"
+     },
+     "hint": {
+      "uz": "Oxirgi oyda shu maqsadda qilgan to'lovlaringizni qo'shib chiqing.",
+      "uz-Cyrl": "Охирги ойда шу мақсадда қилган тўловларингизни қўшиб чиқинг.",
+      "ru": "Сложите все выплаты на это за прошлый месяц."
+     }
+    },
+    {
+     "key": "labor",
+     "category": "labor",
+     "type": "fixed",
+     "per": "month",
+     "required": true,
+     "name": {
+      "uz": "Ish haqi",
+      "uz-Cyrl": "Иш ҳақи",
+      "ru": "Зарплата"
+     },
+     "question": {
+      "uz": "Oyiga xodimlar ish haqi (soliqlari bilan) uchun jami necha so'm sarflaysiz?",
+      "uz-Cyrl": "Ойига ходимлар иш ҳақи (солиқлари билан) учун жами неча сўм сарфлайсиз?",
+      "ru": "Сколько сумов в месяц уходит на зарплату персонала (с налогами)?"
+     },
+     "hint": {
+      "uz": "O'zingiz ishlasangiz, o'zingizga to'lamoqchi bo'lgan oylikni ham qo'shing.",
+      "uz-Cyrl": "Ўзингиз ишласангиз, ўзингизга тўламоқчи бўлган ойликни ҳам қўшинг.",
+      "ru": "Если работаете сами, добавьте и ту зарплату, которую хотите платить себе."
+     }
+    }
+   ]
+  },
+  {
+   "id": "gas_supply",
+   "name": {
+    "uz": "Gaz ta'minoti",
+    "uz-Cyrl": "Газ таъминоти",
+    "ru": "Газоснабжение"
+   },
+   "businessType": "production",
+   "keywords": [
+    "tabiiy gaz",
+    "gaz ta'minoti",
+    "suyultirilgan gaz",
+    "propan",
+    "metan",
+    "gaz balloni",
+    "природный газ",
+    "сжиженный газ",
+    "пропан",
+    "метан",
+    "газоснабжение",
+    "газовый баллон"
+   ],
+   "components": [
+    {
+     "key": "gas_purchase",
+     "category": "material",
+     "type": "variable",
+     "per": "unit",
+     "required": true,
+     "name": {
+      "uz": "Gaz qazib olish yoki xarid",
+      "uz-Cyrl": "Газ қазиб олиш ёки харид",
+      "ru": "Добыча или закупка газа"
+     },
+     "question": {
+      "uz": "1 m³ (yoki 1 kg) gazni qazib olish yoki xarid qilish necha so'mga tushadi?",
+      "uz-Cyrl": "1 м³ (ёки 1 кг) газни қазиб олиш ёки харид қилиш неча сўмга тушади?",
+      "ru": "Во сколько сумов обходится добыча или закупка 1 м³ (или 1 кг) газа?"
+     },
+     "hint": {
+      "uz": "Oylik xarajatni bir oyda sotiladigan miqdorga bo'lsangiz, bir birlikka to'g'ri keladigan summa chiqadi.",
+      "uz-Cyrl": "Ойлик харажатни бир ойда сотиладиган миқдорга бўлсангиз, бир бирликка тўғри келадиган сумма чиқади.",
+      "ru": "Разделите месячный расход на количество, проданное за месяц, — получится сумма на единицу."
+     }
+    },
+    {
+     "key": "transport_losses",
+     "category": "logistics",
+     "type": "variable",
+     "per": "unit",
+     "required": true,
+     "name": {
+      "uz": "Tashish va yo'qotishlar",
+      "uz-Cyrl": "Ташиш ва йўқотишлар",
+      "ru": "Транспортировка и потери"
+     },
+     "question": {
+      "uz": "1 m³ gazni quvur orqali tashish va tarmoqdagi yo'qotishlar necha so'mga tushadi?",
+      "uz-Cyrl": "1 м³ газни қувур орқали ташиш ва тармоқдаги йўқотишлар неча сўмга тушади?",
+      "ru": "Во сколько сумов обходятся транспортировка 1 м³ газа и потери в сетях?"
+     },
+     "hint": {
+      "uz": "Oylik xarajatni bir oyda sotiladigan miqdorga bo'lsangiz, bir birlikka to'g'ri keladigan summa chiqadi.",
+      "uz-Cyrl": "Ойлик харажатни бир ойда сотиладиган миқдорга бўлсангиз, бир бирликка тўғри келадиган сумма чиқади.",
+      "ru": "Разделите месячный расход на количество, проданное за месяц, — получится сумма на единицу."
+     }
+    },
+    {
+     "key": "network_repair",
+     "category": "equipment",
+     "type": "fixed",
+     "per": "month",
+     "required": true,
+     "name": {
+      "uz": "Tarmoq ta'miri va amortizatsiya",
+      "uz-Cyrl": "Тармоқ таъмири ва амортизация",
+      "ru": "Ремонт сетей и амортизация"
+     },
+     "question": {
+      "uz": "Oyiga quvurlar va uskunalarni ta'mirlash hamda amortizatsiya uchun jami necha so'm sarflaysiz?",
+      "uz-Cyrl": "Ойига қувурлар ва ускуналарни таъмирлаш ҳамда амортизация учун жами неча сўм сарфлайсиз?",
+      "ru": "Сколько сумов в месяц уходит на ремонт газопроводов и оборудования и амортизацию?"
+     },
+     "hint": {
+      "uz": "Oxirgi oyda shu maqsadda qilgan to'lovlaringizni qo'shib chiqing.",
+      "uz-Cyrl": "Охирги ойда шу мақсадда қилган тўловларингизни қўшиб чиқинг.",
+      "ru": "Сложите все выплаты на это за прошлый месяц."
+     }
+    },
+    {
+     "key": "labor",
+     "category": "labor",
+     "type": "fixed",
+     "per": "month",
+     "required": true,
+     "name": {
+      "uz": "Ish haqi",
+      "uz-Cyrl": "Иш ҳақи",
+      "ru": "Зарплата"
+     },
+     "question": {
+      "uz": "Oyiga xodimlar ish haqi (soliqlari bilan) uchun jami necha so'm sarflaysiz?",
+      "uz-Cyrl": "Ойига ходимлар иш ҳақи (солиқлари билан) учун жами неча сўм сарфлайсиз?",
+      "ru": "Сколько сумов в месяц уходит на зарплату персонала (с налогами)?"
+     },
+     "hint": {
+      "uz": "O'zingiz ishlasangiz, o'zingizga to'lamoqchi bo'lgan oylikni ham qo'shing.",
+      "uz-Cyrl": "Ўзингиз ишласангиз, ўзингизга тўламоқчи бўлган ойликни ҳам қўшинг.",
+      "ru": "Если работаете сами, добавьте и ту зарплату, которую хотите платить себе."
+     }
+    }
+   ]
+  },
+  {
+   "id": "water_supply",
+   "name": {
+    "uz": "Suv ta'minoti va kanalizatsiya",
+    "uz-Cyrl": "Сув таъминоти ва канализация",
+    "ru": "Водоснабжение и канализация"
+   },
+   "businessType": "production",
+   "keywords": [
+    "ichimlik suvi",
+    "suv ta'minoti",
+    "kanalizatsiya",
+    "oqova suv",
+    "vodokanal",
+    "питьевая вода",
+    "водоснабжение",
+    "канализация",
+    "водоканал",
+    "сточные воды"
+   ],
+   "components": [
+    {
+     "key": "pump_energy",
+     "category": "utilities",
+     "type": "variable",
+     "per": "unit",
+     "required": true,
+     "name": {
+      "uz": "Nasoslar elektri",
+      "uz-Cyrl": "Насослар электри",
+      "ru": "Электричество насосов"
+     },
+     "question": {
+      "uz": "1 m³ suvni chiqarish va uzatish uchun elektr energiyasi necha so'mga tushadi?",
+      "uz-Cyrl": "1 м³ сувни чиқариш ва узатиш учун электр энергияси неча сўмга тушади?",
+      "ru": "Во сколько сумов обходится электроэнергия на подъём и подачу 1 м³ воды?"
+     },
+     "hint": {
+      "uz": "Oylik elektr to'lovini iste'molchiga yetkazilgan m³ ga bo'ling.",
+      "uz-Cyrl": "Ойлик электр тўловини истеъмолчига етказилган м³ га бўлинг.",
+      "ru": "Разделите месячную оплату электричества на поданные потребителям м³."
+     }
+    },
+    {
+     "key": "reagents",
+     "category": "material",
+     "type": "variable",
+     "per": "unit",
+     "required": true,
+     "name": {
+      "uz": "Reagentlar",
+      "uz-Cyrl": "Реагентлар",
+      "ru": "Реагенты"
+     },
+     "question": {
+      "uz": "1 m³ suvni tozalash uchun reagentlar (xlor, koagulyant) necha so'mga tushadi?",
+      "uz-Cyrl": "1 м³ сувни тозалаш учун реагентлар (хлор, коагулянт) неча сўмга тушади?",
+      "ru": "Во сколько сумов обходятся реагенты (хлор, коагулянт) на очистку 1 м³ воды?"
+     },
+     "hint": {
+      "uz": "Oylik xarajatni bir oyda sotiladigan miqdorga bo'lsangiz, bir birlikka to'g'ri keladigan summa chiqadi.",
+      "uz-Cyrl": "Ойлик харажатни бир ойда сотиладиган миқдорга бўлсангиз, бир бирликка тўғри келадиган сумма чиқади.",
+      "ru": "Разделите месячный расход на количество, проданное за месяц, — получится сумма на единицу."
+     }
+    },
+    {
+     "key": "losses",
+     "category": "logistics",
+     "type": "variable",
+     "per": "unit",
+     "required": true,
+     "name": {
+      "uz": "Tarmoqdagi yo'qotishlar",
+      "uz-Cyrl": "Тармоқдаги йўқотишлар",
+      "ru": "Потери в сетях"
+     },
+     "question": {
+      "uz": "1 m³ suvga to'g'ri keladigan tarmoqdagi yo'qotishlar necha so'm?",
+      "uz-Cyrl": "1 м³ сувга тўғри келадиган тармоқдаги йўқотишлар неча сўм?",
+      "ru": "Сколько сумов потерь в сетях приходится на 1 м³ воды?"
+     },
+     "hint": {
+      "uz": "Oylik xarajatni bir oyda sotiladigan miqdorga bo'lsangiz, bir birlikka to'g'ri keladigan summa chiqadi.",
+      "uz-Cyrl": "Ойлик харажатни бир ойда сотиладиган миқдорга бўлсангиз, бир бирликка тўғри келадиган сумма чиқади.",
+      "ru": "Разделите месячный расход на количество, проданное за месяц, — получится сумма на единицу."
+     }
+    },
+    {
+     "key": "network_repair",
+     "category": "equipment",
+     "type": "fixed",
+     "per": "month",
+     "required": true,
+     "name": {
+      "uz": "Tarmoq ta'miri va amortizatsiya",
+      "uz-Cyrl": "Тармоқ таъмири ва амортизация",
+      "ru": "Ремонт сетей и амортизация"
+     },
+     "question": {
+      "uz": "Oyiga quvurlar va nasoslarni ta'mirlash hamda amortizatsiya uchun jami necha so'm sarflaysiz?",
+      "uz-Cyrl": "Ойига қувурлар ва насосларни таъмирлаш ҳамда амортизация учун жами неча сўм сарфлайсиз?",
+      "ru": "Сколько сумов в месяц уходит на ремонт труб и насосов и амортизацию?"
+     },
+     "hint": {
+      "uz": "Oxirgi oyda shu maqsadda qilgan to'lovlaringizni qo'shib chiqing.",
+      "uz-Cyrl": "Охирги ойда шу мақсадда қилган тўловларингизни қўшиб чиқинг.",
+      "ru": "Сложите все выплаты на это за прошлый месяц."
+     }
+    },
+    {
+     "key": "labor",
+     "category": "labor",
+     "type": "fixed",
+     "per": "month",
+     "required": true,
+     "name": {
+      "uz": "Ish haqi",
+      "uz-Cyrl": "Иш ҳақи",
+      "ru": "Зарплата"
+     },
+     "question": {
+      "uz": "Oyiga xodimlar ish haqi (soliqlari bilan) uchun jami necha so'm sarflaysiz?",
+      "uz-Cyrl": "Ойига ходимлар иш ҳақи (солиқлари билан) учун жами неча сўм сарфлайсиз?",
+      "ru": "Сколько сумов в месяц уходит на зарплату персонала (с налогами)?"
+     },
+     "hint": {
+      "uz": "O'zingiz ishlasangiz, o'zingizga to'lamoqchi bo'lgan oylikni ham qo'shing.",
+      "uz-Cyrl": "Ўзингиз ишласангиз, ўзингизга тўламоқчи бўлган ойликни ҳам қўшинг.",
+      "ru": "Если работаете сами, добавьте и ту зарплату, которую хотите платить себе."
+     }
+    }
+   ]
+  },
+  {
+   "id": "fuel_retail",
+   "name": {
+    "uz": "Yoqilg'i savdosi",
+    "uz-Cyrl": "Ёқилғи савдоси",
+    "ru": "Торговля топливом"
+   },
+   "businessType": "trade",
+   "keywords": [
+    "benzin",
+    "dizel",
+    "solyarka",
+    "ai-92",
+    "ai-95",
+    "ai-80",
+    "ai-91",
+    "yoqilg'i",
+    "azs",
+    "yoqilg'i quyish",
+    "бензин",
+    "дизель",
+    "солярка",
+    "аи-92",
+    "аи-95",
+    "аи-80",
+    "топливо",
+    "азс",
+    "заправка"
+   ],
+   "components": [
+    {
+     "key": "purchase",
+     "category": "material",
+     "type": "variable",
+     "per": "unit",
+     "required": true,
+     "name": {
+      "uz": "Xarid narxi",
+      "uz-Cyrl": "Харид нархи",
+      "ru": "Закупочная цена"
+     },
+     "question": {
+      "uz": "Bir birlik tovarni yetkazib beruvchidan necha so'mdan olasiz?",
+      "uz-Cyrl": "Бир бирлик товарни етказиб берувчидан неча сўмдан оласиз?",
+      "ru": "По какой цене вы закупаете единицу товара у поставщика?"
+     },
+     "hint": {
+      "uz": "Oxirgi xarid hujjatidagi narxni yozing. Dollarda olsangiz, so'mga aylantiring.",
+      "uz-Cyrl": "Охирги харид ҳужжатидаги нархни ёзинг. Долларда олсангиз, сўмга айлантиринг.",
+      "ru": "Напишите цену из последней закупки. Если платите в долларах, переведите в сумы."
+     },
+     "referenceQuery": "AI-92"
+    },
+    {
+     "key": "tanker",
+     "category": "logistics",
+     "type": "variable",
+     "per": "unit",
+     "required": true,
+     "name": {
+      "uz": "Benzovozda tashish",
+      "uz-Cyrl": "Бензовозда ташиш",
+      "ru": "Доставка бензовозом"
+     },
+     "question": {
+      "uz": "1 litr yoqilg'ini neft bazasidan stansiyagacha tashish necha so'mga tushadi?",
+      "uz-Cyrl": "1 литр ёқилғини нефт базасидан станциягача ташиш неча сўмга тушади?",
+      "ru": "Во сколько сумов обходится доставка 1 литра топлива с нефтебазы до станции?"
+     },
+     "hint": {
+      "uz": "Bitta benzovoz qatnovi narxini u olib kelgan litrlar soniga bo'ling.",
+      "uz-Cyrl": "Битта бензовоз қатнови нархини у олиб келган литрлар сонига бўлинг.",
+      "ru": "Разделите стоимость рейса бензовоза на привезённые литры."
+     }
+    },
+    {
+     "key": "evaporation",
+     "category": "other",
+     "type": "variable",
+     "per": "unit",
+     "required": false,
+     "name": {
+      "uz": "Bug'lanish va yo'qotish",
+      "uz-Cyrl": "Буғланиш ва йўқотиш",
+      "ru": "Испарение и потери"
+     },
+     "question": {
+      "uz": "Bir birlik mahsulotga bug'lanish va quyishdagi yo'qotishlar uchun necha so'm ketadi?",
+      "uz-Cyrl": "Бир бирлик маҳсулотга буғланиш ва қуйишдаги йўқотишлар учун неча сўм кетади?",
+      "ru": "Сколько сумов на единицу товара уходит на испарение и потери при сливе?"
+     },
+     "hint": {
+      "uz": "Oylik xarajatni bir oyda sotiladigan miqdorga bo'lsangiz, bir birlikka to'g'ri keladigan summa chiqadi.",
+      "uz-Cyrl": "Ойлик харажатни бир ойда сотиладиган миқдорга бўлсангиз, бир бирликка тўғри келадиган сумма чиқади.",
+      "ru": "Разделите месячный расход на количество, проданное за месяц, — получится сумма на единицу."
+     }
+    },
+    {
+     "key": "labor",
+     "category": "labor",
+     "type": "fixed",
+     "per": "month",
+     "required": true,
+     "name": {
+      "uz": "Ish haqi",
+      "uz-Cyrl": "Иш ҳақи",
+      "ru": "Зарплата"
+     },
+     "question": {
+      "uz": "Oyiga operatorlar ish haqi (soliqlari bilan) uchun jami necha so'm sarflaysiz?",
+      "uz-Cyrl": "Ойига операторлар иш ҳақи (солиқлари билан) учун жами неча сўм сарфлайсиз?",
+      "ru": "Сколько сумов в месяц уходит на зарплату операторов (с налогами)?"
+     },
+     "hint": {
+      "uz": "O'zingiz ishlasangiz, o'zingizga to'lamoqchi bo'lgan oylikni ham qo'shing.",
+      "uz-Cyrl": "Ўзингиз ишласангиз, ўзингизга тўламоқчи бўлган ойликни ҳам қўшинг.",
+      "ru": "Если работаете сами, добавьте и ту зарплату, которую хотите платить себе."
+     }
+    },
+    {
+     "key": "station",
+     "category": "equipment",
+     "type": "fixed",
+     "per": "month",
+     "required": false,
+     "name": {
+      "uz": "Stansiya uskunalari",
+      "uz-Cyrl": "Станция ускуналари",
+      "ru": "Оборудование станции"
+     },
+     "question": {
+      "uz": "Oyiga kolonkalar, sig'imlar ta'miri va metrologiya tekshiruvi uchun jami necha so'm sarflaysiz?",
+      "uz-Cyrl": "Ойига колонкалар, сиғимлар таъмири ва метрология текшируви учун жами неча сўм сарфлайсиз?",
+      "ru": "Сколько сумов в месяц уходит на ремонт колонок и резервуаров и метрологическую поверку?"
+     },
+     "hint": {
+      "uz": "Oxirgi oyda shu maqsadda qilgan to'lovlaringizni qo'shib chiqing.",
+      "uz-Cyrl": "Охирги ойда шу мақсадда қилган тўловларингизни қўшиб чиқинг.",
+      "ru": "Сложите все выплаты на это за прошлый месяц."
+     }
+    }
+   ]
+  }
+ ]
+}

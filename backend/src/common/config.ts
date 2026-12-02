@@ -63,6 +63,12 @@ const schema = z.object({
     .default('openrouter')
     .transform((v) => v.split(',').map((name) => name.trim().toLowerCase()).filter(Boolean))
     .pipe(z.array(z.enum(['ollama', 'openrouter'])).min(1)),
+  /**
+   * How the cost conversation runs. `guided`: the application asks the questions of the product's
+   * template one by one and a model only reads the answers (reliable with a small local model).
+   * `free`: a large model leads the conversation with tools. `auto`: guided when Ollama answers first.
+   */
+  CHAT_MODE: z.enum(['auto', 'guided', 'free']).default('auto'),
   /** Address of the Ollama server, e.g. http://100.94.184.4:11434 (a laptop reached over Tailscale). */
   OLLAMA_BASE_URL: z.string().url().optional(),
   OLLAMA_MODEL: z.string().default('qwen3:8b'),

@@ -1,0 +1,81 @@
+import { Inject, Injectable } from '@nestjs/common';
+import { APP_CONFIG, AppConfig } from '../../common/config';
+import type { Locale } from '../../common/i18n';
+import { AiService } from '../ai/ai.service';
+import { CostQuestion, CostTemplateService, CostTemplateSummary } from './cost-template.service';
+import { KnowledgeService } from './knowledge.service';
+
+/** The part of a product that decides which questions remain. */
+export interface QuestionState {
+  businessType: string | null;
+  addressedCategories: string[];
+  costTemplate: string | null;
+  answeredComponents: string[];
+}
+
+export interface QuestionProgress {
+  template: CostTemplateSummary | null;
+  answered: number;
+  total: number;
+  current: { key: string; name: string; question: string; hint: string } | null;
+}
+
+/**
+ * The questions asked about a product's costs, in order: first those of its template (flour, oven),
+ * then the general checklist for what the template does not cover (rent, taxes). A template question
+ * is settled by its key; a general one by its cost category, as before templates existed.
+ */
+@Injectable()
+export class QuestionService {
+  constructor(
+    @Inject(APP_CONFIG) private readonly config: AppConfig,
+    private readonly knowledge: KnowledgeService,
+    private readonly templates: CostTemplateService,
+    private readonly ai: AiService,
+  ) {}
+
+  /**
+   * Whether the application leads the conversation question by question (a small local model reads the
+   * answers) instead of letting a large model run it freely.
+   */
+  get guided(): boolean {
+    if (this.config.CHAT_MODE !== 'auto') return this.config.CHAT_MODE === 'guided';
+    return this.ai.primary === 'ollama';
+  }
+
+  /** Every question, with whether it has been dealt with. */
+  private all(product: QuestionState, locale: Locale): Array<CostQuestion & { settled: boolean }> {
+    const components = this.templates.components(product.costTemplate, locale);
+    const covered = new Set<string>(components.map((c) => c.category));
+    const businessType = product.businessType ?? this.templates.summary(product.costTemplate, locale)?.businessType;
+    const general = this.knowledge.items(businessType, locale).filter((item) => !covered.has(item.category));
+    return [
+      ...components.map((c) => ({ ...c, settled: product.answeredComponents.includes(c.key) })),
+      ...general.map((item) => ({ ...item, component: false, settled: product.addressedCategories.includes(item.category) })),
+    ];
+  }
+
+  /** Questions not dealt with yet, in asking order. */
+  pending(product: QuestionState, locale: Locale): CostQuestion[] {
+    return this.all(product, locale)
+      .filter((q) => !q.settled)
+      .map(({ settled: _settled, ...question }) => question);
+  }
+
+  /** What must still be dealt with before market analysis: template question keys and general categories. */
+  missingRequired(product: QuestionState): string[] {
+    const open = this.all(product, 'uz').filter((q) => q.required && !q.settled);
+    return [...new Set(open.map((q) => (q.component ? q.key : q.category)))];
+  }
+
+  progress(product: QuestionState, locale: Locale): QuestionProgress {
+    const required = this.all(product, locale).filter((q) => q.required);
+    const current = required.find((q) => !q.settled);
+    return {
+      template: this.templates.summary(product.costTemplate, locale),
+      answered: required.filter((q) => q.settled).length,
+      total: required.length,
+      current: current ? { key: current.key, name: current.name, question: current.question, hint: current.hint } : null,
+    };
+  }
+}
