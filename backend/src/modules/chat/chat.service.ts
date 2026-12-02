@@ -1,3 +1,4 @@
+import { addressesSeller } from './reply-language';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { APP_CONFIG, AppConfig } from '../../common/config';
 import type { Product } from '@prisma/client';
@@ -173,7 +174,10 @@ export class ChatService {
           return this.runTool(product.id, name, input, locale, emit);
         },
         toolFirst: this.config.CHAT_TIER === 'fast',
-        canFinishAfter: (name, result) => RECORDING_TOOLS.has(name) && result.startsWith('{"ok":true') && !result.includes('"stage":"ready_for_market"'),
+        // A reply written alongside a recording tool can stand, but only if it is a reply: models also
+        // write themselves an English note before the call, and that must never reach the seller.
+        canFinishAfter: (name, result, written) =>
+          RECORDING_TOOLS.has(name) && result.startsWith('{"ok":true') && !result.includes('"stage":"ready_for_market"') && addressesSeller(written, locale),
       });
     } catch (error) {
       if (this.ai.available) this.logger.warn(`chat turn failed for ${product.id}: ${(error as Error).message}`);

@@ -241,7 +241,7 @@ export class OpenRouterProvider implements AiProvider {
         for (const call of result.toolCalls) {
           const output = await this.runToolCall(params, call);
           messages.push({ role: 'tool', tool_call_id: call.id, content: output });
-          if (finished && !params.canFinishAfter?.(call.function.name, output)) finished = false;
+          if (finished && !params.canFinishAfter?.(call.function.name, output, result.text)) finished = false;
         }
         if (finished) return text;
         if (mayFinish) discard();

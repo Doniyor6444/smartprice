@@ -115,7 +115,7 @@ export class OllamaProvider implements AiProvider {
 
       const results: Array<{ call: ToolCall; result: string }> = [];
       for (const call of calls) results.push({ call, result: await this.runToolCall(params, call) });
-      if (text.trim() && params.canFinishAfter && results.every(({ call, result }) => params.canFinishAfter?.(call.function.name, result))) return text;
+      if (text.trim() && params.canFinishAfter && results.every(({ call, result }) => params.canFinishAfter?.(call.function.name, result, text))) return text;
       if (text) params.onDiscard?.(); // words written before a tool call are the model thinking aloud
 
       messages.push({ role: 'assistant', content: '', tool_calls: calls });

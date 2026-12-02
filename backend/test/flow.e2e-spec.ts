@@ -143,6 +143,21 @@ describe('conversation with a scripted model, market from stored offers, report'
     expect(messages[messages.length - 1].content).toBe("Tannarx 57 000 so'm.");
   });
 
+  it('takes back the model\'s English note to itself written before it records a cost', async () => {
+    api.fake.enqueueChat([
+      { text: "The user gave a flour cost directly. I'll record it as a material cost." },
+      { tool: 'add_cost', input: { name: 'Un', category: 'material', type: 'variable', amount: 1_875, per: 'unit' } },
+      { text: "Yozib oldim: un — 1 875 so'm." },
+    ]);
+    const events = await api.chat(productId, 'un 250 gramm, kilosi 7500');
+    expect(names(events)).toContain('reset');
+    const { messages } = (await api.get(`/products/${productId}/messages`)).body;
+    expect(messages[messages.length - 1].content).toBe("Yozib oldim: un — 1 875 so'm.");
+    // The later tests count on the product's costs as they were.
+    const added = events.find((e) => e.event === 'cost_added')!.data.cost.id;
+    expect((await api.send('DELETE', `/costs/${added}`)).status).toBeLessThan(300);
+  });
+
   it('does not start market analysis while required costs are missing', async () => {
     api.fake.enqueueChat([{ tool: 'start_market_analysis', input: {} }, { text: 'Avval yana bir nechta savol.' }]);
     const events = await api.chat(productId, 'Bozorni tahlil qil');

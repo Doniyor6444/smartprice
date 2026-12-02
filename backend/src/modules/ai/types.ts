@@ -39,7 +39,7 @@ export interface ChatParams {
    * the same response, and this returns true for every one of those calls, the reply stands as written.
    * Otherwise the text is discarded and the model is asked again with the tool results.
    */
-  canFinishAfter?: (tool: string, result: string) => boolean;
+  canFinishAfter?: (tool: string, result: string, text: string) => boolean;
   /**
    * Makes the first response of the turn a tool call. A model that answers without its thinking phase
    * is quick but tends to say "saved" without saving; having to pick a tool first makes it look at
