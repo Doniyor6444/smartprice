@@ -12,7 +12,7 @@ describe('sign-in, products, costs, calculation', () => {
   it('reports health', async () => {
     const { status, body } = await api.get('/health');
     expect(status).toBe(200);
-    expect(body).toEqual({ status: 'ok', database: true, redis: true, ai: true });
+    expect(body).toEqual({ status: 'ok', database: true, redis: true, ai: true, aiProviders: [{ name: 'fake', ok: true }] });
   });
 
   it('greets the signed-in seller in the requested language', async () => {

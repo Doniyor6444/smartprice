@@ -54,6 +54,22 @@ const schema = z.object({
   OPENROUTER_MODEL_MAIN: z.string().optional(),
   OPENROUTER_MODEL_FAST: z.string().optional(),
   AI_TIMEOUT_MS: z.coerce.number().int().default(30_000),
+  /**
+   * Which AI services answer, in order, comma-separated: `ollama` (a local model) and/or `openrouter`.
+   * A request goes to the first; when it fails or cannot do the task, the next one is asked.
+   */
+  AI_PROVIDERS: z
+    .string()
+    .default('openrouter')
+    .transform((v) => v.split(',').map((name) => name.trim().toLowerCase()).filter(Boolean))
+    .pipe(z.array(z.enum(['ollama', 'openrouter'])).min(1)),
+  /** Address of the Ollama server, e.g. http://100.94.184.4:11434 (a laptop reached over Tailscale). */
+  OLLAMA_BASE_URL: z.string().url().optional(),
+  OLLAMA_MODEL: z.string().default('qwen3:8b'),
+  /** A local 8B model on a laptop needs longer than a hosted one. */
+  OLLAMA_TIMEOUT_MS: z.coerce.number().int().default(60_000),
+  /** How long Ollama keeps the model in memory after a request; reloading it costs tens of seconds. */
+  OLLAMA_KEEP_ALIVE: z.string().default('30m'),
   /** Model that matches and prices offers during a live market analysis. Unset: the fast tier in its configured order. */
   JUDGE_MODEL: z.string().optional(),
   /** The same for bulk catalogue collection, where thousands of offers are read: measured about five times cheaper per offer. */

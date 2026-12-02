@@ -80,6 +80,10 @@ export interface WebSource {
 export interface AiProvider {
   readonly name: string;
   isConfigured(): boolean;
+  /** How long one request to this provider may take, when it differs from the general AI timeout. */
+  readonly timeoutMs?: number;
+  /** Whether the provider can be reached right now, for the health check. Absent means "assume yes". */
+  status?(): { ok: boolean; detail?: string };
   /** Runs one assistant turn, including any tool calls, and resolves with the full assistant text. */
   chat(params: ChatParams): Promise<string>;
   /** Returns data matching `schema`. Implementations validate before returning. */
