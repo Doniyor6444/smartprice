@@ -33,7 +33,7 @@ export async function createApp(): Promise<NestFastifyApplication> {
   await app.register(multipart, { limits: { fileSize: MAX_FILE_BYTES, files: 1 } });
   app.enableCors({
     origin: config.CORS_ORIGIN === '*' ? true : config.CORS_ORIGIN.split(',').map((o) => o.trim()),
-    allowedHeaders: ['Content-Type', 'X-Session-Id', 'Accept-Language'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'X-Session-Id', 'Accept-Language'],
     methods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
   });
   app.setGlobalPrefix(API_PREFIX);

@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { CommonModule } from './common/common.module';
 import { HealthController } from './health.controller';
 import { AiModule } from './modules/ai/ai.module';
+import { AuthModule } from './modules/auth/auth.module';
 import { CatalogService } from './modules/catalog/catalog.service';
 import { CalculationService } from './modules/calculation/calculation.service';
 import { ChatController } from './modules/chat/chat.controller';
@@ -25,13 +26,14 @@ import { SchedulerService } from './modules/scheduler/scheduler.service';
 import { SessionController } from './modules/session/session.controller';
 import { UploadController } from './modules/upload/upload.controller';
 import { UploadService } from './modules/upload/upload.service';
+import { UserModule } from './modules/user/user.module';
 
 /**
  * A modular monolith: infrastructure (config, database, cache, AI, knowledge, jobs) is provided by
  * global modules; the feature services below depend on each other directly and share one container.
  */
 @Module({
-  imports: [CommonModule, AiModule, KnowledgeModule, JobModule],
+  imports: [CommonModule, AiModule, KnowledgeModule, JobModule, UserModule, AuthModule],
   controllers: [HealthController, SessionController, ProductController, CostController, ChatController, ReportController, UploadController],
   providers: [
     ProductNormalizer,

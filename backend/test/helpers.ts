@@ -21,8 +21,15 @@ export interface TestClient {
   /** Events of one chat turn, without the `activity` progress notes (asserted separately). */
   chat(productId: string, message: string): Promise<SseEvent[]>;
   newSession(): Promise<string>;
+  /** Signs in through the scripted identity provider, as the Google button would. */
+  loginAs(email: string, extra?: Record<string, unknown>): Promise<{ accessToken: string; refreshToken: string; user: any }>;
   waitForJob(jobId: string): Promise<any>;
   close(): Promise<void>;
+}
+
+/** What the scripted identity provider accepts in place of a Google ID token. */
+export function googleCredential(email: string, extra: Record<string, unknown> = {}): string {
+  return JSON.stringify({ sub: `g-${email.toLowerCase()}`, email, name: email.split('@')[0], ...extra });
 }
 
 export function parseSse(payload: string): SseEvent[] {
@@ -42,7 +49,7 @@ export async function createClient(): Promise<TestClient> {
   const baseUrl = `${await app.getUrl()}/${API_PREFIX}`;
   const prisma = app.get(PrismaService);
   const redis = app.get(RedisService);
-  await prisma.$executeRawUnsafe('TRUNCATE sessions, listings RESTART IDENTITY CASCADE');
+  await prisma.$executeRawUnsafe('TRUNCATE users, sessions, listings RESTART IDENTITY CASCADE');
   await redis.client.flushdb();
   const fake = app.get(AiService).fake;
 
@@ -71,6 +78,7 @@ export async function createClient(): Promise<TestClient> {
     get: (path, headers = {}) => call('GET', path, undefined, { 'x-session-id': client.sessionId, ...headers }),
     send: (method, path, body, headers = {}) => call(method, path, body, { 'x-session-id': client.sessionId, ...headers }),
     chat: async (productId, message) => parseSse((await client.send('POST', `/products/${productId}/chat`, { message })).raw).filter((e) => e.event !== 'activity'),
+    loginAs: async (email, extra = {}) => (await call('POST', '/auth/google', { idToken: googleCredential(email, extra) }, {})).body,
     newSession: async () => (await call('POST', '/sessions', undefined, {})).body.sessionId,
     waitForJob: async (jobId) => {
       for (let i = 0; i < 100; i++) {
