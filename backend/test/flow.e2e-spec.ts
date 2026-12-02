@@ -537,7 +537,7 @@ describe('file upload', () => {
   const upload = async (filename: string, content: Buffer | string, type = 'text/csv') => {
     const form = new FormData();
     form.append('file', new Blob([typeof content === 'string' ? content : new Uint8Array(content)], { type }), filename);
-    const response = await fetch(`${api.baseUrl}/products/${productId}/upload`, { method: 'POST', headers: { 'x-session-id': api.sessionId }, body: form });
+    const response = await fetch(`${api.baseUrl}/products/${productId}/upload`, { method: 'POST', headers: { authorization: `Bearer ${api.accessToken}` }, body: form });
     return { status: response.status, body: (await response.json()) as any };
   };
 

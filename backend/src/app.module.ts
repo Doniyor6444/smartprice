@@ -24,7 +24,6 @@ import { Advisor } from './modules/report/advisor';
 import { ReportController } from './modules/report/report.controller';
 import { ReportService } from './modules/report/report.service';
 import { SchedulerService } from './modules/scheduler/scheduler.service';
-import { SessionController } from './modules/session/session.controller';
 import { UploadController } from './modules/upload/upload.controller';
 import { UploadService } from './modules/upload/upload.service';
 import { UserModule } from './modules/user/user.module';
@@ -35,7 +34,7 @@ import { UserModule } from './modules/user/user.module';
  */
 @Module({
   imports: [CommonModule, AiModule, KnowledgeModule, JobModule, UserModule, AuthModule, OrganizationModule],
-  controllers: [HealthController, SessionController, ProductController, CostController, ChatController, ReportController, UploadController],
+  controllers: [HealthController, ProductController, CostController, ChatController, ReportController, UploadController],
   providers: [
     ProductNormalizer,
     ProductService,

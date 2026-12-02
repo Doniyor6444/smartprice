@@ -12,8 +12,6 @@ const schema = z.object({
   QUEUE_PREFIX: z.string().default('smp'),
   CORS_ORIGIN: z.string().default('*'),
   RATE_LIMIT_PER_MINUTE: z.coerce.number().int().default(240),
-  /** New anonymous sessions one IP address may open per hour; stops scripted session churn from draining AI credits. */
-  SESSIONS_PER_IP_PER_HOUR: z.coerce.number().int().default(120),
   /** Sign-in attempts (Google, admin password, dev-login) one IP address may make per hour. */
   LOGIN_ATTEMPTS_PER_IP_PER_HOUR: z.coerce.number().int().default(60),
 

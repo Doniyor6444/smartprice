@@ -70,6 +70,6 @@ describe('onboarding', () => {
     const { session } = await onboard('yakka@example.uz', { accountType: 'entrepreneur' });
     const response = await client.send('PATCH', '/me/organization', { name: 'X' }, bearer(session.accessToken));
     expect([response.status, response.body.error.code]).toEqual([404, 'ORGANIZATION_NOT_FOUND']);
-    expect((await client.send('POST', '/me/onboarding', { accountType: 'entrepreneur' })).status).toBe(401);
+    expect((await client.send('POST', '/me/onboarding', { accountType: 'entrepreneur' }, { authorization: '' })).status).toBe(401);
   });
 });

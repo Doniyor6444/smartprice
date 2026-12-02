@@ -1,6 +1,6 @@
 import { COSTS, createClient, TestClient } from './helpers';
 
-describe('sessions, products, costs, calculation', () => {
+describe('sign-in, products, costs, calculation', () => {
   let api: TestClient;
   let productId: string;
 
@@ -15,34 +15,49 @@ describe('sessions, products, costs, calculation', () => {
     expect(body).toEqual({ status: 'ok', database: true, redis: true, ai: true });
   });
 
-  it('starts a session with a greeting in the requested language', async () => {
-    const uz = await api.send('POST', '/sessions');
-    expect(uz.status).toBe(201);
-    expect(uz.body.sessionId).toMatch(/^ses_/);
+  it('greets the signed-in seller in the requested language', async () => {
+    const uz = await api.get('/auth/me');
+    expect(uz.status).toBe(200);
+    expect(uz.body.user.id).toMatch(/^usr_/);
     expect(uz.body.greeting).toContain('SmartPrice AI');
     expect(uz.body.examples).toHaveLength(3);
 
-    const ru = await api.send('POST', '/sessions', undefined, { 'accept-language': 'ru' });
+    const ru = await api.get('/auth/me', { 'accept-language': 'ru' });
     expect(ru.body.greeting).toContain('Здравствуйте');
-    const cyrillic = await api.send('POST', '/sessions', undefined, { 'accept-language': 'uz-Cyrl' });
+    const cyrillic = await api.get('/auth/me', { 'accept-language': 'uz-Cyrl' });
     expect(cyrillic.body.greeting).toContain('Ассалому алайкум');
   });
 
+  it('no longer opens anonymous sessions', async () => {
+    expect((await api.send('POST', '/sessions')).status).toBe(404);
+  });
+
   it('accepts a JSON content type with an empty body and rejects malformed JSON', async () => {
-    const empty = await fetch(`${api.baseUrl}/sessions`, { method: 'POST', headers: { 'content-type': 'application/json' } });
-    expect(empty.status).toBe(201);
-    const malformed = await fetch(`${api.baseUrl}/products`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-session-id': api.sessionId }, body: '{"name": ' });
+    // An empty body must reach the route (which then finds no such product), not be refused by the parser.
+    const empty = await fetch(`${api.baseUrl}/products/prd_x/market/analyze`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${api.accessToken}` } });
+    expect(empty.status).toBe(404);
+    const malformed = await fetch(`${api.baseUrl}/products`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${api.accessToken}` }, body: '{"name": ' });
     expect(malformed.status).toBe(400);
     expect(((await malformed.json()) as { error: { code: string } }).error.code).toBe('VALIDATION_ERROR');
   });
 
-  it('rejects requests without a valid session', async () => {
-    const missing = await api.get('/products/prd_x', { 'x-session-id': '' });
+  it('rejects requests that are not signed in', async () => {
+    const missing = await api.send('POST', '/products', { name: 'Tort' }, { authorization: '' });
     expect(missing.status).toBe(401);
-    expect(missing.body.error.code).toBe('SESSION_REQUIRED');
-    const unknown = await api.get('/products/prd_x', { 'x-session-id': 'ses_unknown' });
+    expect(missing.body.error.code).toBe('AUTH_REQUIRED');
+    const unknown = await api.get('/products/prd_x', { authorization: 'Bearer not-a-token' });
     expect(unknown.status).toBe(401);
-    expect(unknown.body.error.code).toBe('SESSION_INVALID');
+    expect(unknown.body.error.code).toBe('TOKEN_INVALID');
+    // The old header no longer opens anything.
+    const legacy = await api.get('/products/prd_x', { authorization: '', 'x-session-id': 'ses_unknown' });
+    expect(legacy.status).toBe(401);
+  });
+
+  it('sends a seller who has not chosen an account type to onboarding first', async () => {
+    const { accessToken } = await api.loginAs('yangi@test.uz');
+    const { status, body } = await api.send('POST', '/products', { name: 'Tort' }, { authorization: `Bearer ${accessToken}` });
+    expect(status).toBe(403);
+    expect(body.error.code).toBe('ONBOARDING_REQUIRED');
   });
 
   it('creates a product from just a name and asks the first question', async () => {
@@ -76,13 +91,13 @@ describe('sessions, products, costs, calculation', () => {
     expect(body.error).toEqual({ code: 'PRODUCT_NOT_FOUND', message: 'Товар не найден' });
   });
 
-  it("hides another session's product", async () => {
-    const other = await api.newSession();
+  it("hides another seller's product", async () => {
+    const other = { authorization: `Bearer ${await api.newUser()}` };
     for (const path of ['', '/costs', '/calculation', '/report', '/market', '/messages']) {
-      const { status } = await api.get(`/products/${productId}${path}`, { 'x-session-id': other });
+      const { status } = await api.get(`/products/${productId}${path}`, other);
       expect(status).toBe(404);
     }
-    const write = await api.send('POST', `/products/${productId}/costs`, COSTS.material, { 'x-session-id': other });
+    const write = await api.send('POST', `/products/${productId}/costs`, COSTS.material, other);
     expect(write.status).toBe(404);
   });
 

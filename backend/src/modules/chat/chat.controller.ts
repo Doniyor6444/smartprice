@@ -1,16 +1,21 @@
 import { Body, Controller, Get, Param, Post, Req, Res, UseGuards } from '@nestjs/common';
-import { ApiBody, ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiBody, ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { Locale, t } from '../../common/i18n';
-import { Lang, SessionGuard, SessionId } from '../../common/request-context';
+import { AuthGuard } from '../../common/auth/auth.guard';
+import { UserId } from '../../common/auth/current-user';
+import { OnboardedGuard } from '../../common/auth/onboarded.guard';
+import { Roles, RolesGuard } from '../../common/auth/roles.guard';
+import { Lang } from '../../common/request-context';
 import { openSse } from '../../common/sse';
 import { jsonSchemaOf, parseInput } from '../../common/zod';
 import { ProductService } from '../product/product.service';
 import { chatSchema, ChatService } from './chat.service';
 
 @ApiTags('chat')
-@ApiHeader({ name: 'X-Session-Id', required: true })
-@UseGuards(SessionGuard)
+@ApiBearerAuth()
+@UseGuards(AuthGuard, RolesGuard, OnboardedGuard)
+@Roles('user')
 @Controller('products/:id')
 export class ChatController {
   constructor(
@@ -25,7 +30,7 @@ export class ChatController {
   })
   @ApiBody({ schema: jsonSchemaOf(chatSchema) })
   async send(
-    @SessionId() sessionId: string,
+    @UserId() userId: string,
     @Lang() locale: Locale,
     @Param('id') id: string,
     @Body() body: unknown,
@@ -34,7 +39,7 @@ export class ChatController {
   ): Promise<void> {
     // Validation and ownership errors are returned as ordinary JSON before the stream opens.
     const input = parseInput(chatSchema, body);
-    const product = await this.products.getOwned(sessionId, id);
+    const product = await this.products.getOwned(userId, id);
 
     const sse = openSse(request, reply);
     try {
@@ -47,8 +52,8 @@ export class ChatController {
   }
 
   @Get('messages')
-  async messages(@SessionId() sessionId: string, @Param('id') id: string) {
-    await this.products.getOwned(sessionId, id);
+  async messages(@UserId() userId: string, @Param('id') id: string) {
+    await this.products.getOwned(userId, id);
     return this.chat.history(id);
   }
 }

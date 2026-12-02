@@ -1,5 +1,6 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { devSignIn } from './dev-sign-in';
 
 /**
  * Records real responses of a running API into ../fixtures for the frontend (MSW mocks, UI work
@@ -24,9 +25,11 @@ async function main(): Promise<void> {
     return { status: response.status, text, json: () => JSON.parse(text) as Record<string, any> }; // eslint-disable-line @typescript-eslint/no-explicit-any
   };
 
-  const session = (await request('POST', '/sessions')).json();
-  save('session.json', session);
-  headers = { ...headers, 'x-session-id': session.sessionId };
+  const { accessToken, response } = await devSignIn(API, 'fixtures@example.uz');
+  // Tokens are left out of the saved example: the repository is public.
+  save('sign-in.json', { ...response, accessToken: '<access token>', refreshToken: '<refresh token>' });
+  headers = { ...headers, authorization: `Bearer ${accessToken}` };
+  save('me.json', (await request('GET', '/auth/me')).json());
 
   const product = (await request('POST', '/products', { name: 'Futbolka', businessType: 'trade' })).json();
   save('product-created.json', product);

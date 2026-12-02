@@ -54,7 +54,7 @@ describe('sign-in', () => {
       const { status, body } = await client.get('/auth/me', headers);
       return [status, body.error.code];
     };
-    expect(await code({})).toEqual([401, 'AUTH_REQUIRED']);
+    expect(await code({ authorization: '' })).toEqual([401, 'AUTH_REQUIRED']);
     expect(await code({ authorization: 'Basic abc' })).toEqual([401, 'AUTH_REQUIRED']);
     expect(await code({ authorization: 'Bearer abc' })).toEqual([401, 'TOKEN_INVALID']);
     const foreign = await new SignJWT({ role: 'admin' }).setProtectedHeader({ alg: 'HS256' }).setSubject('usr_x').setExpirationTime('1h').sign(new TextEncoder().encode('another-secret-another-secret-123'));

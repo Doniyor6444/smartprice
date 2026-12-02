@@ -15,12 +15,14 @@ export interface TestClient {
   baseUrl: string;
   prisma: PrismaService;
   fake: FakeAiProvider;
-  sessionId: string;
+  /** Access token of the default signed-in, onboarded seller; sent on every request unless overridden. */
+  accessToken: string;
   get(path: string, headers?: Record<string, string>): Promise<{ status: number; body: any; raw: string }>;
   send(method: 'POST' | 'PATCH' | 'DELETE', path: string, body?: unknown, headers?: Record<string, string>): Promise<{ status: number; body: any; raw: string }>;
   /** Events of one chat turn, without the `activity` progress notes (asserted separately). */
   chat(productId: string, message: string): Promise<SseEvent[]>;
-  newSession(): Promise<string>;
+  /** Signs a seller in, onboards them as an entrepreneur and returns their access token. */
+  newUser(email?: string): Promise<string>;
   /** Signs in through the scripted identity provider, as the Google button would. */
   loginAs(email: string, extra?: Record<string, unknown>): Promise<{ accessToken: string; refreshToken: string; user: any }>;
   waitForJob(jobId: string): Promise<any>;
@@ -41,6 +43,8 @@ export function parseSse(payload: string): SseEvent[] {
       data: JSON.parse(/^data: (.*)$/m.exec(block)?.[1] ?? 'null'),
     }));
 }
+
+let userCount = 0;
 
 export async function createClient(): Promise<TestClient> {
   const app = await createApp();
@@ -74,12 +78,16 @@ export async function createClient(): Promise<TestClient> {
     baseUrl,
     prisma,
     fake,
-    sessionId: '',
-    get: (path, headers = {}) => call('GET', path, undefined, { 'x-session-id': client.sessionId, ...headers }),
-    send: (method, path, body, headers = {}) => call(method, path, body, { 'x-session-id': client.sessionId, ...headers }),
+    accessToken: '',
+    get: (path, headers = {}) => call('GET', path, undefined, { authorization: `Bearer ${client.accessToken}`, ...headers }),
+    send: (method, path, body, headers = {}) => call(method, path, body, { authorization: `Bearer ${client.accessToken}`, ...headers }),
     chat: async (productId, message) => parseSse((await client.send('POST', `/products/${productId}/chat`, { message })).raw).filter((e) => e.event !== 'activity'),
     loginAs: async (email, extra = {}) => (await call('POST', '/auth/google', { idToken: googleCredential(email, extra) }, {})).body,
-    newSession: async () => (await call('POST', '/sessions', undefined, {})).body.sessionId,
+    newUser: async (email = `seller${++userCount}@test.uz`) => {
+      const { accessToken } = await client.loginAs(email);
+      await call('POST', '/me/onboarding', { accountType: 'entrepreneur' }, { authorization: `Bearer ${accessToken}` });
+      return accessToken;
+    },
     waitForJob: async (jobId) => {
       for (let i = 0; i < 100; i++) {
         const { body } = await client.get(`/jobs/${jobId}`);
@@ -90,7 +98,7 @@ export async function createClient(): Promise<TestClient> {
     },
     close: () => app.close(),
   };
-  client.sessionId = await client.newSession();
+  client.accessToken = await client.newUser();
   return client;
 }
 

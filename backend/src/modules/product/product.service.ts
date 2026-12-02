@@ -61,7 +61,7 @@ export class ProductService {
     private readonly normalizer: ProductNormalizer,
   ) {}
 
-  async create(sessionId: string, input: z.infer<typeof createProductSchema>, locale: Locale) {
+  async create(userId: string, input: z.infer<typeof createProductSchema>, locale: Locale) {
     const normalized = await this.normalizer.normalize(input.name);
     const firstMessage = openingQuestion({ unit: input.unit ?? null, monthlyVolume: input.monthlyVolume ?? null }, this.knowledge.pending(input.businessType, [], locale)[0].question, locale);
     const id = newId('prd');
@@ -69,7 +69,7 @@ export class ProductService {
       this.prisma.product.create({
         data: {
           id,
-          sessionId,
+          userId,
           name: input.name,
           normalizedName: normalized.normalizedName,
           brand: normalized.brand,
@@ -86,9 +86,9 @@ export class ProductService {
     return { ...toProductDto(product), firstMessage };
   }
 
-  /** Loads a product and hides other sessions' products behind a 404. */
-  async getOwned(sessionId: string, productId: string): Promise<Product> {
-    const product = await this.prisma.product.findFirst({ where: { id: productId, sessionId } });
+  /** Loads a product and hides other users' products behind a 404. */
+  async getOwned(userId: string, productId: string): Promise<Product> {
+    const product = await this.prisma.product.findFirst({ where: { id: productId, userId } });
     if (!product) throw AppError.notFound('PRODUCT_NOT_FOUND');
     return product;
   }

@@ -11,12 +11,6 @@ export function parseLocale(header: string | undefined): Locale {
 }
 
 const messages = {
-  SESSION_REQUIRED: {
-    uz: 'X-Session-Id sarlavhasi kerak',
-    'uz-Cyrl': 'X-Session-Id сарлавҳаси керак',
-    ru: 'Нужен заголовок X-Session-Id',
-  },
-  SESSION_INVALID: { uz: 'Sessiya topilmadi', 'uz-Cyrl': 'Сессия топилмади', ru: 'Сессия не найдена' },
   AUTH_REQUIRED: { uz: 'Tizimga kirish kerak', 'uz-Cyrl': 'Тизимга кириш керак', ru: 'Нужно войти в систему' },
   TOKEN_INVALID: { uz: "Kirish tokeni yaroqsiz. Qayta kiring", 'uz-Cyrl': 'Кириш токени яроқсиз. Қайта киринг', ru: 'Недействительный токен. Войдите заново' },
   TOKEN_EXPIRED: { uz: 'Kirish tokeni muddati tugagan', 'uz-Cyrl': 'Кириш токени муддати тугаган', ru: 'Срок действия токена истёк' },

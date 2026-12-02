@@ -3,6 +3,8 @@
  * Simulates concurrent users who each create a product with costs and then hammer the fast
  * endpoints. Fails (exit 1) on any error or when p95 exceeds the budget.
  */
+import { devSignIn } from './dev-sign-in';
+
 const [base = 'http://localhost:4000', usersArg = '50', roundsArg = '20'] = process.argv.slice(2);
 const API = `${base}/api/v1`;
 const USERS = Number(usersArg);
@@ -32,9 +34,16 @@ async function call(label: string, path: string, init: RequestInit = {}): Promis
 }
 
 async function user(index: number): Promise<void> {
-  const session = await call('POST /sessions', '/sessions', { method: 'POST' });
-  if (!session) return;
-  const headers = { 'content-type': 'application/json', 'x-session-id': session.sessionId };
+  // Signing in is setup, not part of the measured load. The server needs AUTH_DEV_LOGIN=true and a raised LOGIN_ATTEMPTS_PER_IP_PER_HOUR.
+  let accessToken: string;
+  try {
+    ({ accessToken } = await devSignIn(API, `loadtest${index}@example.uz`));
+  } catch (error) {
+    errors++;
+    if (errors <= 5) console.error(`sign-in failed: ${(error as Error).message}`);
+    return;
+  }
+  const headers = { 'content-type': 'application/json', authorization: `Bearer ${accessToken}` };
   const post = (label: string, path: string, body: unknown) => call(label, path, { method: 'POST', headers, body: JSON.stringify(body) });
 
   const product = await post('POST /products', '/products', { name: `Yuklama mahsuloti ${index}`, unit: 'dona', monthlyVolume: 100 });

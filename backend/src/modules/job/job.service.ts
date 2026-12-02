@@ -113,8 +113,8 @@ export class JobService implements OnModuleDestroy {
     return this.prisma.job.findFirst({ where: { productId, type, status: { in: ['queued', 'running'] } }, orderBy: { createdAt: 'desc' } });
   }
 
-  async getOwned(sessionId: string, jobId: string): Promise<JobRow> {
-    const job = await this.prisma.job.findFirst({ where: { id: jobId, product: { sessionId } } });
+  async getOwned(userId: string, jobId: string): Promise<JobRow> {
+    const job = await this.prisma.job.findFirst({ where: { id: jobId, product: { userId } } });
     if (!job) throw AppError.notFound('JOB_NOT_FOUND');
     return job;
   }
