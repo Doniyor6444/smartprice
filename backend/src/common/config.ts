@@ -108,6 +108,9 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
   if (parsed.data.NODE_ENV === 'production' && (parsed.data.JWT_SECRET === DEV_JWT_SECRET || parsed.data.JWT_SECRET.length < 32)) {
     throw new Error('Invalid environment: JWT_SECRET must be set to a private value of at least 32 characters in production');
   }
+  if (parsed.data.NODE_ENV === 'production' && parsed.data.AUTH_IDENTITY === 'fake') {
+    throw new Error('Invalid environment: AUTH_IDENTITY=fake accepts hand-written identities and must not be used in production');
+  }
   return parsed.data;
 }
 

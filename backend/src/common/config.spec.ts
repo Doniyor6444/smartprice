@@ -15,6 +15,10 @@ describe('auth settings', () => {
     expect(() => loadConfig({ DATABASE_URL: 'x', NODE_ENV: 'production', JWT_SECRET: 'short' })).toThrow(/JWT_SECRET/);
   });
 
+  it('refuses the scripted identity provider in production', () => {
+    expect(() => loadConfig({ DATABASE_URL: 'x', NODE_ENV: 'production', JWT_SECRET: 'a'.repeat(32), AUTH_IDENTITY: 'fake' })).toThrow(/AUTH_IDENTITY/);
+  });
+
   it('starts in production with a 32-character secret', () => {
     expect(() => loadConfig({ DATABASE_URL: 'x', NODE_ENV: 'production', JWT_SECRET: 'a'.repeat(32) })).not.toThrow();
   });

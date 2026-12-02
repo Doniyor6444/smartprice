@@ -200,7 +200,7 @@ Har so'rov: Authorization: Bearer → AuthGuard → RolesGuard (@Roles) → Onbo
 
 | Qism | Qanday ishlaydi |
 |---|---|
-| Kirish usuli | `IdentityProvider` interfeysi (`auth/identity/`). Hozir Google (`jose`, Google JWKS, `aud` = `GOOGLE_CLIENT_ID`); testlarda soxta provayder (`AUTH_IDENTITY=fake`). Yangi usul (OneID, E-imzo) = yangi sinf va `AuthModule` da bitta qator |
+| Kirish usuli | `IdentityProvider` interfeysi (`auth/identity/`). Hozir Google (`jose`, Google JWKS, `aud` = `GOOGLE_CLIENT_ID`); testlarda soxta provayder (`AUTH_IDENTITY=fake`, productionda server ishga tushmaydi). Yangi usul (OneID, E-imzo) = yangi sinf va `AuthModule` da bitta qator |
 | Access token | JWT, HS256, `JWT_SECRET`. Rol va bloklanganlik tokendan emas, bazadan olinadi (Redis da 60 s kesh, o'zgarishda tozalanadi), shuning uchun bloklash keyingi so'rovdayoq ishlaydi |
 | Refresh token | Tasodifiy satr, bazada faqat SHA-256 xeshi. Har yangilashda almashadi; almashgan token 30 s ichida yana kelsa yangi juftlik beriladi (ikki oyna), keyinroq kelsa foydalanuvchining barcha tokenlari bekor qilinadi |
 | Rollar | `common/auth/roles.ts` dagi bitta ro'yxat (`user`, `admin`). Yangi rol shu yerga qo'shiladi va `@Roles('...')` bilan ishlatiladi |
@@ -208,7 +208,8 @@ Har so'rov: Authorization: Bearer → AuthGuard → RolesGuard (@Roles) → Onbo
 | Monopolist | Yuridik shaxs STIR i `dominant_entities` reyestrida (hozir `data/dominant-entities.json`, mock) topilsa `pending`; admin `confirmed` yoki `rejected` qiladi (qaytariladigan, kim va qachon yoziladi). Kod bitta savol beradi: `OrganizationService.isMonopolist(userId)` |
 | Admin | Alohida hisob: faqat email va parol (scrypt), faqat `/admin/*`. Birinchi admin `ADMIN_EMAIL` / `ADMIN_PASSWORD` dan yaratiladi; `npm run admin:create` |
 | Demo zaxirasi | `AUTH_DEV_LOGIN=true` bo'lsa `POST /auth/dev-login { email, key }` Google'siz sotuvchi tokenini beradi. Standart o'chiq, `AUTH_DEV_LOGIN_KEY` talab qiladi, admin tokenini hech qachon bermaydi |
-| Cheklovlar | Kirish urinishlari: bitta IP dan soatiga `LOGIN_ATTEMPTS_PER_IP_PER_HOUR` (60); so'rovlar: foydalanuvchiga daqiqada 240 |
+| Hisobni bog'lash | Odamni Google `sub` i aniqlaydi. Email faqat hali `sub` siz hisobni (dev-login ochgan) topadi; shunda hisob egasiga o'tadi va eski tokenlar bekor qilinadi. Boshqa `sub` mavjud hisob emailini aytsa `409 ACCOUNT_CONFLICT` |
+| Cheklovlar | Muvaffaqiyatsiz kirish urinishlari: bitta IP dan soatiga `LOGIN_ATTEMPTS_PER_IP_PER_HOUR` (60); so'rovlar: foydalanuvchiga daqiqada 240 |
 
 Yangi modullar (`auth`, `user`, `organization`, `admin`) alohida Nest modullari; eski xususiyatlar hozircha `AppModule` da, tegilganda ko'chiriladi.
 

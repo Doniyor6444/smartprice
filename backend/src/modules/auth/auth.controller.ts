@@ -35,8 +35,8 @@ export class AuthController {
   @HttpCode(200)
   @ApiOperation({ summary: 'Exchange a Google ID token for an access token and a refresh token' })
   async google(@Body() body: unknown, @Req() request: FastifyRequest) {
-    await this.ipLimiter.hit(request.ip, 'sign-in');
-    return this.auth.signInWithGoogle(parseInput(googleSchema, body).idToken);
+    const { idToken } = parseInput(googleSchema, body);
+    return this.ipLimiter.attempt(request.ip, 'sign-in', () => this.auth.signInWithGoogle(idToken));
   }
 
   @Post('refresh')
@@ -58,9 +58,8 @@ export class AuthController {
   @ApiOperation({ summary: 'Demo fallback, only when AUTH_DEV_LOGIN is on: sign a seller in without Google' })
   async devLogin(@Body() body: unknown, @Req() request: FastifyRequest) {
     if (!this.auth.devLoginEnabled) throw new NotFoundException();
-    await this.ipLimiter.hit(request.ip, 'sign-in');
     const input = parseInput(devLoginSchema, body);
-    return this.auth.devLogin(input.email, input.name, input.key);
+    return this.ipLimiter.attempt(request.ip, 'sign-in', () => this.auth.devLogin(input.email, input.name, input.key));
   }
 
   @Get('me')

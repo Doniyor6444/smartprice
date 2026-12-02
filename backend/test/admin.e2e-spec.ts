@@ -1,3 +1,5 @@
+import { APP_CONFIG, AppConfig } from '../src/common/config';
+import { RedisService } from '../src/common/redis.service';
 import { TestClient, createClient } from './helpers';
 
 const ADMIN = { email: 'admin@test.uz', password: 'test-admin-password' };
@@ -117,6 +119,8 @@ describe('admin', () => {
 
   it('stops a blocked user at once and lets them back in when unblocked', async () => {
     const session = await client.loginAs('bloklanadi@test.uz');
+    // A request before the block, so the block has a cached "not blocked" answer to overturn.
+    expect((await client.get('/auth/me', bearer(session.accessToken))).status).toBe(200);
     const blocked = await client.send('PATCH', `/admin/users/${session.user.id}`, { blocked: true }, admin);
     expect(blocked.status).toBe(200);
     expect(blocked.body.blocked).toBe(true);
@@ -130,6 +134,23 @@ describe('admin', () => {
 
     await client.send('PATCH', `/admin/users/${session.user.id}`, { blocked: false }, admin);
     expect((await client.loginAs('bloklanadi@test.uz')).user.id).toBe(session.user.id);
+  });
+
+  it('cuts off repeated wrong passwords from one address, even before checking the right one', async () => {
+    const config = client.app.get<AppConfig>(APP_CONFIG);
+    const usual = config.LOGIN_ATTEMPTS_PER_IP_PER_HOUR;
+    config.LOGIN_ATTEMPTS_PER_IP_PER_HOUR = 3;
+    await client.app.get(RedisService).client.flushdb(); // forget the failed attempts earlier tests made
+    try {
+      for (let i = 0; i < 3; i++) {
+        const wrong = await client.send('POST', '/admin/auth/login', { email: ADMIN.email, password: `wrong-${i}` }, { authorization: '' });
+        expect(wrong.status).toBe(401);
+      }
+      const locked = await client.send('POST', '/admin/auth/login', ADMIN, { authorization: '' });
+      expect([locked.status, locked.body.error.code]).toEqual([429, 'RATE_LIMITED']);
+    } finally {
+      config.LOGIN_ATTEMPTS_PER_IP_PER_HOUR = usual;
+    }
   });
 
   it('does not let an administrator block an administrator', async () => {

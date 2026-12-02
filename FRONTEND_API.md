@@ -39,7 +39,7 @@ const report = await fetch(`${API}/products/${product.id}/report`, { headers }).
 | Sana | ISO 8601, UTC (`2026-11-14T21:01:09.477Z`). |
 | `null` | "Ma'lumot yo'q" degani (masalan, bozor topilmasa `position: null`). Har doim tekshiring. |
 | CORS | Ruxsat etilgan sarlavhalar: `Content-Type`, `Authorization`, `Accept-Language`. |
-| Cheklov | Bitta foydalanuvchiga daqiqada 240 so'rov; bitta IP dan soatiga 60 ta kirish urinishi. Oshsa `429` (`RATE_LIMITED`). Tokenlarni saqlang, har sahifa yuklanishida qayta kirmang. |
+| Cheklov | Bitta foydalanuvchiga daqiqada 240 so'rov; bitta IP dan soatiga 60 ta **muvaffaqiyatsiz** kirish urinishi (muvaffaqiyatli kirishlar sanalmaydi). Oshsa `429` (`RATE_LIMITED`). Tokenlarni saqlang, har sahifa yuklanishida qayta kirmang. |
 
 ### Xato formati
 
@@ -76,6 +76,7 @@ Validatsiya xatosida maydonlar ro'yxati ham keladi:
 | 403 | `FORBIDDEN` | Bu rolga ruxsat yo'q |
 | 403 | `USE_ADMIN_PANEL` | Administrator emaili bilan asosiy ilovaga kirilmaydi |
 | 409 | `ALREADY_ONBOARDED`, `STIR_TAKEN` | Hisob turi allaqachon tanlangan; bu STIR boshqa hisobda |
+| 409 | `ACCOUNT_CONFLICT` | Bu email boshqa Google hisobiga bog'langan |
 | 404 | `PRODUCT_NOT_FOUND`, `COST_NOT_FOUND`, `JOB_NOT_FOUND`, `ORGANIZATION_NOT_FOUND` | Topilmadi yoki boshqa foydalanuvchiniki |
 | 409 | `MARKET_NOT_READY` | Bitta ham tasdiqlangan xarajat yo'q |
 | 413 | `FILE_TOO_LARGE` | Fayl 10 MB dan katta |
@@ -151,7 +152,7 @@ Input: `{ "idToken": "<Google bergan credential>" }`. Output `200`:
 
 - Birinchi kirishda hisob o'zi yaratiladi. Alohida "ro'yxatdan o'tish" so'rovi yo'q.
 - `accountType`: `null` (hali tanlanmagan), `"entrepreneur"` (tadbirkor) yoki `"legal_entity"` (yuridik shaxs).
-- Xatolar: `401 GOOGLE_TOKEN_INVALID`, `403 USER_BLOCKED`, `403 USE_ADMIN_PANEL`.
+- Xatolar: `401 GOOGLE_TOKEN_INVALID`, `403 USER_BLOCKED`, `403 USE_ADMIN_PANEL`, `409 ACCOUNT_CONFLICT`.
 
 ### Tokenlarni saqlash va yangilash
 

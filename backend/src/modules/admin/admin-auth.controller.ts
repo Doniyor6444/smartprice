@@ -20,8 +20,7 @@ export class AdminAuthController {
   @HttpCode(200)
   @ApiOperation({ summary: 'Administrator sign-in with email and password; refresh and sign-out use /auth/refresh and /auth/logout' })
   async login(@Body() body: unknown, @Req() request: FastifyRequest) {
-    await this.ipLimiter.hit(request.ip, 'admin-login');
     const { email, password } = parseInput(loginSchema, body);
-    return this.admin.login(email, password);
+    return this.ipLimiter.attempt(request.ip, 'admin-login', () => this.admin.login(email, password));
   }
 }

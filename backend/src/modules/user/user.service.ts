@@ -45,20 +45,38 @@ export class UserService {
   }
 
   /**
-   * Finds or creates the seller behind a verified outside identity. One mailbox is one account,
-   * whatever letter case the provider reports it in. Administrator accounts never sign in this way.
+   * Finds or creates the seller behind a verified outside identity. The provider's subject id is what
+   * identifies a person; the email only finds an account that has no subject yet (one opened through
+   * dev-login). A different subject reporting the email of an existing account is refused, never merged.
+   * Administrator accounts never sign in this way.
    */
   async upsertFromIdentity(identity: Identity): Promise<User> {
     const email = identity.email.trim().toLowerCase();
-    const existing = (await this.prisma.user.findUnique({ where: { googleSub: identity.subject } })) ?? (await this.prisma.user.findUnique({ where: { email } }));
-    if (existing) {
-      if (existing.role === 'admin') throw new AppError('USE_ADMIN_PANEL', HttpStatus.FORBIDDEN);
-      if (existing.googleSub) return existing;
-      return this.prisma.user.update({ where: { id: existing.id }, data: { googleSub: identity.subject } });
+    const bySubject = await this.prisma.user.findUnique({ where: { googleSub: identity.subject } });
+    if (bySubject) return bySubject;
+
+    const byEmail = await this.prisma.user.findUnique({ where: { email } });
+    if (!byEmail) {
+      return this.prisma.user.create({
+        data: { id: newId('usr'), email, name: identity.name, avatarUrl: identity.avatarUrl, googleSub: identity.subject, role: 'user' },
+      });
     }
-    return this.prisma.user.create({
-      data: { id: newId('usr'), email, name: identity.name, avatarUrl: identity.avatarUrl, googleSub: identity.subject, role: 'user' },
-    });
+    if (byEmail.role === 'admin') throw new AppError('USE_ADMIN_PANEL', HttpStatus.FORBIDDEN);
+    if (byEmail.googleSub) throw new AppError('ACCOUNT_CONFLICT', HttpStatus.CONFLICT);
+    // The owner arrives at an account opened for them without Google: it becomes theirs alone.
+    const [user] = await this.prisma.$transaction([
+      this.prisma.user.update({ where: { id: byEmail.id }, data: { googleSub: identity.subject, avatarUrl: byEmail.avatarUrl ?? identity.avatarUrl } }),
+      this.prisma.refreshToken.updateMany({ where: { userId: byEmail.id, revokedAt: null }, data: { revokedAt: new Date() } }),
+    ]);
+    return user;
+  }
+
+  /** Dev-login: finds the seller by email, or opens an account with no outside identity attached yet. */
+  async findOrCreateByEmail(rawEmail: string, name: string | undefined): Promise<User> {
+    const email = rawEmail.trim().toLowerCase();
+    const existing = await this.prisma.user.findUnique({ where: { email } });
+    if (existing?.role === 'admin') throw new AppError('USE_ADMIN_PANEL', HttpStatus.FORBIDDEN);
+    return existing ?? this.prisma.user.create({ data: { id: newId('usr'), email, name: name ?? email.split('@')[0], role: 'user' } });
   }
 
   async describe(user: User): Promise<UserDto> {

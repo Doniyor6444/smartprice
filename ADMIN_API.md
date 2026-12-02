@@ -54,7 +54,7 @@ Input: `{ "email": "admin@smartprice.uz", "password": "..." }`. Output `200`:
 }
 ```
 
-Xato: `401 CREDENTIALS_INVALID` (email yoki parol noto'g'ri; qaysi biri ekani aytilmaydi), `429 RATE_LIMITED` (bitta IP dan soatiga 60 urinishdan keyin).
+Xato: `401 CREDENTIALS_INVALID` (email yoki parol noto'g'ri; qaysi biri ekani aytilmaydi), `429 RATE_LIMITED` (bitta IP dan soatiga 60 ta noto'g'ri urinishdan keyin; shundan so'ng to'g'ri parol ham bir soat qabul qilinmaydi).
 
 Keyin har so'rovda `Authorization: Bearer <accessToken>`. Tokenni yangilash va chiqish asosiy ilova bilan umumiy: `POST /auth/refresh` va `POST /auth/logout` (`FRONTEND_API.md`, "Tokenlarni saqlash va yangilash"). `GET /auth/me` administrator uchun ham ishlaydi.
 

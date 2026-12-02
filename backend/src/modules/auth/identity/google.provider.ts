@@ -1,5 +1,5 @@
 import { HttpStatus, Logger } from '@nestjs/common';
-import { createRemoteJWKSet, jwtVerify } from 'jose';
+import { JWTVerifyGetKey, createRemoteJWKSet, jwtVerify } from 'jose';
 import type { AppConfig } from '../../../common/config';
 import { AppError } from '../../../common/errors';
 import type { Identity, IdentityProvider } from './types';
@@ -11,9 +11,12 @@ const GOOGLE_ISSUERS = ['https://accounts.google.com', 'accounts.google.com'];
 export class GoogleIdentityProvider implements IdentityProvider {
   readonly name = 'google';
   private readonly logger = new Logger(GoogleIdentityProvider.name);
-  private readonly keys = createRemoteJWKSet(GOOGLE_KEYS);
 
-  constructor(private readonly config: AppConfig) {
+  /** `keys` is Google's published key set; tests pass their own. */
+  constructor(
+    private readonly config: AppConfig,
+    private readonly keys: JWTVerifyGetKey = createRemoteJWKSet(GOOGLE_KEYS),
+  ) {
     if (!config.GOOGLE_CLIENT_ID) this.logger.warn('GOOGLE_CLIENT_ID is not set; Google sign-in will refuse every token');
   }
 

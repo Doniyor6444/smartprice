@@ -49,6 +49,11 @@ const messages = {
     'uz-Cyrl': 'Ташкилот аллақачон шу ҳолатда',
     ru: 'Организация уже в этом статусе',
   },
+  ACCOUNT_CONFLICT: {
+    uz: "Bu email boshqa Google hisobiga bog'langan. Avvalgi Google hisobingiz bilan kiring",
+    'uz-Cyrl': 'Бу email бошқа Google ҳисобига боғланган. Аввалги Google ҳисобингиз билан киринг',
+    ru: 'Этот email привязан к другому аккаунту Google. Войдите прежним аккаунтом Google',
+  },
   USER_NOT_FOUND: { uz: 'Foydalanuvchi topilmadi', 'uz-Cyrl': 'Фойдаланувчи топилмади', ru: 'Пользователь не найден' },
   ORGANIZATION_NOT_FOUND: { uz: 'Tashkilot topilmadi', 'uz-Cyrl': 'Ташкилот топилмади', ru: 'Организация не найдена' },
   PRODUCT_NOT_FOUND: { uz: 'Mahsulot topilmadi', 'uz-Cyrl': 'Маҳсулот топилмади', ru: 'Товар не найден' },

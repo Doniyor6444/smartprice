@@ -40,15 +40,7 @@ export class AuthService {
   async devLogin(email: string, name: string | undefined, key: string): Promise<SignInResult> {
     const expected = this.config.AUTH_DEV_LOGIN_KEY;
     if (!expected || !sameText(key, expected)) throw new AppError('CREDENTIALS_INVALID', HttpStatus.UNAUTHORIZED);
-    const normalized = email.trim().toLowerCase();
-    const user = await this.users.upsertFromIdentity({
-      provider: 'dev',
-      subject: `dev:${normalized}`,
-      email: normalized,
-      name: name ?? normalized.split('@')[0],
-      avatarUrl: null,
-    });
-    return this.startSession(user);
+    return this.startSession(await this.users.findOrCreateByEmail(email, name));
   }
 
   /** Issues tokens for a user whose identity has just been proven. */

@@ -1,4 +1,5 @@
 import { SignJWT } from 'jose';
+import { AuthService } from '../src/modules/auth/auth.service';
 import { TestClient, createClient, googleCredential } from './helpers';
 
 describe('sign-in', () => {
@@ -31,10 +32,28 @@ describe('sign-in', () => {
     const first = await client.loginAs('vali@example.uz');
     const again = await client.loginAs('vali@example.uz');
     expect(again.user.id).toBe(first.user.id);
-    // Google reports the same mailbox in another letter case under a different subject id.
-    const upper = await client.loginAs('VALI@Example.uz', { sub: 'another-subject' });
+    const upper = await client.loginAs('VALI@Example.uz');
     expect(upper.user.id).toBe(first.user.id);
     expect(await client.prisma.user.count({ where: { email: 'vali@example.uz' } })).toBe(1);
+  });
+
+  it('does not hand an account to a different Google identity that reports the same email', async () => {
+    await client.loginAs('egasi@example.uz');
+    const other = await client.send('POST', '/auth/google', { idToken: googleCredential('egasi@example.uz', { sub: 'another-subject' }) });
+    expect([other.status, other.body.error.code]).toEqual([409, 'ACCOUNT_CONFLICT']);
+  });
+
+  it('gives an account opened through dev-login to its owner when they first sign in with Google', async () => {
+    const auth = client.app.get(AuthService);
+    const dev = await auth.devLogin('Demo@Example.uz', 'Demo', 'test-dev-login-key');
+    const real = await client.loginAs('demo@example.uz');
+    expect(real.user.id).toBe(dev.user.id);
+    // Whoever held the dev-login key no longer has a way into the account.
+    const stale = await client.send('POST', '/auth/refresh', { refreshToken: dev.refreshToken });
+    expect([stale.status, stale.body.error.code]).toEqual([401, 'TOKEN_INVALID']);
+    // Dev-login still reaches the same account afterwards (the fallback for when Google is down).
+    expect((await auth.devLogin('demo@example.uz', undefined, 'test-dev-login-key')).user.id).toBe(dev.user.id);
+    await expect(auth.devLogin('demo@example.uz', undefined, 'wrong-key')).rejects.toMatchObject({ code: 'CREDENTIALS_INVALID' });
   });
 
   it('refuses a Google token that is not verified or not a token', async () => {
