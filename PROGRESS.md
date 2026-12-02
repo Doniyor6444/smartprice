@@ -10,7 +10,7 @@ Egasining topshirig'i (`~/Documents/claude uchun.odt`): Google orqali kirish va 
 |---|---|---|
 | 1 | Auth va RBAC | **Bajarildi** (pastda) |
 | 2 | Ollama provayderi, mahsulot turiga qarab savollar | **Bajarildi**, haqiqiy `qwen3:8b` bilan sinaldi (pastda) |
-| 3 | Mock data (~500 mahsulot, oyma-oy narxlar) | **Bajarildi** (2026-12-04), pastda |
+| 3 | Mock data (~500 mahsulot, oyma-oy narxlar) | **Bajarildi** (2026-12-03), pastda |
 | 4 | Qonuniy tannarx va narx qoidalari | Boshlanmagan |
 | 5 | Taqqoslash API (raqobatchilar, davlat narxi, marja, foyda va zarar) | Boshlanmagan |
 | 6 | Admin panel diagrammalari va regulyator API | **Qisman**: regulyator API tayyor (3-bosqich bilan birga); anonim tadbirkorlar diagrammalari qolgan |
@@ -67,7 +67,7 @@ Tekshiruv (shu kompyuterda): `npm run lint` toza, `npm run build` o'tdi, `npm te
 
 **Keyinga qoldirilgan mayda kamchiliklar:** bloklash paytida uchib ketayotgan so'rov keshni qayta yozsa, bloklangan foydalanuvchi 60 soniyagacha ishlashi mumkin; bir vaqtda ikki marta birinchi kirish `500` berishi mumkin; almashgan refresh token 30 soniya ichida bir necha marta ishlatilishi mumkin; ism va rasm keyingi kirishlarda yangilanmaydi; eski refresh tokenlar bazadan tozalanmaydi. Hal qilinmagan savollar: istalgan foydalanuvchi istalgan STIR ni egallashi mumkin (egalik isboti yo'q, admin bo'shata olmaydi); tadbirkor keyin yuridik shaxsga o'ta olmaydi. Serverga chiqarilmagan: production serverda hali eski (sessiyali) versiya ishlayapti va hozirgi frontend (`frontend/`) yangi backend bilan ishlamaydi, to kirish ekrani qo'shilmaguncha. Chiqarishda serverdagi `backend/.env` ga `JWT_SECRET`, `GOOGLE_CLIENT_ID`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` qo'shilishi shart (JWT_SECRET siz production ishga tushmaydi).
 
-### 3-bosqich: mock ma'lumot va bozor kuzatuvi (bajarildi, 2026-12-04)
+### 3-bosqich: mock ma'lumot va bozor kuzatuvi (bajarildi, 2026-12-03)
 
 - **Katalog:** `backend/data/mock-market.json` — 25 kategoriya, 499 mahsulot va xizmat, nomlari o'zbek (lotin, kirill) va rus tilida. 55 tasini reyestrdagi monopolistlar ishlab chiqaradi, 24 tasi davlat tarifi, 56 tasida davlat e'lon qiladigan o'rtacha narx bor. Narxlar taxminiy, statistika emas.
 - **Sotuvchilar:** reyestrdagi 25 monopolist (nomi bilan) va 72 nomsiz tadbirkor.

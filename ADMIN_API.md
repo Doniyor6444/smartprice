@@ -212,7 +212,7 @@ Ustun mavqeli korxonalar reyestri (hozir namunaviy ma'lumot, 25 yozuv). Output `
 
 Faqat o'qish uchun jadval. Sinovda shu STIR lardan biri bilan yuridik shaxs ro'yxatdan o'tkazilsa, u `pending` bo'lib "Kutilmoqda" tabida chiqadi.
 
-## 5. Regulyator: monopolistlar narxi oyma-oy (2026-12-04)
+## 5. Regulyator: monopolistlar narxi oyma-oy (2026-12-03)
 
 Regulyator bo'limi faqat **monopolistlarni** ko'rsatadi: kim, qaysi mahsulot, qaysi oyda qancha narx qo'ygan. Boshqa sotuvchilar (tadbirkorlar) hech qachon nomi bilan chiqmaydi, faqat nomsiz "bozor narxi" sifatida. Hozircha ma'lumot **mock** (25 monopolist, ularning 55 mahsuloti, 12 oy); API haqiqiy ma'lumotga o'tganda o'zgarmaydi.
 

@@ -806,7 +806,7 @@ Input: `{ "price": 95000 }`. Output `200`:
 
 ---
 
-## Bozor kuzatuvi (2026-12-04)
+## Bozor kuzatuvi (2026-12-03)
 
 O'zbekistonda keng tarqalgan 499 ta mahsulot va xizmatning oyma-oy narxlari. Har bir kirgan foydalanuvchi ko'ra oladi. Bu yerda **hech bir sotuvchining nomi chiqmaydi**: faqat eng past, median va eng yuqori narx hamda rasmiy narx. Hozircha ma'lumot mock; API o'zgarmaydi.
 

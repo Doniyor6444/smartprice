@@ -227,7 +227,7 @@ Yangi modullar (`auth`, `user`, `organization`, `admin`) alohida Nest modullari;
 | Savollar manbai | `QuestionService`: mahsulotning o'z savollari (`products.cost_questions`, AI yozgan) → tur shabloni (`data/cost-templates.json`, 24 tur, uch tilda) → umumiy checklist (shablon qamramagan kategoriyalar). Shablon savoli kaliti bilan (`answered_components`), umumiy savol kategoriyasi bilan yopiladi |
 | Yangi tur qo'shish | `cost-templates.json` ga yozuv (kalit so'zlar va komponentlar); kod o'zgarmaydi. Fayl `gen_templates.py` kabi skript bilan ham, qo'lda ham tahrirlanadi; yuklashda Zod tekshiradi |
 
-## 13. Bozor kuzatuvi va mock ma'lumot (2026-12-04)
+## 13. Bozor kuzatuvi va mock ma'lumot (2026-12-03)
 
 `modules/monitoring` — keng tarqalgan mahsulot va xizmatlarning oyma-oy narxlari. Ikki xil o'quvchi bor:
 
