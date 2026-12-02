@@ -12,6 +12,9 @@ Object.assign(process.env, {
   SCHEDULER_ENABLED: 'false',
   RATE_LIMIT_PER_MINUTE: '100000',
   SESSIONS_PER_IP_PER_HOUR: '100000',
+  LOGIN_ATTEMPTS_PER_IP_PER_HOUR: '100000',
+  AUTH_IDENTITY: 'fake',
+  AUTH_DEV_LOGIN: 'false',
   UPLOAD_DIR: 'uploads-test',
 });
 process.chdir(path.resolve(__dirname, '..'));

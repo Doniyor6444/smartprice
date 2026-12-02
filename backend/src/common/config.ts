@@ -1,6 +1,9 @@
 import 'dotenv/config';
 import { z } from 'zod';
 
+/** Placeholder secret for development and tests; production refuses to start with it. */
+const DEV_JWT_SECRET = 'dev-only-secret-change-me-please-32chars';
+
 const schema = z.object({
   NODE_ENV: z.string().default('development'),
   PORT: z.coerce.number().int().default(4000),
@@ -11,6 +14,27 @@ const schema = z.object({
   RATE_LIMIT_PER_MINUTE: z.coerce.number().int().default(240),
   /** New anonymous sessions one IP address may open per hour; stops scripted session churn from draining AI credits. */
   SESSIONS_PER_IP_PER_HOUR: z.coerce.number().int().default(120),
+  /** Sign-in attempts (Google, admin password, dev-login) one IP address may make per hour. */
+  LOGIN_ATTEMPTS_PER_IP_PER_HOUR: z.coerce.number().int().default(60),
+
+  /** OAuth client id of the web application; Google ID tokens must be issued for it. */
+  GOOGLE_CLIENT_ID: z.string().optional(),
+  /** Signs access tokens (HS256). Must be set to a private value of at least 32 characters in production. */
+  JWT_SECRET: z.string().default(DEV_JWT_SECRET),
+  ACCESS_TOKEN_TTL_SECONDS: z.coerce.number().int().min(60).default(900),
+  REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().min(1).default(30),
+  /** The first administrator, created at start when no user has this email. */
+  ADMIN_EMAIL: z.string().email().optional(),
+  ADMIN_PASSWORD: z.string().min(8).optional(),
+  /** Demo fallback: lets `POST /auth/dev-login` sign a user in without Google. Never issues an admin token. */
+  AUTH_DEV_LOGIN: z
+    .string()
+    .default('false')
+    .transform((v) => v === 'true'),
+  /** Shared key a dev-login request must carry. Without it dev-login refuses everyone. */
+  AUTH_DEV_LOGIN_KEY: z.string().min(8).optional(),
+  /** `google` verifies real Google ID tokens; `fake` is the scripted identity provider used by tests. */
+  AUTH_IDENTITY: z.enum(['google', 'fake']).default('google'),
   /** Set to true behind a reverse proxy (Caddy, nginx) so the client IP is read from X-Forwarded-For. */
   TRUST_PROXY: z
     .string()
@@ -82,6 +106,9 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
   if (!parsed.success) {
     const issues = parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; ');
     throw new Error(`Invalid environment: ${issues}`);
+  }
+  if (parsed.data.NODE_ENV === 'production' && (parsed.data.JWT_SECRET === DEV_JWT_SECRET || parsed.data.JWT_SECRET.length < 32)) {
+    throw new Error('Invalid environment: JWT_SECRET must be set to a private value of at least 32 characters in production');
   }
   return parsed.data;
 }
