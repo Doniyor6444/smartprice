@@ -1,0 +1,15 @@
+{
+  "accessToken": "<access token>",
+  "refreshToken": "<refresh token>",
+  "expiresIn": 900,
+  "user": {
+    "id": "usr_218xax9ma0aht",
+    "email": "demo@example.uz",
+    "name": "Demo Korxona",
+    "avatarUrl": null,
+    "role": "user",
+    "accountType": "entrepreneur",
+    "onboardingRequired": false,
+    "organization": null
+  }
+}

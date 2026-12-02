@@ -1,6 +1,36 @@
 # PROGRESS — SmartPrice AI backend
 
-Oxirgi yangilanish: 2026-11-16. Davom ettirish uchun: shu faylni, keyin `git log` ni o'qing.
+Oxirgi yangilanish: 2026-12-03. Davom ettirish uchun: shu faylni, keyin `git log` ni o'qing.
+
+## 2026-12-03: yangi yo'nalish — AI for market monitoring (8 bosqich)
+
+Egasining topshirig'i (`~/Documents/claude uchun.odt`): Google orqali kirish va rollar, monopolistni ajratish, lokal LLM (Ollama `qwen3:8b`, Tailscale orqali), ~500 mahsulotli mock data, qonuniy narx qoidalari (VM 722-son 29.12.2023 va VM 54-son 05.02.1999), raqobatchilar va davlat narxi bilan taqqoslash (grafik va jadval uchun API), admin panel va regulyator ko'rinishi, lokal model uchun internet qidiruvi, frontend uchun md hujjatlar. Faqat backend. Har bosqich: dizayn (`docs/superpowers/specs/`) → egasining tasdig'i → reja (`docs/superpowers/plans/`) → kod va testlar.
+
+| # | Bosqich | Holat |
+|---|---|---|
+| 1 | Auth va RBAC | **Bajarildi** (pastda) |
+| 2 | Ollama provayderi, mahsulot turiga qarab savollar | Boshlanmagan |
+| 3 | Mock data (~500 mahsulot, oyma-oy narxlar) | Boshlanmagan |
+| 4 | Qonuniy tannarx va narx qoidalari | Boshlanmagan |
+| 5 | Taqqoslash API (raqobatchilar, davlat narxi, marja, foyda va zarar) | Boshlanmagan |
+| 6 | Admin panel diagrammalari va regulyator API | Boshlanmagan |
+| 7 | Lokal model uchun internet qidiruvi | Boshlanmagan |
+| 8 | Frontend uchun yakuniy md va API hujjati | Har bosqichda to'ldirib boriladi |
+
+Egasining qarorlari: anonim sessiya yo'q; admin panel o'sha domenda `/admin` yo'lida, alohida UX/UI, email va parol bilan; monopolist = STIR reyestrda + admin tasdig'i; yangi ochiq repo `github.com/Doniyor6444/smartprice` (`origin`; eski repo `old-origin`).
+
+### 1-bosqich: Auth va RBAC (bajarildi)
+
+- **Kirish:** `POST /auth/google` (Google ID token → access JWT 15 daqiqa + almashinuvchi refresh token 30 kun), `/auth/refresh`, `/auth/logout`, `GET /auth/me`. `POST /sessions` va `X-Session-Id` olib tashlandi; hamma mahsulot yo'llari `Authorization: Bearer` talab qiladi.
+- **Ro'yxatdan o'tish:** `POST /me/onboarding` — tadbirkor yoki yuridik shaxs (nom + STIR). STIR reyestrda (`data/dominant-entities.json`, 25 ta o'ylab topilgan "Demo ..." korxona, STIR `200000001`–`200000025`) bo'lsa `pending`.
+- **Admin:** `POST /admin/auth/login`, foydalanuvchilar ro'yxati va bloklash, tashkilotlar, monopolistni tasdiqlash yoki rad etish, reyestr. Birinchi admin `.env` dan (`ADMIN_EMAIL`, `ADMIN_PASSWORD`); `npm run admin:create`.
+- **Demo zaxirasi:** `AUTH_DEV_LOGIN=true` + `AUTH_DEV_LOGIN_KEY` bilan `POST /auth/dev-login` (standart o'chiq, admin tokeni bermaydi). `npm run fixtures` va `npm run loadtest` endi shu orqali kiradi.
+- **Baza:** `users`, `organizations`, `dominant_entities`, `refresh_tokens`; `products.user_id`. Eski `sessions` va egasiz mahsulotlar o'chirilmadi.
+- **Hujjatlar:** `FRONTEND_API.md` (1-bo'lim qayta yozildi), yangi `ADMIN_API.md`, `ARCHITECTURE.md` 11-bo'lim.
+
+Tekshiruv (shu kompyuterda): `npm run lint` toza, `npm run build` o'tdi, `npm test` 224 / 224, `npm run test:e2e` 75 / 75. Qurilgan server 4001-portda ishga tushirilib, curl bilan to'liq oqim sinaldi: dev-login → ro'yxatdan o'tmasdan mahsulot `403` → yuridik shaxs (STIR reyestrda) `pending` → mahsulot yaratildi → admin kirdi → monopolistni tasdiqladi → `GET /auth/me` da `isMonopolist: true`; sotuvchi `/admin/users` da `403`.
+
+**Tekshirilmagan:** haqiqiy Google tokeni bilan kirish (`GOOGLE_CLIENT_ID` hali yo'q; Google tekshiruvchisi faqat kod sifatida yozilgan, testlar soxta provayderda). Serverga chiqarilmagan: production serverda hali eski (sessiyali) versiya ishlayapti va hozirgi frontend (`frontend/`) yangi backend bilan ishlamaydi, to kirish ekrani qo'shilmaguncha. Chiqarishda serverdagi `backend/.env` ga `JWT_SECRET`, `GOOGLE_CLIENT_ID`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` qo'shilishi shart (JWT_SECRET siz production ishga tushmaydi).
 
 ## 2026-11-16: ma'lumot aniqligi, katalog, interfeys
 

@@ -11,9 +11,14 @@ Bu hujjat ishlab turgan backenddan olingan javoblarga mos. Har bir endpoint avto
 ```js
 const API = 'http://localhost:4000/api/v1';
 
-// 1. Sessiya (bir marta, keyin localStorage da saqlang)
-const { sessionId, greeting } = await fetch(`${API}/sessions`, { method: 'POST' }).then((r) => r.json());
-const headers = { 'Content-Type': 'application/json', 'X-Session-Id': sessionId, 'Accept-Language': 'uz' };
+// 1. Kirish: Google tugmasi bergan ID tokenni backendga yuboring ("1. Kirish" bo'limiga qarang)
+const session = await fetch(`${API}/auth/google`, {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ idToken: googleCredential }),
+}).then((r) => r.json());
+// session.user.onboardingRequired === true bo'lsa avval POST /me/onboarding
+const headers = { 'Content-Type': 'application/json', Authorization: `Bearer ${session.accessToken}`, 'Accept-Language': 'uz' };
 
 // 2. Mahsulot
 const product = await fetch(`${API}/products`, { method: 'POST', headers, body: JSON.stringify({ name: 'Futbolka' }) }).then((r) => r.json());
@@ -27,14 +32,14 @@ const report = await fetch(`${API}/products/${product.id}/report`, { headers }).
 
 | Mavzu | Qoida |
 |---|---|
-| Sessiya | `POST /sessions` dan olingan `sessionId` har so'rovda `X-Session-Id` sarlavhasida yuboriladi. Login yo'q. |
+| Kirish | Anonim sessiya yo'q. Foydalanuvchi Google orqali kiradi; har so'rovda `Authorization: Bearer <accessToken>` yuboriladi. `/auth/google`, `/auth/refresh`, `/auth/logout`, `/health` dan boshqa hamma endpoint token talab qiladi. |
 | Til | `Accept-Language: uz` (standart), `uz-Cyrl` yoki `ru`. Xabarlar, yorliqlar va chat javoblari shu tilda qaytadi. |
 | Pul | So'm, **butun son** (`125000`). `125 000 so'm` ko'rinishiga frontend keltiradi. |
 | Foiz | Son: `25` = 25%. |
 | Sana | ISO 8601, UTC (`2026-11-14T21:01:09.477Z`). |
 | `null` | "Ma'lumot yo'q" degani (masalan, bozor topilmasa `position: null`). Har doim tekshiring. |
-| CORS | Ruxsat etilgan sarlavhalar: `Content-Type`, `X-Session-Id`, `Accept-Language`. |
-| Cheklov | Bitta sessiyaga daqiqada 240 so'rov; bitta IP dan soatiga 120 ta yangi sessiya. Oshsa `429` (`RATE_LIMITED`). Sessiyani bir marta oching va `localStorage` da saqlang, har sahifa yuklanishida yangisini ochmang. |
+| CORS | Ruxsat etilgan sarlavhalar: `Content-Type`, `Authorization`, `Accept-Language`. |
+| Cheklov | Bitta foydalanuvchiga daqiqada 240 so'rov; bitta IP dan soatiga 60 ta kirish urinishi. Oshsa `429` (`RATE_LIMITED`). Tokenlarni saqlang, har sahifa yuklanishida qayta kirmang. |
 
 ### Xato formati
 
@@ -61,8 +66,17 @@ Validatsiya xatosida maydonlar ro'yxati ham keladi:
 | 400 | `VALIDATION_ERROR` | Kiritilgan ma'lumot noto'g'ri (`details` bilan) |
 | 400 | `RATES_TOO_HIGH` | Soliq + komissiya 100% ga yetdi |
 | 400 | `FILE_REQUIRED`, `FILE_TYPE_NOT_ALLOWED` | Fayl yuklashda |
-| 401 | `SESSION_REQUIRED`, `SESSION_INVALID` | Sarlavha yo'q yoki sessiya topilmadi → yangi sessiya oching |
-| 404 | `PRODUCT_NOT_FOUND`, `COST_NOT_FOUND`, `JOB_NOT_FOUND` | Topilmadi yoki boshqa sessiyaniki |
+| 400 | `ORGANIZATION_REQUIRED`, `STIR_INVALID` | Ro'yxatdan o'tishda: yuridik shaxs ma'lumoti yo'q; STIR 9 raqam emas |
+| 401 | `AUTH_REQUIRED` | `Authorization` sarlavhasi yo'q → kirish ekraniga |
+| 401 | `TOKEN_EXPIRED` | Access token muddati tugadi → `POST /auth/refresh`, keyin so'rovni takrorlang |
+| 401 | `TOKEN_INVALID` | Token yaroqsiz yoki refresh token eskirgan → kirish ekraniga |
+| 401 | `GOOGLE_TOKEN_INVALID` | Google tokeni tasdiqlanmadi |
+| 403 | `ONBOARDING_REQUIRED` | Hisob turi tanlanmagan → ro'yxatdan o'tish ekraniga |
+| 403 | `USER_BLOCKED` | Hisob bloklangan → xabarni ko'rsating, tokenlarni o'chiring |
+| 403 | `FORBIDDEN` | Bu rolga ruxsat yo'q |
+| 403 | `USE_ADMIN_PANEL` | Administrator emaili bilan asosiy ilovaga kirilmaydi |
+| 409 | `ALREADY_ONBOARDED`, `STIR_TAKEN` | Hisob turi allaqachon tanlangan; bu STIR boshqa hisobda |
+| 404 | `PRODUCT_NOT_FOUND`, `COST_NOT_FOUND`, `JOB_NOT_FOUND`, `ORGANIZATION_NOT_FOUND` | Topilmadi yoki boshqa foydalanuvchiniki |
 | 409 | `MARKET_NOT_READY` | Bitta ham tasdiqlangan xarajat yo'q |
 | 413 | `FILE_TOO_LARGE` | Fayl 10 MB dan katta |
 | 429 | `RATE_LIMITED` | Juda ko'p so'rov |
@@ -74,7 +88,9 @@ Validatsiya xatosida maydonlar ro'yxati ham keladi:
 
 | Ekran | Endpointlar |
 |---|---|
-| Kirish | `POST /sessions` |
+| Kirish | `POST /auth/google`, `GET /auth/me`, `POST /auth/refresh`, `POST /auth/logout` |
+| Ro'yxatdan o'tish (bir marta) | `POST /me/onboarding` |
+| Profil | `GET /auth/me`, `PATCH /me/organization` |
 | Mahsulot kiritish | `POST /products` |
 | Suhbat | `POST /products/:id/chat` (SSE), `GET /products/:id/messages` |
 | Xarajatlar paneli | `GET /products/:id/costs`, `POST .../costs`, `POST .../costs/confirm`, `POST .../costs/skip`, `PATCH/DELETE /costs/:costId`, `GET .../calculation` |
@@ -84,21 +100,179 @@ Validatsiya xatosida maydonlar ro'yxati ham keladi:
 
 ---
 
-## 1. Sessiya
+## 1. Kirish va ro'yxatdan o'tish
 
-### `POST /sessions`
+Oqim:
 
-Input: yo'q. Output `201`:
+```
+Google tugmasi → idToken → POST /auth/google → tokenlar + user
+user.onboardingRequired = true bo'lsa → "Hisob turi" ekrani → POST /me/onboarding
+keyin har so'rovda: Authorization: Bearer <accessToken>
+401 TOKEN_EXPIRED → POST /auth/refresh → so'rovni bir marta takrorlash
+```
+
+### Google tugmasi
+
+[Google Identity Services](https://developers.google.com/identity/gsi/web) ishlatiladi. Client ID backend egasidan olinadi (`VITE_GOOGLE_CLIENT_ID`); Google Cloud Console'da frontend domeni va `http://localhost:5173` "Authorized JavaScript origins" ga qo'shilgan bo'lishi kerak.
+
+```html
+<script src="https://accounts.google.com/gsi/client" async></script>
+```
+
+```js
+google.accounts.id.initialize({
+  client_id: import.meta.env.VITE_GOOGLE_CLIENT_ID,
+  callback: ({ credential }) => signIn(credential), // credential = idToken
+});
+google.accounts.id.renderButton(document.getElementById('google-button'), { theme: 'outline', size: 'large' });
+```
+
+### `POST /auth/google`
+
+Input: `{ "idToken": "<Google bergan credential>" }`. Output `200`:
 
 ```json
 {
-  "sessionId": "ses_38yq6gkoxwciv",
+  "accessToken": "<JWT, 15 daqiqa>",
+  "refreshToken": "<30 kun>",
+  "expiresIn": 900,
+  "user": {
+    "id": "usr_218xax9ma0aht",
+    "email": "demo@example.uz",
+    "name": "Demo Korxona",
+    "avatarUrl": null,
+    "role": "user",
+    "accountType": null,
+    "onboardingRequired": true,
+    "organization": null
+  }
+}
+```
+
+- Birinchi kirishda hisob o'zi yaratiladi. Alohida "ro'yxatdan o'tish" so'rovi yo'q.
+- `accountType`: `null` (hali tanlanmagan), `"entrepreneur"` (tadbirkor) yoki `"legal_entity"` (yuridik shaxs).
+- Xatolar: `401 GOOGLE_TOKEN_INVALID`, `403 USER_BLOCKED`, `403 USE_ADMIN_PANEL`.
+
+### Tokenlarni saqlash va yangilash
+
+Ikkala tokenni `localStorage` da saqlang. Access token 15 daqiqa yashaydi; muddati tugaganda API `401 TOKEN_EXPIRED` qaytaradi.
+
+```js
+async function api(path, options = {}, retried = false) {
+  const response = await fetch(`${API}${path}`, {
+    ...options,
+    headers: { 'Content-Type': 'application/json', 'Accept-Language': lang, ...options.headers, Authorization: `Bearer ${tokens.accessToken}` },
+  });
+  if (response.status === 401 && !retried) {
+    const { error } = await response.clone().json();
+    if (error.code === 'TOKEN_EXPIRED' && (await refreshTokens())) return api(path, options, true);
+    signOutLocally(); // AUTH_REQUIRED, TOKEN_INVALID yoki refresh ham o'tmadi → kirish ekrani
+  }
+  return response;
+}
+
+let refreshing = null; // bir vaqtda bitta yangilash: bir nechta so'rov bir paytda 401 olsa ham
+function refreshTokens() {
+  refreshing ??= fetch(`${API}/auth/refresh`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ refreshToken: tokens.refreshToken }),
+  })
+    .then(async (r) => (r.ok ? (saveTokens(await r.json()), true) : false))
+    .finally(() => (refreshing = null));
+  return refreshing;
+}
+```
+
+Muhim: har yangilashda **refresh token ham almashadi**, yangisini saqlang. Eski refresh token 30 soniyadan keyin qayta ishlatilsa, xavfsizlik uchun foydalanuvchining barcha qurilmalardagi kirishi bekor qilinadi.
+
+Fayl yuklashda (`FormData`) `Content-Type` ni qo'ymang, faqat `Authorization` yuboring. SSE oqimlari (`/chat`, `/jobs/:id/stream`) ham `fetch` bilan o'qiladi, chunki `EventSource` sarlavha yubora olmaydi.
+
+### `POST /auth/refresh`
+
+Input: `{ "refreshToken": "..." }`. Output `200`: `/auth/google` bilan bir xil shakl (yangi juftlik va `user`). Xato: `401 TOKEN_INVALID` → kirish ekrani; `403 USER_BLOCKED`.
+
+### `POST /auth/logout`
+
+Input: `{ "refreshToken": "..." }`. Output `204`, tana yo'q. Keyin tokenlarni `localStorage` dan o'chiring.
+
+### `GET /auth/me`
+
+Ilova ochilganda chaqiring: foydalanuvchi, tashkiloti va boshlang'ich ekran matnlari. Output `200`:
+
+```json
+{
+  "user": {
+    "id": "usr_218xax9ma0aht",
+    "email": "demo@example.uz",
+    "name": "Demo Korxona",
+    "avatarUrl": null,
+    "role": "user",
+    "accountType": "legal_entity",
+    "onboardingRequired": false,
+    "organization": {
+      "id": "org_2qmaoou1ssig4",
+      "name": "Demo Sement Zavodi AJ",
+      "stir": "200000015",
+      "region": "Toshkent viloyati",
+      "activity": "Sement ishlab chiqarish",
+      "monopolyStatus": "confirmed",
+      "isMonopolist": true,
+      "registryMatch": { "name": "Demo Sement Zavodi AJ", "market": "Portlandsement" }
+    }
+  },
   "greeting": "Assalomu alaykum! Men SmartPrice AI man. Qaysi mahsulot narxini hisoblaymiz?",
   "examples": ["Uy sharoitida tort", "Erkaklar futbolkasi", "Somsa"]
 }
 ```
 
-`greeting` — kirish ekranidagi yozuv, `examples` — input ostidagi tezkor tugmalar.
+`greeting` — boshlang'ich ekrandagi yozuv, `examples` — input ostidagi tezkor tugmalar (`Accept-Language` tilida).
+
+### `POST /me/onboarding` — hisob turi (bir marta)
+
+`user.onboardingRequired === true` bo'lsa boshqa hech narsa ishlamaydi (`403 ONBOARDING_REQUIRED`), shuning uchun kirishdan keyin darhol shu ekranni ko'rsating.
+
+Ekran: ikki karta — **Tadbirkor** va **Yuridik shaxs**. Yuridik shaxs tanlansa forma ochiladi: tashkilot nomi (majburiy), STIR (majburiy, 9 raqam; bo'shliq va chiziqcha bilan yozsa ham bo'ladi), hudud va faoliyat turi (ixtiyoriy).
+
+Input:
+
+```json
+{ "accountType": "entrepreneur" }
+```
+
+yoki
+
+```json
+{
+  "accountType": "legal_entity",
+  "organization": { "name": "Demo Sement Zavodi AJ", "stir": "200 000 015", "region": "Toshkent viloyati", "activity": "Sement ishlab chiqarish" }
+}
+```
+
+Output `200`: `{ "user": { ... } }` — `GET /auth/me` dagi `user` bilan bir xil shakl.
+
+Xatolar: `400 ORGANIZATION_REQUIRED`, `400 STIR_INVALID`, `409 STIR_TAKEN`, `409 ALREADY_ONBOARDED`. Hisob turi keyin o'zgartirilmaydi.
+
+### Monopolist holati
+
+STIR ustun mavqeli korxonalar reyestrida topilsa, tashkilot administrator tasdig'ini kutadi.
+
+| `organization.monopolyStatus` | Ma'nosi | Ko'rsatish |
+|---|---|---|
+| `none` | Oddiy yuridik shaxs | Hech narsa |
+| `pending` | Reyestrda topildi, administrator ko'rib chiqmoqda | "Monopolist maqomi tekshirilmoqda" belgisi; ilova odatdagidek ishlaydi |
+| `confirmed` | Monopolist (`isMonopolist: true`) | "Monopolist" belgisi; keyingi bosqichlarda narx tartibga solish bo'limlari shu holatda ochiladi |
+| `rejected` | Administrator rad etdi | Hech narsa |
+
+Mantiq uchun faqat `isMonopolist` dan foydalaning. Sinov uchun reyestrdagi STIR lar: `200000001` … `200000025` (mock ma'lumot).
+
+### `PATCH /me/organization`
+
+Yuridik shaxs o'z nomi, hududi va faoliyatini o'zgartiradi. Input (hammasi ixtiyoriy): `{ "name": "...", "region": "...", "activity": "..." }`. STIR o'zgarmaydi. Output `200`: `organization` obyekti. Tadbirkor uchun `404 ORGANIZATION_NOT_FOUND`.
+
+### Admin panel
+
+Admin panel shu domenda alohida yo'lda (`/admin`), o'z dizayni bilan. Uning API si alohida hujjatda: `ADMIN_API.md`.
 
 ---
 
@@ -591,7 +765,7 @@ Input: `multipart/form-data`, maydon nomi `file`. Turlari: `xlsx`, `csv`, `pdf`,
 const form = new FormData();
 form.append('file', fileInput.files[0]);
 // Content-Type ni qo'lda qo'ymang, brauzer o'zi belgilaydi
-const { jobId } = await fetch(`${API}/products/${id}/upload`, { method: 'POST', headers: { 'X-Session-Id': sessionId }, body: form }).then((r) => r.json());
+const { jobId } = await fetch(`${API}/products/${id}/upload`, { method: 'POST', headers: { Authorization: `Bearer ${tokens.accessToken}` }, body: form }).then((r) => r.json());
 ```
 
 Output `202`: `{ "jobId": "job_...", "status": "queued" }`
@@ -611,7 +785,7 @@ Eslatma: `xlsx` va `csv` AI siz ham o'qiladi. `pdf` va rasmlar uchun AI kaliti k
 
 ## 10. Tavsiya etilgan oqim
 
-1. **Kirish:** `POST /sessions` → `greeting` va input. `sessionId` ni saqlang; `401` kelsa yangisini oching.
+1. **Kirish:** Google tugmasi → `POST /auth/google`. Tokenlarni saqlang. `onboardingRequired` bo'lsa → `POST /me/onboarding`. Keyingi ochilishlarda `GET /auth/me` (`greeting`, `examples`).
 2. **Mahsulot:** foydalanuvchi nom yozadi → `POST /products` → `firstMessage` chatda chiqadi.
 3. **Suhbat:** har xabar `POST /chat`. `cost_added` va `suggestions` hodisalarida o'ng paneldagi xarajatlar va tannarxni yangilang (`GET /calculation`).
 4. **Checkbox kartasi:** `suggestions` kelganda ko'rsating. "Tasdiqlash" → `POST /costs/confirm`. Keyin foydalanuvchi suhbatni davom ettiradi.
@@ -625,7 +799,8 @@ Real API dan yozib olingan javoblar (mahsulot: "Futbolka", 54 ta real e'lon):
 
 | Fayl | Endpoint |
 |---|---|
-| `session.json` | `POST /sessions` |
+| `sign-in.json` | `POST /auth/google` (tokenlar yashirilgan) |
+| `me.json` | `GET /auth/me` |
 | `product-created.json`, `product.json` | `POST /products`, `GET /products/:id` |
 | `chat-stream.txt` | `POST /chat` — 5 ta xabarning SSE oqimi |
 | `messages.json` | `GET /messages` |

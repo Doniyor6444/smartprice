@@ -14,7 +14,7 @@ Frontend (React)
 └──────┬───────┘               └──────┬───────┘
        │                              │
        ▼                              ▼
-  PostgreSQL ◀──────────────────── Redis (BullMQ navbati, sessiya keshi, limit)
+  PostgreSQL ◀──────────────────── Redis (BullMQ navbati, foydalanuvchi keshi, limit)
                                       │
                     AI (OpenRouter), OLX, Telegram kanallar
 ```
@@ -33,7 +33,7 @@ Frontend (React)
 | AI ishlamay qoldi yoki kalit yo'q | Har AI qadamining qoidaga asoslangan zaxirasi bor (5-bo'lim) |
 | Bitta manba yiqildi | Manbalar parallel va mustaqil; xato faqat logga yoziladi |
 | Tashqi xizmat osilib qoldi | Har chaqiruvda vaqt chegarasi: AI 30 s, manba 10 s, butun qidiruv 45 s |
-| Ko'p so'rov | Sessiya bo'yicha limit (240/daq), worker parallelligi 4 |
+| Ko'p so'rov | Foydalanuvchi bo'yicha limit (240/daq), worker parallelligi 4 |
 | Hisoblash | Sof funksiya, bazaga so'rovdan tashqari ~1 ms |
 
 O'lchangan natija (50 parallel foydalanuvchi, 4300 so'rov, bitta jarayon): 1785 so'rov/s, xatosiz; `/health` p95 24 ms, `/calculation` p95 38 ms, `/price-check` p95 37 ms.
@@ -43,9 +43,13 @@ O'lchangan natija (50 parallel foydalanuvchi, 4300 so'rov, bitta jarayon): 1785 
 ```
 backend/src/
 ├── main.ts, worker.ts, bootstrap.ts, app.module.ts, health.controller.ts
-├── common/        config, xatolar, i18n (uz / uz-Cyrl / ru), sessiya guard, SSE, translit
+├── common/        config, xatolar, i18n (uz / uz-Cyrl / ru), SSE, translit
+│   └── auth/      AuthGuard, RolesGuard, OnboardedGuard, @Roles, @UserId, rollar ro'yxati, IP limiti
 ├── modules/
-│   ├── session/       POST /sessions
+│   ├── auth/          kirish: Google (IdentityProvider interfeysi ortida), tokenlar, parol xeshi
+│   ├── user/          foydalanuvchi, DTO, guardlar uchun qisqa kesh
+│   ├── organization/  yuridik shaxs, STIR, ustun mavqeli korxonalar reyestri (mock), monopolist holati
+│   ├── admin/         /admin/*: admin kirishi, foydalanuvchilar, tashkilotlar, monopolist qarori
 │   ├── product/       mahsulot CRUD, bosqich (stage) mantiqi, nom normalizatori
 │   ├── cost/          xarajat CRUD, tasdiqlash, "bunday xarajat yo'q"
 │   ├── calculation/   tannarx, marja, zararsizlik (sof funksiyalar)
@@ -161,7 +165,7 @@ Suhbatdagi AI `lookup_reference_price` tooli orqali rasmiy narxlarni so'raydi (m
 
 ## 8. Ma'lumotlar bazasi
 
-`sessions`, `products`, `costs`, `messages`, `listings`, `market_results`, `jobs`, `reference_prices`, `exchange_rates` (`prisma/schema.prisma`).
+`users`, `organizations`, `dominant_entities`, `refresh_tokens`, `sessions` (eski, faqat tarix uchun), `products`, `costs`, `messages`, `listings`, `market_results`, `jobs`, `reference_prices`, `exchange_rates` (`prisma/schema.prisma`).
 
 - Pul: so'm, `BIGINT`.
 - `listings.product_key` va `title` bo'yicha trigram indeks (`pg_trgm`); `url` unikal.
@@ -171,7 +175,7 @@ Suhbatdagi AI `lookup_reference_price` tooli orqali rasmiy narxlarni so'raydi (m
 ## 9. Xavfsizlik
 
 - AI kalitlari faqat `.env` da; frontendga chiqmaydi, repoga kirmaydi.
-- Har mahsulot, xarajat va vazifa sessiyaga bog'langan; begona sessiya `404` oladi.
+- Har mahsulot, xarajat va vazifa foydalanuvchiga bog'langan; begona foydalanuvchi `404` oladi. Kirish va rollar: 11-bo'lim.
 - Fayl: tur va hajm tekshiriladi, diskdagi nom serverda yaratiladi, o'qilgach o'chiriladi.
 - Kirish ma'lumoti Zod bilan tekshiriladi; pul 0 … 10¹² oralig'idagi butun son.
 
@@ -179,7 +183,32 @@ Suhbatdagi AI `lookup_reference_price` tooli orqali rasmiy narxlarni so'raydi (m
 
 | Tur | Soni | Nimani qamraydi |
 |---|---|---|
-| Unit (`npm test`) | 137 | Formulalar, statistika, tavsiya, narx parser, adapterlar (saqlangan real javoblarda), translit |
-| e2e (`npm run test:e2e`) | 45 | Har endpoint haqiqiy HTTP orqali: CRUD, validatsiya, begona sessiya, SSE chat, zaxira chat, fon vazifalari, hisobot, fayl yuklash, uch til |
+| Unit (`npm test`) | 224 | Formulalar, statistika, tavsiya, narx parser, adapterlar (saqlangan real javoblarda), translit |
+| e2e (`npm run test:e2e`) | 75 | Har endpoint haqiqiy HTTP orqali: kirish, tokenlar, ro'yxatdan o'tish, rollar, admin, CRUD, validatsiya, begona foydalanuvchi, SSE chat, zaxira chat, fon vazifalari, hisobot, fayl yuklash, uch til |
 
-e2e testlar alohida bazada (`TEST_DATABASE_URL`), soxta AI provayder va soxta manbalar bilan, tarmoqsiz ishlaydi.
+e2e testlar alohida bazada (`TEST_DATABASE_URL`), soxta AI provayder, soxta Google tekshiruvchisi va soxta manbalar bilan, tarmoqsiz ishlaydi.
+
+## 11. Kirish, rollar va monopolist (2026-12-03)
+
+Anonim sessiya yo'q. Dizayn: `docs/superpowers/specs/2026-12-03-auth-rbac-design.md`.
+
+```
+Sotuvchi:  Google tugmasi → idToken → POST /auth/google → access JWT (15 daq) + refresh token (30 kun)
+Admin:     POST /admin/auth/login (email + parol) → xuddi shunday tokenlar, role = admin
+Har so'rov: Authorization: Bearer → AuthGuard → RolesGuard (@Roles) → OnboardedGuard
+```
+
+| Qism | Qanday ishlaydi |
+|---|---|
+| Kirish usuli | `IdentityProvider` interfeysi (`auth/identity/`). Hozir Google (`jose`, Google JWKS, `aud` = `GOOGLE_CLIENT_ID`); testlarda soxta provayder (`AUTH_IDENTITY=fake`). Yangi usul (OneID, E-imzo) = yangi sinf va `AuthModule` da bitta qator |
+| Access token | JWT, HS256, `JWT_SECRET`. Rol va bloklanganlik tokendan emas, bazadan olinadi (Redis da 60 s kesh, o'zgarishda tozalanadi), shuning uchun bloklash keyingi so'rovdayoq ishlaydi |
+| Refresh token | Tasodifiy satr, bazada faqat SHA-256 xeshi. Har yangilashda almashadi; almashgan token 30 s ichida yana kelsa yangi juftlik beriladi (ikki oyna), keyinroq kelsa foydalanuvchining barcha tokenlari bekor qilinadi |
+| Rollar | `common/auth/roles.ts` dagi bitta ro'yxat (`user`, `admin`). Yangi rol shu yerga qo'shiladi va `@Roles('...')` bilan ishlatiladi |
+| Hisob turi | Birinchi kirishdan keyin bir marta: `entrepreneur` yoki `legal_entity` (`POST /me/onboarding`). Tanlanmaguncha mahsulot yo'llari `403 ONBOARDING_REQUIRED` |
+| Monopolist | Yuridik shaxs STIR i `dominant_entities` reyestrida (hozir `data/dominant-entities.json`, mock) topilsa `pending`; admin `confirmed` yoki `rejected` qiladi (qaytariladigan, kim va qachon yoziladi). Kod bitta savol beradi: `OrganizationService.isMonopolist(userId)` |
+| Admin | Alohida hisob: faqat email va parol (scrypt), faqat `/admin/*`. Birinchi admin `ADMIN_EMAIL` / `ADMIN_PASSWORD` dan yaratiladi; `npm run admin:create` |
+| Demo zaxirasi | `AUTH_DEV_LOGIN=true` bo'lsa `POST /auth/dev-login { email, key }` Google'siz sotuvchi tokenini beradi. Standart o'chiq, `AUTH_DEV_LOGIN_KEY` talab qiladi, admin tokenini hech qachon bermaydi |
+| Cheklovlar | Kirish urinishlari: bitta IP dan soatiga `LOGIN_ATTEMPTS_PER_IP_PER_HOUR` (60); so'rovlar: foydalanuvchiga daqiqada 240 |
+
+Yangi modullar (`auth`, `user`, `organization`, `admin`) alohida Nest modullari; eski xususiyatlar hozircha `AppModule` da, tegilganda ko'chiriladi.
+

@@ -26,7 +26,7 @@ Node.js 22+, PostgreSQL 14+ (`pg_trgm` kengaytmasi bilan), Redis 6+.
 
 ```bash
 cd backend
-cp .env.example .env          # DATABASE_URL, TEST_DATABASE_URL va OPENROUTER_API_KEY ni to'ldiring
+cp .env.example .env          # DATABASE_URL, TEST_DATABASE_URL, OPENROUTER_API_KEY, GOOGLE_CLIENT_ID, JWT_SECRET, ADMIN_EMAIL/ADMIN_PASSWORD
 npm install
 npm run migrate               # jadvallarni yaratadi
 npm run build
@@ -102,3 +102,7 @@ Mahsulot qo'shish: `backend/data/catalog.json` ga `"nom|русское назв�
 | `npm run collect` | Berilgan mahsulotlar bo'yicha e'lonlarni AI bilan yig'adi |
 | `npm run enrich` | Bazadagi e'lonlarga marka, holat (yangi/ishlatilgan) va variantni AI bilan to'ldiradi (bir marta; AI balansidan sarflaydi) |
 | `scripts/sync-to-server.sh` | Shu kompyuterda yig'ilgan e'lon va NarxStat narxlarini serverga ko'chiradi (`DEPLOY.md`) |
+
+## Kirish va hujjatlar
+
+Foydalanuvchilar Google orqali kiradi, administrator email va parol bilan (`/admin`). Frontend jamoasi uchun: `FRONTEND_API.md` (asosiy ilova, "1. Kirish va ro'yxatdan o'tish" dan boshlang) va `ADMIN_API.md` (admin panel). Ichki tuzilish: `ARCHITECTURE.md`, 11-bo'lim.

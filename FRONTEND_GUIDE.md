@@ -1,5 +1,7 @@
 # SmartPrice AI — frontend qo'llanmasi
 
+> **Diqqat (2026-12-03):** bu qo'llanmadagi sessiya kodi (`POST /sessions`, `X-Session-Id`, `ensureSession`) eskirgan. Endi foydalanuvchi Google orqali kiradi va so'rovlar `Authorization: Bearer` bilan ketadi. To'g'ri oqim va tayyor `fetch` o'rami: `FRONTEND_API.md`, "1. Kirish va ro'yxatdan o'tish". Admin panel: `ADMIN_API.md`. Qolgan bo'limlar (chat, xarajatlar, hisobot) o'zgarmagan.
+
 Frontendni boshidan oxirigacha qurish uchun: ekranlar, komponentlar, holat (state), tayyor API mijozi va har bir ekranda qaysi so'rov qachon yuboriladi.
 
 | Hujjat | Nima uchun |
