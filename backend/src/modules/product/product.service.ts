@@ -103,6 +103,10 @@ export class ProductService {
     return { ...toProductDto(product), firstMessage };
   }
 
+  async listOwned(userId: string): Promise<Product[]> {
+    return this.prisma.product.findMany({ where: { userId }, orderBy: { createdAt: 'desc' }, take: 200 });
+  }
+
   /** Loads a product and hides other users' products behind a 404. */
   async getOwned(userId: string, productId: string): Promise<Product> {
     const product = await this.prisma.product.findFirst({ where: { id: productId, userId } });

@@ -34,6 +34,12 @@ export class ProductController {
     return product;
   }
 
+  @Get()
+  @ApiOperation({ summary: 'My products, newest first' })
+  async list(@UserId() userId: string) {
+    return { products: (await this.products.listOwned(userId)).map(toProductDto) };
+  }
+
   @Get(':id')
   async get(@UserId() userId: string, @Param('id') id: string) {
     return toProductDto(await this.products.getOwned(userId, id));

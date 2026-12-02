@@ -284,3 +284,23 @@ describe('guided conversation with questions built from the items the model name
     expect((await api.get(`/products/${body.id}/questions`)).body.generatedByAi).toBe(false);
   });
 });
+
+describe('the list of my products', () => {
+  let api: TestClient;
+  beforeAll(async () => {
+    api = await createClient();
+  });
+  afterAll(() => api.close());
+
+  it('shows the seller their own products, newest first, and nobody else\'s', async () => {
+    const first = (await api.send('POST', '/products', { name: 'Tandir non' })).body;
+    const second = (await api.send('POST', '/products', { name: 'Sement M400' })).body;
+    const { status, body } = await api.get('/products');
+    expect(status).toBe(200);
+    expect(body.products.map((p: { id: string }) => p.id)).toEqual([second.id, first.id]);
+    expect(body.products[0]).toMatchObject({ name: 'Sement M400', stage: 'collecting_costs' });
+    const other = await api.newUser();
+    expect((await api.get('/products', { authorization: `Bearer ${other}` })).body.products).toEqual([]);
+    expect((await api.get('/products', { authorization: '' })).status).toBe(401);
+  });
+});

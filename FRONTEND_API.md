@@ -319,6 +319,16 @@ Output `201`: `Product` + chatning birinchi savoli:
 
 `firstMessage` ni chat oynasida assistentning birinchi xabari sifatida ko'rsating.
 
+### `GET /products` — mahsulotlarim
+
+Kirgan foydalanuvchining mahsulotlari, yangilari tepada (ko'pi bilan 200 ta).
+
+```json
+{ "products": [ { "id": "prd_...", "name": "Tandir non", "stage": "collecting_costs", "costTemplate": "bakery" } ] }
+```
+
+Har element to'liq `Product` obyekti. Mahsulot bo'lmasa `products: []`.
+
 ### `GET /products/:id`
 
 Output `200`: `Product`.
