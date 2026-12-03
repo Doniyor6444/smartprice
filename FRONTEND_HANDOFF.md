@@ -24,6 +24,7 @@ CORS hozir hamma manzilga ochiq (`*`). Frontend manzili aniq bo'lgach, faqat o's
 | Fayl | Ichida nima |
 |---|---|
 | `FRONTEND_GUIDE.md` | Qaysi ekranlar kerak, har birida nima bo'lishi shart, dizayn talablari |
+| `FRONTEND_DESIGN.md` | UX/UI yo'riqnomasi: rang, shrift, komponentlar, grafiklar, harakat, holatlar |
 | `FRONTEND_API.md` | Tadbirkor ilovasi API si: har endpoint so'rov/javob namunasi bilan, SSE, xatolar, tokenlar |
 | `ADMIN_API.md` | Admin panel va regulyator API si, diagrammalar qanday bo'lishi |
 | `fixtures/` | Haqiqiy API dan olingan namuna javoblar (MSW / mock uchun) |
