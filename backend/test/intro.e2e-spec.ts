@@ -143,6 +143,38 @@ describe('the opening conversation: the assistant gets to know the entrepreneur'
     expect(product).toMatchObject({ name: 'Samsung A55', monthlyVolume: 30, businessType: 'trade' });
   });
 
+  it('does not let a later remark overwrite what is known, nor a double tap open two products', async () => {
+    await api.get('/me/intro', me);
+    await say('Telefon sotaman, Samsung A55, optomdan olib sotaman, oyiga 30 ta');
+    // Both requests of a double tap on the last answer are served; only one product results.
+    const twice = await Promise.all([say("O'zimning do'konimda sotaman, haftada 2 kun"), say("O'zimning do'konimda sotaman, haftada 2 kun")]);
+    expect(twice.flat().filter((e) => e.event === 'error')).toHaveLength(0);
+    const products = (await api.get('/products', me)).body;
+    expect(products.products ?? products).toHaveLength(1);
+    expect((await api.get('/me/intro', me)).body).toMatchObject({ completed: true, profile: { role: 'reseller', monthlyVolume: 30 } });
+  });
+
+  it('greets once when the screen is opened twice at the same moment, and asks again after "I do not know"', async () => {
+    const [first] = await Promise.all([api.get('/me/intro', me), api.get('/me/intro', me)]);
+    expect(first.status).toBe(200);
+    expect((await api.get('/me/intro', me)).body.messages).toHaveLength(1);
+    expect(one(await say('Assalomu alaykum'), 'question')).toMatchObject({ slot: 'activity' });
+    await say('Savdo');
+    expect(one(await say('bilmayman'), 'question')).toMatchObject({ slot: 'mainProduct' });
+    expect((await api.get('/me/intro', me)).body.profile.mainProduct).toBeNull();
+  });
+
+  it('shows the administrator the same "introduction needed" as the seller sees', async () => {
+    const config = api.app.get<AppConfig>(APP_CONFIG);
+    const login = await api.send('POST', '/admin/auth/login', { email: config.ADMIN_EMAIL, password: config.ADMIN_PASSWORD }, { authorization: '' });
+    const admin = { authorization: `Bearer ${login.body.accessToken}` };
+    const mine = (await api.get('/auth/me', me)).body.user;
+    await api.send('POST', '/products', { name: 'Somsa' }, me);
+    expect((await api.get('/auth/me', me)).body.user.introRequired).toBe(false);
+    const row = (await api.get(`/admin/users?q=${encodeURIComponent(mine.email)}`, admin)).body.items.find((u: any) => u.id === mine.id);
+    expect(row.introRequired).toBe(false);
+  });
+
   it('can be started over, and is closed without a token', async () => {
     await api.get('/me/intro', me);
     await say('Tikuvchilik sexi');

@@ -9,7 +9,7 @@ import { hashPassword, verifyPassword } from '../auth/password';
 import { TokenService } from '../auth/token.service';
 import { OrganizationDto, toOrganizationDto } from '../organization/organization.dto';
 import { RegistryService } from '../organization/registry.service';
-import { UserDto, UserService } from '../user/user.service';
+import { UserDto, UserService, introRequired } from '../user/user.service';
 
 const page = {
   page: z.coerce.number().int().min(1).default(1),
@@ -141,7 +141,7 @@ function toAdminUser(row: UserRow, registry: Map<string, DominantEntity>): Admin
     role,
     accountType,
     onboardingRequired: role === 'user' && accountType === null,
-    introRequired: role === 'user' && !intro?.completedAt,
+    introRequired: introRequired(role, row.businessProfile, row._count.products),
     businessProfile: intro?.profile ?? null,
     organization: row.organization ? organizationDto(row.organization, registry) : null,
     blocked: row.blocked,

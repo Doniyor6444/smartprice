@@ -31,6 +31,15 @@ export interface UserAccess {
   blocked: boolean;
 }
 
+/**
+ * Whether the opening conversation is still to be had: a seller who has not finished it and has no
+ * product yet. One rule for the seller's own view and the administrator's.
+ */
+export function introRequired(role: string, businessProfile: unknown, productCount: number): boolean {
+  const completed = Boolean((businessProfile as { completedAt?: string | null } | null)?.completedAt);
+  return role === 'user' && !completed && productCount === 0;
+}
+
 const ACCESS_CACHE_SECONDS = 60;
 
 @Injectable()
@@ -97,7 +106,7 @@ export class UserService {
       role,
       accountType,
       onboardingRequired: role === 'user' && accountType === null,
-      introRequired: role === 'user' && !intro?.completedAt && (await this.prisma.product.count({ where: { userId: user.id } })) === 0,
+      introRequired: role === 'user' && !intro?.completedAt && introRequired(role, user.businessProfile, await this.prisma.product.count({ where: { userId: user.id } })),
       businessProfile: intro?.profile ?? null,
       organization: organization ? toOrganizationDto(organization, registry) : null,
     };

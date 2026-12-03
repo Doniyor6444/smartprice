@@ -107,7 +107,8 @@ Egasining talabi: foydalanuvchi kirganda suhbat boshlansin, AI qisqa savollar bi
 - **Model xatolaridan himoya (sinovda ko'rilgan):** nonvoyni keyingi qadamda "xizmat" deb o'zgartirdi, "400 ta atrofida"dan sotuv joyi yasadi, hududni o'ylab topdi. Endi ma'lum narsa qayta yozilmaydi (faqat tadbirkor raqam bilan tuzatsa), sotuv joyi va hudud faqat xabarda aytilgan bo'lsa olinadi, "olib sotaman" yoki "oyiga 30 ta" kabi aniq so'zlar model o'qishidan ustun turadi.
 - **Katalog narxlari tekshirildi:** 499 ta bazaviy narx O'zbekiston bozoriga qarab ko'rib chiqildi (non 4 500, shakar 13 000, mol go'shti 95 000–119 000, AI-92 11 500, elektr 600/1000, gaz 1 500 va h.k.) — jiddiy nomuvofiqlik topilmadi, o'zgartirilmadi. Frontend serverga ulana olmaganda jimgina demo rejimga o'tib, `fixtures/` dagi namunaviy ("Futbolka") ma'lumot va tayyor suhbatni ko'rsatgan — "narxlar real emas" taassurotining ehtimoliy manbai shu.
 - **Hujjat:** `FRONTEND_API.md` 1a, `FRONTEND_GUIDE.md` 3.2a, `ADMIN_API.md` 7 (katalog kategoriyalar bo'yicha).
-- **Testlar:** 419 unit, 142 e2e.
+- **Mustaqil tekshiruv (bir o'tish):** bir vaqtda kelgan ikki so'rov ikkita mahsulot ochmasligi uchun har foydalanuvchining navbati; "12,000" / "12.000" minglik deb o'qiladi, son davr so'ziga ("oyiga", "kuniga") yaqini olinadi; rol faqat butun so'zdan o'qiladi; salomlashuv, "bilmayman" va savol javob deb olinmaydi; ma'lum rol va hajmni keyingi gap o'zgartirmaydi; mahsulot yaratilishi bilan holat darhol saqlanadi.
+- **Testlar:** 425 unit, 145 e2e.
 
 ## 2026-11-16: ma'lumot aniqligi, katalog, interfeys
 

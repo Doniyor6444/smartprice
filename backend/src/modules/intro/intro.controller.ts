@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Post, Req, Res, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Logger, Post, Req, Res, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiBody, ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { AuthGuard } from '../../common/auth/auth.guard';
@@ -17,6 +17,8 @@ import { introChatSchema, IntroService } from './intro.service';
 @Roles('user')
 @Controller('me/intro')
 export class IntroController {
+  private readonly logger = new Logger(IntroController.name);
+
   constructor(private readonly intro: IntroService) {}
 
   @Get()
@@ -33,7 +35,8 @@ export class IntroController {
     const sse = openSse(request, reply);
     try {
       await this.intro.handle(userId, message, locale, (event, data) => sse.send(event, data));
-    } catch {
+    } catch (error) {
+      this.logger.error(`intro turn failed for ${userId}: ${(error as Error).message}`, (error as Error).stack);
       sse.send('error', { code: 'INTERNAL_ERROR', message: t('INTERNAL_ERROR', locale) });
     } finally {
       sse.end();

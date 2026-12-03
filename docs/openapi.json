@@ -745,6 +745,88 @@
     ]
    }
   },
+  "/api/v1/me/intro": {
+   "get": {
+    "operationId": "IntroController_view",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "summary": "The opening conversation so far: what is known about the business, the open question, the messages. Opens it with a greeting when new",
+    "tags": [
+     "intro"
+    ]
+   }
+  },
+  "/api/v1/me/intro/chat": {
+   "post": {
+    "description": "Events: token, profile, question, activity, product, done, error. See FRONTEND_API.md.",
+    "operationId": "IntroController_chat",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+         }
+        },
+        "required": [
+         "message"
+        ],
+        "additionalProperties": false
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "summary": "Answer the open question; the reply is a server-sent-event stream",
+    "tags": [
+     "intro"
+    ]
+   }
+  },
+  "/api/v1/me/intro/restart": {
+   "post": {
+    "operationId": "IntroController_restart",
+    "parameters": [],
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "summary": "Forget the opening conversation and start it again (products already created stay)",
+    "tags": [
+     "intro"
+    ]
+   }
+  },
   "/api/v1/products/{id}/calculation": {
    "get": {
     "operationId": "ReportController_calculation",

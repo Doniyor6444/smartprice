@@ -93,6 +93,8 @@ const TEXT: Record<Locale, { hello: string; done: string; monitored: (name: stri
 @Injectable()
 export class IntroService {
   private readonly logger = new Logger(IntroService.name);
+  /** The last piece of work per user: turns of one conversation never overlap. */
+  private readonly queue = new Map<string, Promise<unknown>>();
 
   constructor(
     private readonly prisma: PrismaService,
@@ -103,8 +105,26 @@ export class IntroService {
     @Inject(APP_CONFIG) private readonly config: AppConfig,
   ) {}
 
+  /**
+   * Runs one user's work one piece at a time. A double tap, or two tabs, would otherwise both read the
+   * same state: two greetings, two products. The conversation is served by the API process alone, so
+   * an in-process queue is enough; several API instances would need a lock in Redis instead.
+   */
+  private inTurn<T>(userId: string, work: () => Promise<T>): Promise<T> {
+    const run = (this.queue.get(userId) ?? Promise.resolve()).catch(() => undefined).then(work);
+    this.queue.set(userId, run);
+    void run.catch(() => undefined).finally(() => {
+      if (this.queue.get(userId) === run) this.queue.delete(userId);
+    });
+    return run;
+  }
+
   /** The conversation so far; opens it with a greeting and the first question when it is new. */
-  async view(userId: string, locale: Locale) {
+  view(userId: string, locale: Locale) {
+    return this.inTurn(userId, () => this.show(userId, locale));
+  }
+
+  private async show(userId: string, locale: Locale) {
     let state = await this.state(userId);
     if ((await this.prisma.introMessage.count({ where: { userId } })) === 0 && !state.completedAt) {
       const slot = nextSlot(state.profile, state.asked) ?? 'mainProduct';
@@ -122,13 +142,19 @@ export class IntroService {
     };
   }
 
-  async restart(userId: string, locale: Locale) {
-    await this.prisma.$transaction([this.prisma.introMessage.deleteMany({ where: { userId } }), this.prisma.user.update({ where: { id: userId }, data: { businessProfile: FRESH } })]);
-    return this.view(userId, locale);
+  restart(userId: string, locale: Locale) {
+    return this.inTurn(userId, async () => {
+      await this.prisma.$transaction([this.prisma.introMessage.deleteMany({ where: { userId } }), this.prisma.user.update({ where: { id: userId }, data: { businessProfile: FRESH } })]);
+      return this.show(userId, locale);
+    });
   }
 
   /** One turn: read the answer, then ask the next thing or, when enough is known, open the product. */
-  async handle(userId: string, message: string, locale: Locale, emit: Emit): Promise<void> {
+  handle(userId: string, message: string, locale: Locale, emit: Emit): Promise<void> {
+    return this.inTurn(userId, () => this.turn(userId, message, locale, emit));
+  }
+
+  private async turn(userId: string, message: string, locale: Locale, emit: Emit): Promise<void> {
     let state = await this.state(userId);
     await this.say(userId, message, 'user');
     if (state.completedAt) {
@@ -139,10 +165,18 @@ export class IntroService {
     const before = state.profile;
     const read = await this.read(userId, locale);
     let profile = merge(before, trusted(before, read?.profile ?? {}, message, state.lastSlot));
-    // What the entrepreneur plainly said wins over the model's reading: a role or a volume named in passing...
-    profile = merge(profile, readAnywhere(message));
-    // ...and the answer to the question just asked, which a tapped ready answer always is.
-    if (state.lastSlot && profile[state.lastSlot] === null) profile = merge(profile, readByRule(state.lastSlot, message));
+    // What the entrepreneur plainly said in passing ("olib sotaman", "oyiga 30 ta") fills what is still unknown.
+    // It never rewrites what is known: "I sell in my own shop, 2 days a week" changes neither role nor volume.
+    const aside = readAnywhere(message);
+    for (const key of ['role', 'monthlyVolume'] as const) if (before[key] === null && aside[key] !== undefined) profile = merge(profile, { [key]: aside[key] });
+    // The answer to the question just asked, read by rule: a tapped ready answer always counts. For free
+    // text (the business, the product) a model that read the message and found no answer in it is
+    // believed the first time; the second time the entrepreneur's words are taken as they are.
+    const asked = state.lastSlot;
+    if (asked && profile[asked] === null) {
+      const freeText = asked === 'activity' || asked === 'mainProduct';
+      if (!read || !freeText || (state.asked[asked] ?? 0) >= 2) profile = merge(profile, readByRule(asked, message));
+    }
     state = { ...state, profile };
     emit('profile', profile);
 
@@ -189,13 +223,14 @@ export class IntroService {
   private async complete(userId: string, state: IntroState, locale: Locale, emit: Emit): Promise<void> {
     const { profile } = state;
     const name = cap(profile.mainProduct!).slice(0, 120);
-    const [market, product] = await Promise.all([
-      this.marketNotes(name, locale, emit),
-      this.products.create(userId, { name, businessType: profile.role ? BUSINESS_TYPE[profile.role] : undefined, monthlyVolume: profile.monthlyVolume ?? undefined, region: profile.region ?? undefined }, locale),
-    ]);
+    // The search runs while the product is created; it never fails (no finding is no line).
+    const looking = this.marketNotes(name, locale, emit);
+    const product = await this.products.create(userId, { name, businessType: profile.role ? BUSINESS_TYPE[profile.role] : undefined, monthlyVolume: profile.monthlyVolume ?? undefined, region: profile.region ?? undefined }, locale);
+    // Saved at once, before the slow search: whatever happens next, a second product is never opened.
     const done: IntroState = { ...state, lastSlot: null, completedAt: new Date().toISOString(), productId: product.id };
     await this.prisma.user.update({ where: { id: userId }, data: { businessProfile: done } });
     emit('product', { id: product.id, name: product.name });
+    const market = await looking;
     await this.finish(userId, [closing(profile, locale), ...market, product.firstMessage].join('\n\n'), emit);
   }
 

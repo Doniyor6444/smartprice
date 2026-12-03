@@ -90,4 +90,57 @@ describe('getting to know the entrepreneur: what was learned', () => {
     for (const part of ['nonvoyxona', 'tandir non', '12 000', "o'z do'konim"]) expect(text).toContain(part);
     expect(closing({ ...known, monthlyVolume: null, salesChannel: null }, 'ru')).not.toContain('null');
   });
+
+  describe('reading plain answers (review 2026-12-03)', () => {
+    const volume = (message: string) => readByRule('monthlyVolume', message).monthlyVolume;
+
+    it('reads grouped thousands and takes the number that belongs to the period', () => {
+      expect(volume('12,000 ta')).toBe(12000);
+      expect(volume('12.000')).toBe(12000);
+      expect(volume('oyiga 1.500 ta')).toBe(1500);
+      expect(volume('1,5 ming')).toBe(1500);
+      expect(volume('100 штук в месяц, без выходных')).toBe(100);
+      expect(volume('холодные напитки, 300 в месяц')).toBe(300);
+      expect(volume('oyiga 600 ta, kuniga 20 tadan')).toBe(600);
+      expect(volume('iPhone 15 sotaman, oyiga 30 ta')).toBe(30);
+      expect(volume('3 yildan beri non sotaman, kuniga 400 ta')).toBe(12000);
+      expect(volume("2 ta do'konim bor, oyiga 500 ta")).toBe(500);
+      expect(volume('haftasiga 50 ta')).toBe(200);
+      expect(volume('в день 40 штук')).toBe(1200);
+    });
+
+    it('does not take a count of days, kinds or years, or a price, for a volume said in passing', () => {
+      expect(readAnywhere('Chorsu bozorida, haftada 2 kun')).toEqual({});
+      expect(readAnywhere('Choy sotaman, 5 xil')).toEqual({});
+      expect(readAnywhere("oyiga 5 000 000 so'm ijara")).toEqual({});
+    });
+
+    it('reads a role only from a whole word, and not at all when two roles are named', () => {
+      const role = (message: string) => readByRule('role', message).role;
+      expect(role('Kosmetika sotaman')).toBeUndefined();
+      expect(role('В Самарканде на рынке')).toBeUndefined();
+      expect(role('Самса')).toBeUndefined();
+      expect(role('Покупаю муку и пеку хлеб')).toBe('producer');
+      expect(role("O'zim tayyorlayman, yetkazib berish xizmati ham bor")).toBe('producer');
+      expect(role("O'zimning do'konimda sotaman")).toBeUndefined();
+      expect(role("Xizmat ko'rsataman, ba'zan olib sotaman")).toBeUndefined();
+      for (const locale of ['uz', 'uz-Cyrl', 'ru'] as const) expect(quickReplies('role', locale).map(role)).toEqual(['producer', 'reseller', 'service']);
+    });
+
+    it('does not take a greeting, a "do not know" or a question for an answer', () => {
+      for (const message of ['Assalomu alaykum', 'Салом', 'Привет!', 'Здравствуйте', 'bilmayman', 'Не знаю', 'Yo‘q', 'Bu nima uchun kerak?']) expect(readByRule('mainProduct', message)).toEqual({});
+      expect(readByRule('activity', 'Salom, nonvoyxonam bor')).toEqual({ activity: 'nonvoyxonam bor' });
+      expect(readByRule('mainProduct', 'Tandir non')).toEqual({ mainProduct: 'Tandir non' });
+    });
+
+    it('lets a model change a known volume only to a number the message itself carries', () => {
+      const drift = { monthlyVolume: 999 };
+      expect(trusted({ ...known, monthlyVolume: 30 }, drift, 'Uzum va OLX, 2 ta akkaunt')).toEqual({});
+      expect(trusted({ ...known, monthlyVolume: 30 }, { monthlyVolume: 1500 }, "Yo'q, kuniga 50 ta")).toEqual({ monthlyVolume: 1500 });
+    });
+
+    it('keeps the profile within what a product accepts', () => {
+      expect(merge(EMPTY_PROFILE, { monthlyVolume: 5e8, region: 'x'.repeat(70) })).toMatchObject({ monthlyVolume: null, region: null });
+    });
+  });
 });
