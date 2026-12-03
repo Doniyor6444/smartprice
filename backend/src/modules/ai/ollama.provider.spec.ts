@@ -139,6 +139,21 @@ describe('OllamaProvider', () => {
       expect(prompt).toContain("12 500 so'm");
     });
 
+    it('reports its search results only once its own answer stands, and does not search while the model is away', async () => {
+      const searcher = { calls: 0, search: async () => (searcher.calls++, [{ url: 'https://uzum.uz/s', title: 'Shakar', snippet: "12 500 so'm" }]) };
+      provider = new OllamaProvider(loadConfig({ DATABASE_URL: 'x', OLLAMA_BASE_URL: ollama.url }), () => clock, searcher);
+      ollama.json('not json').json('still not json');
+      const sources: unknown[] = [];
+      // Another provider answers next from its own search; our results must not be held against its offers.
+      await expect(extract({ webSearch: { maxResults: 5 }, onSources: (found: unknown[]) => sources.push(...found) })).rejects.toMatchObject({ provider: 'ollama' });
+      expect(sources).toEqual([]);
+
+      const dead = new OllamaProvider(loadConfig({ DATABASE_URL: 'x', OLLAMA_BASE_URL: 'http://127.0.0.1:9' }), () => clock, searcher);
+      searcher.calls = 0;
+      await expect(dead.extract({ task: 'answer', tier: 'fast', system: 's', prompt: 'p', schema, webSearch: { maxResults: 5 } })).rejects.toMatchObject({ provider: 'ollama' });
+      expect(searcher.calls).toBe(0);
+    });
+
     it('passes a web search on when it has no search service or the search found nothing', async () => {
       await expect(extract({ webSearch: { maxResults: 5 } })).rejects.toMatchObject({ provider: 'ollama', message: expect.stringContaining('no web search') });
       provider = new OllamaProvider(loadConfig({ DATABASE_URL: 'x', OLLAMA_BASE_URL: ollama.url }), () => clock, { search: async () => [] });

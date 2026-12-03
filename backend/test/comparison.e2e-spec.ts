@@ -95,6 +95,20 @@ describe('comparison with the market and the official price', () => {
     expect(body.months).toHaveLength(12);
     expect(body.warnings.map((w: { code: string }) => w.code)).toContain('BENCHMARK_UNIT_DIFFERS');
 
+    // The same unit written in another language or form is not a difference.
+    await client.send('PATCH', `/products/${id}`, { unit: 'kg' });
+    for (const lang of ['uz', 'ru']) expect((await client.get(`/products/${id}/comparison`, { 'accept-language': lang })).body.warnings.map((w: { code: string }) => w.code)).not.toContain('BENCHMARK_UNIT_DIFFERS');
+    await client.send('PATCH', `/products/${id}`, { unit: '1 кг' });
+    expect((await client.get(`/products/${id}/comparison`)).body.warnings.map((w: { code: string }) => w.code)).not.toContain('BENCHMARK_UNIT_DIFFERS');
+
+    // Rates no price can cover still leave the market on the screen.
+    await client.send('PATCH', `/products/${id}`, { rates: { taxPercent: 50, commissionPercent: 45 } });
+    const steep = await client.get(`/products/${id}/comparison`);
+    expect(steep.status).toBe(200);
+    expect(steep.body).toMatchObject({ recommendation: null, rows: [] });
+    expect(steep.body.market).toHaveLength(4);
+    expect(steep.body.warnings.map((w: { code: string }) => w.code)).toContain('RATES_TOO_HIGH');
+
     const empty = await product('Tandir non', []);
     const blank = (await client.get(`/products/${empty}/comparison`)).body;
     expect(blank).toMatchObject({ recommendation: null, rows: [], curve: [], breakEvenPrice: null, legal: null });

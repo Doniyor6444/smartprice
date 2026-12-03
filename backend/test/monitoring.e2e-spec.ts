@@ -234,6 +234,8 @@ describe('market monitoring on mock data', () => {
 
       expect(body.rising).toHaveLength(5);
       expect(body.falling).toHaveLength(5);
+      for (const row of body.rising) expect(row.changePercent).toBeGreaterThan(0);
+      for (const row of body.falling) expect(row.changePercent).toBeLessThan(0);
       expect(body.rising[0].changePercent).toBeGreaterThanOrEqual(body.rising[1].changePercent);
       expect(body.falling[0].changePercent).toBeLessThanOrEqual(body.falling[1].changePercent);
       expect(body.rising[0]).toMatchObject({ id: expect.any(String), name: expect.any(String), from: expect.any(Number), to: expect.any(Number) });
@@ -251,10 +253,13 @@ describe('market monitoring on mock data', () => {
       const sellers = await Promise.all([1, 2, 3].map(async () => ({ authorization: `Bearer ${await client.newUser()}` })));
       for (const [i, headers] of sellers.entries()) await add('Tandir non', 3000 + i * 500, headers);
       await add('Sement M400', 40_000, sellers[0]);
+      // One seller with several such products still counts once: the middle figure must not be theirs alone.
+      await add('Tandir non', 9000, sellers[2]);
+      await add('Tandir non', 9500, sellers[2]);
 
       const { platform } = (await client.get('/admin/market/overview', admin)).body;
       expect(platform.sellers).toBeGreaterThanOrEqual(3);
-      expect(platform.products).toBeGreaterThanOrEqual(4);
+      expect(platform.products).toBeGreaterThanOrEqual(6);
       expect(platform.benchmarks).toContainEqual({ id: 'tandir-non', name: 'Tandir non', sellers: 3, medianUnitCost: 3500, marketMedian: 4340 });
       // One seller's cement would be that seller's own cost: not shown.
       expect(platform.benchmarks.find((b: any) => b.id === 'sement-m400-50-kg')).toBeUndefined();

@@ -6,6 +6,7 @@ import { money } from '../../common/domain';
 import { AppError } from '../../common/errors';
 import { Locale, MessageKey, t } from '../../common/i18n';
 import { PrismaService } from '../../common/prisma.service';
+import { parseUnit } from '../../common/units';
 import { calculate, checkPrice } from '../calculation/calculation';
 import { warning, WarningDto } from '../calculation/calculation.service';
 import { costStructure, LegalCostInput } from '../legal/cost-structure';
@@ -31,7 +32,15 @@ const ROW_LABEL: Record<PriceRowKey, MessageKey> = {
 const MIN_GROUP = 3;
 /** How many of the newest products the platform summary reads. */
 const PLATFORM_SCAN = 5000;
-const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
+/** Whether the seller's unit is the benchmark's, in whatever language or form it was written ("kg", "1 кг"). */
+function sameUnit(unit: string, names: string[]): boolean {
+  const own = parseUnit(unit);
+  return names.some((name) => {
+    if (name.trim().toLowerCase() === unit.trim().toLowerCase()) return true;
+    const other = parseUnit(name);
+    return own !== null && other !== null && own.name === other.name && own.quantity === other.quantity;
+  });
+}
 const spaced = (value: number) => String(value).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 
 /**
@@ -50,12 +59,19 @@ export class ComparisonService {
   async build(product: Product, userId: string, months: number, locale: Locale) {
     const context = await this.context(product, userId, months, locale);
     const { benchmark, structure, calc, input } = context;
-    const comparison = buildComparison(input);
-
     const warnings: WarningDto[] = [];
+    let comparison: ReturnType<typeof buildComparison> = null;
+    try {
+      comparison = buildComparison(input);
+    } catch (error) {
+      // Tax and commission that no price can cover: there is nothing to recommend, but the market is still worth showing.
+      if (!(error instanceof AppError) || error.code !== 'RATES_TOO_HIGH') throw error;
+      warnings.push(warning('RATES_TOO_HIGH', locale));
+    }
+
     if (!benchmark) warnings.push(warning('BENCHMARK_NOT_FOUND', locale));
     else {
-      if (product.unit && !same(product.unit, benchmark.view.product.unit)) warnings.push(warning('BENCHMARK_UNIT_DIFFERS', locale));
+      if (product.unit && !sameUnit(product.unit, benchmark.view.units)) warnings.push(warning('BENCHMARK_UNIT_DIFFERS', locale));
       if (!input.market && benchmark.view.basis !== 'tariff') warnings.push(warning('BENCHMARK_MARKET_THIN', locale));
     }
     if (comparison?.costAboveMarket) warnings.push(warning('COST_ABOVE_MARKET', locale));
@@ -112,25 +128,36 @@ export class ComparisonService {
   async platform(locale: Locale) {
     const products = await this.prisma.product.findMany({ where: { userId: { not: null } }, include: { costs: { where: { status: 'confirmed' } } }, orderBy: { createdAt: 'desc' }, take: PLATFORM_SCAN });
     const names = await this.monitoring.benchmarkNames();
-    const groups = new Map<string, { sellers: Set<string>; unitCosts: number[] }>();
+    const matched = new Map<string, string | null>();
+    const match = (name: string) => {
+      const key = name.trim().toLowerCase();
+      if (!matched.has(key)) matched.set(key, matchBenchmark(name, names)?.id ?? null);
+      return matched.get(key)!;
+    };
+    // Per benchmark, per seller: that seller's unit costs.
+    const groups = new Map<string, Map<string, number[]>>();
     for (const product of products) {
-      const id = product.benchmarkChosen ? product.benchmarkId : (matchBenchmark(product.name, names)?.id ?? null);
+      const id = product.benchmarkChosen ? product.benchmarkId : match(product.name);
       if (!id || product.costs.length === 0) continue;
       const rates = { taxPercent: product.taxPercent, commissionPercent: product.commissionPercent, defectPercent: product.defectPercent };
       const unitCost = calculate(product.costs.map((c) => ({ category: c.category as CostCategory, type: c.type as 'variable' | 'fixed', amount: Number(c.amount), per: c.per as 'unit' | 'batch' | 'month', batchSize: c.batchSize })), product.monthlyVolume, rates).unitCost;
       if (unitCost === 0) continue;
-      const group = groups.get(id) ?? { sellers: new Set<string>(), unitCosts: [] };
-      group.sellers.add(product.userId!);
-      group.unitCosts.push(unitCost);
+      const group = groups.get(id) ?? new Map<string, number[]>();
+      group.set(product.userId!, [...(group.get(product.userId!) ?? []), unitCost]);
       groups.set(id, group);
     }
-    const benchmarks = [];
-    for (const [id, group] of groups) {
-      if (group.sellers.size < MIN_GROUP) continue;
-      const view = await this.monitoring.benchmark(id, 1, locale);
-      if (!view) continue;
-      benchmarks.push({ id, name: view.product.name, sellers: group.sellers.size, medianUnitCost: Math.round(computeStats(group.unitCosts)!.median), marketMedian: view.months.at(-1)?.median ?? null });
-    }
+    const shown = [...groups].filter(([, group]) => group.size >= MIN_GROUP);
+    const benchmarks = (
+      await Promise.all(
+        shown.map(async ([id, group]) => {
+          const view = await this.monitoring.benchmark(id, 1, locale);
+          if (!view) return null;
+          // One figure per seller, so that a seller with many such products cannot make the middle one their own.
+          const perSeller = [...group.values()].map((costs) => computeStats(costs)!.median);
+          return { id, name: view.product.name, sellers: group.size, medianUnitCost: Math.round(computeStats(perSeller)!.median), marketMedian: view.months.at(-1)?.median ?? null };
+        }),
+      )
+    ).filter((row) => row !== null);
     benchmarks.sort((a, b) => b.sellers - a.sellers || a.id.localeCompare(b.id));
     return { sellers: new Set(products.map((p) => p.userId)).size, products: products.length, benchmarks };
   }
@@ -158,7 +185,8 @@ export class ComparisonService {
     const structure = costStructure(costs, calc.monthlyVolume, rates);
 
     const stats = benchmark ? computeStats(benchmark.view.latestPrices) : null;
-    const officialPrice = benchmark?.view.months.at(-1)?.officialPrice ?? null;
+    // The latest official price known: a month without one must not lift a monopolist's tariff.
+    const officialPrice = benchmark?.view.months.map((m) => m.officialPrice).filter((price) => price !== null).at(-1) ?? null;
     const input: ComparisonInput = {
       calc,
       structure,

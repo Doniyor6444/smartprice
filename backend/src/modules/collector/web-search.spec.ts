@@ -49,6 +49,27 @@ describe('toListings', () => {
     expect(listings.map((l) => l.price)).toEqual([12_990, 5_120_000, 4_864_000]);
   });
 
+  it('reads a price only where it stands as a whole number in the very result it came from', () => {
+    const read = [
+      { url: 'https://olx.uz/a', title: 'iPhone 2026', snippet: "Narxi 1 400 000 so'm, tel +998901234567" },
+      { url: 'https://olx.uz/b', title: 'Telefon', snippet: 'Narxi 400$' },
+      { url: 'https://uzum.uz/c', title: 'Choy', snippet: 'Narxi 45 000 yetkazib berish bepul' },
+      { url: 'https://uzum.uz/d', title: 'Noutbuk', snippet: "12 500 000 so'm" },
+      { url: 'https://asaxiy.uz/e', title: 'Planshet', snippet: '400 AQSH dollari yoki USD 380, 350 долл. США' },
+    ];
+    const of = (url: string, price: number, currency: 'UZS' | 'USD' = 'UZS') => ({ title: 'x', shop: '', price, currency, url });
+    const prices = (offers: ReturnType<typeof of>[]) => toListings(offers, read, 12_800).map((l) => l.price);
+    // "yetkazib" is not "y.e.": 45 000 is so'm.
+    expect(prices([of('https://uzum.uz/c', 45_000, 'USD')])).toEqual([45_000]);
+    // The price is looked for in its own result, not in a neighbour on the same site.
+    expect(prices([of('https://olx.uz/b', 400, 'USD')])).toEqual([5_120_000]);
+    // Dollars written out in words.
+    expect(prices([of('https://asaxiy.uz/e', 400), of('https://asaxiy.uz/e', 380), of('https://asaxiy.uz/e', 350)])).toEqual([5_120_000, 4_864_000, 4_480_000]);
+    // A piece of a bigger number, a year in a title and a phone number are not prices.
+    expect(prices([of('https://uzum.uz/d', 500), of('https://uzum.uz/d', 12_500), of('https://olx.uz/a', 2026), of('https://olx.uz/a', 901_234_567), of('https://olx.uz/a', 400_000)])).toEqual([]);
+    expect(prices([of('https://olx.uz/a', 1_400_000), of('https://uzum.uz/d', 12_500_000)])).toEqual([1_400_000, 12_500_000]);
+  });
+
   it('drops offers without a usable price or title, and accepts any site when the search reported no sources', () => {
     expect(toListings([offer({ price: 0 }), offer({ title: '  ' })], sources, 12_800)).toEqual([]);
     expect(toListings([offer({ url: 'https://any.uz/x' })], [], 12_800)).toHaveLength(1);

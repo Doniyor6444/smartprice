@@ -392,7 +392,8 @@ Bu raqamlar tekshiruvchiga ko'rsatma: qonuniy xulosa emas. Ekranda "ehtimoliy" s
 ## 6. Bozor: oddiy tadbirkorlar, nomsiz (2026-12-03)
 
 Monopolistlar nomi bilan ko'rinadi (5-bo'lim). Oddiy tadbirkorlar esa faqat umumlashtirilgan raqam va
-diagrammalarda: hech bir javobda ularning nomi, STIRi yoki alohida narxi yo'q, har raqam ortida kamida 3 sotuvchi turadi.
+diagrammalarda: hech bir javobda ularning nomi yoki STIRi yo'q; har narx va tannarx raqami ortida kamida 3 sotuvchi turadi
+(sotuvchilar soni kabi sanoq raqamlari bundan mustasno).
 
 ### `GET /admin/market/overview?months=4`
 
@@ -413,9 +414,9 @@ Faqat `admin` roli (boshqa rol — 403). `months` — 1..24.
 | Maydon | Diagramma |
 |---|---|
 | `categories[].index` | narx indeksi: birinchi oy = 100. Kategoriyalar bo'yicha chiziqli grafik; `changePercent` — davr ichidagi o'zgarish (ustunli grafik yoki jadval) |
-| `rising`, `falling` | eng ko'p qimmatlagan / arzonlagan 5 tadan mahsulot (`from` → `to`, mediana narx) |
+| `rising`, `falling` | eng ko'p qimmatlagan / arzonlagan 5 tagacha mahsulot (faqat haqiqatan qimmatlagan / arzonlaganlar) (`from` → `to`, mediana narx) |
 | `regions` | hududlar bo'yicha sotuvchilar soni (ustunli grafik yoki xarita) |
-| `platform` | platformaga haqiqiy foydalanuvchilar kiritgan ma'lumot: nechta sotuvchi, nechta mahsulot; `benchmarks` — kuzatuv mahsuloti bo'yicha tadbirkorlarning o'rtacha tannarxi va bozor medianasi. Mahsulotni 3 tadan kam sotuvchi kiritgan bo'lsa ro'yxatga chiqmaydi |
+| `platform` | platformaga haqiqiy foydalanuvchilar kiritgan ma'lumot: nechta sotuvchi, nechta mahsulot; `benchmarks` — kuzatuv mahsuloti bo'yicha tadbirkorlar tannarxining medianasi (har sotuvchidan bitta raqam) va bozor medianasi. Mahsulotni 3 tadan kam sotuvchi kiritgan bo'lsa ro'yxatga chiqmaydi |
 
 Bitta mahsulotning oyma-oy nomsiz ko'rinishi uchun mavjud `GET /monitoring/products/:id` ishlatiladi (admin tokeni bilan ham ochiq).
 

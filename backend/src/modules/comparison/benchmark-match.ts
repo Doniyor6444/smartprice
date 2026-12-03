@@ -3,25 +3,44 @@ const MEASURES = new Set(['kg', 'g', 'gr', 'gramm', 'litr', 'l', 'ml', 'dona', '
 /** How well a name must fit before it is offered as the benchmark. */
 const GOOD_ENOUGH = 0.65;
 
-function words(name: string): string[] {
-  return name
-    .toLowerCase()
-    .replace(/[ʻʼ‘’`']/g, '')
-    .split(/[^\p{L}\p{N}]+/u)
-    .filter((word) => word.length > 1 && !MEASURES.has(word) && !/^\d+$/.test(word));
+const MEASURE = [...MEASURES].sort((x, y) => y.length - x.length).join('|');
+/** A size as written in a name: "1 kg", "1.5 l", "50кг". */
+const SIZE = new RegExp(String.raw`(\d+(?:[.,]\d+)?)\s*(?:${MEASURE})(?![\p{L}\p{N}])`, 'giu');
+
+interface Parsed {
+  words: string[];
+  /** Pack sizes ("1.5" in "1.5 l"): they tell packs of one product apart. */
+  sizes: string[];
+  /** Other numbers ("92" in "AI-92", "2.5" in "2.5%"): a grade, which makes it a different product. */
+  grades: string[];
 }
 
-/** Harmonic mean of "how much of the seller's name is in the candidate" and the reverse. */
-function fit(query: string[], candidate: string[]): number {
-  if (query.length === 0 || candidate.length === 0) return 0;
-  const common = query.filter((word) => candidate.includes(word)).length;
+function parse(name: string): Parsed {
+  const lower = name.toLowerCase().replace(/[ʻʼ‘’`']/g, '');
+  const sizes = [...lower.matchAll(SIZE)].map((found) => found[1].replace(',', '.'));
+  const rest = lower.replace(SIZE, ' ');
+  return {
+    words: rest.split(/[^\p{L}\p{N}]+/u).filter((word) => word.length > 1 && !MEASURES.has(word) && !/^\d+$/.test(word)),
+    sizes,
+    grades: (rest.match(/(?<![\p{L}\d])\d+(?:[.,]\d+)?(?![\p{L}\d])/gu) ?? []).map((grade) => grade.replace(',', '.')),
+  };
+}
+
+/**
+ * Harmonic mean of "how much of the seller's name is in the candidate" and the reverse. Zero when the
+ * two name different grades, or share a single word without being the same name: a meat grinder is
+ * not meat.
+ */
+function fit(query: Parsed, candidate: Parsed): number {
+  if (query.words.length === 0 || candidate.words.length === 0) return 0;
+  const common = query.words.filter((word) => candidate.words.includes(word)).length;
   if (common === 0) return 0;
-  const precision = common / query.length;
-  const recall = common / candidate.length;
+  if (query.grades.length > 0 && candidate.grades.length > 0 && query.grades.join(' ') !== candidate.grades.join(' ')) return 0;
+  const precision = common / query.words.length;
+  const recall = common / candidate.words.length;
+  if (common < 2 && (precision < 1 || recall < 1)) return 0;
   return (2 * precision * recall) / (precision + recall);
 }
-
-const numbers = (name: string) => name.match(/\d+/g) ?? [];
 
 /**
  * The monitored product a seller's product most likely is, or null when nothing fits well or several
@@ -30,18 +49,28 @@ const numbers = (name: string) => name.match(/\d+/g) ?? [];
  * the one whose size the seller named wins, otherwise the first in the catalogue.
  */
 export function matchBenchmark(name: string, catalogue: Array<{ id: string; names: string[] }>): { id: string; score: number } | null {
-  const query = words(name);
-  const asked = numbers(name);
+  const query = parse(name);
   let best: Array<{ id: string; score: number; key: string; sizes: string[] }> = [];
   for (const entry of catalogue) {
-    const scored = entry.names.map((candidate) => ({ candidate, score: fit(query, words(candidate)) })).sort((a, b) => b.score - a.score)[0];
+    const scored = entry.names.map((candidate) => parsed(candidate)).map((candidate) => ({ candidate, score: fit(query, candidate) })).sort((a, b) => b.score - a.score)[0];
     if (!scored || scored.score < GOOD_ENOUGH) continue;
-    const row = { id: entry.id, score: scored.score, key: words(scored.candidate).sort().join(' '), sizes: numbers(scored.candidate) };
+    const row = { id: entry.id, score: scored.score, key: [...scored.candidate.words].sort().join(' '), sizes: scored.candidate.sizes };
     if (best.length === 0 || row.score > best[0].score + 1e-9) best = [row];
     else if (Math.abs(row.score - best[0].score) <= 1e-9) best.push(row);
   }
   if (best.length === 0 || best.some((row) => row.key !== best[0].key)) return null;
-  const sized = asked.length ? best.find((row) => row.sizes.length === asked.length && row.sizes.every((size, i) => size === asked[i])) : undefined;
+  const sized = query.sizes.length ? best.find((row) => row.sizes.join(' ') === query.sizes.join(' ')) : undefined;
   const chosen = sized ?? best[0];
   return { id: chosen.id, score: chosen.score };
+}
+
+/** Catalogue names are parsed once: the catalogue is matched against for every product. */
+const cache = new Map<string, Parsed>();
+function parsed(name: string): Parsed {
+  let hit = cache.get(name);
+  if (!hit) {
+    if (cache.size > 5000) cache.clear();
+    cache.set(name, (hit = parse(name)));
+  }
+  return hit;
 }

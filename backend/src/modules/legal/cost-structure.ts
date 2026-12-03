@@ -47,7 +47,8 @@ export function groupOf(cost: Pick<LegalCostInput, 'name' | 'category'>): { grou
   // (decree 722, Regulation clauses 9 and 47).
   if (has(name, 'jarima', 'penya', 'peniya', 'жарима', 'пеня', 'штраф', 'неустойк')) return { group: 'excluded', point: '2.3.15.13' };
   // Interest on loans and leasing is a financial expense (3.1, 3.2), whatever category it was filed under.
-  if (has(name, 'kredit', 'foiz', 'lizing', 'кредит', 'процент', 'фоиз', 'лизинг', 'қарз', 'qarz')) return { group: 'financial', point: '3.1' };
+  // "Foiz" alone is not enough: "soliq 4 foiz" and "komissiya 10 foiz" are not interest.
+  if (has(name, 'kredit', 'lizing', 'кредит', 'лизинг', 'қарз', 'qarz', 'ssuda', 'ссуд', 'заём', 'займ')) return { group: 'financial', point: '3.1' };
 
   const selling = has(name, "do'kon", 'dokon', 'magazin', 'savdo', 'sotuvchi', 'sotuv', 'дўкон', 'магазин', 'савдо', 'сотувчи', 'продав', 'торгов');
   const office = has(name, 'ofis', 'boshqaruv', 'direktor', 'buxgalter', 'rahbar', 'administra', 'офис', 'бошқарув', 'директор', 'бухгалтер', 'раҳбар', 'управлен', 'администра');

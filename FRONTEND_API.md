@@ -915,13 +915,13 @@ solishtiriladi. Bu yerda AI chaqirilmaydi: faqat hisob, shuning uchun javob tez 
 | Maydon | Ma'nosi |
 |---|---|
 | `benchmark` | Solishtirilayotgan kuzatuv mahsuloti. `source`: `auto` (nomi bo'yicha topilgan) yoki `manual` (foydalanuvchi tanlagan). Topilmasa `null` va `warnings` da `BENCHMARK_NOT_FOUND` — foydalanuvchiga `/monitoring/products` dan tanlashni taklif qiling |
-| `months`, `market`, `official` | Uchalasi bir xil uzunlikda — chiziqli grafik uchun. `market[i]` — nomsiz sotuvchilar narxi (min/mediana/max); 3 tadan kam sotuvchi bo'lsa `null`. `official[i]` — rasmiy narx (tarif yoki statistik o'rtacha) yoki `null` |
+| `months`, `market`, `official` | Uchalasi bir xil uzunlikda — chiziqli grafik uchun. `market[i]` — nomsiz sotuvchilar narxi (min/mediana/max); 3 tadan kam sotuvchi bo'lsa `null` (aynan 3 ta bo'lganda min va max — kimningdir narxi, lekin kimniki ekani ko'rsatilmaydi). `official[i]` — rasmiy narx (tarif yoki statistik o'rtacha) yoki `null` |
 | `cost` | Tannarx tarkibi VM 54-son qaror guruhlari bo'yicha (doiraviy diagramma). `fullCost` = ishlab chiqarish + davr + moliyaviy xarajatlar. `excluded` — tannarxga kiritilmaydigan xarajatlar (jarima, penya), `point` — qaror bandi |
 | `rows` | Narxlar jadvali, narx o'sishi tartibida. `key`: `BREAK_EVEN`, `SCENARIO_CHEAP`, `SCENARIO_RECOMMENDED`, `SCENARIO_MARKET`, `SCENARIO_PREMIUM`, `OFFICIAL`. `vsMarketPercent` / `vsOfficialPercent` — bozor medianasi / rasmiy narxdan necha foiz farq (manfiy — arzon), ma'lumot bo'lmasa `null`. `profitabilityPercent` — rentabellik (VM 722: sof foyda ÷ asosli xarajat) |
-| `curve` | Foyda egri chizig'i: 13 nuqta, zarardan foydagacha. `isLoss: true` nuqtalarni qizil bo'yang |
+| `curve` | Foyda egri chizig'i: 13 tagacha nuqta (juda arzon mahsulotda kamroq), zarardan foydagacha. `isLoss: true` nuqtalarni qizil bo'yang |
 | `recommendation` | Tavsiya narx. `basis`: `market` (bozorga qarab), `cost` (bozor ma'lumoti yo'q, tannarx + ustama), `tariff` (monopolist uchun davlat tarifi). `summary` — tayyor izoh matni |
 | `legal` | VM 722 bo'yicha tekshiruv. `applies: false` — oddiy tadbirkor, qaror unga tegishli emas (`signals` bo'sh). Tasdiqlangan monopolist uchun `signals` to'ladi (pastda) |
-| `warnings` | `[{ code, message }]`: `BENCHMARK_NOT_FOUND`, `BENCHMARK_UNIT_DIFFERS` (o'lchov birligi boshqa — solishtirish taxminiy), `BENCHMARK_MARKET_THIN` (bozor ma'lumoti kam), `COST_ABOVE_MARKET`, `COST_ABOVE_TARIFF` |
+| `warnings` | `[{ code, message }]`: `BENCHMARK_NOT_FOUND`, `BENCHMARK_UNIT_DIFFERS` (o'lchov birligi boshqa — solishtirish taxminiy), `BENCHMARK_MARKET_THIN` (bozor ma'lumoti kam), `COST_ABOVE_MARKET`, `COST_ABOVE_TARIFF`, `RATES_TOO_HIGH` (soliq va komissiya shunchalik balandki, hech bir narx qoplamaydi — `rows` bo'sh, `recommendation: null`) |
 
 Xarajat hali kiritilmagan bo'lsa: `rows: []`, `curve: []`, `breakEvenPrice: null`, `recommendation: null`,
 `legal: null` — lekin `market` va `official` baribir keladi (grafikni ko'rsatib, "avval xarajatlarni kiriting" deng).

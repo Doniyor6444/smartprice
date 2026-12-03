@@ -238,7 +238,7 @@ export class MonitoringService implements OnModuleInit, OnModuleDestroy {
       last && last.sellers >= MIN_SELLERS
         ? await this.prisma.monitoredPrice.findMany({ where: { productId: id, month: toDate(last.month), seller: { kind: 'entrepreneur' } }, select: { price: true }, orderBy: { price: 'asc' } })
         : [];
-    return { ...view, basis: product.priceBasis as 'tariff' | 'statistics' | null, latestPrices: prices.map((row) => Number(row.price)) };
+    return { ...view, basis: product.priceBasis as 'tariff' | 'statistics' | null, units: [product.unitUz, product.unitCyrl, product.unitRu], latestPrices: prices.map((row) => Number(row.price)) };
   }
 
   // ---- for the administrator: the ordinary sellers, without names ----
@@ -287,8 +287,8 @@ export class MonitoringService implements OnModuleInit, OnModuleDestroy {
       sellers: sellers.length,
       products: last ? moves.filter((move) => median.has(`${move.product.id}|${last}`)).length : 0,
       categories,
-      rising: byChange.slice(0, 5),
-      falling: byChange.slice(-5).reverse(),
+      rising: byChange.filter((row) => row.changePercent > 0).slice(0, 5),
+      falling: byChange.filter((row) => row.changePercent < 0).slice(-5).reverse(),
       regions: [...regions.entries()].map(([region, count]) => ({ region, sellers: count })).sort((a, b) => b.sellers - a.sellers || a.region.localeCompare(b.region)),
     };
   }
