@@ -1,7 +1,8 @@
 import { useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { X } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { PanelLeftClose, X } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useLayout } from '@/contexts/LayoutContext';
 import { usePreferences } from '@/contexts/PreferencesContext';
@@ -9,7 +10,8 @@ import { useIsDesktop } from '@/hooks/useMediaQuery';
 import { SettingsDialog } from '../settings/SettingsDialog';
 import { IconButton } from '../ui/Button';
 import { Header } from './Header';
-import { Brand } from './Logo';
+import { ChatBackdrop } from '../brand/ChatBackdrop';
+import { Brand, HeadToggle } from './Logo';
 import { SidebarContent, SidebarRail } from './Sidebar';
 
 export function AppShell() {
@@ -47,17 +49,33 @@ export function AppShell() {
           className="hidden shrink-0 overflow-hidden border-r border-line bg-surface lg:block"
         >
           {sidebarCollapsed ? (
-            <div className="h-full w-16">
-              <SidebarRail onExpand={() => update({ sidebarCollapsed: false })} />
+            <div className="flex h-full w-16 flex-col">
+              <div className="flex h-14 shrink-0 items-center justify-center border-b border-line">
+                <HeadToggle label={t.nav.expand} onClick={() => update({ sidebarCollapsed: false })} />
+              </div>
+              <div className="min-h-0 flex-1">
+                <SidebarRail onExpand={() => update({ sidebarCollapsed: false })} />
+              </div>
             </div>
           ) : (
-            <div className="h-full w-[272px]">
-              <SidebarContent />
+            <div className="flex h-full w-[272px] flex-col">
+              <div className="flex h-14 shrink-0 items-center justify-between border-b border-line pr-2 pl-3">
+                <Link to="/" className="flex min-w-0 items-center rounded-lg px-1 py-1" aria-label={t.app.name}>
+                  <Brand icon={32} text={20} />
+                </Link>
+                <IconButton label={t.nav.collapse} onClick={() => update({ sidebarCollapsed: true })}>
+                  <PanelLeftClose size={19} />
+                </IconButton>
+              </div>
+              <div className="min-h-0 flex-1">
+                <SidebarContent />
+              </div>
             </div>
           )}
         </motion.aside>
 
-        <main id="main" className="relative flex min-w-0 flex-1 flex-col">
+        <main id="main" className="relative isolate flex min-w-0 flex-1 flex-col">
+          <ChatBackdrop />
           <Outlet />
         </main>
       </div>
@@ -89,7 +107,7 @@ export function AppShell() {
               className="absolute inset-y-0 left-0 flex w-[min(320px,86vw)] flex-col bg-surface pt-[env(safe-area-inset-top)] shadow-pop"
             >
               <div className="flex h-14 items-center justify-between border-b border-line pr-2 pl-4">
-                <Brand icon={24} text={15} />
+                <Brand icon={28} text={17} />
                 <IconButton label={t.nav.closeMenu} onClick={() => setMobileNavOpen(false)}>
                   <X size={20} />
                 </IconButton>

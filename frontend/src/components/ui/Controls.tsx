@@ -25,7 +25,7 @@ export function Segmented<T extends string>({ value, onChange, options, label, c
             aria-checked={active}
             onClick={() => onChange(option.value)}
             className={cn(
-              'relative flex h-9 flex-1 items-center justify-center gap-1.5 rounded-lg px-3 text-[13px] font-medium transition-colors',
+              'relative flex h-9 flex-1 items-center justify-center gap-1.5 rounded-lg px-3 text-[13px] font-medium whitespace-nowrap transition-colors',
               active ? 'text-ink' : 'text-muted hover:text-ink',
             )}
           >

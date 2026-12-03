@@ -1,0 +1,185 @@
+/*
+ * RobotIntro — animated brand mark for the empty chat (HomePage).
+ * Transparent background; colours follow html.dark through the --ri-* tokens.
+ * Order: head → wordmark → body (torso, then arms, then legs), then an idle loop
+ * (float, blink, look left/right, tilt the head and wave).
+ * Final states are the defaults; .ri-play only adds motion, so reduced motion shows the finished logo.
+ */
+.ri {
+  --ri-ring: rgb(0 168 126);
+  --ri-ring-glow: rgb(0 200 150);
+  --ri-glow-a: 0.1;
+  --ri-glow-b: 0.05;
+  --ri-shell-a: #ffffff;
+  --ri-shell-b: #dfeaf0;
+  --ri-line: #1d8a80;
+  --ri-shade: #cfdfe9;
+  --ri-shadow: rgb(16 24 20 / 0.14);
+  --ri-word: #0f2a22;
+  --ri-word-glow: none;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  user-select: none;
+  pointer-events: none;
+  transition: opacity 0.6s ease, transform 0.7s cubic-bezier(0.6, -0.3, 0.7, 1), filter 0.6s ease;
+}
+.dark .ri {
+  --ri-ring: #6ff6d2;
+  --ri-ring-glow: #4ff0c4;
+  --ri-glow-a: 0.16;
+  --ri-glow-b: 0.07;
+  --ri-shell-a: #ffffff;
+  --ri-shell-b: #dbe8f0;
+  --ri-shadow: rgb(0 0 0 / 0.45);
+  --ri-word: #effffa;
+  --ri-word-glow: 0 0 6px rgb(79 240 196 / 0.8), 0 0 18px rgb(79 240 196 / 0.45), 0 0 36px rgb(79 240 196 / 0.25);
+}
+
+.ri svg {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.ri .shell-a { stop-color: var(--ri-shell-a); }
+.ri .shell-b { stop-color: var(--ri-shell-b); }
+.ri-robot { stroke: var(--ri-line); }
+.ri-shade { stroke: var(--ri-shade); }
+.ri-shadow { fill: var(--ri-shadow); }
+.ri-ring { stroke: var(--ri-ring); }
+.ri-ring-glow { stroke: var(--ri-ring-glow); }
+.ri-glow-a { opacity: var(--ri-glow-a); }
+.ri-glow-b { opacity: var(--ri-glow-b); }
+
+/* wordmark */
+.ri-word {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.28em;
+  margin-top: 0.1em;
+  font-family: 'Fredoka', 'Nunito', ui-rounded, system-ui, sans-serif;
+  font-size: var(--ri-font, 34px);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  color: var(--ri-word);
+  text-shadow: var(--ri-word-glow);
+}
+.ri-ch { display: inline-block; }
+.ri-badge {
+  display: inline-grid;
+  place-items: center;
+  padding: 0.04em 0.26em 0.08em;
+  border-radius: 0.18em;
+  background: linear-gradient(180deg, #24a093, #167a72);
+  color: #effffb;
+  font-size: 0.62em;
+  font-weight: 600;
+  text-shadow: none;
+}
+.dark .ri-badge { box-shadow: 0 0 0 1px rgb(79 240 196 / 0.5), 0 0 20px rgb(79 240 196 / 0.4); }
+
+/* transform origins (SVG user space) */
+.ri #ri-head, .ri #ri-bump, .ri #ri-tilt { transform-box: view-box; transform-origin: 200px 228px; }
+.ri #ri-antenna { transform-box: view-box; transform-origin: 190px 86px; }
+.ri #ri-torso { transform-box: view-box; transform-origin: 200px 226px; }
+.ri #ri-armL { transform-box: view-box; transform-origin: 170px 242px; }
+.ri #ri-armR { transform-box: view-box; transform-origin: 230px 242px; }
+.ri #ri-robot { transform-box: view-box; transform-origin: 200px 300px; }
+.ri .ri-leg, .ri #ri-shadow, .ri #ri-thud, .ri #ri-eyes, .ri #ri-light { transform-box: fill-box; transform-origin: center; }
+.ri .ri-leg { transform-origin: top center; }
+.ri #ri-flash, .ri #ri-scan, .ri #ri-thud { opacity: 0; }
+.ri .ri-face { transform-box: view-box; }
+.ri .ri-face path { stroke-dasharray: 1; stroke-dashoffset: 0; }
+
+/* 1 — head */
+.ri-play #ri-head { animation: ri-drop 0.81s cubic-bezier(0.3, 0.9, 0.4, 1) both; }
+.ri-play #ri-flash { animation: ri-flash 0.69s steps(1, end) 0.58s both; }
+.ri-play #ri-scan { animation: ri-scan 0.62s ease-in-out 0.77s both; }
+.ri-play .ri-face path { animation: ri-draw 0.35s ease-out both; }
+.ri-play #ri-eyes path:first-child { animation-delay: 0.96s; }
+.ri-play #ri-eyes path:last-child { animation-delay: 1.04s; }
+.ri-play .ri-face path.ri-smile { animation-delay: 1.15s; }
+.ri-play #ri-antenna { animation: ri-boing 0.85s cubic-bezier(0.3, 1.8, 0.4, 1) 0.42s both; }
+.ri-play #ri-bulb { animation: ri-bulb 1.6s ease-in-out 1.23s infinite; }
+.ri-play .ri-ear { animation: ri-ear 0.31s ease-out 0.81s both; }
+
+/* 2 — wordmark */
+.ri-play .ri-ch { animation: ri-ch 0.46s cubic-bezier(0.2, 1.4, 0.4, 1) both; animation-delay: calc(1.23s + var(--i) * 0.038s); }
+.ri-play .ri-badge { animation: ri-stamp 0.42s cubic-bezier(0.3, 1.6, 0.5, 1) 1.73s both; }
+
+/* 3 — body */
+.ri-play #ri-bump { animation: ri-bump 0.38s cubic-bezier(0.3, 1.6, 0.5, 1) 2.12s both; }
+.ri-play #ri-torso { animation: ri-grow 0.54s cubic-bezier(0.3, 1.5, 0.5, 1) 2s both; }
+.ri-play #ri-light { animation: ri-light 2.4s ease-in-out 2.62s infinite; }
+.ri-play #ri-armL { animation: ri-armL 0.46s cubic-bezier(0.3, 1.6, 0.5, 1) 2.54s both; }
+.ri-play #ri-armR { animation: ri-armR 0.46s cubic-bezier(0.3, 1.6, 0.5, 1) 2.6s both, ri-off-once 1.93s linear 3.38s, ri-off-loop 8s ease-in-out 5.31s infinite; }
+/* waving: the straight arm is swapped (same frame, no crossfade) for the bent #ri-hi arm, which starts
+   shrunk and folded where the straight hand rests, then stretches up; the forearm swings at the elbow */
+.ri #ri-hi { opacity: 0; transform-box: view-box; transform-origin: 224px 254px; }
+.ri #ri-fore { transform-box: view-box; transform-origin: 274px 268px; }
+.ri-play #ri-hi { animation: ri-hi-once 1.93s linear 3.38s, ri-on-loop 8s ease-in-out 5.31s infinite; }
+.ri-play #ri-fore { animation: ri-fore-once 1.93s linear 3.38s, ri-fore-loop 8s ease-in-out 5.31s infinite; }
+.ri-play .ri-leg { animation: ri-legs 0.46s cubic-bezier(0.3, 1.7, 0.5, 1) 2.81s both; }
+.ri-play .ri-leg + .ri-leg { animation-delay: 2.87s; }
+.ri-play #ri-thud { animation: ri-thud 0.46s ease-out 3.12s both; }
+
+
+/* idle */
+.ri-play #ri-robot { animation: ri-float 3.2s ease-in-out 3.38s infinite; }
+.ri-play #ri-shadow { animation: ri-shadow 3.2s ease-in-out 3.38s infinite; }
+.ri-play #ri-eyes { animation: ri-blink 4.2s ease-in-out 4.2s infinite; }
+.ri-play #ri-tilt { animation: ri-tilt-once 1.93s linear 3.38s, ri-tilt 8s ease-in-out 5.31s infinite; }
+.ri-play .ri-face { animation: ri-look 8s ease-in-out 5.31s infinite; }
+
+/* leaving: the chat is starting */
+.ri-leave { opacity: 0; transform: translateY(-24px) scale(1.12); filter: blur(4px); }
+
+@keyframes ri-drop {
+  0% { transform: translateY(-300px) rotate(-16deg); opacity: 0; }
+  8% { opacity: 1; }
+  55% { transform: translateY(12px) rotate(3deg) scale(1.08, 0.9); }
+  72% { transform: translateY(-16px) rotate(-1deg) scale(0.97, 1.04); }
+  86% { transform: translateY(4px) scale(1.02, 0.98); }
+  100% { transform: none; }
+}
+@keyframes ri-flash { 0% { opacity: 0; } 10% { opacity: 0.85; } 22% { opacity: 0.1; } 34% { opacity: 0.6; } 46% { opacity: 0; } 58% { opacity: 0.35; } 100% { opacity: 0; } }
+@keyframes ri-scan { 0% { transform: translateY(-60px); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(70px); opacity: 0; } }
+@keyframes ri-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes ri-boing { 0% { transform: rotate(45deg) scale(0.2); opacity: 0; } 25% { opacity: 1; } 45% { transform: rotate(-18deg); } 65% { transform: rotate(10deg); } 82% { transform: rotate(-5deg); } 100% { transform: none; } }
+@keyframes ri-bulb { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
+@keyframes ri-ear { 0% { opacity: 0.2; } 60% { opacity: 1; filter: brightness(1.5); } 100% { opacity: 1; } }
+@keyframes ri-ch { 0% { transform: translateY(30px) scale(0.4) rotate(-12deg); opacity: 0; filter: blur(8px); } 60% { filter: blur(0); } 100% { transform: none; opacity: 1; } }
+@keyframes ri-stamp { 0% { transform: scale(2.6) rotate(-14deg); opacity: 0; } 55% { opacity: 1; } 100% { transform: none; } }
+@keyframes ri-bump { 0% { transform: none; } 35% { transform: translateY(-14px) scale(1.03); } 100% { transform: none; } }
+@keyframes ri-grow { 0% { transform: scale(0.1, 0); opacity: 0; } 30% { opacity: 1; } 100% { transform: none; } }
+@keyframes ri-light { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+@keyframes ri-armL { 0% { transform: rotate(95deg) scale(0.3); opacity: 0; } 40% { opacity: 1; } 100% { transform: none; } }
+@keyframes ri-armR { 0% { transform: rotate(-95deg) scale(0.3); opacity: 0; } 40% { opacity: 1; } 100% { transform: none; } }
+@keyframes ri-legs { 0% { transform: translateY(-46px) scaleY(0.2); opacity: 0; } 35% { opacity: 1; } 100% { transform: none; } }
+@keyframes ri-thud { 0% { transform: scaleX(0.3); opacity: 0; } 30% { opacity: 0.6; } 100% { transform: scaleX(1.25); opacity: 0; } }
+@keyframes ri-float { 0%, 100% { transform: none; } 50% { transform: translateY(-9px); } }
+@keyframes ri-shadow { 0%, 100% { transform: none; opacity: 1; } 50% { transform: scaleX(0.86); opacity: 0.6; } }
+@keyframes ri-blink { 0%, 90%, 100% { transform: none; } 94% { transform: scaleY(0.15); } }
+
+/* idle cycle, 8s: look left (12–20%), look right (28–36%), then tilt the head and wave (48–86%).
+   Waving swaps the straight arm for the bent #ri-hi arm in the same frame (step-end, no crossfade). */
+@keyframes ri-tilt { 0%, 6%, 42%, 66.09%, 100% { transform: none; } 12%, 20% { transform: rotate(-5deg); } 28%, 36% { transform: rotate(5deg); } 48.95%, 63.24% { transform: rotate(-7deg); } }
+@keyframes ri-look { 0%, 6%, 42%, 100% { transform: none; } 12%, 20% { transform: translateX(-14px); } 28%, 36% { transform: translateX(14px); } }
+/* one wave right after assembly = the 42%-66.09% slice of the 8s loop, then the loop takes over */
+@keyframes ri-tilt-once { 0%, 100% { transform: none; animation-timing-function: ease-in-out; } 28.85%, 88.17% { transform: rotate(-7deg); animation-timing-function: ease-in-out; } }
+@keyframes ri-off-once { 0%, 24.49% { opacity: 1; animation-timing-function: step-end; } 24.91%, 99.9% { opacity: 0; animation-timing-function: step-end; } 100% { opacity: 1; } }
+@keyframes ri-hi-once { 0%, 24.49% { opacity: 0; transform: rotate(55deg) scale(0.6); animation-timing-function: step-end; } 24.91% { opacity: 1; transform: rotate(55deg) scale(0.6); animation-timing-function: ease-in-out; } 33.79%, 91.13% { opacity: 1; transform: none; animation-timing-function: ease-in-out; } 100% { opacity: 1; transform: rotate(55deg) scale(0.6); } }
+@keyframes ri-fore-once { 0%, 24.91%, 100% { transform: rotate(60deg); animation-timing-function: ease-in-out; } 34.78%, 90.14% { transform: none; animation-timing-function: ease-in-out; } 42.71% { transform: rotate(-18deg); animation-timing-function: ease-in-out; } 52.62% { transform: rotate(12deg); animation-timing-function: ease-in-out; } 62.48% { transform: rotate(-18deg); animation-timing-function: ease-in-out; } 72.34% { transform: rotate(12deg); animation-timing-function: ease-in-out; } 82.25% { transform: rotate(-10deg); animation-timing-function: ease-in-out; } }
+@keyframes ri-off-loop { 0%, 47.9%, 66.14%, 100% { opacity: 1; animation-timing-function: step-end; } 48%, 66.09% { opacity: 0; animation-timing-function: step-end; } }
+@keyframes ri-on-loop { 0%, 47.9%, 66.14%, 100% { opacity: 0; transform: rotate(55deg) scale(0.6); animation-timing-function: step-end; } 48% { opacity: 1; transform: rotate(55deg) scale(0.6); } 66.09% { opacity: 1; transform: rotate(55deg) scale(0.6); animation-timing-function: step-end; } 50.14%, 63.95% { opacity: 1; transform: none; } }
+@keyframes ri-fore-loop { 0%, 48%, 66.09%, 100% { transform: rotate(60deg); } 50.38%, 63.71% { transform: none; } 52.29% { transform: rotate(-18deg); } 54.67% { transform: rotate(12deg); } 57.05% { transform: rotate(-18deg); } 59.43% { transform: rotate(12deg); } 61.81% { transform: rotate(-10deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .ri *, .ri { animation: none !important; }
+}

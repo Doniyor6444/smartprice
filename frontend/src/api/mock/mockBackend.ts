@@ -12,10 +12,11 @@ import reportFixture from '@fixtures/report.json';
 import chatStream from '@fixtures/chat-stream.txt?raw';
 import { ApiFailure } from '../errors';
 import { getApiLocale } from '../locale';
+import type { TokenStore } from '../tokens';
 import type * as T from '../types';
 
 const DB_KEY = 'smp.demo.db';
-const SESSION_KEY = 'smp.demo.session';
+const USER_KEY = 'smp.demo.user';
 
 interface DemoProduct {
   product: T.Product;
@@ -104,6 +105,10 @@ function load(): DemoDb {
 }
 function save(db: DemoDb) {
   localStorage.setItem(DB_KEY, JSON.stringify(db));
+}
+
+function demoOnly(): never {
+  throw new ApiFailure(503, { code: 'DEMO_UNAVAILABLE', message: "Bu bo'lim faqat jonli backend bilan ishlaydi" });
 }
 
 function notFound(code = 'PRODUCT_NOT_FOUND', message = 'Not found'): never {
@@ -196,18 +201,116 @@ function updateStage(entry: DemoProduct) {
   }
 }
 
-export function createMockBackend(): T.Backend {
+// ---------- demo account (no Google in demo mode: any sign-in opens the same local account) ----------
+function demoUser(): T.User {
+  try {
+    const raw = localStorage.getItem(USER_KEY);
+    if (raw) return JSON.parse(raw) as T.User;
+  } catch {
+    /* corrupted: new account */
+  }
   return {
-    async ensureSession() {
+    id: 'usr_demo',
+    email: 'demo@smartprice.uz',
+    name: 'Demo foydalanuvchi',
+    avatarUrl: null,
+    role: 'user',
+    accountType: null,
+    onboardingRequired: true,
+    organization: null,
+  };
+}
+const saveUser = (user: T.User) => localStorage.setItem(USER_KEY, JSON.stringify(user));
+
+/** STIR 200000001…200000025 are in the (mock) dominant-entity registry, as on the test server. */
+const inRegistry = (stir: string) => /^2000000(0[1-9]|1\d|2[0-5])$/.test(stir);
+
+export function createMockBackend(tokens: TokenStore): T.Backend {
+  const signIn = async (email?: string): Promise<T.AuthResult> => {
+    await wait(500);
+    const user = demoUser();
+    if (email) user.email = email;
+    saveUser(user);
+    const result = { accessToken: 'demo-access', refreshToken: 'demo-refresh', expiresIn: 900, user };
+    tokens.save(result);
+    return result;
+  };
+  const requireUser = () => {
+    if (!tokens.get()) throw new ApiFailure(401, { code: 'AUTH_REQUIRED', message: 'Tizimga kirish kerak' });
+    return demoUser();
+  };
+
+  return {
+    signInWithGoogle: () => signIn(),
+    devLogin: (email) => signIn(email),
+    async getMe() {
       await wait(150);
-      const saved = localStorage.getItem(SESSION_KEY);
-      if (saved) return JSON.parse(saved) as T.Session;
-      localStorage.setItem(SESSION_KEY, JSON.stringify(sessionFixture));
-      return sessionFixture as T.Session;
+      return { user: requireUser(), greeting: (sessionFixture as { greeting: string }).greeting, examples: (sessionFixture as { examples: string[] }).examples };
     },
-    resetSession() {
-      localStorage.removeItem(SESSION_KEY);
-      localStorage.removeItem(DB_KEY);
+    async onboard(input) {
+      await wait(400);
+      const user = requireUser();
+      if (!user.onboardingRequired) throw new ApiFailure(409, { code: 'ALREADY_ONBOARDED', message: 'Hisob turi allaqachon tanlangan' });
+      if (input.accountType === 'legal_entity') {
+        const stir = input.organization.stir.replace(/[\s-]/g, '');
+        if (!/^\d{9}$/.test(stir)) throw new ApiFailure(400, { code: 'STIR_INVALID', message: "STIR 9 ta raqamdan iborat bo'lishi kerak" });
+        const match = inRegistry(stir);
+        user.organization = {
+          id: 'org_demo',
+          name: input.organization.name,
+          stir,
+          region: input.organization.region ?? null,
+          activity: input.organization.activity ?? null,
+          monopolyStatus: match ? 'pending' : 'none',
+          isMonopolist: false,
+          registryMatch: match ? { name: input.organization.name, market: '—' } : null,
+        };
+      }
+      user.accountType = input.accountType;
+      user.onboardingRequired = false;
+      saveUser(user);
+      return { user };
+    },
+    async updateOrganization(patch) {
+      const user = requireUser();
+      if (!user.organization) notFound('ORGANIZATION_NOT_FOUND');
+      user.organization = { ...user.organization, ...patch };
+      saveUser(user);
+      return user.organization;
+    },
+    async logout() {
+      tokens.clear();
+    },
+
+    async listProducts() {
+      await wait(120);
+      requireUser();
+      return { products: Object.values(load().products).map((e) => ({ ...e.product, updatedAt: e.messages.at(-1)?.createdAt })).reverse() };
+    },
+    async getCostTemplates() {
+      return { templates: [] };
+    },
+    async getQuestions(id) {
+      const list = costList(getEntry(load(), id));
+      const total = MANDATORY.length;
+      const next = list.missingCategories[0];
+      return {
+        template: null,
+        generatedByAi: false,
+        answered: total - list.missingCategories.length,
+        total,
+        current: next ? { key: next, name: LABELS[next][labelLang()], question: LABELS[next][labelLang()], hint: null } : null,
+      };
+    },
+    // Monitoring is not part of the recorded fixtures: the demo never invents prices.
+    async getMonitoringCategories() {
+      return demoOnly();
+    },
+    async getMonitoringProducts() {
+      return demoOnly();
+    },
+    async getMonitoringProduct() {
+      return demoOnly();
     },
 
     async createProduct(name) {
@@ -408,10 +511,10 @@ export function createMockBackend(): T.Backend {
       return { jobId, status: 'queued' };
     },
 
-    async sendChat(productId, message, onEvent, signal) {
+    async sendChat(productId, body, onEvent, signal) {
       const db = load();
       const entry = getEntry(db, productId);
-      entry.messages.push({ id: rid('msg'), role: 'user', content: message, createdAt: now() });
+      if ('message' in body) entry.messages.push({ id: rid('msg'), role: 'user', content: body.message, createdAt: now() });
       save(db);
       await wait(900, signal);
 

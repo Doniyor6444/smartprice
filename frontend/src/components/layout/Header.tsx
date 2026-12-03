@@ -1,34 +1,20 @@
 import { Link } from 'react-router-dom';
-import { Menu, PanelLeftClose, PanelLeftOpen, SquarePen } from 'lucide-react';
+import { SquarePen } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useLayout } from '@/contexts/LayoutContext';
-import { usePreferences } from '@/contexts/PreferencesContext';
-import { IconButton } from '../ui/Button';
-import { Brand } from './Logo';
+import { HeadToggle } from './Logo';
 
-/** Theme and settings live in the sidebar (bottom-left), not here. */
+/**
+ * Mobile-only top bar. On desktop the logo and the menu toggle live at the top of the sidebar.
+ * Closed menu = robot head (hover: right arrow); the logo itself is shown inside the drawer.
+ */
 export function Header() {
   const { t } = useLanguage();
-  const { sidebarCollapsed, update } = usePreferences();
   const { setMobileNavOpen } = useLayout();
 
   return (
-    <header className="z-30 box-content flex h-14 shrink-0 items-center gap-1 border-b border-line bg-surface/85 px-2 pt-[env(safe-area-inset-top)] backdrop-blur-xl sm:px-3">
-      <IconButton label={t.nav.openMenu} className="lg:hidden" onClick={() => setMobileNavOpen(true)}>
-        <Menu size={20} />
-      </IconButton>
-      <IconButton
-        label={sidebarCollapsed ? t.nav.expand : t.nav.collapse}
-        className="max-lg:hidden"
-        onClick={() => update({ sidebarCollapsed: !sidebarCollapsed })}
-      >
-        {sidebarCollapsed ? <PanelLeftOpen size={19} /> : <PanelLeftClose size={19} />}
-      </IconButton>
-
-      <Link to="/" className="ml-1 flex min-w-0 items-center rounded-lg px-1 py-1" aria-label={t.app.name}>
-        <span className="sm:hidden"><Brand icon={26} text={16} /></span>
-        <span className="max-sm:hidden"><Brand icon={28} text={17} /></span>
-      </Link>
+    <header className="z-30 box-content flex h-14 lg:hidden shrink-0 items-center gap-1 border-b border-line bg-surface/85 px-2 pt-[env(safe-area-inset-top)] backdrop-blur-xl sm:px-3">
+      <HeadToggle label={t.nav.openMenu} onClick={() => setMobileNavOpen(true)} />
 
       <Link
         to="/"

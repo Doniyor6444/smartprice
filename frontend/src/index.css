@@ -144,3 +144,22 @@ input[type='range'] {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Report print / "Save as PDF" (FRONTEND_GUIDE §3.7): only the page content, no app chrome. */
+@media print {
+  header,
+  aside,
+  nav,
+  .cb {
+    display: none !important;
+  }
+  html,
+  body,
+  #root,
+  main,
+  .scroll-thin {
+    height: auto !important;
+    overflow: visible !important;
+    background: #fff !important;
+  }
+}

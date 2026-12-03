@@ -269,7 +269,13 @@ function SourceBadge({ shop }: { shop: Shop }) {
 export function ShopsTable({ shops }: { shops: Shop[] }) {
   const { t } = useLanguage();
   const youRow = useRef<HTMLElement | null>(null);
-  const ordered = useMemo(() => shops, [shops]);
+  const [condition, setCondition] = useState<'all' | 'new' | 'used'>('all');
+  const hasCondition = shops.some((s) => s.condition);
+  const ordered = useMemo(() => shops.filter((s) => s.isYou || condition === 'all' || s.condition === condition), [shops, condition]);
+  /** Brand · details, and the original price when it was converted to the product unit. */
+  const meta = (shop: Shop) => [shop.brand, shop.details].filter(Boolean).join(' · ');
+  const listed = (shop: Shop) =>
+    shop.listedPrice && shop.unit && shop.listedPrice !== shop.price ? t.report.listed(groupDigits(shop.listedPrice), shop.unit) : null;
 
   useEffect(() => {
     // Bring the user's position into view inside the list (not the page).
@@ -282,6 +288,24 @@ export function ShopsTable({ shops }: { shops: Shop[] }) {
   return (
     <Card title={t.report.shops} action={<span className="text-xs text-subtle num">{shops.filter((s) => !s.isYou).length}</span>}>
       <p className="-mt-2 mb-3 text-xs text-muted">{t.report.shopsNote}</p>
+      {hasCondition && (
+        <div className="mb-3 flex gap-1.5" role="group" aria-label={t.report.shops}>
+          {(['all', 'new', 'used'] as const).map((c) => (
+            <button
+              key={c}
+              type="button"
+              aria-pressed={condition === c}
+              onClick={() => setCondition(c)}
+              className={cn(
+                'h-7 rounded-full border px-3 text-xs font-medium transition-colors',
+                condition === c ? 'border-[#1c7f86] bg-[#1c7f86] text-white' : 'border-line-strong text-muted hover:text-ink',
+              )}
+            >
+              {t.report.condition[c]}
+            </button>
+          ))}
+        </div>
+      )}
       <div data-shops-scroll className="scroll-thin relative max-h-[480px] overflow-y-auto rounded-xl border border-line">
         {/* phones: cards */}
         <ul className="divide-y divide-line md:hidden">
@@ -297,11 +321,15 @@ export function ShopsTable({ shops }: { shops: Shop[] }) {
                 {!shop.isYou && (
                   <>
                     {shop.title && <p className="truncate text-xs text-muted">{shop.title}</p>}
+                    {meta(shop) && <p className="truncate text-xs text-subtle">{meta(shop)}</p>}
                     <SourceBadge shop={shop} />
                   </>
                 )}
               </div>
-              <span className="shrink-0 text-sm font-semibold num">{groupDigits(shop.price)}</span>
+              <span className="shrink-0 text-right text-sm font-semibold num">
+                {groupDigits(shop.price)}
+                {listed(shop) && <span className="block text-[11px] font-normal text-subtle">{listed(shop)}</span>}
+              </span>
               {shop.url && (
                 <a href={shop.url} target="_blank" rel="noopener noreferrer" aria-label={t.report.open} className="shrink-0 p-1.5 text-subtle hover:text-brand-text">
                   <ExternalLink size={15} />
@@ -330,8 +358,14 @@ export function ShopsTable({ shops }: { shops: Shop[] }) {
               >
                 <td className="px-3 py-2 num">{shop.isYou ? '▶' : shop.rank}</td>
                 <td className="max-w-[180px] truncate px-3 py-2">{shop.isYou ? t.report.you : shop.name}</td>
-                <td className="max-w-[260px] truncate px-3 py-2 text-muted">{shop.title ?? ''}</td>
-                <td className="px-3 py-2 text-right font-semibold num">{groupDigits(shop.price)}</td>
+                <td className="max-w-[260px] px-3 py-2 text-muted">
+                  <span className="block truncate">{shop.title ?? ''}</span>
+                  {!shop.isYou && meta(shop) && <span className="block truncate text-xs text-subtle">{meta(shop)}</span>}
+                </td>
+                <td className="px-3 py-2 text-right font-semibold num">
+                  {groupDigits(shop.price)}
+                  {listed(shop) && <span className="block text-[11px] font-normal text-subtle">{listed(shop)}</span>}
+                </td>
                 <td className="px-3 py-2">
                   {shop.url ? (
                     <a href={shop.url} target="_blank" rel="noopener noreferrer" className="inline-flex max-w-[180px] items-center gap-1.5 hover:text-brand-text">

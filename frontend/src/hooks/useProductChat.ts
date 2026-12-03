@@ -7,16 +7,22 @@ import { useNavigate } from 'react-router-dom';
 import {
   api,
   ApiFailure,
+  apiMode,
   isAbort,
   watchJob,
+  type ActivityKind,
   type Calculation,
+  type ChatInputBody,
   type Cost,
   type CostCategory,
   type CostList,
   type CostPatch,
+  type CostTemplate,
   type Job,
+  type MarketPreview,
   type NewCost,
   type Product,
+  type Questions,
   type Rates,
 } from '@/api';
 import { useChatHistory } from '@/contexts/HistoryContext';
@@ -39,6 +45,10 @@ export interface UiMessage {
   suggestionsDone?: boolean;
   /** Created by the UI (file upload notice), not stored by the backend. */
   local?: boolean;
+  /** What the assistant is busy with before it starts writing (activity event). */
+  activity?: ActivityKind;
+  /** "Found on the internet" card (market_preview event). */
+  preview?: MarketPreview;
 }
 
 export type LoadState = 'loading' | 'ready' | 'error';
@@ -61,6 +71,8 @@ export function useProductChat(productId: string) {
   const [calculation, setCalculation] = useState<Calculation | null>(null);
   const [streaming, setStreaming] = useState(false);
   const [uploadJob, setUploadJob] = useState<Job | null>(null);
+  const [questions, setQuestions] = useState<Questions | null>(null);
+  const [templates, setTemplates] = useState<CostTemplate[]>([]);
   const controller = useRef<AbortController | null>(null);
   const alive = useRef(true);
 
@@ -83,6 +95,16 @@ export function useProductChat(productId: string) {
     },
     [errorText, handleNotFound, notify],
   );
+
+  /** Progress of the mandatory questions (GET /products/:id/questions); optional, never blocks the chat. */
+  const refreshQuestions = useCallback(async () => {
+    try {
+      const q = await api().getQuestions(productId);
+      if (alive.current) setQuestions(q);
+    } catch {
+      /* older backends or demo data: the progress line just stays hidden */
+    }
+  }, [productId]);
 
   // ---------- load / restore (FRONTEND_GUIDE §9) ----------
   const load = useCallback(async () => {
@@ -110,15 +132,17 @@ export function useProductChat(productId: string) {
       setCalculation(calc);
       setState('ready');
       touch(productId, { name: p.name, stage: p.stage });
+      refreshQuestions();
     } catch (error) {
       if (!alive.current) return;
       if (error instanceof ApiFailure && error.status === 404) return handleNotFound();
       setState('error');
     }
-  }, [handleNotFound, productId, touch]);
+  }, [handleNotFound, productId, touch, refreshQuestions]);
 
   useEffect(() => {
     alive.current = true;
+    setQuestions(null);
     setMessages([]);
     setProduct(null);
     setCalculation(null);
@@ -150,14 +174,16 @@ export function useProductChat(productId: string) {
     setMessages((list) => list.map((m) => (m.id === id ? { ...m, ...(typeof patch === 'function' ? patch(m) : patch) } : m)));
 
   // ---------- chat (FRONTEND_GUIDE §6.2) ----------
-  const send = useCallback(
-    async (text: string) => {
-      const message = text.trim();
-      if (!message || streaming) return;
+  const streamingRef = useRef(false);
+  /** Sends a user message, or the costs_confirmed signal (no user bubble), and streams the reply. */
+  const stream = useCallback(
+    async (body: ChatInputBody) => {
+      if (streamingRef.current) return;
+      streamingRef.current = true;
       const replyId = tmpId();
       setMessages((list) => [
         ...list,
-        { id: tmpId(), role: 'user', content: message, createdAt: nowIso() },
+        ...('message' in body ? [{ id: tmpId(), role: 'user' as const, content: body.message, createdAt: nowIso() }] : []),
         { id: replyId, role: 'assistant', content: '', createdAt: nowIso(), streaming: true },
       ]);
       setStreaming(true);
@@ -169,11 +195,21 @@ export function useProductChat(productId: string) {
       try {
         await api().sendChat(
           productId,
-          message,
+          body,
           (e) => {
             switch (e.event) {
               case 'token':
-                patchMessage(currentId, (m) => ({ content: m.content + e.data.text }));
+                patchMessage(currentId, (m) => ({ content: m.content + e.data.text, activity: undefined }));
+                break;
+              case 'reset':
+                // The text so far was not the answer; the real one follows.
+                patchMessage(currentId, { content: '' });
+                break;
+              case 'activity':
+                patchMessage(currentId, { activity: e.data.kind });
+                break;
+              case 'market_preview':
+                patchMessage(currentId, { preview: e.data });
                 break;
               case 'cost_added':
                 costsChanged = true;
@@ -207,14 +243,24 @@ export function useProductChat(productId: string) {
       } catch (error) {
         if (!isAbort(error)) patchMessage(currentId, { streaming: false, failed: errorText(error) });
       } finally {
+        streamingRef.current = false;
         if (alive.current) {
-          patchMessage(currentId, { streaming: false });
+          patchMessage(currentId, { streaming: false, activity: undefined });
           setStreaming(false);
           if (costsChanged) refreshCosts().catch(() => undefined);
+          refreshQuestions();
         }
       }
     },
-    [errorText, navigate, productId, refreshCosts, streaming],
+    [errorText, navigate, productId, refreshCosts, refreshQuestions],
+  );
+
+  const send = useCallback(
+    (text: string) => {
+      const message = text.trim();
+      if (message) return stream({ message });
+    },
+    [stream],
   );
 
   /** Resends the user message that preceded a failed reply. */
@@ -243,8 +289,11 @@ export function useProductChat(productId: string) {
         fail(error);
         throw error;
       }
+      // The assistant goes on to the next question by itself (FRONTEND_API §3 "costs_confirmed").
+      // Demo mode replays a recorded conversation, so it does not take this signal.
+      if (apiMode() === 'live') stream({ event: 'costs_confirmed' });
     },
-    [fail, productId],
+    [fail, productId, stream],
   );
 
   // ---------- cost panel (FRONTEND_GUIDE §6.3) ----------
@@ -317,6 +366,31 @@ export function useProductChat(productId: string) {
       }
     },
     [fail, notify, productId, refreshCalculation, t.costs.ratesSaved],
+  );
+
+  // ---------- activity type (FRONTEND_API "Mahsulot turi va savollar") ----------
+  const loadTemplates = useCallback(async () => {
+    if (templates.length) return;
+    try {
+      const { templates: list } = await api().getCostTemplates();
+      if (alive.current) setTemplates(list);
+    } catch {
+      /* the picker just stays empty */
+    }
+  }, [templates.length]);
+
+  /** Choosing another type restarts the questions for it; recorded costs stay. */
+  const setTemplate = useCallback(
+    async (id: string | null) => {
+      try {
+        setProduct(await api().updateProduct(productId, { costTemplate: id }));
+        await refreshQuestions();
+        notify(t.chat.templateSaved);
+      } catch (error) {
+        fail(error);
+      }
+    },
+    [fail, notify, productId, refreshQuestions, t.chat.templateSaved],
   );
 
   // ---------- file upload (FRONTEND_GUIDE §6.5) ----------
@@ -392,6 +466,10 @@ export function useProductChat(productId: string) {
     uploadJob,
     startMarket,
     startingMarket,
+    questions,
+    templates,
+    loadTemplates,
+    setTemplate,
   };
 }
 

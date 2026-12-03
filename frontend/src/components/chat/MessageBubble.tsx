@@ -11,6 +11,7 @@ import { costRate } from '@/utils/format';
 import { RichText } from '@/utils/richText';
 import { Logo } from '../layout/Logo';
 import { IconButton } from '../ui/Button';
+import { MarketPreviewCard } from './MarketPreviewCard';
 import { SuggestionCard } from './SuggestionCard';
 
 export function TypingIndicator({ label }: { label: string }) {
@@ -105,7 +106,7 @@ export const MessageBubble = memo(function MessageBubble({ message, unit, onRese
             )}
           >
             {waiting ? (
-              <TypingIndicator label={t.chat.thinking} />
+              <TypingIndicator label={message.activity ? t.chat.activity[message.activity] : t.chat.thinking} />
             ) : (
               <div className="break-words">
                 <RichText text={message.content} />
@@ -131,6 +132,8 @@ export const MessageBubble = memo(function MessageBubble({ message, unit, onRese
             ))}
           </ul>
         )}
+
+        {message.preview && <MarketPreviewCard preview={message.preview} />}
 
         {message.suggestions && message.suggestions.length > 0 && (
           <SuggestionCard

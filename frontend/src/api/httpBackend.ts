@@ -1,70 +1,37 @@
 /**
- * HTTP client for the SmartPrice AI backend (FRONTEND_GUIDE.md §4).
- * The session is opened once and kept in localStorage; a 401 opens a new one and retries once.
+ * HTTP client for the SmartPrice AI backend (FRONTEND_API.md).
+ * Sign-in is Google only (plus the dev-login route on test servers); tokens live in `userTokens`.
  */
-import { ApiFailure } from './errors';
-import { getApiLocale } from './locale';
+import { createHttpClient, query } from './httpClient';
+import type { TokenStore } from './tokens';
 import type * as T from './types';
 
-const SESSION_KEY = 'smp.session';
+export function createHttpBackend(baseUrl: string, tokens: TokenStore): T.Backend {
+  const http = createHttpClient(baseUrl, tokens);
+  const { request } = http;
 
-export function createHttpBackend(baseUrl: string): T.Backend {
-  let pendingSession: Promise<T.Session> | null = null;
-
-  async function readError(response: Response): Promise<ApiFailure> {
-    try {
-      const payload = await response.json();
-      return new ApiFailure(response.status, payload.error ?? { code: 'HTTP_' + response.status, message: response.statusText });
-    } catch {
-      return new ApiFailure(response.status, { code: 'HTTP_' + response.status, message: response.statusText });
-    }
-  }
-
-  function ensureSession(): Promise<T.Session> {
-    const saved = localStorage.getItem(SESSION_KEY);
-    if (saved) return Promise.resolve(JSON.parse(saved) as T.Session);
-    // Concurrent callers share one request: the backend rate-limits session creation per IP.
-    pendingSession ??= (async () => {
-      try {
-        const response = await fetch(`${baseUrl}/sessions`, { method: 'POST', headers: { 'Accept-Language': getApiLocale() } });
-        if (!response.ok) throw await readError(response);
-        const session = (await response.json()) as T.Session;
-        localStorage.setItem(SESSION_KEY, JSON.stringify(session));
-        return session;
-      } finally {
-        pendingSession = null;
-      }
-    })();
-    return pendingSession;
-  }
-
-  async function headers(json = true): Promise<Record<string, string>> {
-    const { sessionId } = await ensureSession();
-    return {
-      'X-Session-Id': sessionId,
-      'Accept-Language': getApiLocale(),
-      ...(json ? { 'Content-Type': 'application/json' } : {}),
-    };
-  }
-
-  async function request<R>(method: string, path: string, body?: unknown, retried = false): Promise<R> {
-    const response = await fetch(`${baseUrl}${path}`, {
-      method,
-      headers: await headers(body !== undefined),
-      body: body === undefined ? undefined : JSON.stringify(body),
-    });
-    if (response.status === 401 && !retried) {
-      localStorage.removeItem(SESSION_KEY);
-      return request<R>(method, path, body, true);
-    }
-    if (response.status === 204) return undefined as R;
-    if (!response.ok) throw await readError(response);
-    return (await response.json()) as R;
-  }
+  const signedIn = (result: T.AuthResult) => {
+    tokens.save(result);
+    return result;
+  };
 
   return {
-    ensureSession,
-    resetSession: () => localStorage.removeItem(SESSION_KEY),
+    // ---------- auth ----------
+    signInWithGoogle: async (idToken) => signedIn(await http.open('POST', '/auth/google', { idToken })),
+    devLogin: async (email, key) => signedIn(await http.open('POST', '/auth/dev-login', { email, key })),
+    getMe: () => request('GET', '/auth/me'),
+    onboard: (input) => request('POST', '/me/onboarding', input),
+    updateOrganization: (patch) => request('PATCH', '/me/organization', patch),
+    async logout() {
+      const refreshToken = tokens.get()?.refreshToken;
+      tokens.clear();
+      if (refreshToken) await http.open('POST', '/auth/logout', { refreshToken }).catch(() => undefined);
+    },
+
+    // ---------- products ----------
+    listProducts: () => request('GET', '/products'),
+    getCostTemplates: () => request('GET', '/cost-templates'),
+    getQuestions: (id) => request('GET', `/products/${id}/questions`),
     createProduct: (name) => request('POST', '/products', { name }),
     getProduct: (id) => request('GET', `/products/${id}`),
     updateProduct: (id, patch) => request('PATCH', `/products/${id}`, patch),
@@ -82,23 +49,23 @@ export function createHttpBackend(baseUrl: string): T.Backend {
     getReport: (id) => request('GET', `/products/${id}/report`),
     priceCheck: (id, price) => request('POST', `/products/${id}/price-check`, { price }),
 
+    // ---------- monitoring ----------
+    getMonitoringCategories: () => request('GET', '/monitoring/categories'),
+    getMonitoringProducts: (q) => request('GET', `/monitoring/products${query({ ...q })}`),
+    getMonitoringProduct: (id, months) => request('GET', `/monitoring/products/${encodeURIComponent(id)}${query({ months })}`),
+
     async upload(id, file) {
       const form = new FormData();
       form.append('file', file);
       // No Content-Type: the browser sets the multipart boundary itself.
-      const response = await fetch(`${baseUrl}/products/${id}/upload`, { method: 'POST', headers: await headers(false), body: form });
-      if (!response.ok) throw await readError(response);
+      const response = await http.send(`/products/${id}/upload`, { method: 'POST', json: false, body: form });
       return response.json();
     },
 
-    async sendChat(productId, message, onEvent, signal) {
-      const response = await fetch(`${baseUrl}/products/${productId}/chat`, {
-        method: 'POST',
-        headers: await headers(),
-        body: JSON.stringify({ message }),
-        signal,
-      });
-      if (!response.ok || !response.body) throw await readError(response);
+    async sendChat(productId, body, onEvent, signal) {
+      // fetch, not EventSource: EventSource cannot send the Authorization header.
+      const response = await http.send(`/products/${productId}/chat`, { method: 'POST', body: JSON.stringify(body), signal });
+      if (!response.body) return;
 
       const reader = response.body.getReader();
       const decoder = new TextDecoder();

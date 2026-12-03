@@ -31,11 +31,53 @@ export const COST_CATEGORIES: CostCategory[] = [
   'other',
 ];
 
-export interface Session {
-  sessionId: string;
+// ---------- auth (FRONTEND_API §1) ----------
+export type AccountType = 'entrepreneur' | 'legal_entity';
+export type MonopolyStatus = 'none' | 'pending' | 'confirmed' | 'rejected';
+
+export interface Organization {
+  id: string;
+  name: string;
+  stir: string;
+  region: string | null;
+  activity: string | null;
+  monopolyStatus: MonopolyStatus;
+  isMonopolist: boolean;
+  registryMatch: { name: string; market: string } | null;
+}
+
+export interface User {
+  id: string;
+  email: string;
+  name: string;
+  avatarUrl: string | null;
+  role: 'user' | 'admin';
+  accountType: AccountType | null;
+  onboardingRequired: boolean;
+  organization: Organization | null;
+}
+
+export interface AuthTokens {
+  accessToken: string;
+  refreshToken: string;
+  expiresIn: number;
+}
+export interface AuthResult extends AuthTokens {
+  user: User;
+}
+
+/** GET /auth/me: the user plus the texts of the start screen. */
+export interface Me {
+  user: User;
   greeting: string;
   examples: string[];
 }
+
+export type OnboardingInput =
+  | { accountType: 'entrepreneur' }
+  | { accountType: 'legal_entity'; organization: { name: string; stir: string; region?: string; activity?: string } };
+
+export type OrganizationPatch = Partial<Pick<Organization, 'name' | 'region' | 'activity'>>;
 
 export interface Rates {
   taxPercent: number;
@@ -53,6 +95,23 @@ export interface Product {
   region: string | null;
   stage: Stage;
   rates: Rates;
+  /** Activity type (one of GET /cost-templates), detected by the backend from the name. */
+  costTemplate?: string | null;
+}
+
+export interface CostTemplate {
+  id: string;
+  name: string;
+  businessType: BusinessType;
+}
+
+/** GET /products/:id/questions — progress of the mandatory questions. */
+export interface Questions {
+  template: CostTemplate | null;
+  generatedByAi: boolean;
+  answered: number;
+  total: number;
+  current: { key: string; name: string; question: string; hint: string | null } | null;
 }
 
 export type CostPer = 'unit' | 'batch' | 'month';
@@ -122,6 +181,41 @@ export interface Shop {
   sourceName?: string;
   url?: string;
   collectedAt?: string;
+  brand?: string | null;
+  condition?: 'new' | 'used' | null;
+  details?: string | null;
+  /** Original price in the listing when it was converted to the product unit. */
+  listedPrice?: number | null;
+}
+
+export type ExcludeReason = 'duplicate' | 'unit' | 'used' | 'outlier' | 'cost_band';
+
+export interface MarketBasis {
+  found: number;
+  counted: number;
+  excluded: Record<'duplicate' | 'unit' | 'used' | 'outlier' | 'costBand', number>;
+  sources: { name: string; count: number }[];
+  text: string;
+}
+
+export interface OfficialPrice {
+  name: string;
+  price: number;
+  unit: string;
+  region: string;
+  date: string;
+  comparable: number | null;
+  source: string;
+  text: string;
+}
+
+export interface BrandStats {
+  name: string;
+  min: number;
+  median: number;
+  average: number;
+  max: number;
+  count: number;
 }
 
 export interface Market {
@@ -130,6 +224,10 @@ export interface Market {
   shops: Shop[];
   collectedFrom: string | null;
   collectedTo: string | null;
+  basis?: MarketBasis | null;
+  official?: OfficialPrice | null;
+  brands?: BrandStats[];
+  excluded?: (Shop & { reason: ExcludeReason; reasonText: string })[];
 }
 
 export interface PriceOutcome {
@@ -162,6 +260,72 @@ export interface Report {
   recommendation: Recommendation | null;
   scenarios: Scenario[];
   warnings: Warning[];
+  verdict?: Verdict | null;
+  levers?: Lever[];
+}
+
+export interface Verdict {
+  status: 'profitable' | 'thin' | 'loss';
+  basis: 'market' | 'recommended';
+  price: number;
+  marginPercent: number;
+  profitPerUnit: number;
+  profitPerMonth: number | null;
+  offers: number | null;
+  title: string;
+  text: string;
+}
+
+export interface Lever {
+  kind: 'min_price' | 'cut_cost' | 'more_volume' | 'break_even';
+  gainPerMonth: number | null;
+  text: string;
+}
+
+/** Internet search result shown inside the chat (market_preview event). */
+export interface MarketPreview {
+  found: number;
+  stats: { min: number; median: number; average: number; max: number; count: number } | null;
+  offers: { title: string; shop: string; site: string; price: number; url: string }[];
+}
+
+export type ActivityKind = 'web' | 'reference' | 'suggest' | 'calc' | 'save' | 'market';
+
+// ---------- market monitoring (FRONTEND_API "Bozor kuzatuvi") ----------
+export type PriceBasis = 'tariff' | 'statistics' | null;
+
+export interface MonitoringCategory {
+  id: string;
+  name: string;
+  products: number;
+}
+export interface MonitoredProduct {
+  id: string;
+  name: string;
+  unit: string;
+  category: string;
+  priceBasis: PriceBasis;
+  price: { min: number; median: number; max: number; sellers: number };
+  officialPrice: number | null;
+  changePercent: number;
+}
+export interface MonitoringPage {
+  total: number;
+  page: number;
+  pageSize: number;
+  month: string;
+  products: MonitoredProduct[];
+}
+export interface MonitoringHistory {
+  product: Omit<MonitoredProduct, 'price' | 'officialPrice' | 'changePercent'>;
+  months: { month: string; min: number; median: number; max: number; average: number; sellers: number; officialPrice: number | null }[];
+}
+export interface MonitoringQuery {
+  q?: string;
+  category?: string;
+  priceBasis?: 'tariff' | 'statistics';
+  page?: number;
+  pageSize?: number;
 }
 
 export interface ApiErrorBody {
@@ -177,19 +341,38 @@ export type ChatEvent =
   | { event: 'product_updated'; data: { product: Product } }
   | { event: 'stage'; data: { stage: Stage } }
   | { event: 'market_started'; data: { jobId: string } }
+  | { event: 'reset'; data: Record<string, never> }
+  | { event: 'activity'; data: { kind: ActivityKind } }
+  | { event: 'market_preview'; data: MarketPreview }
   | { event: 'done'; data: { messageId: string } }
   | { event: 'error'; data: { code: string; message: string } };
 
 export type NewCost = Pick<Cost, 'name' | 'category' | 'type' | 'amount' | 'per'> & { batchSize?: number };
 export type CostPatch = Partial<Pick<Cost, 'name' | 'category' | 'type' | 'amount' | 'per' | 'batchSize'>>;
-export type ProductPatch = Partial<Pick<Product, 'unit' | 'monthlyVolume' | 'region' | 'businessType'>> & {
+export type ProductPatch = Partial<Pick<Product, 'unit' | 'monthlyVolume' | 'region' | 'businessType' | 'costTemplate'>> & {
   rates?: Partial<Rates>;
 };
 
 /** Everything the UI needs from a backend. Implemented by the HTTP client and by the demo transport. */
+/** What the user sends to the chat: a text, or the "costs confirmed" signal (FRONTEND_API §3). */
+export type ChatInputBody = { message: string } | { event: 'costs_confirmed' };
+
 export interface Backend {
-  ensureSession(): Promise<Session>;
-  resetSession(): void;
+  // auth
+  signInWithGoogle(idToken: string): Promise<AuthResult>;
+  devLogin(email: string, key: string): Promise<AuthResult>;
+  getMe(): Promise<Me>;
+  onboard(input: OnboardingInput): Promise<{ user: User }>;
+  updateOrganization(patch: OrganizationPatch): Promise<Organization>;
+  logout(): Promise<void>;
+  // products
+  listProducts(): Promise<{ products: (Product & { updatedAt?: string; createdAt?: string })[] }>;
+  getCostTemplates(): Promise<{ templates: CostTemplate[] }>;
+  getQuestions(id: string): Promise<Questions>;
+  // monitoring
+  getMonitoringCategories(): Promise<{ categories: MonitoringCategory[] }>;
+  getMonitoringProducts(query: MonitoringQuery): Promise<MonitoringPage>;
+  getMonitoringProduct(id: string, months: number): Promise<MonitoringHistory>;
   createProduct(name: string): Promise<Product & { firstMessage: string }>;
   getProduct(id: string): Promise<Product>;
   updateProduct(id: string, patch: ProductPatch): Promise<Product>;
@@ -207,5 +390,5 @@ export interface Backend {
   getReport(id: string): Promise<Report>;
   priceCheck(id: string, price: number): Promise<PriceCheck>;
   upload(id: string, file: File): Promise<{ jobId: string; status: string }>;
-  sendChat(productId: string, message: string, onEvent: (e: ChatEvent) => void, signal?: AbortSignal): Promise<void>;
+  sendChat(productId: string, body: ChatInputBody, onEvent: (e: ChatEvent) => void, signal?: AbortSignal): Promise<void>;
 }

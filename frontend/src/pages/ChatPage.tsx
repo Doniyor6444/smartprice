@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowDown, ChevronUp, FileBarChart2, Loader2, RefreshCw, Sparkles, WalletCards } from 'lucide-react';
 import { ChatInput, type ChatInputHandle } from '@/components/chat/ChatInput';
 import { MessageBubble } from '@/components/chat/MessageBubble';
+import { QuestionBar } from '@/components/chat/QuestionBar';
 import { StageProgress } from '@/components/chat/StageProgress';
 import { CostPanel, MarketButton } from '@/components/costs/CostPanel';
 import { Button } from '@/components/ui/Button';
@@ -91,6 +92,7 @@ export function ChatPage() {
                 <>
                   <h1 className="truncate text-base font-semibold tracking-tight sm:text-[17px]">{chat.product.name}</h1>
                   <StageProgress stage={chat.product.stage} className="mt-1.5 sm:mt-2" />
+                  <QuestionBar chat={chat} />
                   <div className="mt-2.5 xl:hidden">
                     <LiveCostBar chat={chat} onOpen={() => setSheetOpen(true)} />
                   </div>
