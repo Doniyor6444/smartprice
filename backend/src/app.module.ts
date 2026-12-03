@@ -3,6 +3,7 @@ import { CommonModule } from './common/common.module';
 import { HealthController } from './health.controller';
 import { AdminModule } from './modules/admin/admin.module';
 import { MonitoringModule } from './modules/monitoring/monitoring.module';
+import { AdminMarketController } from './modules/comparison/admin-market.controller';
 import { ComparisonController } from './modules/comparison/comparison.controller';
 import { ComparisonService } from './modules/comparison/comparison.service';
 import { AiModule } from './modules/ai/ai.module';
@@ -38,7 +39,7 @@ import { UserModule } from './modules/user/user.module';
  */
 @Module({
   imports: [CommonModule, AiModule, KnowledgeModule, JobModule, UserModule, AuthModule, OrganizationModule, AdminModule, MonitoringModule],
-  controllers: [HealthController, ProductController, CostTemplateController, CostController, ChatController, ReportController, ComparisonController, UploadController],
+  controllers: [HealthController, ProductController, CostTemplateController, CostController, ChatController, ReportController, ComparisonController, AdminMarketController, UploadController],
   providers: [
     ProductNormalizer,
     ProductService,

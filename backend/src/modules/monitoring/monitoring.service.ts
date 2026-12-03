@@ -241,6 +241,58 @@ export class MonitoringService implements OnModuleInit, OnModuleDestroy {
     return { ...view, basis: product.priceBasis as 'tariff' | 'statistics' | null, latestPrices: prices.map((row) => Number(row.price)) };
   }
 
+  // ---- for the administrator: the ordinary sellers, without names ----
+
+  /** How the unnamed sellers' prices moved: an index by category, the biggest movers, and sellers by region. */
+  async overview(months: number, locale: Locale) {
+    const window = await this.window(months);
+    const [products, sellers] = await Promise.all([this.prisma.monitoredProduct.findMany({ orderBy: { position: 'asc' } }), this.prisma.monitoredSeller.findMany({ where: { kind: 'entrepreneur' }, select: { id: true, region: true } })]);
+    const stats = window.length ? await this.stats(window[0], products.map((p) => p.id)) : [];
+    const median = new Map(stats.map((row) => [`${row.productId}|${toMonth(row.month)}`, row.median]));
+    const last = window.at(-1);
+    const active = last
+      ? await this.prisma.$queryRaw<Array<{ category: string; sellers: number }>>(Prisma.sql`
+          SELECT m.category, count(DISTINCT p.seller_id)::int AS sellers
+          FROM monitored_prices p JOIN monitored_sellers s ON s.id = p.seller_id JOIN monitored_products m ON m.id = p.product_id
+          WHERE p.month = ${`${last}-01`}::date AND s.kind = 'entrepreneur' GROUP BY m.category`)
+      : [];
+    const activeIn = new Map(active.map((row) => [row.category, row.sellers]));
+
+    // A product moves the index only where it has a figure in the first month shown and in the month in question.
+    const moves = products.map((product) => {
+      const base = median.get(`${product.id}|${window[0]}`);
+      return { product, base, ratios: window.map((month) => (base && median.get(`${product.id}|${month}`) ? median.get(`${product.id}|${month}`)! / base : null)) };
+    });
+    const round1 = (value: number) => Math.round(value * 10) / 10;
+    const categories = this.catalogueCategories().map((category) => {
+      const own = moves.filter((move) => move.product.category === category.id && move.base);
+      const index = window.map((_, i) => {
+        const ratios = own.map((move) => move.ratios[i]).filter((ratio): ratio is number => ratio !== null);
+        return ratios.length ? round1((ratios.reduce((a, b) => a + b, 0) / ratios.length) * 100) : null;
+      });
+      const end = index.at(-1) ?? null;
+      return { id: category.id, name: category.name[locale], products: last ? own.filter((move) => move.ratios.at(-1) !== null).length : 0, sellers: activeIn.get(category.id) ?? 0, index, changePercent: end === null ? null : round1(end - 100) };
+    });
+
+    const moved = moves
+      .filter((move) => move.base && move.ratios.at(-1) !== null && window.length > 1)
+      .map((move) => ({ ...productDto(move.product, locale), from: Math.round(move.base!), to: Math.round(median.get(`${move.product.id}|${last}`)!), changePercent: round1((move.ratios.at(-1)! - 1) * 100) }));
+    const byChange = [...moved].sort((a, b) => b.changePercent - a.changePercent || a.id.localeCompare(b.id));
+    const regions = new Map<string, number>();
+    for (const seller of sellers) regions.set(seller.region, (regions.get(seller.region) ?? 0) + 1);
+
+    return {
+      months: window,
+      /** Unnamed sellers reporting prices, and products with enough of them to show a figure in the last month. */
+      sellers: sellers.length,
+      products: last ? moves.filter((move) => median.has(`${move.product.id}|${last}`)).length : 0,
+      categories,
+      rising: byChange.slice(0, 5),
+      falling: byChange.slice(-5).reverse(),
+      regions: [...regions.entries()].map(([region, count]) => ({ region, sellers: count })).sort((a, b) => b.sellers - a.sellers || a.region.localeCompare(b.region)),
+    };
+  }
+
   // ---- for the regulator: monopolists by name ----
 
   async summary(months: number) {

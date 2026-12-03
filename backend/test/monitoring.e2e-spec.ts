@@ -216,6 +216,58 @@ describe('market monitoring on mock data', () => {
     });
   });
 
+  describe('for the administrator: ordinary sellers without names', () => {
+    it('shows how the unnamed sellers\' prices moved by category, the biggest movers and where the sellers are', async () => {
+      const { status, body } = await client.get('/admin/market/overview', admin);
+      expect(status).toBe(200);
+      expect(body.months).toEqual(['2026-09', '2026-10', '2026-11', '2026-12']);
+      expect(body).toMatchObject({ sellers: 72, products: 475 });
+      expect(body.categories).toHaveLength(25);
+      const bread = body.categories.find((c: any) => c.id === 'bread');
+      expect(bread).toMatchObject({ name: 'Non va un mahsulotlari', products: 19, sellers: expect.any(Number), changePercent: expect.any(Number) });
+      // An index: the first month shown is 100, the rest follow the typical price.
+      expect(bread.index).toHaveLength(4);
+      expect(bread.index[0]).toBe(100);
+      expect(bread.index[3]).toBeCloseTo(100 + bread.changePercent, 1);
+      // Utilities are almost all tariffs sold by monopolists alone: only the one product traders sell counts here.
+      expect(body.categories.find((c: any) => c.id === 'utilities').products).toBe(1);
+
+      expect(body.rising).toHaveLength(5);
+      expect(body.falling).toHaveLength(5);
+      expect(body.rising[0].changePercent).toBeGreaterThanOrEqual(body.rising[1].changePercent);
+      expect(body.falling[0].changePercent).toBeLessThanOrEqual(body.falling[1].changePercent);
+      expect(body.rising[0]).toMatchObject({ id: expect.any(String), name: expect.any(String), from: expect.any(Number), to: expect.any(Number) });
+      expect(body.regions).toHaveLength(14);
+      expect(body.regions.reduce((sum: number, r: any) => sum + r.sellers, 0)).toBe(72);
+      expect(JSON.stringify(body)).not.toMatch(/Tadbirkor \d|ent-\d|mon-\d|Demo /);
+    });
+
+    it('counts what real sellers entered on the platform, in groups of three or more only', async () => {
+      const add = async (name: string, amount: number, headers: Record<string, string>) => {
+        const created = await client.send('POST', '/products', { name }, headers);
+        const id = created.body.product?.id ?? created.body.id;
+        await client.send('POST', `/products/${id}/costs`, { name: 'Xomashyo', category: 'material', type: 'variable', amount, per: 'unit' }, headers);
+      };
+      const sellers = await Promise.all([1, 2, 3].map(async () => ({ authorization: `Bearer ${await client.newUser()}` })));
+      for (const [i, headers] of sellers.entries()) await add('Tandir non', 3000 + i * 500, headers);
+      await add('Sement M400', 40_000, sellers[0]);
+
+      const { platform } = (await client.get('/admin/market/overview', admin)).body;
+      expect(platform.sellers).toBeGreaterThanOrEqual(3);
+      expect(platform.products).toBeGreaterThanOrEqual(4);
+      expect(platform.benchmarks).toContainEqual({ id: 'tandir-non', name: 'Tandir non', sellers: 3, medianUnitCost: 3500, marketMedian: 4340 });
+      // One seller's cement would be that seller's own cost: not shown.
+      expect(platform.benchmarks.find((b: any) => b.id === 'sement-m400-50-kg')).toBeUndefined();
+    });
+
+    it('is for the administrator only and takes the same months parameter', async () => {
+      expect((await client.get('/admin/market/overview')).status).toBe(403);
+      expect((await client.get('/admin/market/overview', { authorization: '' })).status).toBe(401);
+      expect((await client.get('/admin/market/overview?months=12', admin)).body.months).toHaveLength(12);
+      expect((await client.get('/admin/market/overview?months=0', admin)).status).toBe(400);
+    });
+  });
+
   describe('with gaps in the data', () => {
     it('still reports a jump across a missing month and leaves out a seller with nothing in the months shown', async () => {
       const prisma = client.app.get(PrismaService);

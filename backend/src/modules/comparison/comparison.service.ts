@@ -27,6 +27,10 @@ const ROW_LABEL: Record<PriceRowKey, MessageKey> = {
   SCENARIO_MARKET: 'SCENARIO_MARKET',
   SCENARIO_PREMIUM: 'SCENARIO_PREMIUM',
 };
+/** A figure about real sellers is shown only when at least this many of them stand behind it. */
+const MIN_GROUP = 3;
+/** How many of the newest products the platform summary reads. */
+const PLATFORM_SCAN = 5000;
 const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 const spaced = (value: number) => String(value).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 
@@ -98,6 +102,37 @@ export class ComparisonService {
       profitabilityPercent: legal.profitabilityPercent,
       legal: this.legalDto(legal, locale),
     };
+  }
+
+  /**
+   * What real sellers entered on the platform, for the administrator: per monitored product, how many
+   * sellers price it and their typical unit cost. A product priced by fewer than MIN_GROUP sellers is
+   * left out, since the figure would be one seller's own.
+   */
+  async platform(locale: Locale) {
+    const products = await this.prisma.product.findMany({ where: { userId: { not: null } }, include: { costs: { where: { status: 'confirmed' } } }, orderBy: { createdAt: 'desc' }, take: PLATFORM_SCAN });
+    const names = await this.monitoring.benchmarkNames();
+    const groups = new Map<string, { sellers: Set<string>; unitCosts: number[] }>();
+    for (const product of products) {
+      const id = product.benchmarkChosen ? product.benchmarkId : (matchBenchmark(product.name, names)?.id ?? null);
+      if (!id || product.costs.length === 0) continue;
+      const rates = { taxPercent: product.taxPercent, commissionPercent: product.commissionPercent, defectPercent: product.defectPercent };
+      const unitCost = calculate(product.costs.map((c) => ({ category: c.category as CostCategory, type: c.type as 'variable' | 'fixed', amount: Number(c.amount), per: c.per as 'unit' | 'batch' | 'month', batchSize: c.batchSize })), product.monthlyVolume, rates).unitCost;
+      if (unitCost === 0) continue;
+      const group = groups.get(id) ?? { sellers: new Set<string>(), unitCosts: [] };
+      group.sellers.add(product.userId!);
+      group.unitCosts.push(unitCost);
+      groups.set(id, group);
+    }
+    const benchmarks = [];
+    for (const [id, group] of groups) {
+      if (group.sellers.size < MIN_GROUP) continue;
+      const view = await this.monitoring.benchmark(id, 1, locale);
+      if (!view) continue;
+      benchmarks.push({ id, name: view.product.name, sellers: group.sellers.size, medianUnitCost: Math.round(computeStats(group.unitCosts)!.median), marketMedian: view.months.at(-1)?.median ?? null });
+    }
+    benchmarks.sort((a, b) => b.sellers - a.sellers || a.id.localeCompare(b.id));
+    return { sellers: new Set(products.map((p) => p.userId)).size, products: products.length, benchmarks };
   }
 
   /** Sets the benchmark the seller chose; null means "compare with nothing". */
