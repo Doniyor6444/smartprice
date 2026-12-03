@@ -58,12 +58,8 @@ const router = createBrowserRouter([
         element: adminPage('AdminLayout'),
         children: [
           { index: true, element: adminPage('AdminOverview') },
-          { path: 'users', element: adminPage('AdminUsers') },
-          { path: 'organizations', element: adminPage('AdminOrganizations') },
-          { path: 'registry', element: adminPage('AdminRegistry') },
           { path: 'regulator', element: <Navigate to="/admin" replace /> },
           { path: 'regulator/alerts', element: adminPage('AdminAlerts') },
-          { path: 'regulator/monopolists', element: adminPage('AdminMonopolists') },
           { path: 'regulator/monopolists/:id', element: adminPage('AdminMonopolist') },
           { path: 'regulator/products/:id', element: adminPage('AdminProduct') },
           { path: 'catalog', element: adminPage('AdminCatalog') },

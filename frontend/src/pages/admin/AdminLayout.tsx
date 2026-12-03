@@ -3,7 +3,7 @@
  * tab row on tablets/phones — plus the admin guard (role === 'admin', otherwise the admin sign-in).
  */
 import { Navigate, NavLink, Outlet, useLocation } from 'react-router-dom';
-import { AlertTriangle, ArrowLeftRight, BookOpenCheck, Building2, Factory, LayoutDashboard, LayoutGrid, LogOut, Moon, Store, Sun, Users } from 'lucide-react';
+import { AlertTriangle, ArrowLeftRight, LayoutDashboard, LayoutGrid, LogOut, Moon, Store, Sun } from 'lucide-react';
 import { RobotHead } from '@/components/brand/RobotHead';
 import { Button, IconButton } from '@/components/ui/Button';
 import { useAdminAuth } from '@/contexts/AdminAuthContext';
@@ -33,20 +33,18 @@ export function AdminLayout() {
     );
   if (status !== 'ready') return <Navigate to="/admin/login" replace state={{ from: location.pathname + location.search }} />;
 
-  const groups: { title?: string; items: { to: string; label: string; icon: typeof Users; end?: boolean }[] }[] = [
+  // Users, organizations, the registry and the list of monopolists were taken out of the panel on the
+  // owner's request (2026-12-03); their API endpoints remain.
+  const groups: { title?: string; items: { to: string; label: string; icon: typeof Store; end?: boolean }[] }[] = [
     {
       items: [
         { to: '/admin', label: t.admin.nav.overview, icon: LayoutDashboard, end: true },
-        { to: '/admin/users', label: t.admin.nav.users, icon: Users },
-        { to: '/admin/organizations', label: t.admin.nav.organizations, icon: Building2 },
-        { to: '/admin/registry', label: t.admin.nav.registry, icon: BookOpenCheck },
         { to: '/admin/catalog', label: t.admin.nav.catalog, icon: LayoutGrid },
       ],
     },
     {
       title: t.admin.nav.regulator,
       items: [
-        { to: '/admin/regulator/monopolists', label: t.admin.nav.monopolists, icon: Factory },
         { to: '/admin/regulator/alerts', label: t.admin.nav.alerts, icon: AlertTriangle },
         { to: '/admin/market', label: t.admin.nav.market, icon: Store },
       ],

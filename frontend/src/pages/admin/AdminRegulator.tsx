@@ -298,7 +298,7 @@ export function AdminMonopolist() {
 
   return (
     <>
-      <BackLink to="/admin/regulator/monopolists" />
+      <BackLink to="/admin/regulator/alerts" />
       {q.error && !d ? (
         <Panel>
           <ErrorState error={q.error} onRetry={q.reload} />
@@ -424,7 +424,7 @@ export function AdminProduct() {
 
   return (
     <>
-      <BackLink to="/admin/regulator/monopolists" />
+      <BackLink to="/admin/regulator/alerts" />
       {q.error && !d ? (
         <Panel>
           <ErrorState error={q.error} onRetry={q.reload} />
