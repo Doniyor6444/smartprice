@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { MessageSquareText, Pencil, Printer, RefreshCw, Sparkles } from 'lucide-react';
+import { MessageSquareText, Pencil, Printer, RefreshCw, Scale, Sparkles } from 'lucide-react';
 import { api, ApiFailure, type Report } from '@/api';
 import { BreakdownBars } from '@/components/costs/UnitCostCard';
 import { Card, fadeUp, MotionBlock, PriceSlider, Scenarios, ShopsTable, SummaryCards, WarningBanner } from '@/components/report/ReportParts';
@@ -81,7 +81,12 @@ export function ReportPage() {
             <p className="text-xs font-semibold tracking-wide text-brand-text uppercase">{t.stages.done}</p>
             <h1 className="mt-1 text-2xl font-bold tracking-tight sm:text-[28px]">{t.report.title(report.product.name)}</h1>
           </div>
-          <div className="flex gap-2 print:hidden">
+          <div className="flex flex-wrap gap-2 print:hidden">
+            {apiMode === 'live' && (
+              <Button size="sm" icon={<Scale size={14} />} onClick={() => navigate(`/p/${id}/compare`)} className="!bg-[#1c7f86] !text-white hover:!bg-[#176a70]">
+                {t.compare.open}
+              </Button>
+            )}
             <Button variant="outline" size="sm" icon={<Printer size={14} />} onClick={() => window.print()}>
               {t.report.print}
             </Button>

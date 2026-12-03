@@ -17,6 +17,7 @@ import { NotFoundPage } from '@/pages/NotFoundPage';
 // Market and report screens are loaded on demand: most visits start in the chat.
 const MarketPage = lazy(() => import('@/pages/MarketPage').then((m) => ({ default: m.MarketPage })));
 const ReportPage = lazy(() => import('@/pages/ReportPage').then((m) => ({ default: m.ReportPage })));
+const ComparePage = lazy(() => import('@/pages/ComparePage').then((m) => ({ default: m.ComparePage })));
 const MonitoringPage = lazy(() => import('@/pages/MonitoringPage').then((m) => ({ default: m.MonitoringPage })));
 const MonitoringProductPage = lazy(() => import('@/pages/MonitoringProductPage').then((m) => ({ default: m.MonitoringProductPage })));
 // The admin panel is a separate bundle: regular users never download it.
@@ -65,6 +66,8 @@ const router = createBrowserRouter([
           { path: 'regulator/monopolists', element: adminPage('AdminMonopolists') },
           { path: 'regulator/monopolists/:id', element: adminPage('AdminMonopolist') },
           { path: 'regulator/products/:id', element: adminPage('AdminProduct') },
+          { path: 'market', element: adminPage('AdminMarket') },
+          { path: 'market/products/:id', element: adminPage('AdminMarketProduct') },
           { path: '*', element: <Navigate to="/admin" replace /> },
         ],
       },
@@ -77,6 +80,7 @@ const router = createBrowserRouter([
       { path: '/p/:id', element: <ChatPage /> },
       { path: '/p/:id/market', element: page(<MarketPage />) },
       { path: '/p/:id/report', element: page(<ReportPage />) },
+      { path: '/p/:id/compare', element: page(<ComparePage />) },
       { path: '/monitoring', element: page(<MonitoringPage />) },
       { path: '/monitoring/:id', element: page(<MonitoringProductPage />) },
       { path: '*', element: <NotFoundPage /> },
