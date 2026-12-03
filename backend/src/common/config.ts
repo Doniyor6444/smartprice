@@ -79,6 +79,17 @@ const schema = z.object({
     .default('ru')
     .transform((v) => v.split(',').map((name) => name.trim()).filter(Boolean))
     .pipe(z.array(z.enum(['uz', 'uz-Cyrl', 'ru']))),
+  /**
+   * Languages in which a model words the questions of the opening conversation itself. Empty by default:
+   * measured 2026-12-03, qwen3:8b understands answers well in all three languages but its own questions
+   * are broken in Uzbek and clumsy in Russian, so the application words them around the seller's words.
+   * List the languages here once a stronger model answers first.
+   */
+  AI_INTRO_WORDING_LOCALES: z
+    .string()
+    .default('')
+    .transform((v) => v.split(',').map((name) => name.trim()).filter(Boolean))
+    .pipe(z.array(z.enum(['uz', 'uz-Cyrl', 'ru']))),
   /** Address of the Ollama server, e.g. http://100.94.184.4:11434 (a laptop reached over Tailscale). */
   OLLAMA_BASE_URL: z.string().url().optional(),
   OLLAMA_MODEL: z.string().default('qwen3:8b'),

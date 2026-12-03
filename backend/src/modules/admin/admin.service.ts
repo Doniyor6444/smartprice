@@ -132,6 +132,7 @@ function organizationDto(organization: Organization, registry: Map<string, Domin
 function toAdminUser(row: UserRow, registry: Map<string, DominantEntity>): AdminUserDto {
   const role = row.role as Role;
   const accountType = row.accountType as AccountType | null;
+  const intro = row.businessProfile as { completedAt?: string | null; profile?: Record<string, unknown> } | null;
   return {
     id: row.id,
     email: row.email,
@@ -140,6 +141,8 @@ function toAdminUser(row: UserRow, registry: Map<string, DominantEntity>): Admin
     role,
     accountType,
     onboardingRequired: role === 'user' && accountType === null,
+    introRequired: role === 'user' && !intro?.completedAt,
+    businessProfile: intro?.profile ?? null,
     organization: row.organization ? organizationDto(row.organization, registry) : null,
     blocked: row.blocked,
     createdAt: row.createdAt,

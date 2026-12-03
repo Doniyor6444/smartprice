@@ -17,6 +17,10 @@ export interface UserDto {
   accountType: AccountType | null;
   /** True until a seller has chosen between entrepreneur and legal entity. */
   onboardingRequired: boolean;
+  /** True until the opening conversation has learned what business the seller runs (and they have no product yet). */
+  introRequired: boolean;
+  /** What that conversation learned; null before it. */
+  businessProfile: Record<string, unknown> | null;
   organization: OrganizationDto | null;
 }
 
@@ -84,6 +88,7 @@ export class UserService {
     const registry = organization?.registryStir ? await this.prisma.dominantEntity.findUnique({ where: { stir: organization.registryStir } }) : null;
     const role = user.role as Role;
     const accountType = user.accountType as AccountType | null;
+    const intro = user.businessProfile as { completedAt?: string | null; profile?: Record<string, unknown> } | null;
     return {
       id: user.id,
       email: user.email,
@@ -92,6 +97,8 @@ export class UserService {
       role,
       accountType,
       onboardingRequired: role === 'user' && accountType === null,
+      introRequired: role === 'user' && !intro?.completedAt && (await this.prisma.product.count({ where: { userId: user.id } })) === 0,
+      businessProfile: intro?.profile ?? null,
       organization: organization ? toOrganizationDto(organization, registry) : null,
     };
   }

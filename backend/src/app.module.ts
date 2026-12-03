@@ -12,6 +12,8 @@ import { CatalogService } from './modules/catalog/catalog.service';
 import { CalculationService } from './modules/calculation/calculation.service';
 import { ChatController } from './modules/chat/chat.controller';
 import { ChatService } from './modules/chat/chat.service';
+import { IntroController } from './modules/intro/intro.controller';
+import { IntroService } from './modules/intro/intro.service';
 import { CollectorService } from './modules/collector/collector.service';
 import { ListingJudge } from './modules/collector/listing-judge';
 import { WebPriceSearch } from './modules/collector/web-search';
@@ -39,7 +41,7 @@ import { UserModule } from './modules/user/user.module';
  */
 @Module({
   imports: [CommonModule, AiModule, KnowledgeModule, JobModule, UserModule, AuthModule, OrganizationModule, AdminModule, MonitoringModule],
-  controllers: [HealthController, ProductController, CostTemplateController, CostController, ChatController, ReportController, ComparisonController, AdminMarketController, UploadController],
+  controllers: [HealthController, ProductController, CostTemplateController, CostController, ChatController, IntroController, ReportController, ComparisonController, AdminMarketController, UploadController],
   providers: [
     ProductNormalizer,
     ProductService,
@@ -56,6 +58,7 @@ import { UserModule } from './modules/user/user.module';
     ReportService,
     ComparisonService,
     ChatService,
+    IntroService,
     UploadService,
   ],
 })

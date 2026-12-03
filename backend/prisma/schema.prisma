@@ -24,9 +24,13 @@ model User {
   createdAt    DateTime  @default(now()) @map("created_at")
   lastLoginAt  DateTime? @map("last_login_at")
 
+  /// What the opening conversation learned about the business: { profile, asked, lastSlot, completedAt, productId }.
+  businessProfile Json? @map("business_profile")
+
   organization  Organization?
   products      Product[]
   refreshTokens RefreshToken[]
+  introMessages IntroMessage[]
 
   @@map("users")
 }
@@ -100,7 +104,7 @@ model Product {
   name                String
   normalizedName      String?  @map("normalized_name")
   /// Brand the seller named, when the product is a branded one.
-  brand            String?
+  brand               String?
   category            String?
   searchQueries       String[] @default([]) @map("search_queries")
   businessType        String?  @map("business_type")
@@ -154,6 +158,20 @@ model Cost {
 
   @@index([productId])
   @@map("costs")
+}
+
+/// The opening conversation in which the assistant gets to know the entrepreneur, before any product.
+model IntroMessage {
+  id        String   @id
+  userId    String   @map("user_id")
+  role      String
+  content   String
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@map("intro_messages")
 }
 
 model Message {
