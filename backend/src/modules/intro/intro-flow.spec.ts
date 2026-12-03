@@ -1,4 +1,4 @@
-import { acknowledge, closing, EMPTY_PROFILE, merge, nextSlot, question, quickReplies, readAnywhere, readByRule, trusted, usableQuestion } from './intro-flow';
+import { acknowledge, closing, EMPTY_PROFILE, merge, nextSlot, plausibleOffers, question, quickReplies, readAnywhere, readByRule, trusted, usableQuestion } from './intro-flow';
 
 const known = { ...EMPTY_PROFILE, activity: 'nonvoyxona', mainProduct: 'tandir non', role: 'producer' as const, monthlyVolume: 12000, salesChannel: "o'z do'konim" };
 
@@ -142,5 +142,15 @@ describe('getting to know the entrepreneur: what was learned', () => {
     it('keeps the profile within what a product accepts', () => {
       expect(merge(EMPTY_PROFILE, { monthlyVolume: 5e8, region: 'x'.repeat(70) })).toMatchObject({ monthlyVolume: null, region: null });
     });
+  });
+
+  it('shows web prices only when they can be about this product', () => {
+    // A search for "tandir non" also finds tandoor ovens: next to a monitored 4 340 they are dropped.
+    expect(plausibleOffers([700000, 975000, 6889191, 900000], 4340)).toEqual([]);
+    expect(plausibleOffers([4000, 4500, 5000, 950000], 4340)).toEqual([4000, 4500, 5000]);
+    // With nothing to compare against, offers that disagree wildly with each other say nothing.
+    expect(plausibleOffers([5000, 90000, 700000, 6889191], null)).toEqual([]);
+    expect(plausibleOffers([3100000, 3300000, 3500000, 90000], null)).toEqual([3100000, 3300000, 3500000]);
+    expect(plausibleOffers([5000], null)).toEqual([]);
   });
 });

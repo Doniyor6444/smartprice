@@ -248,3 +248,20 @@ export function closing(profile: BusinessProfile, locale: Locale): string {
   const lead = { uz: 'Tushundim', 'uz-Cyrl': 'Тушундим', ru: 'Понял' }[locale];
   return `${lead}: ${parts[locale].filter(Boolean).join(', ')}.`;
 }
+
+/**
+ * The web offers that can be shown as "what this sells for". A search by name finds other things too
+ * ("tandir non" finds tandoor ovens at a million so'm), and a wrong price is worse than none. Next to a
+ * monitored price only offers within a third to three times of it are kept; without one, only offers
+ * that agree with each other (within half to twice their median). Fewer than two left is nothing.
+ */
+export function plausibleOffers(prices: number[], reference: number | null): number[] {
+  const sorted = prices.filter((price) => Number.isFinite(price) && price > 0).sort((a, b) => a - b);
+  if (sorted.length < 2) return [];
+  const middle = sorted[Math.floor((sorted.length - 1) / 2)];
+  const [low, high] = reference ? [reference / 3, reference * 3] : [middle / 2, middle * 2];
+  const kept = sorted.filter((price) => price >= low && price <= high);
+  // Without a reference the offers must mostly agree: a scattered handful is not a market price.
+  if (!reference && kept.length < Math.max(3, Math.ceil(sorted.length * 0.6))) return [];
+  return kept.length >= 2 ? kept : [];
+}

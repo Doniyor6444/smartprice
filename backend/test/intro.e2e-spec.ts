@@ -67,11 +67,12 @@ describe('the opening conversation: the assistant gets to know the entrepreneur'
     for (const message of (await api.get('/me/intro', me)).body.messages.filter((m: any) => m.role === 'assistant')) expect(message.content.length).toBeLessThan(200);
 
     reads({ activity: 'nonvoyxona', role: 'producer', mainProduct: 'tandir non', monthlyVolume: 12000, salesChannel: "o'z do'konim" });
-    api.fake.onExtract('web_prices', () => ({ offers: [4000, 4500, 5000].map((price, i) => ({ title: 'Tandir non', shop: `Do'kon ${i}`, price, currency: 'UZS', url: `https://shop${i}.uz/non` })) }));
+    api.fake.onExtract('web_prices', () => ({ offers: [4000, 4500, 5000, 975000].map((price, i) => ({ title: 'Tandir non', shop: `Do'kon ${i}`, price, currency: 'UZS', url: `https://shop${i}.uz/non` })) }));
     events = await say("O'z do'konimda");
     const closing = text(events);
     // Who they are, what the market says (our monitoring and the web), and the first question about costs.
     for (const part of ['nonvoyxona', 'tandir non', '12 000', '4 340', '4 000', '5 000']) expect(closing).toContain(part);
+    expect(closing).not.toContain('975 000'); // a tandoor oven found by the same search is not a bread price
     expect(events.some((e) => e.event === 'activity' && e.data.kind === 'web_search')).toBe(true);
     const product = one(events, 'product');
     expect(product).toMatchObject({ id: expect.any(String), name: 'Tandir non' });

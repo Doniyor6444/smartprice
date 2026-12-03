@@ -10,7 +10,7 @@ import { matchBenchmark } from '../comparison/benchmark-match';
 import { computeStats } from '../market/stats';
 import { MonitoringService } from '../monitoring/monitoring.service';
 import { ProductService } from '../product/product.service';
-import { acknowledge, closing, EMPTY_PROFILE, merge, nextSlot, question, quickReplies, readAnywhere, readByRule, Slot, SLOTS, trusted, usableQuestion } from './intro-flow';
+import { acknowledge, closing, EMPTY_PROFILE, merge, nextSlot, plausibleOffers, question, quickReplies, readAnywhere, readByRule, Slot, SLOTS, trusted, usableQuestion } from './intro-flow';
 
 export const introChatSchema = z.object({ message: z.string().trim().min(1).max(1000) });
 
@@ -238,10 +238,12 @@ export class IntroService {
   private async marketNotes(name: string, locale: Locale, emit: Emit): Promise<string[]> {
     const words = TEXT[locale];
     const notes: string[] = [];
+    let reference: number | null = null;
     try {
       const match = matchBenchmark(name, await this.monitoring.benchmarkNames());
       const view = match ? await this.monitoring.benchmark(match.id, 1, locale) : null;
       const last = view?.months.at(-1);
+      reference = last?.median ?? last?.officialPrice ?? null;
       if (view && last?.median) notes.push(words.monitored(view.product.name, spaced(last.median), spaced(last.min!), spaced(last.max!)));
       else if (view && last?.officialPrice) notes.push(words.official(spaced(last.officialPrice)));
     } catch (error) {
@@ -250,8 +252,10 @@ export class IntroService {
     if (this.web.enabled) {
       emit('activity', { kind: 'web_search' });
       const listings = await this.web.search(name, AbortSignal.timeout(SEARCH_BUDGET_MS)).catch(() => []);
-      const stats = computeStats(listings.map((listing) => listing.price).filter((price): price is number => typeof price === 'number'));
-      if (stats && listings.length >= 2) notes.push(words.web(listings.length, spaced(stats.min), spaced(stats.max), spaced(stats.median)));
+      // Only offers that can be about this very product: a wrong price is worse than no price.
+      const offers = plausibleOffers(listings.map((listing) => listing.price).filter((price): price is number => typeof price === 'number'), reference);
+      const stats = computeStats(offers);
+      if (stats) notes.push(words.web(offers.length, spaced(stats.min), spaced(stats.max), spaced(stats.median)));
     }
     return notes;
   }
