@@ -172,8 +172,7 @@ export function MarketButton({ chat, className }: { chat: ProductChat; className
     <div className={className}>
       <Button
         size="lg"
-        variant={ready ? 'primary' : 'outline'}
-        className={cn('w-full', ready && 'shadow-[0_8px_24px_-8px_var(--brand)]')}
+        className={cn('w-full border-transparent !bg-[#1c7f86] !text-white hover:!bg-[#176a70]', ready && 'shadow-[0_8px_24px_-8px_#1c7f86]')}
         disabled={!enabled || chat.streaming}
         loading={chat.startingMarket}
         icon={<Sparkles size={17} />}

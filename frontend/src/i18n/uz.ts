@@ -40,10 +40,9 @@ export const uz = {
   theme: { light: "Yorug'", dark: "Qorong'i", system: 'Tizim', toggle: 'Mavzuni almashtirish' },
   welcome: {
     eyebrow: 'Kichik biznes uchun AI narx yordamchisi',
-    title: 'Bugun qaysi mahsulot narxini hisoblaymiz?',
     subtitle:
       "Nima sotishingizni yozing. Men bir nechta qisqa savol beraman, 1 dona tannarxni hisoblayman va uni bozordagi real narxlar bilan solishtiraman.",
-    placeholder: 'Savolingizni SmartPriceAI ga yuboring',
+    placeholder: 'Bugun qaysi mahsulot narxini hisoblaymiz?',
     start: 'Boshlash',
     nameTooShort: 'Kamida 2 ta belgi',
     examplesTitle: "Misol bilan sinab ko'ring",

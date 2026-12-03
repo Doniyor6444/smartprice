@@ -42,12 +42,9 @@ export function HomePage() {
       <div className="mx-auto flex min-h-full w-full max-w-2xl flex-col justify-center px-4 py-10 sm:px-6 sm:py-16">
         <motion.div initial="hidden" animate="show" className="flex flex-col items-center text-center">
           {/* Animated brand robot: shown only before the chat starts, plays its exit while the chat is created. */}
-          <div className="relative mb-5">
+          <div className="relative">
             <RobotIntro size={isPhone ? 190 : 240} leaving={creating} />
           </div>
-          <motion.h1 custom={2} variants={rise} className="text-[28px] leading-[1.15] font-bold tracking-tight text-balance sm:text-[40px]">
-            {t.welcome.title}
-          </motion.h1>
         </motion.div>
 
         <motion.div initial="hidden" animate="show" custom={4} variants={rise} className="mt-8">

@@ -153,7 +153,7 @@ export function ChatPage() {
             {stage === 'ready_for_market' && (
               <div className="mb-2 xl:hidden">
                 <Button
-                  className="w-full"
+                  className="w-full !bg-[#1c7f86] !text-white hover:!bg-[#176a70]"
                   icon={<Sparkles size={16} />}
                   loading={chat.startingMarket}
                   disabled={chat.streaming}
