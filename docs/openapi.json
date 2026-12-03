@@ -1190,6 +1190,55 @@
     ]
    }
   },
+  "/api/v1/admin/market/products": {
+   "get": {
+    "operationId": "AdminMarketController_products",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "summary": "The monitored catalogue with the average unit cost of each product and the markup over it. Filters: q, category, priceBasis; page, pageSize",
+    "tags": [
+     "admin: market"
+    ]
+   }
+  },
+  "/api/v1/admin/market/products/{id}": {
+   "get": {
+    "operationId": "AdminMarketController_product",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "summary": "One product month by month with the average unit cost and markup. months = 1..24, default 4",
+    "tags": [
+     "admin: market"
+    ]
+   }
+  },
   "/api/v1/products/{id}/upload": {
    "post": {
     "operationId": "UploadController_upload",

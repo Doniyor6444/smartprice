@@ -217,6 +217,37 @@ describe('market monitoring on mock data', () => {
   });
 
   describe('for the administrator: ordinary sellers without names', () => {
+    it('shows the average unit cost of every product, and the markup over it, to the administrator alone', async () => {
+      const { status, body } = await client.get('/admin/market/products?category=bread', admin);
+      expect(status).toBe(200);
+      expect(body).toMatchObject({ total: 19, month: '2026-12' });
+      const bread = body.products.find((p: any) => p.id === 'tandir-non');
+      // The same row as the open catalogue, plus what it costs to make on average.
+      expect(bread).toMatchObject({ name: 'Tandir non', price: { median: 4340 }, cost: { average: expect.any(Number), sellers: expect.any(Number), marginPercent: expect.any(Number) } });
+      expect(bread.cost.sellers).toBeGreaterThanOrEqual(3);
+      expect(bread.cost.average).toBeGreaterThan(1000);
+      expect(bread.cost.average).toBeLessThan(4340);
+      expect(bread.cost.marginPercent).toBeGreaterThan(0);
+      // A tariff product has no unnamed sellers; its cost is the monopolists' own.
+      const gas = (await client.get('/admin/market/products?q=Tabiiy gaz aholi', admin)).body.products[0];
+      expect(gas).toMatchObject({ price: null, cost: { average: expect.any(Number) } });
+
+      const history = (await client.get('/admin/market/products/tandir-non?months=4', admin)).body;
+      expect(history.months).toHaveLength(4);
+      for (const month of history.months) expect(month).toMatchObject({ median: expect.any(Number), averageCost: expect.any(Number), marginPercent: expect.any(Number) });
+      expect(history.months.at(-1).averageCost).toBe(bread.cost.average);
+      expect((await client.get('/admin/market/products/yoq-mahsulot', admin)).status).toBe(404);
+
+      const overview = (await client.get('/admin/market/overview', admin)).body;
+      expect(overview.marginPercent).toBeGreaterThan(0);
+      expect(overview.categories.find((c: any) => c.id === 'bread').marginPercent).toBeGreaterThan(0);
+
+      // Sellers see prices only: what others spend is not theirs to see.
+      expect((await client.get('/admin/market/products')).status).toBe(403);
+      expect((await client.get('/admin/market/products/tandir-non')).status).toBe(403);
+      expect((await client.get('/monitoring/products?category=bread')).body.products[0].cost).toBeUndefined();
+    });
+
     it('shows how the unnamed sellers\' prices moved by category, the biggest movers and where the sellers are', async () => {
       const { status, body } = await client.get('/admin/market/overview', admin);
       expect(status).toBe(200);

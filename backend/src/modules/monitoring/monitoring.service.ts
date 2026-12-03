@@ -68,6 +68,17 @@ interface RegulatorRow {
 
 const toDate = (month: string) => new Date(`${month}-01T00:00:00Z`);
 const toMonth = (date: Date) => date.toISOString().slice(0, 7);
+interface CostStats {
+  productId: string;
+  month: Date;
+  cost: number;
+  price: number;
+  sellers: number;
+}
+/** Average unit cost, how many sellers it is taken over, and the markup of their average price over it. */
+const costDto = (row: CostStats | undefined) =>
+  row && row.cost > 0 ? { average: Math.round(row.cost), sellers: row.sellers, marginPercent: Math.round((row.price / row.cost - 1) * 1000) / 10 } : null;
+
 const change = (from: number | null | undefined, to: number | null | undefined) => (from && to ? Math.round((to / from - 1) * 1000) / 10 : null);
 const nameOf = (product: MonitoredProduct, locale: Locale) => (locale === 'ru' ? product.nameRu : locale === 'uz-Cyrl' ? product.nameCyrl : product.nameUz);
 const unitOf = (product: MonitoredProduct, locale: Locale) => (locale === 'ru' ? product.unitRu : locale === 'uz-Cyrl' ? product.unitCyrl : product.unitUz);
@@ -243,6 +254,27 @@ export class MonitoringService implements OnModuleInit, OnModuleDestroy {
 
   // ---- for the administrator: the ordinary sellers, without names ----
 
+  /** The catalogue as every seller sees it, plus the average unit cost of each product and the markup over it. */
+  async adminProducts(query: z.infer<typeof productQuerySchema>, locale: Locale) {
+    const page = await this.products(query, locale);
+    const costs = page.month && page.products.length ? await this.costStats(page.month, page.products.map((p) => p.id)) : [];
+    const byId = new Map(costs.map((row) => [row.productId, row]));
+    return { ...page, products: page.products.map((product) => ({ ...product, cost: costDto(byId.get(product.id)) })) };
+  }
+
+  /** One product month by month, with the average unit cost and markup of each month. */
+  async adminProduct(id: string, months: number, locale: Locale) {
+    const view = await this.product(id, months, locale);
+    const costs = view.months.length ? await this.costStats(view.months[0].month, [id]) : [];
+    return {
+      ...view,
+      months: view.months.map((month) => {
+        const cost = costDto(costs.find((row) => toMonth(row.month) === month.month));
+        return { ...month, averageCost: cost?.average ?? null, marginPercent: cost?.marginPercent ?? null };
+      }),
+    };
+  }
+
   /** How the unnamed sellers' prices moved: an index by category, the biggest movers, and sellers by region. */
   async overview(months: number, locale: Locale) {
     const window = await this.window(months);
@@ -264,6 +296,13 @@ export class MonitoringService implements OnModuleInit, OnModuleDestroy {
       return { product, base, ratios: window.map((month) => (base && median.get(`${product.id}|${month}`) ? median.get(`${product.id}|${month}`)! / base : null)) };
     });
     const round1 = (value: number) => Math.round(value * 10) / 10;
+    // The markup over cost, product by product (a so'm average over bread and cars would mean nothing).
+    const costs = last ? await this.costStats(last, products.map((p) => p.id)) : [];
+    const margin = new Map(costs.filter((row) => toMonth(row.month) === last && row.cost > 0).map((row) => [row.productId, (row.price / row.cost - 1) * 100]));
+    const averageMargin = (ids: string[]) => {
+      const values = ids.map((id) => margin.get(id)).filter((value): value is number => value !== undefined);
+      return values.length ? round1(values.reduce((a, b) => a + b, 0) / values.length) : null;
+    };
     const categories = this.catalogueCategories().map((category) => {
       const own = moves.filter((move) => move.product.category === category.id && move.base);
       const index = window.map((_, i) => {
@@ -271,7 +310,7 @@ export class MonitoringService implements OnModuleInit, OnModuleDestroy {
         return ratios.length ? round1((ratios.reduce((a, b) => a + b, 0) / ratios.length) * 100) : null;
       });
       const end = index.at(-1) ?? null;
-      return { id: category.id, name: category.name[locale], products: last ? own.filter((move) => move.ratios.at(-1) !== null).length : 0, sellers: activeIn.get(category.id) ?? 0, index, changePercent: end === null ? null : round1(end - 100) };
+      return { id: category.id, name: category.name[locale], products: last ? own.filter((move) => move.ratios.at(-1) !== null).length : 0, sellers: activeIn.get(category.id) ?? 0, index, changePercent: end === null ? null : round1(end - 100), marginPercent: averageMargin(products.filter((p) => p.category === category.id).map((p) => p.id)) };
     });
 
     const moved = moves
@@ -286,6 +325,8 @@ export class MonitoringService implements OnModuleInit, OnModuleDestroy {
       /** Unnamed sellers reporting prices, and products with enough of them to show a figure in the last month. */
       sellers: sellers.length,
       products: last ? moves.filter((move) => median.has(`${move.product.id}|${last}`)).length : 0,
+      /** Average markup of the price over the unit cost across all products in the last month, percent. */
+      marginPercent: averageMargin(products.map((p) => p.id)),
       categories,
       rising: byChange.filter((row) => row.changePercent > 0).slice(0, 5),
       falling: byChange.filter((row) => row.changePercent < 0).slice(-5).reverse(),
@@ -431,6 +472,24 @@ export class MonitoringService implements OnModuleInit, OnModuleDestroy {
       WHERE p.month >= ${`${from}-01`}::date AND p.product_id = ANY(${productIds}::text[]) AND s.kind = 'entrepreneur'
       GROUP BY p.product_id, p.month
       HAVING count(*) >= ${MIN_SELLERS}`);
+  }
+
+  /**
+   * Average unit cost and price by product and month, from the given month on, for the administrator.
+   * Monopolists always count (the regulator sees them by name anyway); the unnamed sellers count only
+   * as a group of MIN_SELLERS or more, as everywhere else.
+   */
+  private costStats(from: string, productIds: string[]): Promise<CostStats[]> {
+    return this.prisma.$queryRaw<CostStats[]>(Prisma.sql`
+      SELECT "productId", month, avg(unit_cost)::float8 AS cost, avg(price)::float8 AS price, count(*)::int AS sellers
+      FROM (
+        SELECT p.product_id AS "productId", p.month, p.unit_cost, p.price, s.kind,
+               count(*) FILTER (WHERE s.kind = 'entrepreneur') OVER (PARTITION BY p.product_id, p.month) AS unnamed
+        FROM monitored_prices p JOIN monitored_sellers s ON s.id = p.seller_id
+        WHERE p.month >= ${`${from}-01`}::date AND p.product_id = ANY(${productIds}::text[])
+      ) reported
+      WHERE kind = 'monopolist' OR unnamed >= ${MIN_SELLERS}
+      GROUP BY "productId", month`);
   }
 
   /** Official prices by product, aligned with the given months. */

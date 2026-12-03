@@ -282,6 +282,7 @@ export function AdminMarketProduct() {
                 labels={labels}
                 series={[
                   ...(known.length ? [{ key: 'median', label: t.monitoring.median, values: median, color: TEAL, width: 2.5 }] : []),
+                  ...(d.months.some((x) => x.averageCost != null) ? [{ key: 'cost', label: t.admin.catalog.cost, values: d.months.map((x) => x.averageCost), color: '#c98a12', width: 2 }] : []),
                   ...(d.months.some((x) => x.officialPrice != null) ? [{ key: 'official', label: t.monitoring.official, values: d.months.map((x) => x.officialPrice), color: 'var(--color-ink)', dashed: true }] : []),
                 ]}
                 band={known.length ? { label: t.monitoring.range, min: d.months.map((x) => x.min), max: d.months.map((x) => x.max), color: TEAL } : undefined}
@@ -297,6 +298,8 @@ export function AdminMarketProduct() {
                     <th className="text-right">{t.monitoring.median}</th>
                     <th className="text-right">{t.monitoring.max}</th>
                     <th className="text-right">{t.monitoring.official}</th>
+                    <th className="text-right">{t.admin.catalog.cost}</th>
+                    <th className="text-right">{t.admin.catalog.margin}</th>
                     <th className="text-right">{t.admin.market.sellers}</th>
                   </tr>
                 }
@@ -308,6 +311,8 @@ export function AdminMarketProduct() {
                     <td className="text-right font-semibold num">{x.median != null ? groupDigits(x.median) : '—'}</td>
                     <td className="text-right num">{x.max != null ? groupDigits(x.max) : '—'}</td>
                     <td className="text-right num">{x.officialPrice != null ? groupDigits(x.officialPrice) : '—'}</td>
+                    <td className="text-right font-semibold num">{x.averageCost != null ? groupDigits(x.averageCost) : '—'}</td>
+                    <td className="text-right text-muted num">{x.marginPercent != null ? `${String(x.marginPercent).replace('.', ',')}%` : '—'}</td>
                     <td className="text-right num">{x.sellers}</td>
                   </tr>
                 ))}

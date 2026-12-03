@@ -5,16 +5,15 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowLeft, Boxes } from 'lucide-react';
-import { adminApi } from '@/api/admin';
-import type { MonitoredProduct } from '@/api';
+import { ArrowLeft, Boxes, Percent } from 'lucide-react';
+import { adminApi, type AdminCatalogProduct } from '@/api/admin';
 import { ChangeBadge } from '@/components/charts/ChangeBadge';
 import { Segmented } from '@/components/ui/Controls';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useQuery } from '@/hooks/useQuery';
 import { cn } from '@/utils/cn';
 import { groupDigits } from '@/utils/format';
-import { DataTable, EmptyState, ErrorState, PageHead, Pager, Panel, SearchBox, TableSkeleton, TEAL } from './ui';
+import { DataTable, EmptyState, ErrorState, PageHead, Pager, Panel, SearchBox, StatCard, TableSkeleton, TEAL } from './ui';
 
 type Basis = 'all' | 'tariff' | 'statistics';
 type Sort = 'name' | 'change' | 'count';
@@ -35,7 +34,9 @@ function Spark({ values }: { values: (number | null)[] }) {
   );
 }
 
-function ProductsTable({ products, dim }: { products: MonitoredProduct[]; dim?: boolean }) {
+const signed = (value: number) => `${value > 0 ? '+' : value < 0 ? '−' : ''}${String(Math.abs(value)).replace('.', ',')}%`;
+
+function ProductsTable({ products, dim }: { products: AdminCatalogProduct[]; dim?: boolean }) {
   const { t } = useLanguage();
   const c = t.admin.catalog;
   return (
@@ -48,6 +49,8 @@ function ProductsTable({ products, dim }: { products: MonitoredProduct[]; dim?: 
           <th className="text-right">{c.median}</th>
           <th className="text-right">{c.range}</th>
           <th className="text-right">{c.official}</th>
+          <th className="text-right">{c.cost}</th>
+          <th className="text-right" title={c.marginHint}>{c.margin}</th>
           <th className="text-right">{c.change}</th>
           <th className="text-right">{c.sellersCol}</th>
         </tr>
@@ -65,6 +68,8 @@ function ProductsTable({ products, dim }: { products: MonitoredProduct[]; dim?: 
           <td className="text-right font-semibold num">{p.price ? groupDigits(p.price.median) : '—'}</td>
           <td className="text-right text-muted num">{p.price ? `${groupDigits(p.price.min)} – ${groupDigits(p.price.max)}` : '—'}</td>
           <td className="text-right num">{p.officialPrice ? groupDigits(p.officialPrice) : '—'}</td>
+          <td className="text-right font-semibold num">{p.cost ? groupDigits(p.cost.average) : '—'}</td>
+          <td className={cn('text-right num', p.cost && p.cost.marginPercent < 0 ? 'text-danger' : 'text-muted')}>{p.cost ? signed(p.cost.marginPercent) : '—'}</td>
           <td className="text-right">
             <ChangeBadge value={p.changePercent} className="text-[12.5px]" />
           </td>
@@ -121,6 +126,12 @@ export function AdminCatalog() {
   return (
     <>
       <PageHead title={c.title} sub={c.sub} />
+      {overview.data?.marginPercent != null && (
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <StatCard index={0} label={c.marginHint} value={signed(overview.data.marginPercent)} icon={<Percent size={18} />} />
+          <StatCard index={1} label={t.admin.market.products} value={groupDigits(overview.data.products)} icon={<Boxes size={18} />} />
+        </div>
+      )}
       <Filters
         search={search}
         onSearch={(v) => {
@@ -186,6 +197,11 @@ export function AdminCatalog() {
                   <Boxes size={14} aria-hidden /> {c.products(category.products)}
                   {category.movement ? ` · ${c.sellers(category.movement.sellers)}` : ''}
                 </p>
+                {category.movement?.marginPercent != null && (
+                  <p className="mt-1 text-[13px] text-muted">
+                    {c.avgMargin}: <span className="font-semibold text-ink num">{signed(category.movement.marginPercent)}</span>
+                  </p>
+                )}
                 <div className="mt-3">
                   <Spark values={category.movement?.index ?? []} />
                 </div>

@@ -6,7 +6,7 @@
 import { API_URL } from './index';
 import { createHttpClient, query } from './httpClient';
 import { createTokenStore } from './tokens';
-import type { AccountType, AuthResult, Me, MonitoringCategory, MonitoringHistory, MonitoringPage, MonitoringQuery, MonopolyStatus, Organization, PriceBasis, User } from './types';
+import type { AccountType, AuthResult, Me, MonitoredProduct, MonitoringCategory, MonitoringHistory, MonitoringPage, MonitoringQuery, MonopolyStatus, Organization, PriceBasis, User } from './types';
 
 export const adminTokens = createTokenStore('smp.admin.tokens', API_URL);
 const http = createHttpClient(API_URL, adminTokens);
@@ -129,11 +129,29 @@ export interface MarketOverview {
   months: string[];
   sellers: number;
   products: number;
-  categories: { id: string; name: string; products: number; sellers: number; index: (number | null)[]; changePercent: number | null }[];
+  /** Average markup of price over unit cost across all products in the last month, %. */
+  marginPercent?: number | null;
+  categories: { id: string; name: string; products: number; sellers: number; index: (number | null)[]; changePercent: number | null; marginPercent?: number | null }[];
   rising: MarketMover[];
   falling: MarketMover[];
   regions: { region: string; sellers: number }[];
   platform: { sellers: number; products: number; benchmarks: { id: string; name: string; sellers: number; medianUnitCost: number; marketMedian: number | null }[] };
+}
+
+/** Average unit cost of a product over its sellers, and the markup of their average price over it (admin only). */
+export interface ProductCost {
+  average: number;
+  sellers: number;
+  marginPercent: number;
+}
+export interface AdminCatalogProduct extends MonitoredProduct {
+  cost: ProductCost | null;
+}
+export interface AdminCatalogPage extends Omit<MonitoringPage, 'products'> {
+  products: AdminCatalogProduct[];
+}
+export interface AdminProductHistory extends Omit<MonitoringHistory, 'months'> {
+  months: (MonitoringHistory['months'][number] & { averageCost: number | null; marginPercent: number | null })[];
 }
 
 export const adminApi = {
@@ -167,8 +185,8 @@ export const adminApi = {
   marketOverview: (months: number) => http.request<MarketOverview>('GET', `/admin/market/overview${query({ months })}`),
   /** The monitored catalogue by category (ADMIN_API §7); the admin token is accepted on these too. */
   categories: () => http.request<{ categories: MonitoringCategory[] } | MonitoringCategory[]>('GET', '/monitoring/categories').then((r) => (Array.isArray(r) ? r : r.categories)),
-  catalogProducts: (q: MonitoringQuery) => http.request<MonitoringPage>('GET', `/monitoring/products${query({ ...q })}`),
+  catalogProducts: (q: MonitoringQuery) => http.request<AdminCatalogPage>('GET', `/admin/market/products${query({ ...q })}`),
   /** Anonymous month-by-month view of one product; the admin token is accepted here too. */
-  monitoringProduct: (id: string, months: number) => http.request<MonitoringHistory>('GET', `/monitoring/products/${encodeURIComponent(id)}${query({ months })}`),
+  monitoringProduct: (id: string, months: number) => http.request<AdminProductHistory>('GET', `/admin/market/products/${encodeURIComponent(id)}${query({ months })}`),
   product: (id: string, months: number) => http.request<RegProductCompare>('GET', `/admin/regulator/products/${encodeURIComponent(id)}${query({ months })}`),
 };

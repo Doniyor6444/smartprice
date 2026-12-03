@@ -437,6 +437,26 @@ endpointlari admin tokeni bilan ham ishlaydi.
 
 To'liq javob shakllari: `FRONTEND_API.md` "Bozor kuzatuvi" bo'limi va shu hujjatning 5–6-bo'limlari.
 
+### O'rtacha tannarx va ustama (2026-12-03)
+
+Admin uchun katalogning tannarxli ko'rinishi (oddiy tadbirkor tokeni bilan 403):
+
+| So'rov | Nima beradi |
+|---|---|
+| `GET /admin/market/products?category=&q=&priceBasis=&page=&pageSize=` | `/monitoring/products` bilan bir xil qatorlar + har mahsulotda `cost` |
+| `GET /admin/market/products/:id?months=12` | `/monitoring/products/:id` bilan bir xil + har oyda `averageCost`, `marginPercent` |
+| `GET /admin/market/overview` | qo'shimcha: umumiy `marginPercent` va har kategoriyada `marginPercent` |
+
+```json
+{ "id": "tandir-non", "name": "Tandir non", "price": { "median": 4340, "min": 4210, "max": 4460, "sellers": 3 },
+  "officialPrice": 4470, "cost": { "average": 3694, "sellers": 3, "marginPercent": 17.4 } }
+```
+
+- `cost.average` — shu oyda mahsulotni sotganlarning 1 birlik uchun **o'rtacha tannarxi** (so'm); `cost.sellers` — nechta sotuvchi bo'yicha.
+- `cost.marginPercent` — o'sha sotuvchilar o'rtacha narxining o'rtacha tannarxdan ustamasi, foizda.
+- Kimlar hisobga olinadi: monopolistlar har doim; nomsiz tadbirkorlar faqat 3 tadan ko'p bo'lsa (bitta sotuvchining tannarxi ko'rinib qolmasligi uchun). Hech kim mos kelmasa `cost: null`.
+- Kategoriya va umumiy daraja uchun so'mdagi o'rtacha berilmaydi (non bilan avtomobil tannarxining o'rtachasi ma'nosiz) — o'rniga o'rtacha **ustama** foizi.
+
 ### Ekran qanday bo'lishi kerak
 
 **Katalog sahifasi (`/admin/catalog`)**
