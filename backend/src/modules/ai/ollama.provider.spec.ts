@@ -123,6 +123,31 @@ describe('OllamaProvider', () => {
       expect(ollama.chatBodies).toHaveLength(2);
     });
 
+    it('searches the web itself and reads the results, since the model cannot', async () => {
+      const asked: Array<[string, number]> = [];
+      const searcher = { search: async (query: string, max: number) => (asked.push([query, max]), [{ url: 'https://uzum.uz/shakar', title: 'Shakar 1 kg', snippet: "12 500 so'm" }]) };
+      provider = new OllamaProvider(loadConfig({ DATABASE_URL: 'x', OLLAMA_BASE_URL: ollama.url }), () => clock, searcher);
+      ollama.json('{"amount":12500,"unit":"kg"}');
+      const sources: unknown[] = [];
+      const result = await extract({ prompt: 'shakar narxi Toshkent', webSearch: { maxResults: 7 }, onSources: (found: unknown[]) => sources.push(...found) });
+      expect(result).toEqual({ amount: 12500, unit: 'kg' });
+      expect(asked).toEqual([['shakar narxi Toshkent', 7]]);
+      expect(sources).toEqual([{ url: 'https://uzum.uz/shakar', title: 'Shakar 1 kg', snippet: "12 500 so'm" }]);
+      const prompt = ollama.chatBodies[0].messages[1].content;
+      expect(prompt).toContain('shakar narxi Toshkent');
+      expect(prompt).toContain('https://uzum.uz/shakar');
+      expect(prompt).toContain("12 500 so'm");
+    });
+
+    it('passes a web search on when it has no search service or the search found nothing', async () => {
+      await expect(extract({ webSearch: { maxResults: 5 } })).rejects.toMatchObject({ provider: 'ollama', message: expect.stringContaining('no web search') });
+      provider = new OllamaProvider(loadConfig({ DATABASE_URL: 'x', OLLAMA_BASE_URL: ollama.url }), () => clock, { search: async () => [] });
+      await expect(extract({ webSearch: { maxResults: 5 } })).rejects.toMatchObject({ provider: 'ollama', message: expect.stringContaining('nothing') });
+      provider = new OllamaProvider(loadConfig({ DATABASE_URL: 'x', OLLAMA_BASE_URL: ollama.url }), () => clock, { search: async () => Promise.reject(new Error('search down')) });
+      await expect(extract({ webSearch: { maxResults: 5 } })).rejects.toMatchObject({ provider: 'ollama', message: expect.stringContaining('search down') });
+      expect(ollama.chatBodies).toHaveLength(0);
+    });
+
     it('refuses work a local model cannot do, without calling the server', async () => {
       await expect(extract({ webSearch: { maxResults: 5 } })).rejects.toMatchObject({ provider: 'ollama' });
       await expect(extract({ attachments: [{ mediaType: 'image/png', data: Buffer.from('x') }] })).rejects.toMatchObject({ provider: 'ollama' });

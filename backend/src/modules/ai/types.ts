@@ -75,6 +75,8 @@ export interface ExtractParams<T> {
 export interface WebSource {
   url: string;
   title: string;
+  /** The text shown under the link, when the search was ours and we have it. */
+  snippet?: string;
 }
 
 export interface AiProvider {

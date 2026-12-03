@@ -1,0 +1,8 @@
+# SearXNG: o'zimizda turadigan qidiruv xizmati. Lokal model (Ollama) internetda o'zi qidira olmaydi,
+# shuning uchun backend shu xizmatdan qidiradi va natijalarni modelga o'qishga beradi.
+# Xizmat tashqariga ochilmaydi (faqat docker tarmog'i ichida); maxfiy kalit SEARXNG_SECRET orqali beriladi.
+use_default_settings: true
+server:
+  limiter: false          # yagona mijoz - o'zimizning backend
+search:
+  formats: [html, json]   # backend JSON so'raydi

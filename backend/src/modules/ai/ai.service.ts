@@ -1,3 +1,4 @@
+import { SearxngSearcher } from './web-searcher';
 import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import { APP_CONFIG, AppConfig } from '../../common/config';
 import { FakeAiProvider } from './fake.provider';
@@ -14,7 +15,7 @@ export const AI_PROVIDER_LIST = Symbol('AI_PROVIDER_LIST');
  */
 export function buildProviders(config: AppConfig): AiProvider[] {
   const known: Record<AppConfig['AI_PROVIDERS'][number], () => AiProvider> = {
-    ollama: () => new OllamaProvider(config),
+    ollama: () => new OllamaProvider(config, Date.now, config.WEB_SEARCH_URL ? new SearxngSearcher(config.WEB_SEARCH_URL) : null),
     openrouter: () => new OpenRouterProvider(config),
   };
   return [...new Set(config.AI_PROVIDERS)].map((name) => known[name]()).filter((provider) => provider.isConfigured());

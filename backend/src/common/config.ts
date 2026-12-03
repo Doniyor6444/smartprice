@@ -107,6 +107,8 @@ const schema = z.object({
     .string()
     .default('true')
     .transform((v) => v === 'true'),
+  /** Address of our own SearXNG instance. With it a local model can search the web: the application searches, the model reads the results. */
+  WEB_SEARCH_URL: z.string().url().optional(),
   WEB_SEARCH_MAX_RESULTS: z.coerce.number().int().min(1).max(25).default(10),
   /** Model that reads the search results: measured several times faster than the first fast-tier model on this task. */
   WEB_SEARCH_MODEL: z.string().default('google/gemini-3.5-flash-lite'),

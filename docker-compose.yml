@@ -20,6 +20,7 @@ x-backend: &backend
     RUN_WORKER_IN_API: "false"
     PORT: "4000"
     TRUST_PROXY: "true"
+    WEB_SEARCH_URL: http://searxng:8080   # lokal model uchun internet qidiruvi (quyidagi searxng xizmati)
   volumes:
     - uploads:/app/uploads   # API yuklangan fayllarni saqlaydi, worker o'qiydi
 
@@ -50,6 +51,16 @@ services:
       interval: 3s
       timeout: 3s
       retries: 20
+
+  # Kalitsiz internet qidiruvi: lokal model shu orqali narx qidiradi. Tashqariga port ochilmaydi.
+  searxng:
+    image: searxng/searxng:latest
+    restart: unless-stopped
+    logging: *logging
+    environment:
+      SEARXNG_SECRET: ${SEARXNG_SECRET:-${POSTGRES_PASSWORD}}
+    volumes:
+      - ./docker/searxng/settings.yml:/etc/searxng/settings.yml:ro
 
   api:
     <<: *backend
