@@ -353,6 +353,31 @@ Bitta mahsulotni sotadigan barcha monopolistlar yonma-yon, rasmiy narx va nomsiz
 
 Mahsulotni hech bir monopolist sotmasa: `404 MONITORED_PRODUCT_NOT_FOUND`.
 
+### VM 722-son qaror bo'yicha hisoblar (2026-12-03)
+
+Regulyator javoblariga qo'shilgan maydonlar:
+
+- `GET /admin/regulator/summary` — `unjustifiedIncome` va `possibleFines`: ko'rsatilgan oylardagi tarifdan
+  baland sotish holatlari bo'yicha jami asossiz daromad (48-band) va ehtimoliy jarima (59-band, tushumning 5%), so'mda.
+- `GET /admin/regulator/alerts` — har ogohlantirishda:
+
+```json
+{ "month": "2026-11", "kind": "sharp_rise", "percent": 24, "product": {…}, "seller": {…},
+  "price": 12900, "previousPrice": 10400, "officialPrice": 11500,
+  "costChangePercent": -1, "costJustified": false, "unjustifiedIncome": null, "possibleFine": null }
+```
+
+| Maydon | Ma'nosi |
+|---|---|
+| `costChangePercent`, `costJustified` | faqat `sharp_rise`: shu oyda tannarx necha foiz o'zgargan va narx o'sishini xarajat tushuntiradimi (tannarx narxning kamida yarmi tezligida o'sgan bo'lsa `true`). `false` — 28-banddagi belgi: xarajat o'smagan holda narx oshirilgan |
+| `unjustifiedIncome`, `possibleFine` | faqat `above_official` va mahsulot `priceBasis: "tariff"` bo'lsa: (narx − tarif) × sotilgan hajm va narx × hajm × 5%. Statistik o'rtachadan baland bo'lish uchun summa hisoblanmaydi (`null`) |
+
+- `GET /admin/regulator/monopolists/:id` (`products[]`) va `GET /admin/regulator/products/:id` (`sellers[]`) —
+  `profitability`: oylar bo'yicha rentabellik foizi (narx ÷ tannarx − 1), `prices` bilan bir xil uzunlikda,
+  ma'lumot yo'q oyda `null`. Narx grafigi ostida ikkinchi chiziq sifatida ko'rsating.
+
+Bu raqamlar tekshiruvchiga ko'rsatma: qonuniy xulosa emas. Ekranda "ehtimoliy" so'zi bilan bering.
+
 ### Diagrammalar qanday bo'lishi kerak
 
 - **Standart ko'rinish — oxirgi 4 oy.** Tepada davr tanlagich: 4 oy / 6 oy / 12 oy (`months` parametri). Tanlov o'zgarganda faqat ma'lumot qayta yuklanadi, sahifa sakramaydi.
@@ -363,6 +388,36 @@ Mahsulotni hech bir monopolist sotmasa: `404 MONITORED_PRODUCT_NOT_FOUND`.
 - **Umumiy sahifa:** to'rtta ko'rsatkich kartochkasi (monopolistlar, mahsulotlar, ogohlantirishlar, shundan keskin o'sish) va `alertsByMonth` bo'yicha ustunli diagramma; pastda oxirgi ogohlantirishlar ro'yxati.
 - **Holatlar:** yuklanayotganda grafik shaklidagi skeleton; ma'lumot bo'lmasa (`months: []`) "Hozircha ma'lumot yo'q" degan tushuntirish; xatoda qayta urinish tugmasi.
 - Raqamlar `61 600 so'm` ko'rinishida, foizlar bir xonali kasr bilan. Oy nomlari interfeys tilida.
+
+## 6. Bozor: oddiy tadbirkorlar, nomsiz (2026-12-03)
+
+Monopolistlar nomi bilan ko'rinadi (5-bo'lim). Oddiy tadbirkorlar esa faqat umumlashtirilgan raqam va
+diagrammalarda: hech bir javobda ularning nomi, STIRi yoki alohida narxi yo'q, har raqam ortida kamida 3 sotuvchi turadi.
+
+### `GET /admin/market/overview?months=4`
+
+Faqat `admin` roli (boshqa rol — 403). `months` — 1..24.
+
+```json
+{
+  "months": ["2026-09", "2026-10", "2026-11", "2026-12"],
+  "sellers": 72, "products": 475,
+  "categories": [{ "id": "bread", "name": "Non va un mahsulotlari", "products": 19, "sellers": 6, "index": [100, 101.8, 103.8, 104.8], "changePercent": 4.8 }, …],
+  "rising":  [{ "id": "olma-mahalliy-1-kg", "name": "Olma mahalliy 1 kg", "unit": "kg", "category": "produce", "priceBasis": null, "from": 7220, "to": 12600, "changePercent": 74.5 }, …],
+  "falling": [{ "id": "linoleum-1-m2", "name": "Linoleum 1 m2", "from": 53500, "to": 48100, "changePercent": -10.1, … }],
+  "regions": [{ "region": "Toshkent shahri", "sellers": 6 }, …],
+  "platform": { "sellers": 12, "products": 31, "benchmarks": [{ "id": "tandir-non", "name": "Tandir non", "sellers": 3, "medianUnitCost": 3500, "marketMedian": 4340 }] }
+}
+```
+
+| Maydon | Diagramma |
+|---|---|
+| `categories[].index` | narx indeksi: birinchi oy = 100. Kategoriyalar bo'yicha chiziqli grafik; `changePercent` — davr ichidagi o'zgarish (ustunli grafik yoki jadval) |
+| `rising`, `falling` | eng ko'p qimmatlagan / arzonlagan 5 tadan mahsulot (`from` → `to`, mediana narx) |
+| `regions` | hududlar bo'yicha sotuvchilar soni (ustunli grafik yoki xarita) |
+| `platform` | platformaga haqiqiy foydalanuvchilar kiritgan ma'lumot: nechta sotuvchi, nechta mahsulot; `benchmarks` — kuzatuv mahsuloti bo'yicha tadbirkorlarning o'rtacha tannarxi va bozor medianasi. Mahsulotni 3 tadan kam sotuvchi kiritgan bo'lsa ro'yxatga chiqmaydi |
+
+Bitta mahsulotning oyma-oy nomsiz ko'rinishi uchun mavjud `GET /monitoring/products/:id` ishlatiladi (admin tokeni bilan ham ochiq).
 
 ## Xato kodlari (admin panelga tegishlilari)
 

@@ -872,6 +872,90 @@ Parametr: `months` — nechta oxirgi oy, 1 dan 24 gacha, standart 4.
 
 Diagramma uchun: X o'qida oylar, median chiziq, `min`–`max` oralig'i yarim shaffof soha, rasmiy narx punktir chiziq. Topilmasa `404 MONITORED_PRODUCT_NOT_FOUND`; noto'g'ri parametr `400 VALIDATION_ERROR`.
 
+## Solishtirish: mahsulot, bozor va rasmiy narx (2026-12-03)
+
+Tadbirkorning mahsuloti kuzatuvdagi mahsulotlardan biriga ("benchmark") bog'lanadi va u bilan oyma-oy
+solishtiriladi. Bu yerda AI chaqirilmaydi: faqat hisob, shuning uchun javob tez va bepul. Hamma endpoint
+`Authorization: Bearer` talab qiladi, mahsulot faqat egasiga ochiq (boshqaniki — 404).
+
+### `GET /products/:id/comparison?months=4`
+
+`months` — 1..24, ko'rsatilmasa 4 (boshqa qiymat — 400).
+
+```json
+{
+  "product": { "id": "prd_…", "name": "Tandir non", "unit": null, "monthlyVolume": 1000 },
+  "benchmark": { "id": "tandir-non", "name": "Tandir non", "unit": "dona", "category": "bread", "priceBasis": "statistics", "source": "auto" },
+  "months": ["2026-09", "2026-10", "2026-11", "2026-12"],
+  "market":   [{ "min": 4090, "median": 4150, "max": 4210, "sellers": 3 }, null, …],
+  "official": [4270, 4340, 4410, 4470],
+  "cost": {
+    "unitCost": 3300, "productionCost": 3000, "periodExpenses": 200, "financialExpenses": 0,
+    "fullCost": 3200, "excludedPerUnit": 100,
+    "groups": [{ "group": "production_material", "label": "Moddiy xarajatlar", "amountPerUnit": 2400, "percent": 75 }, …],
+    "excluded": [{ "name": "Jarima", "point": "2.3.15.13", "amountPerUnit": 100 }]
+  },
+  "breakEvenPrice": 3300,
+  "rows": [
+    { "key": "BREAK_EVEN", "label": "Zararsiz narx", "price": 3300, "marginPercent": 0, "profitPerUnit": 0, "profitPerMonth": 0,
+      "breakEvenVolume": null, "isLoss": false, "vsMarketPercent": -24, "vsOfficialPercent": -26.2, "profitabilityPercent": 3.1 },
+    { "key": "SCENARIO_RECOMMENDED", "label": "Tavsiya", "price": 4200, "marginPercent": 21.4, "profitPerUnit": 900, "profitPerMonth": 900000, … },
+    { "key": "SCENARIO_MARKET", … }, { "key": "SCENARIO_PREMIUM", … },
+    { "key": "OFFICIAL", "label": "Rasmiy narx", "price": 4470, "vsOfficialPercent": 0, … }
+  ],
+  "curve": [{ "price": 2800, "profitPerUnit": -500, "marginPercent": -17.9, "profitPerMonth": -500000, "isLoss": true }, …],
+  "recommendation": { "key": "SCENARIO_RECOMMENDED", "price": 4200, "basis": "market", "profitPerUnit": 900, "profitPerMonth": 900000,
+    "marginPercent": 21.4, "vsMarketPercent": -3.2, "vsOfficialPercent": -6, "profitabilityPercent": 31.3,
+    "label": "Tavsiya", "summary": "Tavsiya etilgan narx bozordagi o'rtacha narxdan biroz past: …" },
+  "legal": { "applies": false, "justifiedCost": 3200, "netProfitPerUnit": 1000, "profitabilityPercent": 31.3, "signals": [] },
+  "warnings": []
+}
+```
+
+| Maydon | Ma'nosi |
+|---|---|
+| `benchmark` | Solishtirilayotgan kuzatuv mahsuloti. `source`: `auto` (nomi bo'yicha topilgan) yoki `manual` (foydalanuvchi tanlagan). Topilmasa `null` va `warnings` da `BENCHMARK_NOT_FOUND` — foydalanuvchiga `/monitoring/products` dan tanlashni taklif qiling |
+| `months`, `market`, `official` | Uchalasi bir xil uzunlikda — chiziqli grafik uchun. `market[i]` — nomsiz sotuvchilar narxi (min/mediana/max); 3 tadan kam sotuvchi bo'lsa `null`. `official[i]` — rasmiy narx (tarif yoki statistik o'rtacha) yoki `null` |
+| `cost` | Tannarx tarkibi VM 54-son qaror guruhlari bo'yicha (doiraviy diagramma). `fullCost` = ishlab chiqarish + davr + moliyaviy xarajatlar. `excluded` — tannarxga kiritilmaydigan xarajatlar (jarima, penya), `point` — qaror bandi |
+| `rows` | Narxlar jadvali, narx o'sishi tartibida. `key`: `BREAK_EVEN`, `SCENARIO_CHEAP`, `SCENARIO_RECOMMENDED`, `SCENARIO_MARKET`, `SCENARIO_PREMIUM`, `OFFICIAL`. `vsMarketPercent` / `vsOfficialPercent` — bozor medianasi / rasmiy narxdan necha foiz farq (manfiy — arzon), ma'lumot bo'lmasa `null`. `profitabilityPercent` — rentabellik (VM 722: sof foyda ÷ asosli xarajat) |
+| `curve` | Foyda egri chizig'i: 13 nuqta, zarardan foydagacha. `isLoss: true` nuqtalarni qizil bo'yang |
+| `recommendation` | Tavsiya narx. `basis`: `market` (bozorga qarab), `cost` (bozor ma'lumoti yo'q, tannarx + ustama), `tariff` (monopolist uchun davlat tarifi). `summary` — tayyor izoh matni |
+| `legal` | VM 722 bo'yicha tekshiruv. `applies: false` — oddiy tadbirkor, qaror unga tegishli emas (`signals` bo'sh). Tasdiqlangan monopolist uchun `signals` to'ladi (pastda) |
+| `warnings` | `[{ code, message }]`: `BENCHMARK_NOT_FOUND`, `BENCHMARK_UNIT_DIFFERS` (o'lchov birligi boshqa — solishtirish taxminiy), `BENCHMARK_MARKET_THIN` (bozor ma'lumoti kam), `COST_ABOVE_MARKET`, `COST_ABOVE_TARIFF` |
+
+Xarajat hali kiritilmagan bo'lsa: `rows: []`, `curve: []`, `breakEvenPrice: null`, `recommendation: null`,
+`legal: null` — lekin `market` va `official` baribir keladi (grafikni ko'rsatib, "avval xarajatlarni kiriting" deng).
+
+`legal.signals[]` (faqat tasdiqlangan monopolist): `{ code, severity: "info"|"warning", clauses: ["722: 48", …], message, … }`
+
+| `code` | Qachon | Qo'shimcha maydonlar |
+|---|---|---|
+| `LEGAL_DECLARATION_REQUIRED` | har doim: narx sotishdan oldin deklaratsiya qilinadi, o'zgarishi 15 kun oldin xabar qilinadi | — |
+| `LEGAL_EXCLUDED_COSTS` | tannarxda qaror bo'yicha kiritilmaydigan xarajat bor | `amountPerUnit` |
+| `LEGAL_ABOVE_TARIFF` | narx davlat tarifidan baland | `percent`, `unjustifiedIncomePerMonth`, `possibleFinePerMonth` |
+| `LEGAL_ABOVE_AVERAGE` | narx statistik o'rtachadan 5% dan ko'p baland | `percent` |
+| `LEGAL_BELOW_COST` | narx asosli tannarxdan past (monopol past narx belgisi) | — |
+
+Bular **signal**, hukm emas: yakuniy bahoni vakolatli organ beradi. Ekranda shunday yozing.
+
+### `POST /products/:id/comparison/check` — slayder uchun
+
+So'rov: `{ "price": 4600 }`. Javob — jadvalning bitta qatori va shu narx uchun `legal`:
+
+```json
+{ "label": "Siz tanlagan narx", "price": 4600, "marginPercent": 28.3, "profitPerUnit": 1300, "profitPerMonth": 1300000,
+  "breakEvenVolume": 0, "isLoss": false, "vsMarketPercent": 6, "vsOfficialPercent": 2.9, "profitabilityPercent": 43.8,
+  "legal": { "applies": false, "justifiedCost": 3200, "netProfitPerUnit": 1400, "profitabilityPercent": 43.8, "signals": [] } }
+```
+
+Xarajat yo'q bo'lsa — 400 `NO_COSTS`. Har harakatda emas, 200–300 ms debounce bilan chaqiring.
+
+### `PUT /products/:id/benchmark` va `DELETE /products/:id/benchmark`
+
+`PUT` so'rovi: `{ "monitoredProductId": "tandir-non" }` — foydalanuvchi o'zi tanlaydi (`/monitoring/products` ro'yxatidan);
+`null` — "hech narsa bilan solishtirma". Noma'lum id — 404 `MONITORED_PRODUCT_NOT_FOUND`.
+`DELETE` — avtomatik tanlovga qaytadi. Ikkalasi ham yangilangan `GET …/comparison` javobini (4 oy) qaytaradi.
+
 ## 8. Fayl yuklash
 
 ### `POST /products/:id/upload`

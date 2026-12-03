@@ -11,11 +11,11 @@ Egasining topshirig'i (`~/Documents/claude uchun.odt`): Google orqali kirish va 
 | 1 | Auth va RBAC | **Bajarildi** (pastda) |
 | 2 | Ollama provayderi, mahsulot turiga qarab savollar | **Bajarildi**, haqiqiy `qwen3:8b` bilan sinaldi (pastda) |
 | 3 | Mock data (~500 mahsulot, oyma-oy narxlar) | **Bajarildi** (2026-12-03), pastda |
-| 4 | Qonuniy tannarx va narx qoidalari | Boshlanmagan |
-| 5 | Taqqoslash API (raqobatchilar, davlat narxi, marja, foyda va zarar) | Boshlanmagan |
-| 6 | Admin panel diagrammalari va regulyator API | **Qisman**: regulyator API tayyor (3-bosqich bilan birga); anonim tadbirkorlar diagrammalari qolgan |
-| 7 | Lokal model uchun internet qidiruvi | Boshlanmagan |
-| 8 | Frontend uchun yakuniy md va API hujjati | Har bosqichda to'ldirib boriladi |
+| 4 | Qonuniy tannarx va narx qoidalari | **Bajarildi** (2026-12-03), pastda |
+| 5 | Taqqoslash API (raqobatchilar, davlat narxi, marja, foyda va zarar) | **Bajarildi** (2026-12-03), pastda |
+| 6 | Admin panel diagrammalari va regulyator API | **Bajarildi** (2026-12-03), pastda |
+| 7 | Lokal model uchun internet qidiruvi | **Bajarildi** (2026-12-03), haqiqiy `qwen3:8b` bilan sinaldi, pastda |
+| 8 | Frontend uchun yakuniy md va API hujjati | **Bajarildi**: `FRONTEND_API.md`, `ADMIN_API.md`, `FRONTEND_GUIDE.md` |
 
 Egasining qarorlari: anonim sessiya yo'q; admin panel o'sha domenda `/admin` yo'lida, alohida UX/UI, email va parol bilan; monopolist = STIR reyestrda + admin tasdig'i; yangi ochiq repo `github.com/Doniyor6444/smartprice` (`origin`; eski repo `old-origin`).
 
@@ -80,6 +80,20 @@ Tekshiruv (shu kompyuterda): `npm run lint` toza, `npm run build` o'tdi, `npm te
 - **Server:** `CHAT_MODE=guided` yoqildi (savollarni ilova beradi, model javobni o'qiydi); Tailscale o'rnatildi, lekin hisobga kirish egadan kutilmoqda — ungacha server noutbukdagi modelni ko'rmaydi va OpenRouter bilan ishlaydi.
 
 Cheklovlar: ma'lumot mock; ogohlantirish chegaralari (15%, 5%) vaqtinchalik, qonuniy qoidalar 4-bosqichda; "regulyator" alohida rol emas, admin hisobi bilan kiriladi; mock faqat `MONITORING_SEED_MOCK=true` muhitda o'zi yangilanadi. Keyinga qoldirilgan mayda ishlar: `q` dagi `%`/`_` belgilari va nol bayt (500 o'rniga 400), ogohlantirishlar ro'yxatini sahifalash, haqiqiy hajm uchun `(product_id, month)` indeksi va so'rovlarni yengillashtirish, mavsumiylikni mahsulot darajasida berish.
+
+### 4–7-bosqichlar: qonuniy qoidalar, solishtirish, admin bozori, lokal qidiruv (bajarildi, 2026-12-03)
+
+Egasi qolgan bosqichlarni birdaniga tasdiqladi; bitta `feature/legal-pricing` tarmog'ida qilindi.
+
+- **4. Qonuniy qoidalar.** Manba: VM 54-son (05.02.1999, lex.uz/docs/-264422) — xarajatlar tarkibi; VM 722-son (29.12.2023, lex.uz/docs/6770769) — monopolist narxlari. `modules/legal/cost-structure.ts`: har xarajat qaror guruhiga tushadi (ishlab chiqarish: moddiy, mehnat, amortizatsiya, boshqa; davr: sotish, ma'muriy, boshqa; moliyaviy); jarima va penya tannarxga kiritilmaydi. `modules/legal/price-rules.ts`: faqat tasdiqlangan monopolistga — rentabellik (sof foyda ÷ asosli xarajat), deklaratsiya eslatmasi (7, 18-band), tarifdan baland narx: asossiz daromad (48-band) va tushumning 5% jarimasi (59-band), monopol yuqori/past narx belgilari (28, 29-band).
+- **Qarorda yo'q narsa o'ylab topilmadi:** 722-son rentabellikka raqamli chegara qo'ymaydi (monopol yuqori narx sifat belgilari bilan aniqlanadi), shuning uchun "X% dan oshmasin" degan qoida yo'q. Qarorning 2-ilovasi (tartibga solinadigan tovarlar ro'yxati) lex.uz dan olinmadi — o'rniga mock katalogdagi `priceBasis: tariff` ishlatiladi.
+- **5. Solishtirish.** `GET /products/:id/comparison` (oyma-oy bozor va rasmiy narx, tannarx tarkibi, narxlar jadvali, foyda egri chizig'i, tavsiya, qonuniy tekshiruv), `POST …/comparison/check` (slayder), `PUT`/`DELETE …/benchmark`. Mahsulot kuzatuv katalogiga nomi bo'yicha (uch tilda, o'lcham so'zlarisiz) bog'lanadi yoki foydalanuvchi tanlaydi. Monopolistga tarifli mahsulotda tavsiya — tarifning o'zi. AI chaqirilmaydi.
+- **Regulyator:** ogohlantirishlarda tannarx o'zgarishi va "xarajat tushuntiradimi", tarifdan baland holatlarda asossiz daromad va ehtimoliy jarima; umumiy sahifada jami summalar; grafiklar uchun oyma-oy rentabellik.
+- **6. Admin bozori.** `GET /admin/market/overview`: kategoriyalar bo'yicha narx indeksi, eng ko'p o'zgargan mahsulotlar, hududlar bo'yicha sotuvchilar, platformadagi haqiqiy foydalanuvchilar ma'lumoti. Hammasi nomsiz, har raqam ortida kamida 3 sotuvchi.
+- **7. Lokal model internetdan qidiradi.** Model o'zi qidira olmaydi, shuning uchun backend qidiradi (o'zimizdagi SearXNG, docker-compose `searxng` xizmati, kalitsiz), model natijalarni o'qib narxlarni ajratadi. Haqiqiy sinov (server qidiruvi + noutbukdagi `qwen3:8b`): "Сахар 1 кг" — 12 990 va 15 000 so'm, "Samsung Galaxy A55" — 2 450 000 va 4 553 800 so'm, har biri ~10 soniya, OpenRouter'siz. Sinovda model so'mni dollar deb o'qidi va natijada yo'q narxni yozdi — endi narx va valyuta qidiruv matnining o'zidan tekshiriladi, mos kelmagani tashlanadi. DuckDuckGo va Bing serverdan to'g'ridan-to'g'ri CAPTCHA berdi, SearXNG ishladi.
+- **Testlar:** 408 unit, 135 e2e.
+
+Cheklovlar: qonuniy tekshiruv dastlabki signal, rasmiy xulosa emas; regulyator raqamlari mock ma'lumotga asoslangan; "xarajat tushuntiradi" mezoni (tannarx narxning kamida yarmi tezligida o'sgan) qarordan emas, o'zimizning talqin; SearXNG tashqi qidiruv tizimlariga bog'liq — ular to'sib qo'ysa lokal qidiruv bo'sh qaytadi va navbat OpenRouter'ga o'tadi (kalit bo'lsa).
 
 ## 2026-11-16: ma'lumot aniqligi, katalog, interfeys
 

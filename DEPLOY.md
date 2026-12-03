@@ -62,6 +62,13 @@ HTTPS umuman kerak bo'lmasa (faqat sinov): `.env` da `API_BIND=0.0.0.0`, `--prof
 
 `DATABASE_URL`, `REDIS_URL`, `PORT`, `TRUST_PROXY`, `RUN_WORKER_IN_API` ni compose fayli o'zi beradi; `.env` dagi qiymatlari Docker ichida e'tiborga olinmaydi.
 
+### Lokal model uchun internet qidiruvi
+
+`docker compose` o'zi `searxng` xizmatini ko'taradi va backendga `WEB_SEARCH_URL=http://searxng:8080` beradi:
+`AI_PROVIDERS` da `ollama` birinchi tursa, narx qidiruvi lokal model bilan, OpenRouter xarajatisiz ishlaydi.
+Xizmat tashqariga ochilmaydi. Sozlamasi `docker/searxng/settings.yml`; maxfiy kaliti `.env` dagi `SEARXNG_SECRET`
+(berilmasa `POSTGRES_PASSWORD` ishlatiladi). Tekshirish: `docker compose exec api node -e "fetch('http://searxng:8080/search?q=shakar&format=json').then(r=>r.json()).then(d=>console.log(d.results.length))"`.
+
 ### Kundalik buyruqlar
 
 ```bash

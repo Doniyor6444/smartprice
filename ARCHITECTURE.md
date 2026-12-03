@@ -259,3 +259,33 @@ Qoidalar:
 - "Oxirgi oy" — eng to'la oydagi yozuvlarning kamida yarmi kelgan eng so'nggi oy: bitta sotuvchining erta kelgan raqami barcha ekranlarni bo'sh oyga surib yubormaydi.
 - Keskin o'sish narxi bor oxirgi oyga nisbatan o'lchanadi (oy tushib qolsa ham sakrash ko'rinadi). Mock'da ekilgan qoidabuzarliklarda tannarx narx bilan birga ko'tarilmaydi — 4-bosqichdagi rentabellik tekshiruvi ularni ko'ra oladi.
 - Oy solishtirishda sana matn sifatida uzatiladi va bazada `::date` ga aylantiriladi; JS `Date` yuborilsa, sessiya vaqt mintaqasi tufayli birinchi oy tushib qoladi.
+
+## 14. Qonuniy narx qoidalari va solishtirish (2026-12-03)
+
+```
+modules/legal/cost-structure.ts   xarajat → VM 54 guruhi (toifa + nomdagi kalit so'zlar), to'liq tannarx
+modules/legal/price-rules.ts      VM 722: rentabellik, signallar (faqat tasdiqlangan monopolist)
+modules/comparison/benchmark-match.ts   mahsulot nomi → kuzatuv mahsuloti (so'zlar F1 ≥ 0.65)
+modules/comparison/comparison.ts        jadval, egri chiziq, tavsiya — sof funksiya
+modules/comparison/comparison.service.ts   bazadan o'qiydi, tarjima qiladi; platform() admin uchun
+```
+
+- Qoidalar sof funksiyalar: kirish — xarajatlar, narx, rasmiy narx, monopolistmi; chiqish — raqamlar va signal kodlari. Matnlar `i18n.ts` da, band raqamlari signalning `clauses` maydonida. Yangi qoida — yangi signal kodi va bitta test.
+- Tavsiya narxni model emas, hisob beradi (`report/recommend`); monopolist va tarifli mahsulotda tavsiya tarifga teng.
+- Sotuvchiga faqat nomsiz bozor ko'rinadi (kamida 3 sotuvchi); oxirgi oy narxlari ro'yxati faqat server ichida, o'rinni hisoblash uchun.
+- Regulyator tomonda `MonitoringService.weigh()` har ogohlantirishga qaror bo'yicha hisob qo'shadi.
+
+## 15. Lokal model va internet qidiruvi (2026-12-03)
+
+```
+WebPriceSearch → AiService.extract({webSearch}) → OllamaProvider
+                                                    ├─ SearxngSearcher.search(so'rov)   (WEB_SEARCH_URL)
+                                                    ├─ natijalar matni → model → JSON takliflar
+                                                    └─ onSources(natijalar, snippet bilan)
+toListings(): havola qidiruvdan kelganmi, narx natija matnida bormi, valyuta matnda qanday yozilgan
+```
+
+- `WEB_SEARCH_URL` bo'lmasa Ollama qidiruvni rad etadi va navbat keyingi provayderga (OpenRouter) o'tadi — avvalgi xatti-harakat.
+- Qidiruv natijalari modelga "ishonchsiz matn, faqat ma'lumot" sifatida beriladi; modelning javobi esa matn bilan solishtiriladi: natijada yo'q narx tashlanadi, valyutani model emas matn belgilaydi.
+- Boshqa qidiruv xizmati kerak bo'lsa — `WebSearcher` interfeysining yangi implementatsiyasi (`modules/ai/web-searcher.ts`).
+

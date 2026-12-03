@@ -106,7 +106,18 @@ Xarajatlar jadvali:
 - Ro'yxatda har mahsulot uchun: oxirgi oydagi median narx, eng past va eng yuqori narx, rasmiy narx (bo'lsa), bir oydagi o'zgarish foizi (strelka bilan).
 - Mahsulot sahifasi: oyma-oy grafik (standart oxirgi 4 oy; 6 va 12 oyga almashtirish mumkin) — median chiziq, eng past–eng yuqori oraliq, rasmiy narx punktir chiziq.
 - Hech bir sotuvchining nomi ko'rsatilmaydi; API ham bermaydi.
-- Tadbirkor o'z mahsuloti narxini shu grafik bilan solishtira oladi (5-bosqichda backend tayyor solishtirish beradi).
+- Tadbirkor o'z mahsulotini shu ma'lumot bilan solishtiradi — 3.8a bo'lim.
+
+### 3.8a. Solishtirish (mahsulot sahifasidagi alohida bo'lim; API: `FRONTEND_API.md` "Solishtirish")
+
+- **Nima bilan solishtirilmoqda:** kuzatuvdagi mahsulot nomi va "avtomatik topildi" / "siz tanladingiz" belgisi; "o'zgartirish" tugmasi katalogdan boshqasini tanlashga, "avtomatikka qaytarish" esa tanlovni bekor qilishga xizmat qiladi. Topilmasa — katalogdan tanlash taklifi.
+- **Oyma-oy grafik** (4, 6, 12 oy): bozor medianasi chiziq, eng past–eng yuqori oraliq soya, rasmiy narx punktir, ustidan gorizontal chiziqlar — sizning tannarxingiz va tavsiya narx.
+- **Tannarx tarkibi:** doiraviy diagramma (moddiy xarajatlar, mehnat haqi, amortizatsiya, sotish, ma'muriy, moliyaviy va h.k.) va raqamlar: ishlab chiqarish tannarxi, davr xarajatlari, to'liq tannarx. Tannarxga kirmaydigan xarajatlar (jarima, penya) alohida ro'yxatda, izoh bilan.
+- **Narxlar jadvali:** zararsiz narx, arzon, tavsiya, bozor o'rtachasi, premium, rasmiy narx — har biri uchun marja, donasiga va oyiga foyda, bozordan va rasmiy narxdan farqi (foizda). Zarar qatorlari qizil, tavsiya qatori ajratilgan.
+- **Foyda grafigi:** narx o'sgani sari oylik foyda; zarar qismi qizil, foyda qismi yashil, tavsiya narx nuqtasi belgilangan.
+- **Slayder "o'z narxim":** narxni surganda marja, foyda, bozordan farq darhol yangilanadi (debounce bilan).
+- **Tavsiya kartochkasi:** narx, nimaga asoslangani (bozor / tannarx / davlat tarifi) va tayyor izoh.
+- **Monopolist uchun qonuniy tekshiruv bloki** (faqat `legal.applies: true` bo'lsa ko'rsatiladi): rentabellik foizi va signallar ro'yxati — narxni deklaratsiya qilish, tarifdan baland narx (asossiz daromad va ehtimoliy jarima summasi bilan), tannarxga kirmaydigan xarajatlar. Har signal yonida qaror bandi. Pastida izoh: "Bu dastlabki tekshiruv, rasmiy xulosa emas".
 
 ### 3.9. Profil
 
@@ -134,10 +145,21 @@ Hozir tayyor funksiyalar:
 - Tadbirkorlar bu bo'limda hech qachon nomi bilan ko'rinmaydi.
 - Dizayn: zamonaviy boshqaruv paneli uslubi — toza kartochkalar, yumshoq soyalar, bir xil rang tizimi (asosiy rang monopolist chizig'i, kulrang bozor, qizil faqat ogohlantirish uchun), grafiklarda silliq paydo bo'lish animatsiyasi (`prefers-reduced-motion` da o'chadi), ustiga borganda tooltip, telefon va planshetda ham o'qiladigan o'lcham.
 
-Keyingi bosqichlarda qo'shiladi (API tayyor bo'lganda shu hujjat yangilanadi):
+**Regulyator: VM 722 hisoblari (API tayyor, `ADMIN_API.md` 5-bo'lim oxiri):**
 
-- **Oddiy tadbirkorlar bo'yicha umumiy manzara:** ism va korxona ko'rsatilmaydi (anonim), faqat diagrammalar — toifalar bo'yicha o'rtacha tannarx, marja, narx taqsimoti, faollik.
-- **Qonuniylik tekshiruvi:** monopolist narxining qonuniy chegaralarga mosligi (4-bosqich).
+- Umumiy sahifada yana ikki ko'rsatkich: jami ehtimoliy asossiz daromad va jami ehtimoliy jarima (so'mda, qisqartirib: "2,6 mlrd").
+- Ogohlantirish kartochkasida: keskin o'sishda — "tannarx shu oyda X% o'zgargan, o'sishni xarajat tushuntirmaydi / tushuntiradi"; tarifdan baland narxda — asossiz daromad va ehtimoliy jarima summasi.
+- Monopolist va mahsulot grafiklarida narx ostida rentabellik chizig'i (foizda, alohida o'q).
+- Hamma joyda "ehtimoliy" so'zi: bu signal, qonuniy xulosa emas.
+
+**Bozor: oddiy tadbirkorlar, nomsiz (API tayyor, `ADMIN_API.md` 6-bo'lim):**
+
+- Ko'rsatkichlar: nomsiz sotuvchilar soni, yetarli ma'lumotli mahsulotlar soni, platformadagi haqiqiy foydalanuvchilar va ularning mahsulotlari soni.
+- **Kategoriyalar bo'yicha narx indeksi:** chiziqli grafik (birinchi oy = 100), 4/6/12 oy; yonida davrdagi o'zgarish foizi bo'yicha saralangan jadval.
+- **Eng ko'p qimmatlagan va arzonlagan mahsulotlar:** ikki ro'yxat, "oldin → hozir" narx va foiz bilan; bosilganda mahsulotning nomsiz oyma-oy grafigi (`/monitoring/products/:id`).
+- **Hududlar bo'yicha sotuvchilar soni:** ustunli grafik.
+- **Platforma ma'lumoti:** tadbirkorlar kiritgan o'rtacha tannarx va bozor medianasi yonma-yon (ustunli juftlik). Kamida 3 sotuvchi kiritgan mahsulotlargina ko'rinadi.
+- Bu bo'limda hech qayerda nom, STIR yoki alohida sotuvchi narxi yo'q — API ham bermaydi.
 
 ## 5. Har ekranda bo'lishi shart bo'lgan holatlar
 

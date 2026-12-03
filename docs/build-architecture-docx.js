@@ -208,6 +208,12 @@ const body = [
   ]),
   p('**Muhim xulosa:** qwen3:8b javobni o\'qishni yaxshi bajaradi, lekin o\'zbekcha matn yoza olmaydi (ma\'nosiz va takror gaplar). Shuning uchun arxitektura modelga o\'zbekcha gap yozdirmaydigan qilib qurilgan (keyingi bo\'lim).'),
 
+  h2('9.4. Lokal model internetdan qanday qidiradi'),
+  p('Model o\'zi internetga chiqa olmaydi. Shuning uchun qidiruvni backend bajaradi: serverda o\'zimizning SearXNG xizmati turadi (docker-compose `searxng`, kalitsiz, tashqariga ochilmaydi). `OllamaProvider` so\'rovni unga yuboradi, natijalar matnini modelga beradi, model esa ulardan narxlarni ajratib JSON qaytaradi.'),
+  li('`WEB_SEARCH_URL` berilmagan bo\'lsa, lokal model qidiruvni rad etadi va navbat OpenRouter ga o\'tadi.'),
+  li('Modelning javobi qidiruv matni bilan solishtiriladi: natijada yo\'q narx tashlanadi, valyutani (so\'m yoki dollar) model emas, matn belgilaydi. Kichik model sinovda aynan shu ikki xatoni qilgan.'),
+  li('O\'lchov: bitta mahsulot uchun ikki so\'rov, har biri taxminan 10 soniya, xarajatsiz.'),
+
   h1('10. Boshqariladigan suhbat (asosiy rejim)'),
   p('`CHAT_MODE` uch qiymat oladi: `guided`, `free`, `auto` (birinchi provayder Ollama bo\'lsa `guided`). Serverda `guided` yoqilgan. G\'oya: **savolni ilova beradi, model faqat javobni o\'qiydi, hisobni kod qiladi.** Kichik model shunda ishonchli ishlaydi.'),
   h2('10.1. Savollar qayerdan olinadi'),
@@ -252,6 +258,19 @@ const body = [
   li('O\'qiydigan kod ma\'lumot mock ekanini bilmaydi. Haqiqiy narxlar shu jadvallarga yozilsa, API o\'zgarmaydi.'),
   li('`MONITORING_SEED_MOCK=true` bo\'lsa (faqat demo muhit, standart `false`), server jadvallar bo\'sh yoki ma\'lumot joriy oydan orqada qolganda ularni mock bilan qayta to\'ldiradi. Haqiqiy narxlar yig\'iladigan muhitda o\'chiq turadi. Qo\'lda: `npm run seed:mock`.'),
   li('Sotuvchiga ko\'rinadigan bozor raqamlari faqat nomsiz tadbirkorlar narxidan va guruhda kamida 3 sotuvchi bo\'lganda chiqadi; monopolist narxi faqat regulyator yo\'llarida.'),
+
+  h2('13.1. Qonuniy narx qoidalari'),
+  p('Manba ikki qaror: VM 54-son (05.02.1999) xarajatlar tarkibini, VM 722-son (29.12.2023) monopolist narxlarini belgilaydi. Ikkalasi `modules/legal` da sof funksiyalar sifatida yozilgan: bazaga ham, modelga ham murojaat qilmaydi.'),
+  li('`cost-structure.ts`: har xarajat qaror guruhiga tushadi (moddiy, mehnat, amortizatsiya, sotish, ma\'muriy, moliyaviy va h.k.). Jarima va penya tannarxga kiritilmaydi va alohida ko\'rsatiladi.'),
+  li('`price-rules.ts`: faqat tasdiqlangan monopolistga qo\'llanadi. Rentabellik = sof foyda ÷ asosli xarajat. Signallar: narxni deklaratsiya qilish, tarifdan baland narx (asossiz daromad va tushumning 5% jarimasi), tannarxdan past narx, statistik o\'rtachadan baland narx. Har signalda qaror bandi bor.'),
+  li('Qaror rentabellikka raqamli chegara qo\'ymaydi, shuning uchun kodda ham bunday chegara yo\'q. Signallar dastlabki tekshiruv, rasmiy xulosa emas.'),
+  h2('13.2. Solishtirish'),
+  p('`GET /products/:id/comparison` tadbirkorning mahsulotini kuzatuvdagi mahsulot bilan yonma-yon qo\'yadi: oyma-oy bozor va rasmiy narx, tannarx tarkibi, narxlar jadvali (zararsiz narxdan rasmiy narxgacha), foyda egri chizig\'i, tavsiya va qonuniy tekshiruv. Model chaqirilmaydi.'),
+  li('Mahsulot katalogga nomi bo\'yicha bog\'lanadi (`benchmark-match.ts`, uch tilda, o\'lcham so\'zlarisiz) yoki foydalanuvchi o\'zi tanlaydi (`PUT /products/:id/benchmark`).'),
+  li('Monopolist uchun tarifli mahsulotda tavsiya narx tarifning o\'zi; undan baland narx taklif qilinmaydi.'),
+  li('Regulyator tomonda har ogohlantirishga hisob qo\'shiladi: keskin o\'sishni tannarx tushuntiradimi; tarifdan baland sotishda asossiz daromad va ehtimoliy jarima.'),
+  h2('13.3. Admin uchun nomsiz bozor'),
+  p('`GET /admin/market/overview`: kategoriyalar bo\'yicha narx indeksi, eng ko\'p qimmatlagan va arzonlagan mahsulotlar, hududlar bo\'yicha sotuvchilar soni va platformadagi haqiqiy foydalanuvchilar kiritgan tannarxlar. Hech bir tadbirkor nomi yo\'q; har raqam ortida kamida 3 sotuvchi turadi.'),
 
   h1('14. Ma\'lumotlar bazasi'),
   ...table([34, 66], ['Jadval', 'Nima saqlanadi'], [
@@ -312,20 +331,22 @@ const body = [
   ]),
 
   h1('18. Ma\'lum cheklovlar va qolgan ishlar'),
-  li('Google kirish haqiqiy token bilan sinalmagan: `GOOGLE_CLIENT_ID` hali berilmagan.'),
-  li('Production server noutbukdagi modelni hali ko\'rmaydi (Tailscale ga kirish kutilmoqda). Noutbuk o\'chiq yoki uyquda bo\'lsa, so\'rovlar OpenRouter ga o\'tadi.'),
+  li('Google kirish haqiqiy hisob bilan hali tasdiqlanmagan (`GOOGLE_CLIENT_ID` serverda o\'rnatilgan).'),
+  li('Noutbuk o\'chiq yoki uyquda bo\'lsa, so\'rovlar OpenRouter ga o\'tadi.'),
   li('Lokal model bitta so\'rovni bir vaqtda bajaradi; bir necha foydalanuvchi bilan tezlik o\'lchanmagan.'),
-  li('Kuzatuv ma\'lumoti mock; ogohlantirish chegaralari (15%, 5%) vaqtinchalik.'),
+  li('Kuzatuv ma\'lumoti mock; ogohlantirish chegaralari (15%, 5%) o\'zimizniki, qarordan emas. Qonuniy tekshiruv dastlabki signal.'),
+  li('VM 722 ning 2-ilovasi (tartibga solinadigan tovarlar ro\'yxati) olinmagan; o\'rniga katalogdagi tarif belgisi ishlatiladi.'),
+  li('Lokal qidiruv tashqi qidiruv tizimlariga bog\'liq: ular to\'sib qo\'ysa natija bo\'sh qaytadi.'),
   li('So\'z bilan yozilgan sonlar ("ikki yuz ming") o\'qilmaydi, raqam bilan yozish so\'raladi.'),
   ...table([12, 58, 30], ['Bosqich', 'Mazmuni', 'Holati'], [
     ['1', 'Kirish va rollar, monopolist holati', 'Bajarildi'],
     ['2', 'Lokal model, mahsulotga qarab savollar', 'Bajarildi'],
     ['3', 'Mock ma\'lumot: 499 mahsulot, oyma-oy narxlar', 'Bajarildi'],
-    ['4', 'Qonuniy narx qoidalari (VM 722-son, 54-son)', 'Boshlanmagan'],
-    ['5', 'Sotuvchi narxini bozor va rasmiy narx bilan solishtirish API si', 'Boshlanmagan'],
-    ['6', 'Admin diagrammalari va regulyator', 'Regulyator API tayyor; anonim tadbirkorlar diagrammalari qolgan'],
-    ['7', 'Lokal model uchun internet qidiruvi', 'Boshlanmagan'],
-    ['8', 'Frontend uchun hujjatlar', 'Har bosqichda to\'ldirib boriladi'],
+    ['4', 'Qonuniy narx qoidalari (VM 722-son, 54-son)', 'Bajarildi'],
+    ['5', 'Sotuvchi narxini bozor va rasmiy narx bilan solishtirish API si', 'Bajarildi'],
+    ['6', 'Admin diagrammalari va regulyator', 'Bajarildi'],
+    ['7', 'Lokal model uchun internet qidiruvi', 'Bajarildi'],
+    ['8', 'Frontend uchun hujjatlar', 'Bajarildi'],
   ]),
 ];
 
