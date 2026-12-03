@@ -145,6 +145,12 @@ describe('comparison with the market and the official price', () => {
     expect(check.body.legal.signals.find((s: { code: string }) => s.code === 'LEGAL_ABOVE_TARIFF')).toMatchObject({ percent: 10, unjustifiedIncomePerMonth: 150_000, possibleFinePerMonth: 82_500 });
   });
 
+  it('lets a browser on another origin use every method the API has', async () => {
+    const preflight = await fetch(`${client.baseUrl}/products/x/benchmark`, { method: 'OPTIONS', headers: { origin: 'http://localhost:5173', 'access-control-request-method': 'PUT', 'access-control-request-headers': 'authorization,content-type' } });
+    const allowed = (preflight.headers.get('access-control-allow-methods') ?? '').split(/,\s*/);
+    expect(allowed).toEqual(expect.arrayContaining(['GET', 'POST', 'PUT', 'PATCH', 'DELETE']));
+  });
+
   it('is closed to other sellers and to requests without a token', async () => {
     const id = await product('Tandir non', [unit('Un', 'material', 2400)]);
     const other = bearer(await client.newUser());
