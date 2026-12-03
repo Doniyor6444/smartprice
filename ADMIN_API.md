@@ -481,6 +481,43 @@ Admin uchun katalogning tannarxli ko'rinishi (oddiy tadbirkor tokeni bilan 403):
 
 Eslatma: bu bo'limda ham oddiy tadbirkorlar nomi ko'rinmaydi — faqat umumlashtirilgan narxlar.
 
+## 8. Foydalanuvchilar kiritgan ma'lumotlar (2026-12-03)
+
+Platformadagi tadbirkor va monopolistlar kiritgan mahsulot, tannarx va narx adminga boradi.
+
+### `GET /admin/market/entries`
+
+```json
+{ "entries": [ {
+  "id": "prd_…", "name": "Tandir non", "createdAt": "2026-12-03T…",
+  "benchmark": { "id": "tandir-non", "name": "Tandir non", "unit": "dona", "category": "bread" },
+  "seller": { "kind": "entrepreneur", "name": null, "stir": null, "monopolyStatus": null },
+  "region": null, "monthlyVolume": 1000,
+  "unitCost": 3100, "price": 4500, "marginPercent": 45.2,
+  "marketMedian": 4340, "officialPrice": 4470
+} ] }
+```
+
+| Maydon | Ma'nosi |
+|---|---|
+| `benchmark` | katalogdagi mos mahsulot (nom bo'yicha yoki sotuvchi tanlagan); o'xshashi bo'lmasa `null` |
+| `seller.kind` | `monopolist` — korxonasi ustun mavqedagilar reyestrida (holati `pending` yoki `confirmed`): nomi va STIR ko'rsatiladi. `entrepreneur` — oddiy tadbirkor: nomi hech qachon berilmaydi |
+| `unitCost` | sotuvchining tasdiqlangan xarajatlaridan hisoblangan 1 birlik tannarxi; xarajat kiritilmagan bo'lsa `null` |
+| `price` | sotuvchi "Solishtirish" yoki hisobot ekranida oxirgi sinab ko'rgan narxi; sinamagan bo'lsa `null` |
+| `marketMedian`, `officialPrice` | mos katalog mahsulotining oxirgi oydagi bozor medianasi va rasmiy narxi |
+
+### Faqat kiritilgan mahsulotlar rejimi
+
+Serverda `ADMIN_PLATFORM_ONLY=true` bo'lsa, admin ekranlari faqat foydalanuvchilar kiritgan mahsulotlarni
+ko'rsatadi (faqat non kiritilgan bo'lsa — faqat non): `GET /admin/market/categories`,
+`/admin/market/products`, `/admin/market/overview`, `/admin/regulator/summary`, `/alerts`, `/monopolists`.
+Hech kim hech narsa kiritmagan bo'lsa, bu ro'yxatlar bo'sh. Mos mahsulotning bozor medianasi, rasmiy narxi
+va tarixi namunaviy bozor ma'lumotidan olinadi (solishtirish uchun fon).
+
+`GET /admin/market/categories` — `/monitoring/categories` bilan bir xil shakl, lekin shu rejimga bo'ysunadi.
+`/admin/market/products` qatorlarida qo'shimcha `platform: { sellers, unitCost, price } | null` —
+shu mahsulotni platformada nechta sotuvchi kiritgani, ularning tannarxi va narxining o'rtasi.
+
 ## Xato kodlari (admin panelga tegishlilari)
 
 | HTTP | `code` | Qachon |

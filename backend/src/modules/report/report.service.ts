@@ -3,6 +3,7 @@ import type { Product } from '@prisma/client';
 import { z } from 'zod';
 import { money } from '../../common/domain';
 import { Locale, t } from '../../common/i18n';
+import { PrismaService } from '../../common/prisma.service';
 import { Calculation, checkPrice } from '../calculation/calculation';
 import { CalculationService, toCalculationDto, warning, WarningDto } from '../calculation/calculation.service';
 import { MarketService, MarketSnapshot } from '../market/market.service';
@@ -20,10 +21,13 @@ export class ReportService {
     private readonly calculations: CalculationService,
     private readonly market: MarketService,
     private readonly advisor: Advisor,
+    private readonly prisma: PrismaService,
   ) {}
 
   /** Instant "what if I charge this much" answer for the price slider; never calls AI. */
   async priceCheck(product: Product, price: number) {
+    // The last price a seller tried is the price they are thinking of: the administrator sees it beside their cost.
+    await this.prisma.product.update({ where: { id: product.id }, data: { checkedPrice: BigInt(Math.round(price)) } });
     const calc = await this.calculations.forProduct(product);
     const snapshot = await this.market.snapshot(product, calc.unitCost);
     return { ...checkPrice(calc, price), ...this.marketPosition(price, snapshot) };

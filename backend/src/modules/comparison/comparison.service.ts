@@ -1,6 +1,7 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import type { Product } from '@prisma/client';
 import { z } from 'zod';
+import { APP_CONFIG, AppConfig } from '../../common/config';
 import type { CostCategory } from '../../common/domain';
 import { money } from '../../common/domain';
 import { AppError } from '../../common/errors';
@@ -32,6 +33,29 @@ const ROW_LABEL: Record<PriceRowKey, MessageKey> = {
 const MIN_GROUP = 3;
 /** How many of the newest products the platform summary reads. */
 const PLATFORM_SCAN = 5000;
+/** How many of the newest products are listed one by one for the administrator. */
+const ENTRY_SCAN = 500;
+
+/** One product a seller of the platform entered, as the administrator sees it. */
+export interface PlatformEntry {
+  id: string;
+  name: string;
+  createdAt: Date;
+  /** The monitored product it is compared with; null when the catalogue has none like it. */
+  benchmark: { id: string; name: string; unit: string; category: string } | null;
+  /** A monopolist is named (it is the regulator's business); an ordinary seller never is. */
+  seller: { kind: 'monopolist' | 'entrepreneur'; name: string | null; stir: string | null; monopolyStatus: string | null };
+  region: string | null;
+  monthlyVolume: number | null;
+  /** From the seller's confirmed costs; null before any is confirmed. */
+  unitCost: number | null;
+  /** The price the seller last tried on the comparison or report screen; null if none. */
+  price: number | null;
+  marginPercent: number | null;
+  marketMedian: number | null;
+  officialPrice: number | null;
+}
+
 /** Whether the seller's unit is the benchmark's, in whatever language or form it was written ("kg", "1 кг"). */
 function sameUnit(unit: string, names: string[]): boolean {
   const own = parseUnit(unit);
@@ -54,6 +78,7 @@ export class ComparisonService {
     private readonly prisma: PrismaService,
     private readonly monitoring: MonitoringService,
     private readonly organizations: OrganizationService,
+    @Inject(APP_CONFIG) private readonly config: AppConfig,
   ) {}
 
   async build(product: Product, userId: string, months: number, locale: Locale) {
@@ -110,6 +135,8 @@ export class ComparisonService {
     if (input.calc.unitCost === 0) throw new AppError('NO_COSTS', 400);
     const legal = assessPrice({ structure: input.structure, rates: input.calc.rates, monthlyVolume: input.calc.monthlyVolume, price, official: input.official, monopolist: input.monopolist });
     const against = (reference: number | null | undefined) => (reference ? Math.round((price / reference - 1) * 1000) / 10 : null);
+    // The last price a seller tried is the price they are thinking of: the administrator sees it beside their cost.
+    await this.prisma.product.update({ where: { id: product.id }, data: { checkedPrice: BigInt(Math.round(price)) } });
     return {
       label: t('PRICE_CUSTOM', locale),
       ...checkPrice(input.calc, price),
@@ -160,6 +187,78 @@ export class ComparisonService {
     ).filter((row) => row !== null);
     benchmarks.sort((a, b) => b.sellers - a.sellers || a.id.localeCompare(b.id));
     return { sellers: new Set(products.map((p) => p.userId)).size, products: products.length, benchmarks };
+  }
+
+  /**
+   * Every product the platform's sellers entered, newest first, with their own cost and price beside the
+   * market's. For the administrator alone: a monopolist is named, an ordinary seller is not.
+   */
+  async entries(locale: Locale): Promise<PlatformEntry[]> {
+    const products = await this.prisma.product.findMany({
+      where: { userId: { not: null } },
+      include: { costs: { where: { status: 'confirmed' } }, user: { include: { organization: true } } },
+      orderBy: { createdAt: 'desc' },
+      take: ENTRY_SCAN,
+    });
+    const names = await this.monitoring.benchmarkNames();
+    const matched = new Map<string, string | null>();
+    const match = (name: string) => {
+      const key = name.trim().toLowerCase();
+      if (!matched.has(key)) matched.set(key, matchBenchmark(name, names)?.id ?? null);
+      return matched.get(key)!;
+    };
+    const views = new Map<string, Awaited<ReturnType<MonitoringService['benchmark']>>>();
+    const entries: PlatformEntry[] = [];
+    for (const product of products) {
+      const benchmarkId = product.benchmarkChosen ? product.benchmarkId : match(product.name);
+      if (benchmarkId && !views.has(benchmarkId)) views.set(benchmarkId, await this.monitoring.benchmark(benchmarkId, 1, locale));
+      const view = benchmarkId ? views.get(benchmarkId) ?? null : null;
+      const last = view?.months.at(-1);
+      const rates = { taxPercent: product.taxPercent, commissionPercent: product.commissionPercent, defectPercent: product.defectPercent };
+      const cost = product.costs.length
+        ? calculate(product.costs.map((c) => ({ category: c.category as CostCategory, type: c.type as 'variable' | 'fixed', amount: Number(c.amount), per: c.per as 'unit' | 'batch' | 'month', batchSize: c.batchSize })), product.monthlyVolume, rates).unitCost
+        : 0;
+      const unitCost = cost > 0 ? Math.round(cost) : null;
+      const price = product.checkedPrice === null ? null : Number(product.checkedPrice);
+      const organization = product.user?.organization ?? null;
+      const monopolist = organization !== null && ['pending', 'confirmed'].includes(organization.monopolyStatus);
+      entries.push({
+        id: product.id,
+        name: product.name,
+        createdAt: product.createdAt,
+        benchmark: view ? { id: view.product.id, name: view.product.name, unit: view.product.unit, category: view.product.category } : null,
+        seller: { kind: monopolist ? 'monopolist' : 'entrepreneur', name: monopolist ? organization.name : null, stir: monopolist ? organization.stir : null, monopolyStatus: monopolist ? organization.monopolyStatus : null },
+        region: product.region,
+        monthlyVolume: product.monthlyVolume,
+        unitCost,
+        price,
+        marginPercent: unitCost && price ? Math.round((price / unitCost - 1) * 1000) / 10 : null,
+        marketMedian: last?.median ?? null,
+        officialPrice: last?.officialPrice ?? null,
+      });
+    }
+    return entries;
+  }
+
+  /**
+   * The monitored products the administrator's screens are restricted to: those the platform's sellers
+   * entered. Null when the restriction is off (ADMIN_PLATFORM_ONLY) and the whole reference market shows.
+   */
+  async scope(entries?: PlatformEntry[]): Promise<string[] | null> {
+    if (!this.config.ADMIN_PLATFORM_ONLY) return null;
+    const list = entries ?? (await this.entries('uz'));
+    return [...new Set(list.map((entry) => entry.benchmark?.id).filter((id): id is string => Boolean(id)))];
+  }
+
+  /** Per monitored product: how many of the platform's sellers entered it, and the middle of their costs and prices. */
+  byBenchmark(entries: PlatformEntry[]): Map<string, { sellers: number; unitCost: number | null; price: number | null }> {
+    const middle = (values: Array<number | null>) => {
+      const known = values.filter((value): value is number => value !== null);
+      return known.length ? Math.round(computeStats(known)!.median) : null;
+    };
+    const groups = new Map<string, PlatformEntry[]>();
+    for (const entry of entries) if (entry.benchmark) groups.set(entry.benchmark.id, [...(groups.get(entry.benchmark.id) ?? []), entry]);
+    return new Map([...groups].map(([id, group]) => [id, { sellers: group.length, unitCost: middle(group.map((e) => e.unitCost)), price: middle(group.map((e) => e.price)) }]));
   }
 
   /** Sets the benchmark the seller chose; null means "compare with nothing". */

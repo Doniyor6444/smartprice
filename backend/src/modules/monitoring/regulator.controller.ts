@@ -5,6 +5,7 @@ import { Roles, RolesGuard } from '../../common/auth/roles.guard';
 import type { Locale } from '../../common/i18n';
 import { Lang } from '../../common/request-context';
 import { parseInput } from '../../common/zod';
+import { ComparisonService } from '../comparison/comparison.service';
 import { MonitoringService, alertQuerySchema, monthsQuerySchema } from './monitoring.service';
 
 /**
@@ -17,24 +18,28 @@ import { MonitoringService, alertQuerySchema, monthsQuerySchema } from './monito
 @UseGuards(AuthGuard, RolesGuard)
 @Roles('admin')
 export class RegulatorController {
-  constructor(private readonly monitoring: MonitoringService) {}
+  constructor(
+    private readonly monitoring: MonitoringService,
+    /** Says which products the screens are restricted to (those the platform's sellers entered), if any. */
+    private readonly comparisons: ComparisonService,
+  ) {}
 
   @Get('summary')
   @ApiOperation({ summary: 'Counts for the months shown: monopolists, their products, alerts in total and by month' })
-  summary(@Query() query: unknown) {
-    return this.monitoring.summary(parseInput(monthsQuerySchema, query).months);
+  async summary(@Query() query: unknown) {
+    return this.monitoring.summary(parseInput(monthsQuerySchema, query).months, await this.comparisons.scope());
   }
 
   @Get('alerts')
   @ApiOperation({ summary: 'Months where a monopolist\'s price rose 15% or more, or stood over 5% above the official price. Filter: kind' })
-  alerts(@Lang() locale: Locale, @Query() query: unknown) {
-    return this.monitoring.alerts(parseInput(alertQuerySchema, query), locale);
+  async alerts(@Lang() locale: Locale, @Query() query: unknown) {
+    return this.monitoring.alerts(parseInput(alertQuerySchema, query), locale, await this.comparisons.scope());
   }
 
   @Get('monopolists')
   @ApiOperation({ summary: 'Monopolists with the number of their products and alerts; those with alerts first' })
-  monopolists(@Query() query: unknown) {
-    return this.monitoring.monopolists(parseInput(monthsQuerySchema, query).months);
+  async monopolists(@Query() query: unknown) {
+    return this.monitoring.monopolists(parseInput(monthsQuerySchema, query).months, await this.comparisons.scope());
   }
 
   @Get('monopolists/:id')

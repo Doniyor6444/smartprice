@@ -1162,6 +1162,124 @@
     ]
    }
   },
+  "/api/v1/admin/regulator/summary": {
+   "get": {
+    "operationId": "RegulatorController_summary",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "summary": "Counts for the months shown: monopolists, their products, alerts in total and by month",
+    "tags": [
+     "admin"
+    ]
+   }
+  },
+  "/api/v1/admin/regulator/alerts": {
+   "get": {
+    "operationId": "RegulatorController_alerts",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "summary": "Months where a monopolist's price rose 15% or more, or stood over 5% above the official price. Filter: kind",
+    "tags": [
+     "admin"
+    ]
+   }
+  },
+  "/api/v1/admin/regulator/monopolists": {
+   "get": {
+    "operationId": "RegulatorController_monopolists",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "summary": "Monopolists with the number of their products and alerts; those with alerts first",
+    "tags": [
+     "admin"
+    ]
+   }
+  },
+  "/api/v1/admin/regulator/monopolists/{id}": {
+   "get": {
+    "operationId": "RegulatorController_monopolist",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "summary": "One monopolist: each product's price by month beside the official price and the market median",
+    "tags": [
+     "admin"
+    ]
+   }
+  },
+  "/api/v1/admin/regulator/products/{id}": {
+   "get": {
+    "operationId": "RegulatorController_product",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "summary": "One product: every monopolist that sells it by month, the official price and the unnamed market band",
+    "tags": [
+     "admin"
+    ]
+   }
+  },
   "/api/v1/admin/market/overview": {
    "get": {
     "operationId": "AdminMarketController_overview",
@@ -1190,6 +1308,46 @@
     ]
    }
   },
+  "/api/v1/admin/market/entries": {
+   "get": {
+    "operationId": "AdminMarketController_entries",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "summary": "Every product the platform's sellers entered: their unit cost and price beside the market median and the official price. A monopolist is named, an ordinary seller is not",
+    "tags": [
+     "admin: market"
+    ]
+   }
+  },
+  "/api/v1/admin/market/categories": {
+   "get": {
+    "operationId": "AdminMarketController_categories",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "summary": "Categories of the catalogue the administrator sees (only those with products the platform's sellers entered when ADMIN_PLATFORM_ONLY is on)",
+    "tags": [
+     "admin: market"
+    ]
+   }
+  },
   "/api/v1/admin/market/products": {
    "get": {
     "operationId": "AdminMarketController_products",
@@ -1204,7 +1362,7 @@
       "bearer": []
      }
     ],
-    "summary": "The monitored catalogue with the average unit cost of each product and the markup over it. Filters: q, category, priceBasis; page, pageSize",
+    "summary": "The monitored catalogue with the average unit cost of each product, the markup over it, and what the platform's sellers entered for it. Filters: q, category, priceBasis; page, pageSize",
     "tags": [
      "admin: market"
     ]
@@ -1663,124 +1821,6 @@
     "summary": "One product month by month: lowest, median and highest price, official price. months = 1..24, default 4",
     "tags": [
      "monitoring"
-    ]
-   }
-  },
-  "/api/v1/admin/regulator/summary": {
-   "get": {
-    "operationId": "RegulatorController_summary",
-    "parameters": [],
-    "responses": {
-     "200": {
-      "description": ""
-     }
-    },
-    "security": [
-     {
-      "bearer": []
-     }
-    ],
-    "summary": "Counts for the months shown: monopolists, their products, alerts in total and by month",
-    "tags": [
-     "admin"
-    ]
-   }
-  },
-  "/api/v1/admin/regulator/alerts": {
-   "get": {
-    "operationId": "RegulatorController_alerts",
-    "parameters": [],
-    "responses": {
-     "200": {
-      "description": ""
-     }
-    },
-    "security": [
-     {
-      "bearer": []
-     }
-    ],
-    "summary": "Months where a monopolist's price rose 15% or more, or stood over 5% above the official price. Filter: kind",
-    "tags": [
-     "admin"
-    ]
-   }
-  },
-  "/api/v1/admin/regulator/monopolists": {
-   "get": {
-    "operationId": "RegulatorController_monopolists",
-    "parameters": [],
-    "responses": {
-     "200": {
-      "description": ""
-     }
-    },
-    "security": [
-     {
-      "bearer": []
-     }
-    ],
-    "summary": "Monopolists with the number of their products and alerts; those with alerts first",
-    "tags": [
-     "admin"
-    ]
-   }
-  },
-  "/api/v1/admin/regulator/monopolists/{id}": {
-   "get": {
-    "operationId": "RegulatorController_monopolist",
-    "parameters": [
-     {
-      "name": "id",
-      "required": true,
-      "in": "path",
-      "schema": {
-       "type": "string"
-      }
-     }
-    ],
-    "responses": {
-     "200": {
-      "description": ""
-     }
-    },
-    "security": [
-     {
-      "bearer": []
-     }
-    ],
-    "summary": "One monopolist: each product's price by month beside the official price and the market median",
-    "tags": [
-     "admin"
-    ]
-   }
-  },
-  "/api/v1/admin/regulator/products/{id}": {
-   "get": {
-    "operationId": "RegulatorController_product",
-    "parameters": [
-     {
-      "name": "id",
-      "required": true,
-      "in": "path",
-      "schema": {
-       "type": "string"
-      }
-     }
-    ],
-    "responses": {
-     "200": {
-      "description": ""
-     }
-    },
-    "security": [
-     {
-      "bearer": []
-     }
-    ],
-    "summary": "One product: every monopolist that sells it by month, the official price and the unnamed market band",
-    "tags": [
-     "admin"
     ]
    }
   }

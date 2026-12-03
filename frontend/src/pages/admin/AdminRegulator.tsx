@@ -14,6 +14,7 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { useQuery } from '@/hooks/useQuery';
 import { cn } from '@/utils/cn';
 import { groupDigits } from '@/utils/format';
+import { PlatformEntries } from './PlatformEntries';
 import { DataTable, EmptyState, ErrorState, PageHead, Panel, PeriodPicker, StatCard, TableSkeleton, TEAL, type Period } from './ui';
 
 const GRAY = '#94a3b8';
@@ -115,6 +116,7 @@ export function AdminOverview() {
   return (
     <>
       <PageHead title={r.overviewTitle} sub={r.overviewSub} action={<PeriodPicker value={months} onChange={setMonths} />} />
+      <PlatformEntries />
       {summary.error && !s ? (
         <Panel>
           <ErrorState error={summary.error} onRetry={summary.reload} />

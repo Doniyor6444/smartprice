@@ -130,6 +130,14 @@ const schema = z.object({
    * (see MonitoringService.refreshMock). It REPLACES whatever is in those tables, so it stays off where real
    * prices are collected.
    */
+  /**
+   * When true the administrator's screens show only the products the platform's own sellers entered
+   * (a demo that enters bread shows bread alone), instead of the whole reference market.
+   */
+  ADMIN_PLATFORM_ONLY: z
+    .string()
+    .default('false')
+    .transform((v) => v === 'true'),
   MONITORING_SEED_MOCK: z
     .string()
     .default('false')

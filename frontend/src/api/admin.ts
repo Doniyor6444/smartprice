@@ -146,6 +146,23 @@ export interface ProductCost {
 }
 export interface AdminCatalogProduct extends MonitoredProduct {
   cost: ProductCost | null;
+  /** What the platform's own sellers entered for this product: how many, and the middle of their costs and prices. */
+  platform?: { sellers: number; unitCost: number | null; price: number | null } | null;
+}
+/** One product a seller of the platform entered (ADMIN_API §8). A monopolist is named, an ordinary seller is not. */
+export interface PlatformEntry {
+  id: string;
+  name: string;
+  createdAt: string;
+  benchmark: { id: string; name: string; unit: string; category: string } | null;
+  seller: { kind: 'monopolist' | 'entrepreneur'; name: string | null; stir: string | null; monopolyStatus: string | null };
+  region: string | null;
+  monthlyVolume: number | null;
+  unitCost: number | null;
+  price: number | null;
+  marginPercent: number | null;
+  marketMedian: number | null;
+  officialPrice: number | null;
 }
 export interface AdminCatalogPage extends Omit<MonitoringPage, 'products'> {
   products: AdminCatalogProduct[];
@@ -184,7 +201,9 @@ export const adminApi = {
   monopolist: (id: string, months: number) => http.request<RegMonopolist>('GET', `/admin/regulator/monopolists/${encodeURIComponent(id)}${query({ months })}`),
   marketOverview: (months: number) => http.request<MarketOverview>('GET', `/admin/market/overview${query({ months })}`),
   /** The monitored catalogue by category (ADMIN_API §7); the admin token is accepted on these too. */
-  categories: () => http.request<{ categories: MonitoringCategory[] } | MonitoringCategory[]>('GET', '/monitoring/categories').then((r) => (Array.isArray(r) ? r : r.categories)),
+  categories: () => http.request<{ categories: MonitoringCategory[] }>('GET', '/admin/market/categories').then((r) => r.categories),
+  /** What the platform's own sellers entered, product by product. */
+  entries: () => http.request<{ entries: PlatformEntry[] }>('GET', '/admin/market/entries').then((r) => r.entries),
   catalogProducts: (q: MonitoringQuery) => http.request<AdminCatalogPage>('GET', `/admin/market/products${query({ ...q })}`),
   /** Anonymous month-by-month view of one product; the admin token is accepted here too. */
   monitoringProduct: (id: string, months: number) => http.request<AdminProductHistory>('GET', `/admin/market/products/${encodeURIComponent(id)}${query({ months })}`),

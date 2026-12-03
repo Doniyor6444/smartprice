@@ -13,6 +13,7 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { useQuery } from '@/hooks/useQuery';
 import { cn } from '@/utils/cn';
 import { groupDigits } from '@/utils/format';
+import { PlatformEntries } from './PlatformEntries';
 import { DataTable, EmptyState, ErrorState, PageHead, Pager, Panel, SearchBox, StatCard, TableSkeleton, TEAL } from './ui';
 
 type Basis = 'all' | 'tariff' | 'statistics';
@@ -126,6 +127,7 @@ export function AdminCatalog() {
   return (
     <>
       <PageHead title={c.title} sub={c.sub} />
+      <PlatformEntries />
       {overview.data?.marginPercent != null && (
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           <StatCard index={0} label={c.marginHint} value={signed(overview.data.marginPercent)} icon={<Percent size={18} />} />
@@ -164,6 +166,8 @@ export function AdminCatalog() {
         <ErrorState error={categories.error} onRetry={categories.reload} />
       ) : !categories.data ? (
         <TableSkeleton rows={8} />
+      ) : categories.data.length === 0 ? (
+        <EmptyState text={c.onlyPlatform} />
       ) : (
         <>
           <div className="flex justify-end">

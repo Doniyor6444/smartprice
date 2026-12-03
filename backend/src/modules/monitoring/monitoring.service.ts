@@ -68,6 +68,9 @@ interface RegulatorRow {
 
 const toDate = (month: string) => new Date(`${month}-01T00:00:00Z`);
 const toMonth = (date: Date) => date.toISOString().slice(0, 7);
+/** Ids of the monitored products a view is restricted to; null for all of them. */
+export type Scope = string[] | null;
+
 interface CostStats {
   productId: string;
   month: Date;
@@ -175,14 +178,17 @@ export class MonitoringService implements OnModuleInit, OnModuleDestroy {
 
   // ---- for every signed-in seller: the market without names ----
 
-  async categories(locale: Locale) {
-    const counts = await this.prisma.monitoredProduct.groupBy({ by: ['category'], _count: true });
+  /** `only`, here and below: when given, nothing but these products is looked at (the administrator's restricted view). */
+  async categories(locale: Locale, only: Scope = null) {
+    const counts = await this.prisma.monitoredProduct.groupBy({ by: ['category'], _count: true, where: only ? { id: { in: only } } : {} });
     const byId = new Map(counts.map((c) => [c.category, c._count]));
-    return { categories: this.catalogueCategories().map((c) => ({ id: c.id, name: c.name[locale], products: byId.get(c.id) ?? 0 })) };
+    const categories = this.catalogueCategories().map((c) => ({ id: c.id, name: c.name[locale], products: byId.get(c.id) ?? 0 }));
+    return { categories: only ? categories.filter((c) => c.products > 0) : categories };
   }
 
-  async products(query: z.infer<typeof productQuerySchema>, locale: Locale) {
+  async products(query: z.infer<typeof productQuerySchema>, locale: Locale, only: Scope = null) {
     const where: Prisma.MonitoredProductWhereInput = {
+      ...(only ? { id: { in: only } } : {}),
       ...(query.category ? { category: query.category } : {}),
       ...(query.priceBasis ? { priceBasis: query.priceBasis } : {}),
       ...(query.q ? { OR: (['nameUz', 'nameCyrl', 'nameRu'] as const).map((field) => ({ [field]: { contains: query.q, mode: 'insensitive' as const } })) } : {}),
@@ -255,8 +261,8 @@ export class MonitoringService implements OnModuleInit, OnModuleDestroy {
   // ---- for the administrator: the ordinary sellers, without names ----
 
   /** The catalogue as every seller sees it, plus the average unit cost of each product and the markup over it. */
-  async adminProducts(query: z.infer<typeof productQuerySchema>, locale: Locale) {
-    const page = await this.products(query, locale);
+  async adminProducts(query: z.infer<typeof productQuerySchema>, locale: Locale, only: Scope = null) {
+    const page = await this.products(query, locale, only);
     const costs = page.month && page.products.length ? await this.costStats(page.month, page.products.map((p) => p.id)) : [];
     const byId = new Map(costs.map((row) => [row.productId, row]));
     return { ...page, products: page.products.map((product) => ({ ...product, cost: costDto(byId.get(product.id)) })) };
@@ -276,9 +282,12 @@ export class MonitoringService implements OnModuleInit, OnModuleDestroy {
   }
 
   /** How the unnamed sellers' prices moved: an index by category, the biggest movers, and sellers by region. */
-  async overview(months: number, locale: Locale) {
+  async overview(months: number, locale: Locale, only: Scope = null) {
     const window = await this.window(months);
-    const [products, sellers] = await Promise.all([this.prisma.monitoredProduct.findMany({ orderBy: { position: 'asc' } }), this.prisma.monitoredSeller.findMany({ where: { kind: 'entrepreneur' }, select: { id: true, region: true } })]);
+    const [products, sellers] = await Promise.all([
+      this.prisma.monitoredProduct.findMany({ where: only ? { id: { in: only } } : {}, orderBy: { position: 'asc' } }),
+      this.prisma.monitoredSeller.findMany({ where: { kind: 'entrepreneur', ...(only ? { prices: { some: { productId: { in: only } } } } : {}) }, select: { id: true, region: true } }),
+    ]);
     const stats = window.length ? await this.stats(window[0], products.map((p) => p.id)) : [];
     const median = new Map(stats.map((row) => [`${row.productId}|${toMonth(row.month)}`, row.median]));
     const last = window.at(-1);
@@ -286,7 +295,7 @@ export class MonitoringService implements OnModuleInit, OnModuleDestroy {
       ? await this.prisma.$queryRaw<Array<{ category: string; sellers: number }>>(Prisma.sql`
           SELECT m.category, count(DISTINCT p.seller_id)::int AS sellers
           FROM monitored_prices p JOIN monitored_sellers s ON s.id = p.seller_id JOIN monitored_products m ON m.id = p.product_id
-          WHERE p.month = ${`${last}-01`}::date AND s.kind = 'entrepreneur' GROUP BY m.category`)
+          WHERE p.month = ${`${last}-01`}::date AND s.kind = 'entrepreneur' AND p.product_id = ANY(${products.map((p) => p.id)}::text[]) GROUP BY m.category`)
       : [];
     const activeIn = new Map(active.map((row) => [row.category, row.sellers]));
 
@@ -303,7 +312,7 @@ export class MonitoringService implements OnModuleInit, OnModuleDestroy {
       const values = ids.map((id) => margin.get(id)).filter((value): value is number => value !== undefined);
       return values.length ? round1(values.reduce((a, b) => a + b, 0) / values.length) : null;
     };
-    const categories = this.catalogueCategories().map((category) => {
+    const categories = this.catalogueCategories().filter((category) => !only || products.some((p) => p.category === category.id)).map((category) => {
       const own = moves.filter((move) => move.product.category === category.id && move.base);
       const index = window.map((_, i) => {
         const ratios = own.map((move) => move.ratios[i]).filter((ratio): ratio is number => ratio !== null);
@@ -336,8 +345,8 @@ export class MonitoringService implements OnModuleInit, OnModuleDestroy {
 
   // ---- for the regulator: monopolists by name ----
 
-  async summary(months: number) {
-    const { window, rows } = await this.regulatorRows(months, {});
+  async summary(months: number, only: Scope = null) {
+    const { window, rows } = await this.regulatorRows(months, { only });
     const alerts = rows.flatMap((r) => r.alerts);
     const weighed = rows.flatMap((row) => row.alerts.map((alert) => this.weigh(row, alert, window.indexOf(alert.month))));
     return {
@@ -352,8 +361,8 @@ export class MonitoringService implements OnModuleInit, OnModuleDestroy {
     };
   }
 
-  async alerts(query: z.infer<typeof alertQuerySchema>, locale: Locale) {
-    const { window, rows } = await this.regulatorRows(query.months, {});
+  async alerts(query: z.infer<typeof alertQuerySchema>, locale: Locale, only: Scope = null) {
+    const { window, rows } = await this.regulatorRows(query.months, { only });
     const alerts = rows.flatMap((row) =>
       row.alerts
         .filter((alert) => !query.kind || alert.kind === query.kind)
@@ -366,9 +375,9 @@ export class MonitoringService implements OnModuleInit, OnModuleDestroy {
     return { months: window, alerts };
   }
 
-  async monopolists(months: number) {
-    const { window, rows } = await this.regulatorRows(months, {});
-    const sellers = await this.prisma.monitoredSeller.findMany({ where: { kind: 'monopolist' } });
+  async monopolists(months: number, only: Scope = null) {
+    const { window, rows } = await this.regulatorRows(months, { only });
+    const sellers = await this.prisma.monitoredSeller.findMany({ where: { kind: 'monopolist', ...(only ? { prices: { some: { productId: { in: only } } } } : {}) } });
     const list = sellers.map((seller) => {
       const own = rows.filter((r) => r.seller.id === seller.id);
       const changes = own.map((r) => r.changePercent).filter((c): c is number => c !== null);
@@ -500,13 +509,13 @@ export class MonitoringService implements OnModuleInit, OnModuleDestroy {
     return result;
   }
 
-  private async regulatorRows(months: number, filter: { sellerId?: string; productId?: string }): Promise<{ window: string[]; rows: RegulatorRow[] }> {
+  private async regulatorRows(months: number, filter: { sellerId?: string; productId?: string; only?: Scope }): Promise<{ window: string[]; rows: RegulatorRow[] }> {
     const window = await this.window(months);
     if (window.length === 0) return { window, rows: [] };
     // One month more than shown: a rise in the first month is measured against the month before it.
     const [before] = monthsUntil(window[0], 2);
     const prices = await this.prisma.monitoredPrice.findMany({
-      where: { month: { gte: toDate(before) }, seller: { kind: 'monopolist' }, ...(filter.sellerId ? { sellerId: filter.sellerId } : {}), ...(filter.productId ? { productId: filter.productId } : {}) },
+      where: { month: { gte: toDate(before) }, seller: { kind: 'monopolist' }, ...(filter.sellerId ? { sellerId: filter.sellerId } : {}), ...(filter.productId ? { productId: filter.productId } : filter.only ? { productId: { in: filter.only } } : {}) },
       include: { product: true, seller: true },
     });
     const productIds = [...new Set(prices.map((p) => p.productId))];
