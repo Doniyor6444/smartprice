@@ -181,6 +181,35 @@ describe('market monitoring on mock data', () => {
       expect((await client.get('/admin/regulator/products/divan', admin)).status).toBe(404); // no monopolist sells it
     });
 
+    it('weighs each alert by decree 722: whether costs explain a rise, and what an overcharge above a tariff comes to', async () => {
+      const prisma = client.app.get(PrismaService);
+      const { alerts } = (await client.get('/admin/regulator/alerts?months=4', admin)).body;
+      const rise = alerts.find((a: any) => a.kind === 'sharp_rise' && a.product.id === 'sement-m400-50-kg');
+      // The price went up 17.8% while the unit cost barely moved: costs do not explain it (clause 28).
+      expect(rise).toMatchObject({ month: '2026-10', costJustified: false, unjustifiedIncome: null, possibleFine: null });
+      expect(Math.abs(rise.costChangePercent)).toBeLessThan(5);
+
+      const gas = alerts.find((a: any) => a.kind === 'above_official' && a.product.id === 'tabiiy-gaz-aholi-1-m3' && a.month === '2026-10');
+      const row = await prisma.monitoredPrice.findUniqueOrThrow({ where: { productId_sellerId_month: { productId: 'tabiiy-gaz-aholi-1-m3', sellerId: 'mon-200000003', month: new Date('2026-10-01T00:00:00Z') } } });
+      // Clause 48: the excess over the tariff times what was sold. Clause 59: 5% of the revenue.
+      expect(gas).toMatchObject({ price: 1640, officialPrice: 1500, unjustifiedIncome: 140 * row.volume, possibleFine: Math.round(1640 * row.volume * 0.05), costChangePercent: null, costJustified: null });
+      // A published average is not a tariff: no sums are attached to exceeding it.
+      const average = alerts.find((a: any) => a.kind === 'above_official' && a.product.priceBasis === 'statistics');
+      expect(average).toMatchObject({ unjustifiedIncome: null, possibleFine: null });
+
+      const summary = (await client.get('/admin/regulator/summary?months=4', admin)).body;
+      const sum = (field: string) => alerts.reduce((total: number, a: any) => total + (a[field] ?? 0), 0);
+      expect(summary).toMatchObject({ unjustifiedIncome: sum('unjustifiedIncome'), possibleFines: sum('possibleFine') });
+      expect(summary.unjustifiedIncome).toBeGreaterThan(0);
+
+      // Profitability (clause 3) month by month: it jumps with the unexplained rise.
+      const cement = (await client.get('/admin/regulator/monopolists/mon-200000015', admin)).body.products.find((p: any) => p.id === 'sement-m400-50-kg');
+      expect(cement.profitability).toHaveLength(4);
+      expect(cement.profitability[1]).toBeGreaterThan(cement.profitability[0] + 10);
+      const detail = (await client.get('/admin/regulator/products/sement-m400-50-kg', admin)).body.sellers[0];
+      expect(detail.profitability).toEqual(cement.profitability);
+    });
+
     it('gives product names in the administrator\'s language', async () => {
       const { body } = await client.get('/admin/regulator/monopolists/mon-200000015', { ...admin, 'accept-language': 'ru' });
       expect(body.products.find((p: { id: string }) => p.id === 'sement-m400-50-kg')).toMatchObject({ name: 'Цемент M400 50 кг', unit: 'мешок' });

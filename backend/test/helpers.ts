@@ -19,7 +19,7 @@ export interface TestClient {
   /** Access token of the default signed-in, onboarded seller; sent on every request unless overridden. */
   accessToken: string;
   get(path: string, headers?: Record<string, string>): Promise<{ status: number; body: any; raw: string }>;
-  send(method: 'POST' | 'PATCH' | 'DELETE', path: string, body?: unknown, headers?: Record<string, string>): Promise<{ status: number; body: any; raw: string }>;
+  send(method: 'POST' | 'PATCH' | 'PUT' | 'DELETE', path: string, body?: unknown, headers?: Record<string, string>): Promise<{ status: number; body: any; raw: string }>;
   /** Events of one chat turn, without the `activity` progress notes (asserted separately). */
   chat(productId: string, message: string): Promise<SseEvent[]>;
   /** Signs a seller in, onboards them as an entrepreneur and returns their access token. */

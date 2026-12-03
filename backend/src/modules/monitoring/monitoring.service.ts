@@ -7,6 +7,7 @@ import { APP_CONFIG, AppConfig } from '../../common/config';
 import { AppError } from '../../common/errors';
 import type { Locale } from '../../common/i18n';
 import { PrismaService } from '../../common/prisma.service';
+import { FINE_SHARE } from '../legal/price-rules';
 import { detectAlerts, PriceAlert } from './alerts';
 import { buildMockMarket, loadCatalogue, MockCategory, MockMarket, monthsUntil } from './mock-market';
 
@@ -56,6 +57,11 @@ interface RegulatorRow {
   market: Array<number | null>;
   /** The price in the month before the first one shown, which a rise in the first month is measured against. */
   before: number | null;
+  /** Unit cost and units sold, aligned with the extended months (the month before, then the months shown). */
+  costs: Array<number | null>;
+  volumes: Array<number | null>;
+  /** Decree 722, clause 3: net profit over costs, in percent, for the months shown. */
+  profitability: Array<number | null>;
   alerts: PriceAlert[];
   changePercent: number | null;
 }
@@ -211,16 +217,44 @@ export class MonitoringService implements OnModuleInit, OnModuleDestroy {
     };
   }
 
+  // ---- for the comparison screen: one monitored product as a seller's benchmark ----
+
+  /** Every monitored product's names, for matching a seller's product to one of them. */
+  async benchmarkNames(): Promise<Array<{ id: string; names: string[] }>> {
+    const rows = await this.prisma.monitoredProduct.findMany({ select: { id: true, nameUz: true, nameCyrl: true, nameRu: true }, orderBy: { position: 'asc' } });
+    return rows.map((row) => ({ id: row.id, names: [row.nameUz, row.nameCyrl, row.nameRu] }));
+  }
+
+  /**
+   * A monitored product as a benchmark: its monthly market figures and official prices, plus the unnamed
+   * sellers' prices of the latest month for ranking a price among them (never sent to a client as a list).
+   */
+  async benchmark(id: string, months: number, locale: Locale) {
+    const product = await this.prisma.monitoredProduct.findUnique({ where: { id } });
+    if (!product) return null;
+    const view = await this.product(id, months, locale);
+    const last = view.months.at(-1);
+    const prices =
+      last && last.sellers >= MIN_SELLERS
+        ? await this.prisma.monitoredPrice.findMany({ where: { productId: id, month: toDate(last.month), seller: { kind: 'entrepreneur' } }, select: { price: true }, orderBy: { price: 'asc' } })
+        : [];
+    return { ...view, basis: product.priceBasis as 'tariff' | 'statistics' | null, latestPrices: prices.map((row) => Number(row.price)) };
+  }
+
   // ---- for the regulator: monopolists by name ----
 
   async summary(months: number) {
     const { window, rows } = await this.regulatorRows(months, {});
     const alerts = rows.flatMap((r) => r.alerts);
+    const weighed = rows.flatMap((row) => row.alerts.map((alert) => this.weigh(row, alert, window.indexOf(alert.month))));
     return {
       months: window,
       monopolists: new Set(rows.map((r) => r.seller.id)).size,
       products: new Set(rows.map((r) => r.product.id)).size,
       alerts: alerts.length,
+      /** Decree 722, clauses 48 and 59, summed over the alerts above a tariff. */
+      unjustifiedIncome: weighed.reduce((total, w) => total + (w.unjustifiedIncome ?? 0), 0),
+      possibleFines: weighed.reduce((total, w) => total + (w.possibleFine ?? 0), 0),
       alertsByMonth: window.map((month) => ({ month, sharp_rise: alerts.filter((a) => a.month === month && a.kind === 'sharp_rise').length, above_official: alerts.filter((a) => a.month === month && a.kind === 'above_official').length })),
     };
   }
@@ -232,8 +266,7 @@ export class MonitoringService implements OnModuleInit, OnModuleDestroy {
         .filter((alert) => !query.kind || alert.kind === query.kind)
         .map((alert) => {
           const i = window.indexOf(alert.month);
-          const earlier = [row.before, ...row.prices.slice(0, i)].filter((v): v is number => v !== null);
-          return { ...alert, product: productDto(row.product, locale), seller: sellerDto(row.seller), price: row.prices[i], previousPrice: earlier.at(-1) ?? null, officialPrice: row.official[i] };
+          return { ...alert, product: productDto(row.product, locale), seller: sellerDto(row.seller), ...this.weigh(row, alert, i) };
         }),
     );
     alerts.sort((a, b) => b.month.localeCompare(a.month) || b.percent - a.percent || a.product.id.localeCompare(b.product.id));
@@ -266,7 +299,7 @@ export class MonitoringService implements OnModuleInit, OnModuleDestroy {
     return {
       monopolist: sellerDto(seller),
       months: window,
-      products: rows.map((row) => ({ ...productDto(row.product, locale), prices: row.prices, official: row.official, market: row.market, changePercent: row.changePercent, alerts: row.alerts })),
+      products: rows.map((row) => ({ ...productDto(row.product, locale), prices: row.prices, official: row.official, market: row.market, profitability: row.profitability, changePercent: row.changePercent, alerts: row.alerts })),
     };
   }
 
@@ -278,7 +311,7 @@ export class MonitoringService implements OnModuleInit, OnModuleDestroy {
     return {
       product: productDto(rows[0].product, locale),
       months: window,
-      sellers: rows.map((row) => ({ ...sellerDto(row.seller), prices: row.prices, changePercent: row.changePercent, alerts: row.alerts })),
+      sellers: rows.map((row) => ({ ...sellerDto(row.seller), prices: row.prices, profitability: row.profitability, changePercent: row.changePercent, alerts: row.alerts })),
       official: rows[0].official,
       market: window.map((month) => {
         const s = band.find((row) => toMonth(row.month) === month);
@@ -288,6 +321,27 @@ export class MonitoringService implements OnModuleInit, OnModuleDestroy {
   }
 
   // ---- shared ----
+
+  /**
+   * What decree 722 makes of one alert (`i` is its month's place among the months shown).
+   * A rise: did the unit cost rise with it (clause 28 names a price raised while costs stand still)?
+   * A price above a tariff: the unjustified income (clause 48) and the fine of 5% of revenue (clause 59).
+   */
+  private weigh(row: RegulatorRow, alert: PriceAlert, i: number) {
+    const at = i + 1; // the series start one month before the months shown
+    const price = row.prices[i];
+    const official = row.official[i];
+    const previous = (values: Array<number | null>) => values.slice(0, at).filter((v): v is number => v !== null).at(-1) ?? null;
+    const base = { price, previousPrice: previous([row.before, ...row.prices]), officialPrice: official };
+    if (alert.kind === 'sharp_rise') {
+      const costChangePercent = change(previous(row.costs), row.costs[at]);
+      // "Explained" is our reading, not the decree's: the cost rose at least half as fast as the price.
+      return { ...base, costChangePercent, costJustified: costChangePercent === null ? null : costChangePercent >= alert.percent / 2, unjustifiedIncome: null, possibleFine: null };
+    }
+    const volume = row.volumes[at];
+    const tariff = row.product.priceBasis === 'tariff' && price !== null && official !== null && volume !== null;
+    return { ...base, costChangePercent: null, costJustified: null, unjustifiedIncome: tariff ? (price - official) * volume : null, possibleFine: tariff ? Math.round(price * volume * FINE_SHARE) : null };
+  }
 
   private catalogueCategories(): MockCategory[] {
     return (this.categoryList ??= loadCatalogue(this.config.DATA_DIR).categories);
@@ -352,10 +406,9 @@ export class MonitoringService implements OnModuleInit, OnModuleDestroy {
     for (const price of prices) groups.set(`${price.productId}|${price.sellerId}`, [...(groups.get(`${price.productId}|${price.sellerId}`) ?? []), price]);
     const rows = [...groups.values()].map((group): RegulatorRow => {
       const { product, seller } = group[0];
-      const series = extended.map((month) => {
-        const row = group.find((p) => toMonth(p.month) === month);
-        return row ? Number(row.price) : null;
-      });
+      const byMonth = extended.map((month) => group.find((p) => toMonth(p.month) === month) ?? null);
+      const series = byMonth.map((row) => (row ? Number(row.price) : null));
+      const costs = byMonth.map((row) => (row ? Number(row.unitCost) : null));
       const officialSeries = official.get(product.id) ?? extended.map(() => null);
       const shown = series.slice(1);
       return {
@@ -368,6 +421,9 @@ export class MonitoringService implements OnModuleInit, OnModuleDestroy {
           return s ? Math.round(s.median) : null;
         }),
         before: series[0],
+        costs,
+        volumes: byMonth.map((row) => row?.volume ?? null),
+        profitability: series.slice(1).map((price, i) => (price !== null && costs[i + 1] ? Math.round((price / costs[i + 1]! - 1) * 1000) / 10 : null)),
         alerts: detectAlerts(extended, series, officialSeries).filter((alert) => alert.month !== before),
         changePercent: change(shown.find((v) => v !== null), shown.at(-1)),
       };

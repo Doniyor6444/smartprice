@@ -118,6 +118,10 @@ model Product {
   answeredComponents  String[] @default([]) @map("answered_components")
   /// Cost questions a model wrote for this product, in the seller's language; asked instead of the template's.
   costQuestions       Json?    @map("cost_questions")
+  /// Id of the monitored product this one is compared with. No foreign key: the monitoring tables are refilled as a whole.
+  benchmarkId         String?  @map("benchmark_id")
+  /// True once the seller chose the benchmark (or chose to have none); otherwise it is matched by name.
+  benchmarkChosen     Boolean  @default(false) @map("benchmark_chosen")
   createdAt           DateTime @default(now()) @map("created_at")
 
   session      Session?      @relation(fields: [sessionId], references: [id], onDelete: Cascade)

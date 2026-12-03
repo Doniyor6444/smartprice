@@ -55,6 +55,13 @@ export function assertValidRates(rates: Rates, marginPercent = 0): void {
   }
 }
 
+/** What one cost adds to a unit sold, unrounded. A monthly cost adds nothing until the monthly volume is known. */
+export function perUnitAmount(cost: CostInput, monthlyVolume: number | null, rates: Rates): number {
+  if (cost.type === 'fixed') return monthlyVolume && monthlyVolume > 0 ? cost.amount / monthlyVolume : 0;
+  const raw = cost.per === 'batch' ? cost.amount / (cost.batchSize || 1) : cost.amount;
+  return raw / (1 - rates.defectPercent / 100); // spoiled units are paid for by the ones that sell
+}
+
 export function calculate(costs: CostInput[], monthlyVolume: number | null, rates: Rates): Calculation {
   assertValidRates(rates);
   const volume = monthlyVolume && monthlyVolume > 0 ? monthlyVolume : null;
@@ -65,15 +72,9 @@ export function calculate(costs: CostInput[], monthlyVolume: number | null, rate
   let fixedPerMonth = 0;
 
   for (const cost of costs) {
-    let perUnit: number;
-    if (cost.type === 'fixed') {
-      fixedPerMonth += cost.amount;
-      perUnit = volume ? cost.amount / volume : 0;
-    } else {
-      const raw = cost.per === 'batch' ? cost.amount / (cost.batchSize || 1) : cost.amount;
-      variableRaw += raw;
-      perUnit = raw / yieldShare; // spoiled units are paid for by the ones that sell
-    }
+    if (cost.type === 'fixed') fixedPerMonth += cost.amount;
+    else variableRaw += cost.per === 'batch' ? cost.amount / (cost.batchSize || 1) : cost.amount;
+    const perUnit = perUnitAmount(cost, volume, rates);
     perUnitByCategory.set(cost.category, (perUnitByCategory.get(cost.category) ?? 0) + perUnit);
   }
 
