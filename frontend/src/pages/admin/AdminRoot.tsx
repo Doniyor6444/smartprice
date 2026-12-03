@@ -14,4 +14,5 @@ export { AdminLogin } from './AdminLogin';
 export { AdminLayout } from './AdminLayout';
 export { AdminOrganizations, AdminRegistry, AdminUsers } from './AdminPeople';
 export { AdminMarket, AdminMarketProduct } from './AdminMarket';
+export { AdminCatalog, AdminCatalogCategory } from './AdminCatalog';
 export { AdminAlerts, AdminMonopolist, AdminMonopolists, AdminOverview, AdminProduct } from './AdminRegulator';

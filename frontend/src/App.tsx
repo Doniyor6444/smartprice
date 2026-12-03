@@ -66,6 +66,8 @@ const router = createBrowserRouter([
           { path: 'regulator/monopolists', element: adminPage('AdminMonopolists') },
           { path: 'regulator/monopolists/:id', element: adminPage('AdminMonopolist') },
           { path: 'regulator/products/:id', element: adminPage('AdminProduct') },
+          { path: 'catalog', element: adminPage('AdminCatalog') },
+          { path: 'catalog/:categoryId', element: adminPage('AdminCatalogCategory') },
           { path: 'market', element: adminPage('AdminMarket') },
           { path: 'market/products/:id', element: adminPage('AdminMarketProduct') },
           { path: '*', element: <Navigate to="/admin" replace /> },

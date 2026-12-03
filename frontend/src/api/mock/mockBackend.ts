@@ -305,6 +305,16 @@ export function createMockBackend(tokens: TokenStore): T.Backend {
         current: next ? { key: next, name: LABELS[next][labelLang()], question: LABELS[next][labelLang()], hint: null } : null,
       };
     },
+    // The demo has no opening conversation: it starts from the product name as before.
+    async getIntro() {
+      return { completed: true, profile: { activity: null, role: null, mainProduct: null, monthlyVolume: null, salesChannel: null, region: null }, productId: null, question: null, messages: [] };
+    },
+    async restartIntro() {
+      return this.getIntro();
+    },
+    async sendIntro() {
+      return demoOnly();
+    },
     // Monitoring is not part of the recorded fixtures: the demo never invents prices.
     async getMonitoringCategories() {
       return demoOnly();

@@ -54,8 +54,41 @@ export interface User {
   role: 'user' | 'admin';
   accountType: AccountType | null;
   onboardingRequired: boolean;
+  /** True until the opening conversation is done (and the seller has no product yet). */
+  introRequired?: boolean;
+  businessProfile?: BusinessProfile | null;
   organization: Organization | null;
 }
+
+// ---------- opening conversation (FRONTEND_API §1a) ----------
+export interface BusinessProfile {
+  activity: string | null;
+  role: 'producer' | 'reseller' | 'service' | null;
+  mainProduct: string | null;
+  monthlyVolume: number | null;
+  salesChannel: string | null;
+  region: string | null;
+}
+export interface IntroQuestion {
+  slot: 'activity' | 'mainProduct' | 'role' | 'monthlyVolume' | 'salesChannel';
+  text: string;
+  quickReplies: string[];
+}
+export interface IntroView {
+  completed: boolean;
+  profile: BusinessProfile;
+  productId: string | null;
+  question: IntroQuestion | null;
+  messages: { id: string; role: 'assistant' | 'user'; content: string; createdAt: string }[];
+}
+export type IntroEvent =
+  | { event: 'token'; data: { text: string } }
+  | { event: 'profile'; data: BusinessProfile }
+  | { event: 'question'; data: { slot: IntroQuestion['slot']; quickReplies: string[] } }
+  | { event: 'activity'; data: { kind: 'web_search' } }
+  | { event: 'product'; data: { id: string; name?: string } }
+  | { event: 'done'; data: { messageId: string } }
+  | { event: 'error'; data: { code: string; message: string } };
 
 export interface AuthTokens {
   accessToken: string;
@@ -423,6 +456,9 @@ export interface Backend {
   signInWithGoogle(idToken: string): Promise<AuthResult>;
   devLogin(email: string, key: string): Promise<AuthResult>;
   getMe(): Promise<Me>;
+  getIntro(): Promise<IntroView>;
+  restartIntro(): Promise<IntroView>;
+  sendIntro(message: string, onEvent: (e: IntroEvent) => void, signal?: AbortSignal): Promise<void>;
   onboard(input: OnboardingInput): Promise<{ user: User }>;
   updateOrganization(patch: OrganizationPatch): Promise<Organization>;
   logout(): Promise<void>;

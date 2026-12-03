@@ -6,7 +6,7 @@
 import { API_URL } from './index';
 import { createHttpClient, query } from './httpClient';
 import { createTokenStore } from './tokens';
-import type { AccountType, AuthResult, Me, MonitoringHistory, MonopolyStatus, Organization, PriceBasis, User } from './types';
+import type { AccountType, AuthResult, Me, MonitoringCategory, MonitoringHistory, MonitoringPage, MonitoringQuery, MonopolyStatus, Organization, PriceBasis, User } from './types';
 
 export const adminTokens = createTokenStore('smp.admin.tokens', API_URL);
 const http = createHttpClient(API_URL, adminTokens);
@@ -165,6 +165,9 @@ export const adminApi = {
   monopolists: (months: number) => http.request<{ months: string[]; monopolists: RegMonopolistRow[] }>('GET', `/admin/regulator/monopolists${query({ months })}`),
   monopolist: (id: string, months: number) => http.request<RegMonopolist>('GET', `/admin/regulator/monopolists/${encodeURIComponent(id)}${query({ months })}`),
   marketOverview: (months: number) => http.request<MarketOverview>('GET', `/admin/market/overview${query({ months })}`),
+  /** The monitored catalogue by category (ADMIN_API §7); the admin token is accepted on these too. */
+  categories: () => http.request<{ categories: MonitoringCategory[] } | MonitoringCategory[]>('GET', '/monitoring/categories').then((r) => (Array.isArray(r) ? r : r.categories)),
+  catalogProducts: (q: MonitoringQuery) => http.request<MonitoringPage>('GET', `/monitoring/products${query({ ...q })}`),
   /** Anonymous month-by-month view of one product; the admin token is accepted here too. */
   monitoringProduct: (id: string, months: number) => http.request<MonitoringHistory>('GET', `/monitoring/products/${encodeURIComponent(id)}${query({ months })}`),
   product: (id: string, months: number) => http.request<RegProductCompare>('GET', `/admin/regulator/products/${encodeURIComponent(id)}${query({ months })}`),

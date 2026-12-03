@@ -69,25 +69,37 @@ export function createHttpBackend(baseUrl: string, tokens: TokenStore): T.Backen
     async sendChat(productId, body, onEvent, signal) {
       // fetch, not EventSource: EventSource cannot send the Authorization header.
       const response = await http.send(`/products/${productId}/chat`, { method: 'POST', body: JSON.stringify(body), signal });
-      if (!response.body) return;
+      await readSse(response, (event, data) => onEvent({ event, data } as T.ChatEvent));
+    },
 
-      const reader = response.body.getReader();
-      const decoder = new TextDecoder();
-      let buffer = '';
-      for (;;) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        buffer += decoder.decode(value, { stream: true });
-        const blocks = buffer.split('\n\n');
-        buffer = blocks.pop() ?? '';
-        for (const block of blocks) {
-          const event = /^event: (.*)$/m.exec(block)?.[1];
-          const data = /^data: (.*)$/m.exec(block)?.[1];
-          if (event && data) onEvent({ event, data: JSON.parse(data) } as T.ChatEvent);
-        }
-      }
+    // ---------- opening conversation ----------
+    getIntro: () => request('GET', '/me/intro'),
+    restartIntro: () => request('POST', '/me/intro/restart', {}),
+    async sendIntro(message, onEvent, signal) {
+      const response = await http.send('/me/intro/chat', { method: 'POST', body: JSON.stringify({ message }), signal });
+      await readSse(response, (event, data) => onEvent({ event, data } as T.IntroEvent));
     },
   };
+}
+
+/** Reads a server-sent-event stream block by block. */
+async function readSse(response: Response, onEvent: (event: string, data: unknown) => void): Promise<void> {
+  if (!response.body) return;
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = '';
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    const blocks = buffer.split('\n\n');
+    buffer = blocks.pop() ?? '';
+    for (const block of blocks) {
+      const event = /^event: (.*)$/m.exec(block)?.[1];
+      const data = /^data: (.*)$/m.exec(block)?.[1];
+      if (event && data) onEvent(event, JSON.parse(data));
+    }
+  }
 }
 
 /** Quick reachability probe used by the "auto" mode. */

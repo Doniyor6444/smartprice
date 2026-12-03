@@ -3,7 +3,7 @@
  * tab row on tablets/phones — plus the admin guard (role === 'admin', otherwise the admin sign-in).
  */
 import { Navigate, NavLink, Outlet, useLocation } from 'react-router-dom';
-import { AlertTriangle, ArrowLeftRight, BookOpenCheck, Building2, Factory, LayoutDashboard, LogOut, Moon, Store, Sun, Users } from 'lucide-react';
+import { AlertTriangle, ArrowLeftRight, BookOpenCheck, Building2, Factory, LayoutDashboard, LayoutGrid, LogOut, Moon, Store, Sun, Users } from 'lucide-react';
 import { RobotHead } from '@/components/brand/RobotHead';
 import { Button, IconButton } from '@/components/ui/Button';
 import { useAdminAuth } from '@/contexts/AdminAuthContext';
@@ -40,6 +40,7 @@ export function AdminLayout() {
         { to: '/admin/users', label: t.admin.nav.users, icon: Users },
         { to: '/admin/organizations', label: t.admin.nav.organizations, icon: Building2 },
         { to: '/admin/registry', label: t.admin.nav.registry, icon: BookOpenCheck },
+        { to: '/admin/catalog', label: t.admin.nav.catalog, icon: LayoutGrid },
       ],
     },
     {

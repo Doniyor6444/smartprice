@@ -4,6 +4,8 @@ import { motion } from 'framer-motion';
 import { api, ApiFailure } from '@/api';
 import { ChatInput, type ChatInputHandle } from '@/components/chat/ChatInput';
 import { RobotIntro } from '@/components/brand/RobotIntro';
+import { IntroChat } from '@/components/intro/IntroChat';
+import { useAuth } from '@/contexts/AuthContext';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { useChatHistory } from '@/contexts/HistoryContext';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -23,6 +25,7 @@ export function HomePage() {
   const [creating, setCreating] = useState(false);
   const input = useRef<ChatInputHandle>(null);
   const isPhone = useMediaQuery('(max-width: 639px)');
+  const { user } = useAuth();
 
   const create = async (name: string) => {
     if (creating) return;
@@ -36,6 +39,9 @@ export function HomePage() {
       setCreating(false);
     }
   };
+
+  // A new seller is first met by the assistant: a few short questions, then their first product.
+  if (user?.introRequired) return <IntroChat />;
 
   return (
     <div className="scroll-thin flex-1 overflow-y-auto">

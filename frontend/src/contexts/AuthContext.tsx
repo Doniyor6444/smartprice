@@ -24,6 +24,8 @@ interface AuthValue {
   devLogin: (email: string, key: string) => Promise<void>;
   onboard: (input: OnboardingInput) => Promise<void>;
   updateOrganization: (patch: OrganizationPatch) => Promise<void>;
+  /** The opening conversation is over (finished or skipped): the start screen goes back to normal. */
+  finishIntro: () => void;
   logout: () => Promise<void>;
   retry: () => void;
 }
@@ -102,6 +104,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser((u) => (u ? { ...u, organization } : u));
   }, []);
 
+  const finishIntro = useCallback(() => setUser((u) => (u ? { ...u, introRequired: false } : u)), []);
+
   const logout = useCallback(async () => {
     await api().logout();
     setUser(null);
@@ -109,8 +113,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo(
-    () => ({ status, user, greeting, examples, blocked, signInWithGoogle, devLogin, onboard, updateOrganization, logout, retry: loadMe }),
-    [status, user, greeting, examples, blocked, signInWithGoogle, devLogin, onboard, updateOrganization, logout, loadMe],
+    () => ({ status, user, greeting, examples, blocked, signInWithGoogle, devLogin, onboard, updateOrganization, finishIntro, logout, retry: loadMe }),
+    [status, user, greeting, examples, blocked, signInWithGoogle, devLogin, onboard, updateOrganization, finishIntro, logout, loadMe],
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
