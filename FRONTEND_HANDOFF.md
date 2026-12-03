@@ -80,6 +80,13 @@ Hammasi `/api/v1` ostida. "Kim": T — tadbirkor (kirgan va ro'yxatdan o'tgan), 
 | POST | `/me/onboarding` | H | Hisob turi (bir marta) |
 | PATCH | `/me/organization` | H | Korxona nomi, hududi, faoliyati |
 
+### Tanishuv suhbati (yangi)
+| Usul | Yo'l | Kim | Vazifasi |
+|---|---|---|---|
+| GET | `/me/intro` | T | Tanishuv holati: profil, ochiq savol, xabarlar (birinchi marta salomlashuvni yaratadi) |
+| POST | `/me/intro/chat` | T | Javob yuborish; SSE oqimi (`profile`, `question`, `activity`, `product`, `token`, `done`) |
+| POST | `/me/intro/restart` | T | Tanishuvni boshidan boshlash |
+
 ### Mahsulot va xarajatlar
 | Usul | Yo'l | Kim | Vazifasi |
 |---|---|---|---|
@@ -140,7 +147,7 @@ Hammasi `/api/v1` ostida. "Kim": T — tadbirkor (kirgan va ro'yxatdan o'tgan), 
 ## 6. Tavsiya etilgan ish tartibi
 
 1. `GET /health` va Swagger ochilishini tekshiring.
-2. Kirish (vaqtincha dev-login) → `GET /auth/me` → kerak bo'lsa onboarding.
+2. Kirish (vaqtincha dev-login) → `GET /auth/me` → kerak bo'lsa onboarding → `user.introRequired` bo'lsa tanishuv suhbati (`/me/intro`).
 3. Mahsulot yaratish → suhbat (SSE) → xarajatlarni tasdiqlash → `GET …/report`.
 4. Bozor kuzatuvi ekranlari (`/monitoring/*`) — eng sodda, faqat o'qish.
 5. Solishtirish bo'limi (`…/comparison`) — grafik, jadval, slayder.

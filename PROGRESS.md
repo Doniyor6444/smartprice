@@ -97,6 +97,18 @@ Egasi qolgan bosqichlarni birdaniga tasdiqladi; bitta `feature/legal-pricing` ta
 
 Cheklovlar: qonuniy tekshiruv dastlabki signal, rasmiy xulosa emas; regulyator raqamlari mock ma'lumotga asoslangan; "xarajat tushuntiradi" mezoni (tannarx narxning kamida yarmi tezligida o'sgan) qarordan emas, o'zimizning talqin; SearXNG tashqi qidiruv tizimlariga bog'liq — ular to'sib qo'ysa lokal qidiruv bo'sh qaytadi va navbat OpenRouter'ga o'tadi (kalit bo'lsa).
 
+### Tanishuv suhbati (2026-12-03, 8 bosqichdan keyingi qo'shimcha)
+
+Egasining talabi: foydalanuvchi kirganda suhbat boshlansin, AI qisqa savollar bilan tadbirkorni tanib olsin, internetdan qidirsin; savollar qolipdan bo'lmasin.
+
+- **API:** `GET /me/intro`, `POST /me/intro/chat` (SSE), `POST /me/intro/restart`; `/auth/me` da `user.introRequired` va `user.businessProfile`.
+- **Qanday ishlaydi:** har javobni model o'qiydi (faoliyat, rol, asosiy mahsulot, oylik hajm, sotuv joyi, hudud); keyingi savol nima noma'lumligiga qarab tanlanadi va tadbirkorning o'z so'zi bilan tuziladi. Yetarli ma'lumot yig'ilgach mahsulot kuzatuv katalogidan va internetdan qidiriladi, yaratiladi va birinchi xarajat savoli beriladi. Rol mahsulotning savollar to'plamini belgilaydi (ishlab chiqaruvchi → xomashyo, savdogar → xarid narxi).
+- **O'lchov (haqiqiy `qwen3:8b`):** javobni tushunish uch tilda ham yaxshi, har qadam 2–4 soniya. Lekin model o'zi yozgan savol o'zbekchada buzuq ("Siz nima sifatida ishlaydiganizni aytaring?"), ruschada g'aliz ("Через какую продажу вы реализуете форму?"). Shuning uchun savol matnini ilova tuzadi; model yozishi `AI_INTRO_WORDING_LOCALES` bilan yoqiladi (standart bo'sh) — kuchliroq model ulanganda.
+- **Model xatolaridan himoya (sinovda ko'rilgan):** nonvoyni keyingi qadamda "xizmat" deb o'zgartirdi, "400 ta atrofida"dan sotuv joyi yasadi, hududni o'ylab topdi. Endi ma'lum narsa qayta yozilmaydi (faqat tadbirkor raqam bilan tuzatsa), sotuv joyi va hudud faqat xabarda aytilgan bo'lsa olinadi, "olib sotaman" yoki "oyiga 30 ta" kabi aniq so'zlar model o'qishidan ustun turadi.
+- **Katalog narxlari tekshirildi:** 499 ta bazaviy narx O'zbekiston bozoriga qarab ko'rib chiqildi (non 4 500, shakar 13 000, mol go'shti 95 000–119 000, AI-92 11 500, elektr 600/1000, gaz 1 500 va h.k.) — jiddiy nomuvofiqlik topilmadi, o'zgartirilmadi. Frontend serverga ulana olmaganda jimgina demo rejimga o'tib, `fixtures/` dagi namunaviy ("Futbolka") ma'lumot va tayyor suhbatni ko'rsatgan — "narxlar real emas" taassurotining ehtimoliy manbai shu.
+- **Hujjat:** `FRONTEND_API.md` 1a, `FRONTEND_GUIDE.md` 3.2a, `ADMIN_API.md` 7 (katalog kategoriyalar bo'yicha).
+- **Testlar:** 419 unit, 142 e2e.
+
 ## 2026-11-16: ma'lumot aniqligi, katalog, interfeys
 
 **Bozor raqamlari aniqroq.** E'lon narxlari mahsulot sotiladigan o'lchov birligiga keltiriladi (`backend/src/common/units.ts`): 50 kg qop 36 000 so'm → 720 so'm/kg; dona sotiladigan mahsulotga kg yoki komplekt narxi solishtirilmaydi; birligi yozilmagan e'lon birligi ma'lum e'lonlar (yoki rasmiy narx) darajasidan 4 baravardan ortiq farq qilsa chiqariladi. Statistika qo'mitasi kuzatadigan mahsulotlarda rasmiy o'rtacha chakana narx alohida ko'rsatiladi (`market.official`). Sinov (real ma'lumot): "sement, 50 kg qop" da 7 ta kg narxi qop narxlaridan ajratildi; "guruch, kg" da rasmiy narx 14 999 so'm/kg, FixPrice ning 950 g lik qadog'i 21 053 so'm/kg ga keltirildi.

@@ -47,6 +47,17 @@ Zamonaviy usulda yozilsin:
 - STIR ustun mavqedagi korxonalar reyestrida bo'lsa, hisob "tekshiruvda" holatiga o'tadi. Foydalanuvchi ishlashda davom etadi, lekin profilida holat ko'rinadi: tekshiruvda / tasdiqlangan monopolist / rad etilgan.
 - Bu qadam tugamaguncha boshqa ekranlar ochilmaydi.
 
+### 3.2a. Tanishuv suhbati (birinchi kirishda)
+
+- `user.introRequired === true` bo'lsa, ro'yxatdan o'tishdan keyin bosh sahifa emas, **to'liq ekranli suhbat** ochiladi (API: `FRONTEND_API.md` 1a-bo'lim).
+- Yordamchi salomlashadi va bitta qisqa savol beradi. Har javobdan keyin keyingi qisqa savol keladi; odatda 2–5 ta.
+- Savol ostida **tayyor javob tugmalari** (`quickReplies`) bo'lsa, ularni chip qilib ko'rsating — bosish yozishdan tez.
+- Ekranning tepasida yoki yonida kichik "Siz haqingizda" bloki: bilib olingan narsalar chip bo'lib qo'shilib boradi (nonvoyxona · tandir non · o'zi tayyorlaydi · oyiga 12 000 ta). Bu "AI meni tushundi" hissini beradi.
+- Yakuniy qadamda "Internetdan narx qidirilmoqda…" holati (35 soniyagacha), keyin xulosa, bozor narxi va birinchi xarajat savoli keladi. Shu joyda ekran **almashmasdan** mahsulot suhbatiga o'tadi (3.5): keyingi xabarlar `POST /products/:id/chat` ga yuboriladi.
+- "Qaytadan boshlash" — kichik havola (`POST /me/intro/restart`).
+- "O'tkazib yuborish" tugmasi ham bo'lsin: bosilsa odatdagi "Yangi mahsulot" formasi (3.4) ochiladi.
+- Tanishuv bir marta bo'ladi. Keyingi mahsulotlar "Yangi mahsulot" orqali qo'shiladi.
+
 ### 3.3. Bosh sahifa: mahsulotlarim
 
 - Foydalanuvchining mahsulotlari ro'yxati (`GET /products`, yangilari tepada): nomi, bosqichi (xarajatlar yig'ilmoqda / bozor tahliliga tayyor / tahlil qilinmoqda / tayyor), tannarx va tavsiya etilgan narx (bor bo'lsa).

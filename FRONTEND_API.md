@@ -278,6 +278,67 @@ Admin panel shu domenda alohida yo'lda (`/admin`), o'z dizayni bilan. Uning API 
 
 ---
 
+## 1a. Tanishuv suhbati (2026-12-03)
+
+Tadbirkor birinchi marta kirganda mahsulot formasi emas, **suhbat** ochiladi: yordamchi bir nechta qisqa
+savol bilan uning biznesini tanib oladi (nima bilan shug'ullanadi, asosiy mahsuloti, o'zi tayyorlaydimi
+yoki olib sotadimi, oyiga qancha sotadi, qayerda sotadi). Oxirida mahsulotni bozor kuzatuvidan va
+internetdan qidiradi, mahsulotni o'zi yaratadi va xarajatlar suhbatiga o'tkazadi.
+
+**Qachon ochiladi:** `GET /auth/me` → `user.introRequired === true` bo'lsa (ro'yxatdan o'tgan, lekin hali
+tanishilmagan va mahsuloti yo'q). `user.businessProfile` — tanishuvda bilib olingan ma'lumot yoki `null`.
+
+Qanday ishlaydi: har javobni AI o'qiydi va nima ma'lum, nima yo'qligini aniqlaydi; keyingi savol shunga
+qarab tanlanadi (aytilgan narsa qayta so'ralmaydi) va tadbirkorning o'z so'zlari bilan tuziladi
+("Oyiga taxminan nechta tandir non sotasiz?"). Odatda 2–5 savol.
+
+### `GET /me/intro`
+
+Suhbatning hozirgi holati. Birinchi chaqiruvda salomlashuv va birinchi savolni o'zi yaratadi.
+
+```json
+{
+  "completed": false,
+  "profile": { "activity": "nonvoyxona", "role": "producer", "mainProduct": null, "monthlyVolume": null, "salesChannel": null, "region": "Chilonzor" },
+  "productId": null,
+  "question": { "slot": "mainProduct", "text": "Narxini hisoblamoqchi bo'lgan asosiy mahsulotingiz qaysi?", "quickReplies": [] },
+  "messages": [{ "id": "msg_…", "role": "assistant", "content": "Assalomu alaykum! … Qanday biznes bilan shug'ullanasiz?", "createdAt": "…" }]
+}
+```
+
+| Maydon | Ma'nosi |
+|---|---|
+| `profile.role` | `producer` (o'zi tayyorlaydi), `reseller` (olib sotadi), `service` (xizmat) yoki `null` |
+| `profile.monthlyVolume` | oyiga sotiladigan miqdor ("kuniga 400 ta" → 12000) |
+| `question` | hozir ochiq turgan savol; `slot`: `activity`, `mainProduct`, `role`, `monthlyVolume`, `salesChannel`. Tugagan bo'lsa `null` |
+| `question.quickReplies` | tayyor javoblar — savol ostida tugma qilib ko'rsating; bosilganda matnini `message` sifatida yuboring. Bo'sh bo'lishi mumkin |
+| `completed`, `productId` | tanishuv tugagach `true` va yaratilgan mahsulot `id` si |
+
+### `POST /me/intro/chat` — SSE oqim
+
+So'rov: `{ "message": "Nonvoyxonam bor" }` (1–1000 belgi; bo'sh — 400). Javob `text/event-stream`:
+
+| Hodisa | Ma'lumot | Nima qilish kerak |
+|---|---|---|
+| `profile` | to'liq `profile` obyekti | yon panelda yoki chipda "nimani bilib oldim"ni yangilang |
+| `question` | `{ slot, quickReplies }` | tayyor javob tugmalarini ko'rsating |
+| `activity` | `{ "kind": "web_search" }` | "Internetdan narx qidirilmoqda…" holati (5–35 soniya davom etishi mumkin) |
+| `product` | `{ id, name }` | tanishuv tugadi, mahsulot yaratildi — keyingi xabarlarni `POST /products/:id/chat` ga yuboring |
+| `token` | `{ text }` | yordamchi javobi matni (pufakchaga qo'shing) |
+| `done` | `{ messageId }` | oqim tugadi |
+| `error` | `{ code, message }` | xabarni ko'rsating, qayta urinish tugmasi |
+
+Oxirgi javob uch qismdan iborat (bo'sh qatorlar bilan ajratilgan): tadbirkor haqida xulosa, bozor
+ma'lumoti (kuzatuvdagi o'rtacha narx va internetdan topilgan takliflar — topilsa), va mahsulotning
+birinchi xarajat savoli. Shu savolga javob endi mahsulot suhbatiga (`/products/:id/chat`) ketadi —
+foydalanuvchi uchun bu bitta uzluksiz suhbat bo'lib ko'rinsin.
+
+Odatdagi javob vaqti 2–4 soniya; yakuniy qadam internet qidiruvi bilan 10–35 soniya.
+
+### `POST /me/intro/restart`
+
+Tanishuvni boshidan boshlaydi (profil va xabarlar o'chadi, yaratilgan mahsulotlar qoladi). Javob — `GET /me/intro` bilan bir xil.
+
 ## 2. Mahsulot
 
 ### `Product` obyekti

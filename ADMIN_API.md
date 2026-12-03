@@ -420,6 +420,47 @@ Faqat `admin` roli (boshqa rol — 403). `months` — 1..24.
 
 Bitta mahsulotning oyma-oy nomsiz ko'rinishi uchun mavjud `GET /monitoring/products/:id` ishlatiladi (admin tokeni bilan ham ochiq).
 
+## 7. Mahsulotlar katalogi kategoriyalar bo'yicha (2026-12-03)
+
+Admin panelda mahsulotlar bitta uzun ro'yxat emas, **kategoriyalarga bo'lingan** holda ko'rsatiladi
+(25 kategoriya, 499 mahsulot va xizmat). Buning uchun alohida admin endpoint kerak emas — kuzatuv
+endpointlari admin tokeni bilan ham ishlaydi.
+
+| Qadam | So'rov | Nima beradi |
+|---|---|---|
+| Kategoriyalar ro'yxati | `GET /monitoring/categories` | `[{ id, name, products }]` — nom tanlangan tilda, `products` — ichidagi mahsulotlar soni |
+| Kategoriya holati | `GET /admin/market/overview?months=4` → `categories[]` | har kategoriya uchun narx indeksi, davrdagi o'zgarish foizi, sotuvchilar soni |
+| Kategoriya ichidagi mahsulotlar | `GET /monitoring/products?category=<id>&page=1&pageSize=50` | mahsulotlar: oxirgi oy narxi (min / mediana / max), rasmiy narx, oylik o'zgarish |
+| Qidiruv va filtr | `GET /monitoring/products?q=un&priceBasis=tariff` | nom bo'yicha qidiruv (uch tilda), "tarifli" / "statistik narxli" filtri |
+| Mahsulot sahifasi | `GET /monitoring/products/:id?months=12` | oyma-oy grafik (nomsiz bozor va rasmiy narx) |
+| Monopolistlar kesimi | `GET /admin/regulator/products/:id` | shu mahsulotni sotadigan monopolistlar nomi bilan (faqat monopolist ishlab chiqaradigan mahsulotlarda ma'lumot bo'ladi) |
+
+To'liq javob shakllari: `FRONTEND_API.md` "Bozor kuzatuvi" bo'limi va shu hujjatning 5–6-bo'limlari.
+
+### Ekran qanday bo'lishi kerak
+
+**Katalog sahifasi (`/admin/catalog`)**
+
+- Tepada qidiruv maydoni va ikki filtr chipi: "Davlat tarifi", "Statistik narx".
+- Ostida **kategoriya kartochkalari to'ri** (kompyuterda 4 ustun, planshetda 2): kategoriya nomi, mahsulotlar soni,
+  davrdagi narx o'zgarishi (▲ +4,8% / ▼ −1,2%) va kichik indeks chizig'i (sparkline, `overview.categories[].index`).
+  Ikki so'rov natijasi `id` bo'yicha birlashtiriladi.
+- Saralash: nom bo'yicha / eng ko'p qimmatlagan / mahsulotlar soni bo'yicha.
+- Qidiruvga yozilganda kartochkalar o'rniga to'g'ridan-to'g'ri mahsulotlar ro'yxati chiqadi (`?q=`).
+
+**Kategoriya sahifasi (`/admin/catalog/:categoryId`)**
+
+- Sarlavha: kategoriya nomi, mahsulotlar soni, indeks grafigi (4 / 6 / 12 oy).
+- Mahsulotlar jadvali: nom · birlik · mediana narx · eng past–eng yuqori · rasmiy narx · oylik o'zgarish · sotuvchilar soni.
+  Sahifalab yuklanadi (`page`, `pageSize`; jami `total`).
+- Tarifli mahsulotda bozor narxi bo'lmaydi (`price: null`) — o'rniga "Davlat tarifi" belgisi va rasmiy narx.
+- Qator bosilganda mahsulot sahifasi ochiladi; monopolist ishlab chiqaradigan mahsulotda qo'shimcha
+  "Monopolistlar" yorlig'i (`/admin/regulator/products/:id`).
+
+**Yon menyu:** Umumiy · Foydalanuvchilar · Korxonalar · **Katalog** · Regulyator · Bozor.
+
+Eslatma: bu bo'limda ham oddiy tadbirkorlar nomi ko'rinmaydi — faqat umumlashtirilgan narxlar.
+
 ## Xato kodlari (admin panelga tegishlilari)
 
 | HTTP | `code` | Qachon |
