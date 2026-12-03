@@ -53,6 +53,10 @@ export function createHttpBackend(baseUrl: string, tokens: TokenStore): T.Backen
     getMonitoringCategories: () => request('GET', '/monitoring/categories'),
     getMonitoringProducts: (q) => request('GET', `/monitoring/products${query({ ...q })}`),
     getMonitoringProduct: (id, months) => request('GET', `/monitoring/products/${encodeURIComponent(id)}${query({ months })}`),
+    getComparison: (id, months) => request('GET', `/products/${id}/comparison${query({ months })}`),
+    checkComparison: (id, price) => request('POST', `/products/${id}/comparison/check`, { price }),
+    setBenchmark: (id, monitoredProductId) => request('PUT', `/products/${id}/benchmark`, { monitoredProductId }),
+    resetBenchmark: (id) => request('DELETE', `/products/${id}/benchmark`),
 
     async upload(id, file) {
       const form = new FormData();

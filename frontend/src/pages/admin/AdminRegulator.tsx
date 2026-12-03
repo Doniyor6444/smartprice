@@ -5,10 +5,10 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { AlertTriangle, ArrowLeft, ChevronRight, Factory, Package, TrendingUp } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, Banknote, ChevronRight, Factory, Gavel, Package, TrendingUp } from 'lucide-react';
 import { adminApi, type AlertKind, type MonthAlert, type RegAlert } from '@/api/admin';
 import { ChangeBadge, formatPercent } from '@/components/charts/ChangeBadge';
-import { LineChart, monthLabel, monthLabels } from '@/components/charts/LineChart';
+import { compactSum, LineChart, monthLabel, monthLabels } from '@/components/charts/LineChart';
 import { Segmented } from '@/components/ui/Controls';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useQuery } from '@/hooks/useQuery';
@@ -59,6 +59,7 @@ function AlertsTable({ alerts, dim }: { alerts: RegAlert[]; dim?: boolean }) {
           <th className="text-right">{r.price}</th>
           <th className="text-right">{r.previous}</th>
           <th className="text-right">{r.officialPrice}</th>
+          <th>{r.calc}</th>
         </tr>
       }
     >
@@ -84,6 +85,16 @@ function AlertsTable({ alerts, dim }: { alerts: RegAlert[]; dim?: boolean }) {
           <td className="text-right font-semibold num">{groupDigits(a.price)}</td>
           <td className="text-right text-muted num">{a.previousPrice != null ? groupDigits(a.previousPrice) : '—'}</td>
           <td className="text-right num">{a.officialPrice != null ? groupDigits(a.officialPrice) : '—'}</td>
+          <td className="max-w-[240px] text-xs">
+            {a.kind === 'sharp_rise' && a.costChangePercent != null && (
+              <p className={cn(a.costJustified === false && 'font-medium text-danger')}>
+                {r.costChange(formatPercent(a.costChangePercent, true))}, {a.costJustified ? r.costExplains : r.costNotExplains}
+              </p>
+            )}
+            {a.unjustifiedIncome != null && <p className="font-medium">{r.income(`${compactSum(a.unjustifiedIncome)} so'm`)}</p>}
+            {a.possibleFine != null && <p className="text-muted">{r.fine(`${compactSum(a.possibleFine)} so'm`)}</p>}
+            {a.costChangePercent == null && a.unjustifiedIncome == null && <span className="text-subtle">—</span>}
+          </td>
         </tr>
       ))}
     </DataTable>
@@ -114,6 +125,13 @@ export function AdminOverview() {
           <StatCard index={1} label={r.products} value={s ? s.products : '…'} icon={<Package size={18} />} />
           <StatCard index={2} tone="alert" label={r.alerts} value={s ? s.alerts : '…'} icon={<AlertTriangle size={18} />} />
           <StatCard index={3} tone="alert" label={r.sharpRises} value={s ? sharp : '…'} icon={<TrendingUp size={18} />} />
+        </div>
+      )}
+      {s && (s.unjustifiedIncome != null || s.possibleFines != null) && (
+        <div className="grid gap-3 sm:grid-cols-2">
+          <StatCard index={4} tone="alert" label={r.unjustifiedIncome} value={`${compactSum(s.unjustifiedIncome ?? 0)} so'm`} icon={<Banknote size={18} />} />
+          <StatCard index={5} tone="alert" label={r.possibleFines} value={`${compactSum(s.possibleFines ?? 0)} so'm`} icon={<Gavel size={18} />} />
+          <p className="text-xs text-muted sm:col-span-2">{r.sumNote}</p>
         </div>
       )}
 
@@ -345,7 +363,10 @@ export function AdminMonopolist() {
                       footer={(i) => (p.prices[i] != null && p.official[i] ? r.diff(formatPercent(((p.prices[i]! - p.official[i]!) / p.official[i]!) * 100, true)) : null)}
                     />
                   ) : (
-                    <MonthTable labels={labels} rows={[[r.monopolistPrice, p.prices], [r.officialPrice, p.official], [r.marketMedian, p.market]]} />
+                    <MonthTable labels={labels} rows={[[r.monopolistPrice, p.prices], [r.officialPrice, p.official], [r.marketMedian, p.market], [r.profitability, p.profitability ?? []]]} />
+                  )}
+                  {view === 'chart' && p.profitability?.some((v) => v != null) && (
+                    <ProfitabilityChart labels={labels} series={[{ key: 'pr', label: r.profitability, values: p.profitability, color: TEAL }]} />
                   )}
                 </Panel>
               );
@@ -424,6 +445,12 @@ export function AdminProduct() {
               ]}
               band={d.market.some(Boolean) ? { label: r.marketRange, min: d.market.map((m) => m?.min ?? null), max: d.market.map((m) => m?.max ?? null), color: AMBER } : undefined}
             />
+            {d.sellers.some((s) => s.profitability?.some((v) => v != null)) && (
+              <ProfitabilityChart
+                labels={labels}
+                series={d.sellers.map((s, i) => ({ key: s.id, label: s.name, values: s.profitability ?? [], color: SELLER_COLORS[i % SELLER_COLORS.length] }))}
+              />
+            )}
           </Panel>
           <Panel>
             <DataTable
@@ -488,5 +515,16 @@ export function AdminProduct() {
         </>
       )}
     </>
+  );
+}
+
+/** Second, smaller chart under a price chart: profitability in percent on its own axis (ADMIN_API §5, VM 722). */
+function ProfitabilityChart({ labels, series }: { labels: string[]; series: { key: string; label: string; values: (number | null)[]; color: string }[] }) {
+  const { t } = useLanguage();
+  return (
+    <div className="mt-4 border-t border-line pt-3">
+      <p className="mb-1 text-xs font-medium text-muted">{t.admin.regulator.profitability}</p>
+      <LineChart height={150} ariaLabel={t.admin.regulator.profitability} labels={labels} series={series.map((s) => ({ ...s, width: 1.75 }))} format={(v) => `${Math.round(v)}%`} />
+    </div>
   );
 }

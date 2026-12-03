@@ -6,7 +6,7 @@
 import { API_URL } from './index';
 import { createHttpClient, query } from './httpClient';
 import { createTokenStore } from './tokens';
-import type { AccountType, AuthResult, Me, MonopolyStatus, Organization, PriceBasis, User } from './types';
+import type { AccountType, AuthResult, Me, MonitoringHistory, MonopolyStatus, Organization, PriceBasis, User } from './types';
 
 export const adminTokens = createTokenStore('smp.admin.tokens', API_URL);
 const http = createHttpClient(API_URL, adminTokens);
@@ -70,6 +70,9 @@ export interface RegSummary {
   products: number;
   alerts: number;
   alertsByMonth: { month: string; sharp_rise: number; above_official: number }[];
+  /** VM 722: sums over above-tariff cases in the period (48th and 59th clauses), so'm. Signals, not verdicts. */
+  unjustifiedIncome?: number;
+  possibleFines?: number;
 }
 export interface RegAlert extends MonthAlert {
   product: RegProduct;
@@ -77,6 +80,12 @@ export interface RegAlert extends MonthAlert {
   price: number;
   previousPrice: number | null;
   officialPrice: number | null;
+  /** sharp_rise only: how much the cost moved that month and whether it explains the rise. */
+  costChangePercent?: number | null;
+  costJustified?: boolean | null;
+  /** above_official on tariff products only. */
+  unjustifiedIncome?: number | null;
+  possibleFine?: number | null;
 }
 export interface RegMonopolistRow extends RegSeller {
   products: number;
@@ -87,6 +96,8 @@ export interface RegMonopolistProduct extends RegProduct {
   prices: (number | null)[];
   official: (number | null)[];
   market: (number | null)[];
+  /** Profitability per month, % (price ÷ cost − 1); null where unknown. */
+  profitability?: (number | null)[];
   changePercent: number;
   alerts: MonthAlert[];
 }
@@ -98,9 +109,31 @@ export interface RegMonopolist {
 export interface RegProductCompare {
   product: RegProduct;
   months: string[];
-  sellers: (RegSeller & { prices: (number | null)[]; changePercent: number; alerts: MonthAlert[] })[];
+  sellers: (RegSeller & { prices: (number | null)[]; profitability?: (number | null)[]; changePercent: number; alerts: MonthAlert[] })[];
   official: (number | null)[];
   market: ({ min: number; median: number; max: number; sellers: number } | null)[];
+}
+
+// ---------- anonymous market (ADMIN_API §6) ----------
+export interface MarketMover {
+  id: string;
+  name: string;
+  unit: string;
+  category: string;
+  priceBasis: PriceBasis;
+  from: number;
+  to: number;
+  changePercent: number;
+}
+export interface MarketOverview {
+  months: string[];
+  sellers: number;
+  products: number;
+  categories: { id: string; name: string; products: number; sellers: number; index: (number | null)[]; changePercent: number | null }[];
+  rising: MarketMover[];
+  falling: MarketMover[];
+  regions: { region: string; sellers: number }[];
+  platform: { sellers: number; products: number; benchmarks: { id: string; name: string; sellers: number; medianUnitCost: number; marketMedian: number | null }[] };
 }
 
 export const adminApi = {
@@ -131,5 +164,8 @@ export const adminApi = {
   alerts: (months: number, kind?: AlertKind) => http.request<{ months: string[]; alerts: RegAlert[] }>('GET', `/admin/regulator/alerts${query({ months, kind })}`),
   monopolists: (months: number) => http.request<{ months: string[]; monopolists: RegMonopolistRow[] }>('GET', `/admin/regulator/monopolists${query({ months })}`),
   monopolist: (id: string, months: number) => http.request<RegMonopolist>('GET', `/admin/regulator/monopolists/${encodeURIComponent(id)}${query({ months })}`),
+  marketOverview: (months: number) => http.request<MarketOverview>('GET', `/admin/market/overview${query({ months })}`),
+  /** Anonymous month-by-month view of one product; the admin token is accepted here too. */
+  monitoringProduct: (id: string, months: number) => http.request<MonitoringHistory>('GET', `/monitoring/products/${encodeURIComponent(id)}${query({ months })}`),
   product: (id: string, months: number) => http.request<RegProductCompare>('GET', `/admin/regulator/products/${encodeURIComponent(id)}${query({ months })}`),
 };

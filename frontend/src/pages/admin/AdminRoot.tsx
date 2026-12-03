@@ -13,4 +13,5 @@ export function AdminRoot() {
 export { AdminLogin } from './AdminLogin';
 export { AdminLayout } from './AdminLayout';
 export { AdminOrganizations, AdminRegistry, AdminUsers } from './AdminPeople';
+export { AdminMarket, AdminMarketProduct } from './AdminMarket';
 export { AdminAlerts, AdminMonopolist, AdminMonopolists, AdminOverview, AdminProduct } from './AdminRegulator';

@@ -330,6 +330,65 @@ export interface MonitoringQuery {
   pageSize?: number;
 }
 
+// ---------- comparison with the monitored market (FRONTEND_API "Solishtirish") ----------
+export type ComparisonRowKey = 'BREAK_EVEN' | 'SCENARIO_CHEAP' | 'SCENARIO_RECOMMENDED' | 'SCENARIO_MARKET' | 'SCENARIO_PREMIUM' | 'OFFICIAL';
+export interface ComparisonRow {
+  key?: ComparisonRowKey;
+  label: string;
+  price: number;
+  marginPercent: number;
+  profitPerUnit: number;
+  profitPerMonth: number | null;
+  breakEvenVolume: number | null;
+  isLoss: boolean;
+  vsMarketPercent: number | null;
+  vsOfficialPercent: number | null;
+  profitabilityPercent: number | null;
+}
+export interface LegalSignal {
+  code: 'LEGAL_DECLARATION_REQUIRED' | 'LEGAL_EXCLUDED_COSTS' | 'LEGAL_ABOVE_TARIFF' | 'LEGAL_ABOVE_AVERAGE' | 'LEGAL_BELOW_COST' | string;
+  severity: 'info' | 'warning';
+  clauses: string[];
+  message: string;
+  percent?: number;
+  amountPerUnit?: number;
+  unjustifiedIncomePerMonth?: number;
+  possibleFinePerMonth?: number;
+}
+export interface LegalCheck {
+  applies: boolean;
+  justifiedCost: number;
+  netProfitPerUnit: number;
+  profitabilityPercent: number;
+  signals: LegalSignal[];
+}
+export interface Comparison {
+  product: { id: string; name: string; unit: string | null; monthlyVolume: number | null };
+  benchmark: { id: string; name: string; unit: string; category: string; priceBasis: PriceBasis; source: 'auto' | 'manual' } | null;
+  months: string[];
+  market: ({ min: number; median: number; max: number; sellers: number } | null)[];
+  official: (number | null)[];
+  cost: {
+    unitCost: number;
+    productionCost: number;
+    periodExpenses: number;
+    financialExpenses: number;
+    fullCost: number;
+    excludedPerUnit: number;
+    groups: { group: string; label: string; amountPerUnit: number; percent: number }[];
+    excluded: { name: string; point: string; amountPerUnit: number }[];
+  } | null;
+  breakEvenPrice: number | null;
+  rows: ComparisonRow[];
+  curve: { price: number; profitPerUnit: number; marginPercent: number; profitPerMonth: number | null; isLoss: boolean }[];
+  recommendation:
+    | (Omit<ComparisonRow, 'isLoss' | 'breakEvenVolume'> & { key: ComparisonRowKey; basis: 'market' | 'cost' | 'tariff'; summary: string })
+    | null;
+  legal: LegalCheck | null;
+  warnings: { code: string; message: string }[];
+}
+export type ComparisonCheck = ComparisonRow & { legal: LegalCheck | null };
+
 export interface ApiErrorBody {
   code: string;
   message: string;
@@ -375,6 +434,12 @@ export interface Backend {
   getMonitoringCategories(): Promise<{ categories: MonitoringCategory[] }>;
   getMonitoringProducts(query: MonitoringQuery): Promise<MonitoringPage>;
   getMonitoringProduct(id: string, months: number): Promise<MonitoringHistory>;
+  // comparison
+  getComparison(id: string, months: number): Promise<Comparison>;
+  checkComparison(id: string, price: number): Promise<ComparisonCheck>;
+  /** `null` = compare with nothing; DELETE (`resetBenchmark`) goes back to the automatic match. */
+  setBenchmark(id: string, monitoredProductId: string | null): Promise<Comparison>;
+  resetBenchmark(id: string): Promise<Comparison>;
   createProduct(name: string): Promise<Product & { firstMessage: string }>;
   getProduct(id: string): Promise<Product>;
   updateProduct(id: string, patch: ProductPatch): Promise<Product>;

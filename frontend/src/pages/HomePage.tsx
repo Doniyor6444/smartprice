@@ -45,9 +45,6 @@ export function HomePage() {
           <div className="relative mb-5">
             <RobotIntro size={isPhone ? 190 : 240} leaving={creating} />
           </div>
-          <motion.p custom={1} variants={rise} className="mb-3 rounded-full bg-brand-soft px-3 py-1 text-xs font-semibold text-brand-text">
-            {t.welcome.eyebrow}
-          </motion.p>
           <motion.h1 custom={2} variants={rise} className="text-[28px] leading-[1.15] font-bold tracking-tight text-balance sm:text-[40px]">
             {t.welcome.title}
           </motion.h1>

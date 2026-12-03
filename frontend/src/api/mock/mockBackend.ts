@@ -315,6 +315,18 @@ export function createMockBackend(tokens: TokenStore): T.Backend {
     async getMonitoringProduct() {
       return demoOnly();
     },
+    async getComparison() {
+      return demoOnly();
+    },
+    async checkComparison() {
+      return demoOnly();
+    },
+    async setBenchmark() {
+      return demoOnly();
+    },
+    async resetBenchmark() {
+      return demoOnly();
+    },
 
     async createProduct(name) {
       await wait(400);

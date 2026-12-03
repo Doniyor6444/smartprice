@@ -27,6 +27,12 @@ interface LineChartProps {
   ariaLabel: string;
   /** Extra tooltip line for an index (e.g. the difference in percent). */
   footer?: (index: number) => string | null;
+  /** Horizontal reference lines across the whole period (your cost, the recommended price). */
+  refs?: { key: string; label: string; value: number; color: string; dashed?: boolean }[];
+  /** Formats axis ticks and point values (default: compact money). */
+  format?: (v: number, step?: number) => string;
+  /** Short text summary under the chart, for screen readers and people in a hurry. */
+  summary?: string;
 }
 
 const PAD = { top: 22, right: 16, bottom: 28, left: 56 };
@@ -55,14 +61,15 @@ const short = (v: number, step = Math.abs(v) / 100) => {
   return `${(v / div).toFixed(decimals).replace('.', ',').replace(/,?0+$/, (m) => (m.startsWith(',') ? '' : m))}${suffix}`;
 };
 
-export function LineChart({ labels, series, band, alerts = {}, height = 260, ariaLabel, footer }: LineChartProps) {
+export function LineChart({ labels, series, band, alerts = {}, height = 260, ariaLabel, footer, refs = [], format, summary }: LineChartProps) {
+  const fmt = format ?? short;
   const reduce = useReducedMotion();
   const [hover, setHover] = useState<number | null>(null);
   const svg = useRef<SVGSVGElement>(null);
   const n = labels.length;
 
   const { ticks, x, y } = useMemo(() => {
-    const all = [...series.flatMap((s) => s.values), ...(band ? [...band.min, ...band.max] : [])].filter((v): v is number => v != null);
+    const all = [...series.flatMap((s) => s.values), ...(band ? [...band.min, ...band.max] : []), ...refs.map((r) => r.value)].filter((v): v is number => v != null);
     const lo = all.length ? Math.min(...all) : 0;
     const hi = all.length ? Math.max(...all) : 1;
     const pad = (hi - lo) * 0.12 || hi * 0.05 || 1;
@@ -76,7 +83,7 @@ export function LineChart({ labels, series, band, alerts = {}, height = 260, ari
       x: (i: number) => PAD.left + (n <= 1 ? innerW / 2 : (i / (n - 1)) * innerW),
       y: (v: number) => PAD.top + innerH - ((v - yMin) / (yMax - yMin || 1)) * innerH,
     };
-  }, [series, band, height, n]);
+  }, [series, band, height, n, refs]);
 
   const path = (values: (number | null)[]) => {
     let d = '';
@@ -139,7 +146,7 @@ export function LineChart({ labels, series, band, alerts = {}, height = 260, ari
           <g key={tick}>
             <line x1={PAD.left} x2={W - PAD.right} y1={y(tick)} y2={y(tick)} className="stroke-line" strokeWidth={1} />
             <text x={PAD.left - 8} y={y(tick)} dy="0.32em" textAnchor="end" className="fill-subtle text-[11px] num">
-              {short(tick, ticks[1] - ticks[0] || tick)}
+              {fmt(tick, ticks[1] - ticks[0] || tick)}
             </text>
           </g>
         ))}
@@ -150,6 +157,15 @@ export function LineChart({ labels, series, band, alerts = {}, height = 260, ari
         ))}
 
         {bandPath && <path d={bandPath} fill={band!.color} opacity={0.16} />}
+
+        {refs.map((r) => (
+          <g key={r.key}>
+            <line x1={PAD.left} x2={W - PAD.right} y1={y(r.value)} y2={y(r.value)} stroke={r.color} strokeWidth={1.5} strokeDasharray={r.dashed ? '2 4' : undefined} strokeLinecap="round" />
+            <text x={W - PAD.right} y={y(r.value) - 5} textAnchor="end" fill={r.color} className="text-[11px] font-semibold">
+              {r.label} · {fmt(r.value)}
+            </text>
+          </g>
+        ))}
 
         {hover != null && <line x1={x(hover)} x2={x(hover)} y1={PAD.top - 6} y2={height - PAD.bottom} className="stroke-line-strong" strokeDasharray="3 3" />}
 
@@ -197,7 +213,7 @@ export function LineChart({ labels, series, band, alerts = {}, height = 260, ari
           main?.values.map((v, i) =>
             v == null ? null : (
               <text key={`v${i}`} x={x(i)} y={y(v) - 11} textAnchor="middle" className="pointer-events-none fill-ink text-[11px] font-semibold num">
-                {short(v)}
+                {fmt(v)}
               </text>
             ),
           )}
@@ -243,6 +259,14 @@ export function LineChart({ labels, series, band, alerts = {}, height = 260, ari
             {s.label}
           </li>
         ))}
+        {refs.map((r) => (
+          <li key={r.key} className="flex items-center gap-1.5">
+            <svg width="18" height="6" aria-hidden>
+              <line x1="0" x2="18" y1="3" y2="3" stroke={r.color} strokeWidth={1.5} strokeDasharray={r.dashed ? '2 3' : undefined} />
+            </svg>
+            {r.label}
+          </li>
+        ))}
         {band && (
           <li className="flex items-center gap-1.5">
             <span className="inline-block h-2.5 w-4 rounded-sm" style={{ background: band.color, opacity: 0.25 }} aria-hidden />
@@ -250,8 +274,18 @@ export function LineChart({ labels, series, band, alerts = {}, height = 260, ari
           </li>
         )}
       </ul>
+      {summary && <p className="mt-2 text-xs text-muted">{summary}</p>}
     </div>
   );
+}
+
+/** Big sums in words: 2,6 mlrd · 1,2 mln · 4,2 ming (FRONTEND_DESIGN §3). */
+export function compactSum(v: number) {
+  const a = Math.abs(v);
+  const [div, word] = a >= 1e9 ? [1e9, 'mlrd'] : a >= 1e6 ? [1e6, 'mln'] : a >= 1e4 ? [1e3, 'ming'] : [1, ''];
+  if (div === 1) return groupDigits(v);
+  const n = v / div;
+  return `${(Math.abs(n) >= 100 ? n.toFixed(0) : n.toFixed(1)).replace('.', ',').replace(/,0$/, '')} ${word}`;
 }
 
 const MONTHS = ['Yan', 'Fev', 'Mar', 'Apr', 'May', 'Iyn', 'Iyl', 'Avg', 'Sen', 'Okt', 'Noy', 'Dek'];
