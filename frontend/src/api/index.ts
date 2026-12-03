@@ -2,39 +2,37 @@
  * Picks the transport once at startup.
  *   VITE_API_MODE=live  → HTTP backend
  *   VITE_API_MODE=mock  → demo transport (fixtures)
- *   VITE_API_MODE=auto  → HTTP; demo only if GET /health does not answer (default)
+ *   VITE_API_MODE=auto  → HTTP if GET /health answers, otherwise demo (default)
  */
 import { createHttpBackend, probeBackend } from './httpBackend';
+import { createTokenStore } from './tokens';
 import type { Backend, Job } from './types';
 
 export type ApiMode = 'live' | 'demo';
 
-export const API_URL: string = import.meta.env.VITE_API_URL ?? 'https://173-212-228-139.sslip.io/api/v1';
+export const API_URL: string = import.meta.env.VITE_API_URL ?? 'http://localhost:4000/api/v1';
 const MODE = (import.meta.env.VITE_API_MODE ?? 'auto') as 'auto' | 'live' | 'mock';
+
+/** Google Identity Services client id; empty until the backend team issues it (then dev-login is offered). */
+export const GOOGLE_CLIENT_ID: string = import.meta.env.VITE_GOOGLE_CLIENT_ID ?? '';
+
+/** Tokens of the user app; the admin panel keeps its own (api/admin.ts). */
+export const userTokens = createTokenStore('smp.tokens', API_URL);
 
 let backend: Backend | null = null;
 let mode: ApiMode = 'live';
 
-/**
- * Starts on the HTTP backend at once, so the first screen is drawn without waiting for the network.
- * In "auto" mode the returned promise resolves to 'demo' when /health does not answer: by then the
- * demo transport is in place and the caller re-renders with the new mode.
- */
-export function initBackend(): { mode: ApiMode; fallback: Promise<ApiMode> } {
-  if (MODE === 'mock') {
-    return { mode: 'demo', fallback: useDemo() };
+export async function initBackend(): Promise<ApiMode> {
+  const live = MODE === 'live' || (MODE === 'auto' && (await probeBackend(API_URL)));
+  if (live) {
+    backend = createHttpBackend(API_URL, userTokens);
+    mode = 'live';
+  } else {
+    // Loaded lazily so the demo data never ships in the critical path of a live build.
+    const { createMockBackend } = await import('./mock/mockBackend');
+    backend = createMockBackend(userTokens);
+    mode = 'demo';
   }
-  backend = createHttpBackend(API_URL);
-  mode = 'live';
-  const fallback = MODE === 'auto' ? probeBackend(API_URL).then((ok) => (ok ? 'live' : useDemo())) : Promise.resolve<ApiMode>('live');
-  return { mode, fallback };
-}
-
-/** Loaded lazily so the demo data never ships in the critical path of a live build. */
-async function useDemo(): Promise<ApiMode> {
-  const { createMockBackend } = await import('./mock/mockBackend');
-  backend = createMockBackend();
-  mode = 'demo';
   return mode;
 }
 
@@ -57,4 +55,5 @@ export async function watchJob(jobId: string, onProgress: (job: Job) => void, si
 }
 
 export { ApiFailure, isAbort, isNetworkError } from './errors';
+export type { AuthSignal, TokenStore } from './tokens';
 export type * from './types';

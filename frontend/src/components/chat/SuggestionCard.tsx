@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { motion } from 'framer-motion';
 import { Check, Sparkles, FileSpreadsheet } from 'lucide-react';
 import type { Cost } from '@/api/types';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -50,8 +51,12 @@ export function SuggestionCard({ items, source, done, unit, onConfirm }: Suggest
   const Icon = source === 'file' ? FileSpreadsheet : Sparkles;
 
   return (
-    <div className={cn('mt-3 animate-in overflow-hidden rounded-2xl bg-surface shadow-card', done && 'opacity-80')}>
-      <div className="flex items-center gap-2 border-b border-line px-4 py-3 text-sm font-semibold">
+    <motion.div
+      initial={{ opacity: 0, y: 6 }}
+      animate={{ opacity: 1, y: 0 }}
+      className={cn('mt-3 overflow-hidden rounded-2xl border border-line bg-surface', done && 'opacity-80')}
+    >
+      <div className="flex items-center gap-2 border-b border-line bg-surface-2/60 px-4 py-2.5 text-[13px] font-semibold">
         <Icon size={15} className="text-brand-text" aria-hidden />
         {source === 'file' ? t.suggestions.fromFile : t.suggestions.title}
       </div>
@@ -67,14 +72,14 @@ export function SuggestionCard({ items, source, done, unit, onConfirm }: Suggest
                     checked={row.checked}
                     disabled={done || saving}
                     onChange={(e) => setRows((list) => list.map((r, j) => (j === i ? { ...r, checked: e.target.checked } : r)))}
-                    className="mt-0.5 size-5 shrink-0 accent-[var(--brand-text)]"
+                    className="mt-0.5 size-[18px] shrink-0 accent-[var(--brand)]"
                   />
                   <span className="min-w-0">
                     <span className={cn('block text-sm font-medium', !row.checked && 'text-subtle line-through')}>{cost.name}</span>
                     <span className="block text-xs text-subtle">{t.categories[cost.category]}</span>
                   </span>
                 </label>
-                <div className="flex items-center gap-2 pl-8 sm:pl-0">
+                <div className="flex items-center gap-2 pl-[30px] sm:pl-0">
                   <input
                     inputMode="numeric"
                     aria-label={`${t.costs.amount}: ${cost.name}`}
@@ -84,28 +89,28 @@ export function SuggestionCard({ items, source, done, unit, onConfirm }: Suggest
                       const amount = Number(e.target.value.replace(/\D/g, '')) || 0;
                       setRows((list) => list.map((r, j) => (j === i ? { ...r, amount } : r)));
                     }}
-                    className="h-11 w-32 rounded-lg border border-line-strong bg-surface px-2.5 text-right text-sm num outline-none focus:border-ink disabled:opacity-50 sm:h-9 sm:w-28"
+                    className="h-9 w-28 rounded-lg border border-line-strong bg-surface px-2.5 text-right text-sm num outline-none focus:border-brand focus:ring-4 focus:ring-brand/12 disabled:opacity-50"
                   />
                   <span className="text-xs whitespace-nowrap text-muted">{per(cost)}</span>
                 </div>
               </div>
-              {cost.hint && <p className="mt-1.5 pl-8 text-xs leading-relaxed text-muted">{cost.hint}</p>}
+              {cost.hint && <p className="mt-1.5 pl-[30px] text-xs leading-relaxed text-muted">{cost.hint}</p>}
             </li>
           );
         })}
       </ul>
-      <div className="flex items-center justify-between gap-3 border-t border-line px-4 py-3">
+      <div className="flex items-center justify-between gap-3 border-t border-line px-4 py-2.5">
         <span className="text-xs text-muted">{!done && rows.every((r) => !r.checked) ? t.suggestions.none : ''}</span>
         {done ? (
           <span className="flex items-center gap-1.5 text-sm font-medium text-brand-text">
             <Check size={16} /> {t.suggestions.confirmed}
           </span>
         ) : (
-          <Button loading={saving} onClick={submit}>
+          <Button size="sm" loading={saving} onClick={submit}>
             {t.suggestions.confirm}
           </Button>
         )}
       </div>
-    </div>
+    </motion.div>
   );
 }

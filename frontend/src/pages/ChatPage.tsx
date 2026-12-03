@@ -1,8 +1,10 @@
 import { useCallback, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowDown, ChevronUp, FileBarChart2, Loader2, RefreshCw, Sparkles, WalletCards } from 'lucide-react';
 import { ChatInput, type ChatInputHandle } from '@/components/chat/ChatInput';
 import { MessageBubble } from '@/components/chat/MessageBubble';
+import { QuestionBar } from '@/components/chat/QuestionBar';
 import { StageProgress } from '@/components/chat/StageProgress';
 import { CostPanel, MarketButton } from '@/components/costs/CostPanel';
 import { Button } from '@/components/ui/Button';
@@ -10,6 +12,7 @@ import { Skeleton } from '@/components/ui/Controls';
 import { Dialog } from '@/components/ui/Dialog';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useLayout } from '@/contexts/LayoutContext';
+import { usePreferences } from '@/contexts/PreferencesContext';
 import { useAutoScroll } from '@/hooks/useAutoScroll';
 import { useProductChat, type ProductChat } from '@/hooks/useProductChat';
 import { groupDigits } from '@/utils/format';
@@ -32,10 +35,10 @@ function LiveCostBar({ chat, onOpen }: { chat: ProductChat; onOpen: () => void }
       type="button"
       onClick={onOpen}
       aria-label={t.chat.openCosts}
-      className="flex min-h-12 w-full items-center justify-between gap-3 rounded-2xl bg-hero px-4 py-2 text-left text-hero-ink transition-transform active:scale-[0.99]"
+      className="flex w-full items-center justify-between gap-3 rounded-2xl bg-hero px-4 py-2 text-left text-hero-ink shadow-card transition-transform active:scale-[0.99]"
     >
       <span className="min-w-0">
-        <span className="block text-[13px] font-medium">{t.chat.liveCost}</span>
+        <span className="block text-xs text-hero-ink/60">{t.chat.liveCost}</span>
         <span className="block truncate text-xs text-hero-ink/60">{t.chat.costsCount(chat.costs.confirmed.length)}</span>
       </span>
       <span className="flex items-center gap-2">
@@ -53,6 +56,7 @@ export function ChatPage() {
   const { id = '' } = useParams();
   const chat = useProductChat(id);
   const { t } = useLanguage();
+  const { enterToSend } = usePreferences();
   const { apiMode } = useLayout();
   const [sheetOpen, setSheetOpen] = useState(false);
   const input = useRef<ChatInputHandle>(null);
@@ -78,14 +82,15 @@ export function ChatPage() {
     <div className="flex min-h-0 flex-1">
       <section className="flex min-w-0 flex-1 flex-col" aria-label={chat.product?.name}>
         {/* Product bar */}
-        <div className="shrink-0 px-4 pt-[calc(env(safe-area-inset-top)+0.75rem)] pb-3 sm:px-6 lg:pt-5">
+        <div className="shrink-0 border-b border-line bg-bg/80 px-3 pt-2.5 pb-2.5 backdrop-blur sm:px-6 sm:pt-3 sm:pb-3">
           <div className="mx-auto flex w-full max-w-3xl items-center gap-4">
             <div className="min-w-0 flex-1">
               {chat.product ? (
                 <>
-                  <h1 className="flex h-11 items-center truncate text-lg font-bold tracking-tight max-lg:pl-14 lg:h-auto">{chat.product.name}</h1>
-                  <StageProgress stage={chat.product.stage} className="mt-2.5" />
-                  <div className="mt-3 xl:hidden">
+                  <h1 className="truncate text-base font-semibold tracking-tight sm:text-[17px]">{chat.product.name}</h1>
+                  <StageProgress stage={chat.product.stage} className="mt-1.5 sm:mt-2" />
+                  <QuestionBar chat={chat} />
+                  <div className="mt-2.5 xl:hidden">
                     <LiveCostBar chat={chat} onOpen={() => setSheetOpen(true)} />
                   </div>
                 </>
@@ -99,13 +104,12 @@ export function ChatPage() {
           </div>
         </div>
 
-        <div ref={scroller} className="scroll-thin relative min-h-0 flex-1 overflow-y-auto overscroll-contain" aria-busy={chat.streaming}>
-          {/* One child, always present: its height is what the scroll follower watches. */}
+        <div ref={scroller} className="scroll-thin relative min-h-0 flex-1 overflow-y-auto" aria-live="polite" aria-busy={chat.streaming}>
           <div ref={content}>
           {chat.state === 'loading' ? (
             <ChatSkeleton />
           ) : (
-            <div className="mx-auto w-full max-w-3xl space-y-6 px-4 py-5 sm:px-6 sm:py-8">
+            <div className="mx-auto w-full max-w-3xl space-y-5 px-4 py-5 sm:px-6 sm:py-8">
               {apiMode === 'demo' && chat.messages.length <= 1 && (
                 <p className="rounded-xl bg-warn-bg px-3.5 py-2.5 text-[13px] text-warn-ink">{t.nav.demoHint}</p>
               )}
@@ -113,15 +117,15 @@ export function ChatPage() {
                 <MessageBubble key={message.key} message={message} unit={unit} onResend={onResend} onConfirmSuggestions={onConfirm} />
               ))}
               {(stage === 'analyzing_market' || stage === 'done') && (
-                <div className="flex animate-in">
+                <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="flex justify-center">
                   <Link
                     to={stage === 'done' ? `/p/${id}/report` : `/p/${id}/market`}
-                    className="flex h-11 items-center gap-2 rounded-xl bg-brand px-4 text-sm font-semibold text-brand-ink hover:bg-brand-hover"
+                    className="flex items-center gap-2 rounded-full bg-brand-soft px-4 py-2 text-sm font-medium text-brand-text hover:brightness-95"
                   >
                     {stage === 'done' ? <FileBarChart2 size={16} /> : <Loader2 size={16} className="animate-spin" />}
                     {stage === 'done' ? t.market.openReport : t.market.title}
                   </Link>
-                </div>
+                </motion.div>
               )}
             </div>
           )}
@@ -129,17 +133,22 @@ export function ChatPage() {
         </div>
 
         {/* Composer */}
-        <div className="relative shrink-0 px-4 pt-2 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] sm:px-6">
-          {!atBottom && (
-            <button
-              type="button"
-              onClick={() => scrollToBottom()}
-              aria-label={t.chat.scrollDown}
-              className="absolute -top-13 left-1/2 flex size-10 -translate-x-1/2 animate-fade items-center justify-center rounded-full border border-line-strong bg-surface text-muted shadow-pop hover:text-ink"
-            >
-              <ArrowDown size={18} />
-            </button>
-          )}
+        <div className="relative shrink-0 px-3 pt-2 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] sm:px-6">
+          <AnimatePresence>
+            {!atBottom && (
+              <motion.button
+                type="button"
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: 6 }}
+                onClick={() => scrollToBottom()}
+                aria-label={t.chat.scrollDown}
+                className="absolute -top-12 left-1/2 flex size-9 -translate-x-1/2 items-center justify-center rounded-full border border-line bg-surface text-muted shadow-card hover:text-ink"
+              >
+                <ArrowDown size={17} />
+              </motion.button>
+            )}
+          </AnimatePresence>
           <div className="mx-auto w-full max-w-3xl">
             {stage === 'ready_for_market' && (
               <div className="mb-2 xl:hidden">
@@ -154,14 +163,14 @@ export function ChatPage() {
                 </Button>
               </div>
             )}
-            <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pt-1 pb-3 sm:mx-0 sm:px-1">
+            <div className="no-scrollbar -mx-3 mb-2 flex gap-2 overflow-x-auto px-3 sm:mx-0 sm:px-0">
               {t.chat.quickReplies.map((reply) => (
                 <button
                   key={reply}
                   type="button"
                   disabled={chat.streaming || chat.state !== 'ready'}
                   onClick={() => chat.send(reply)}
-                  className="h-10 shrink-0 rounded-full bg-surface px-4 text-sm text-ink shadow-card disabled:opacity-50"
+                  className="h-8 shrink-0 rounded-full border border-line-strong bg-surface px-3.5 text-[13px] text-ink transition-colors hover:bg-surface-2 disabled:opacity-50"
                 >
                   {reply}
                 </button>
@@ -169,18 +178,19 @@ export function ChatPage() {
               <button
                 type="button"
                 onClick={() => setSheetOpen(true)}
-                className="flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-surface px-4 text-sm text-ink shadow-card xl:hidden"
+                className="flex h-8 shrink-0 items-center gap-1.5 rounded-full border border-line-strong bg-surface px-3.5 text-[13px] text-ink transition-colors hover:bg-surface-2 xl:hidden"
               >
                 <WalletCards size={14} aria-hidden /> {t.costs.title}
               </button>
             </div>
             <ChatInput ref={input} onSend={chat.send} busy={chat.streaming} disabled={chat.state !== 'ready'} />
+            <p className="mt-1.5 hidden text-center text-[11px] text-subtle sm:block">{enterToSend ? t.chat.hint : t.chat.hintNoEnter}</p>
           </div>
         </div>
       </section>
 
       {/* Cost panel: side column on wide screens */}
-      <aside className="z-10 hidden w-[360px] shrink-0 flex-col bg-surface shadow-card xl:flex" aria-label={t.costs.title}>
+      <aside className="hidden w-[360px] shrink-0 flex-col border-l border-line bg-surface xl:flex" aria-label={t.costs.title}>
         <div className="scroll-thin min-h-0 flex-1 overflow-y-auto p-5">
           {chat.state === 'loading' ? <Skeleton className="h-28 w-full rounded-2xl" /> : <CostPanel chat={chat} unit={unit} />}
         </div>

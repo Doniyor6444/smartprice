@@ -1,4 +1,5 @@
 import { useId, type ReactNode } from 'react';
+import { motion } from 'framer-motion';
 import { cn } from '@/utils/cn';
 
 interface SegmentedProps<T extends string> {
@@ -9,8 +10,9 @@ interface SegmentedProps<T extends string> {
   className?: string;
 }
 
-/** Radio group styled as a segmented control. */
+/** Radio group styled as a segmented control, with an animated selection pill. */
 export function Segmented<T extends string>({ value, onChange, options, label, className }: SegmentedProps<T>) {
+  const group = useId();
   return (
     <div role="radiogroup" aria-label={label} className={cn('flex rounded-xl bg-surface-2 p-1', className)}>
       {options.map((option) => {
@@ -23,12 +25,21 @@ export function Segmented<T extends string>({ value, onChange, options, label, c
             aria-checked={active}
             onClick={() => onChange(option.value)}
             className={cn(
-              'flex h-10 flex-1 items-center justify-center gap-1.5 rounded-lg px-3 text-[13px] font-medium transition-colors',
-              active ? 'bg-surface text-ink ring-1 ring-line-strong' : 'text-muted hover:text-ink',
+              'relative flex h-9 flex-1 items-center justify-center gap-1.5 rounded-lg px-3 text-[13px] font-medium whitespace-nowrap transition-colors',
+              active ? 'text-ink' : 'text-muted hover:text-ink',
             )}
           >
-            {option.icon}
-            {option.label}
+            {active && (
+              <motion.span
+                layoutId={`seg-${group}`}
+                className="absolute inset-0 rounded-lg bg-surface shadow-card"
+                transition={{ type: 'spring', duration: 0.3, bounce: 0.15 }}
+              />
+            )}
+            <span className="relative flex items-center gap-1.5">
+              {option.icon}
+              {option.label}
+            </span>
           </button>
         );
       })}
@@ -58,11 +69,15 @@ export function Switch({ checked, onChange, label, description }: SwitchProps) {
         aria-checked={checked}
         onClick={() => onChange(!checked)}
         className={cn(
-          'relative h-7 w-12 shrink-0 rounded-full transition-colors duration-200',
+          'relative h-6 w-11 shrink-0 rounded-full transition-colors duration-200',
           checked ? 'bg-brand' : 'bg-line-strong',
         )}
       >
-        <span className={cn('absolute top-0.5 left-0.5 size-6 rounded-full bg-white shadow transition-transform duration-200', checked && 'translate-x-5')} />
+        <motion.span
+          className="absolute top-0.5 left-0.5 size-5 rounded-full bg-white shadow"
+          animate={{ x: checked ? 20 : 0 }}
+          transition={{ type: 'spring', duration: 0.25, bounce: 0.2 }}
+        />
       </button>
     </div>
   );
@@ -79,7 +94,7 @@ export function Field({ label, children, hint }: { label: string; children: Reac
 }
 
 export const inputClass =
-  'h-12 w-full rounded-xl border border-line-strong bg-surface px-3.5 text-base text-ink placeholder:text-subtle outline-none transition-[border-color] focus:border-ink sm:h-11 sm:text-sm';
+  'h-11 w-full rounded-xl border border-line-strong bg-surface px-3.5 text-[15px] text-ink placeholder:text-subtle outline-none transition-[border-color,box-shadow] focus:border-brand focus:ring-4 focus:ring-brand/15 sm:text-sm';
 
 export function Skeleton({ className }: { className?: string }) {
   return <div className={cn('animate-pulse rounded-lg bg-surface-2', className)} aria-hidden />;

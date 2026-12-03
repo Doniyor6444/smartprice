@@ -1,32 +1,24 @@
 import { useMemo, useState } from 'react';
 import { NavLink, useMatch, useNavigate } from 'react-router-dom';
-import { Moon, PanelLeftOpen, Plus, Search, Settings, Sun, Trash2, X } from 'lucide-react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { LineChart, MessageSquareText, Plus, Search, Settings, Trash2, X } from 'lucide-react';
+import { useAuth } from '@/contexts/AuthContext';
 import { useChatHistory, type HistoryItem } from '@/contexts/HistoryContext';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useLayout } from '@/contexts/LayoutContext';
-import { useTheme } from '@/contexts/ThemeContext';
 import { useToast } from '@/contexts/ToastContext';
 import { cn } from '@/utils/cn';
 import { relativeDay } from '@/utils/format';
+import { UserAvatar } from '../settings/ProfileSection';
 import { Button, IconButton } from '../ui/Button';
 import { StageDot } from '../chat/StageProgress';
-
-/** One press between light and dark; the full choice (with "system") is in Settings. */
-function ThemeToggle() {
-  const { t } = useLanguage();
-  const { resolved, toggle } = useTheme();
-  return (
-    <IconButton label={t.theme.toggle} onClick={toggle} aria-pressed={resolved === 'dark'}>
-      {resolved === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
-    </IconButton>
-  );
-}
 
 /** Sidebar contents; rendered inside the desktop column and inside the mobile drawer. */
 export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   const { t } = useLanguage();
   const { items, remove, clear } = useChatHistory();
   const { setSettingsOpen } = useLayout();
+  const { user } = useAuth();
   const notify = useToast();
   const navigate = useNavigate();
   const active = useMatch('/p/:id/*');
@@ -59,7 +51,7 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
     <div className="flex h-full flex-col">
       <div className="space-y-2 p-3">
         <Button
-          className="w-full justify-start"
+          className="w-full justify-start !bg-[#1c7f86] !text-white hover:!bg-[#176a70]"
           icon={<Plus size={17} />}
           onClick={() => {
             navigate('/');
@@ -76,7 +68,7 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t.nav.search}
             aria-label={t.nav.search}
-            className="h-10 w-full rounded-lg border border-transparent bg-surface-2 pr-8 pl-9 text-sm outline-none placeholder:text-subtle focus:border-line-strong focus:bg-surface [&::-webkit-search-cancel-button]:hidden"
+            className="h-9 w-full rounded-lg border border-transparent bg-surface-2 pr-8 pl-9 text-sm outline-none placeholder:text-subtle focus:border-line-strong focus:bg-surface [&::-webkit-search-cancel-button]:hidden"
           />
           {query && (
             <button
@@ -89,11 +81,27 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
             </button>
           )}
         </div>
+        <NavLink
+          to="/monitoring"
+          onClick={onNavigate}
+          className={({ isActive }) =>
+            cn(
+              'flex h-9 items-center gap-2.5 rounded-lg px-3 text-sm transition-colors',
+              isActive ? 'bg-surface-2 font-medium text-ink' : 'text-muted hover:bg-surface-2/70 hover:text-ink',
+            )
+          }
+        >
+          <LineChart size={16} aria-hidden />
+          {t.nav.monitoring}
+        </NavLink>
       </div>
 
       <nav aria-label={t.nav.history} className="scroll-thin min-h-0 flex-1 overflow-y-auto px-2 pb-2">
         {items.length === 0 ? (
-          <p className="px-3 py-6 text-[13px] leading-relaxed text-muted">{t.nav.noHistory}</p>
+          <div className="mx-2 mt-6 flex flex-col items-center gap-2 rounded-xl border border-dashed border-line-strong px-4 py-6 text-center">
+            <MessageSquareText size={20} className="text-subtle" aria-hidden />
+            <p className="text-[13px] text-muted">{t.nav.noHistory}</p>
+          </div>
         ) : total === 0 ? (
           <p className="px-3 py-6 text-center text-[13px] text-muted">{t.nav.noResults}</p>
         ) : (
@@ -101,17 +109,26 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
             (key) =>
               groups[key].length > 0 && (
                 <div key={key} className="mb-3">
-                  <h3 className="px-3 pt-2 pb-1 text-xs text-subtle">{t.nav[key]}</h3>
+                  <h3 className="px-3 pt-2 pb-1 text-[11px] font-semibold tracking-wide text-subtle uppercase">{t.nav[key]}</h3>
                   <ul>
+                    <AnimatePresence initial={false}>
                       {groups[key].map((item) => (
-                        <li key={item.id} className="group relative">
+                        <motion.li
+                          key={item.id}
+                          layout
+                          initial={{ opacity: 0, height: 0 }}
+                          animate={{ opacity: 1, height: 'auto' }}
+                          exit={{ opacity: 0, height: 0 }}
+                          transition={{ duration: 0.18 }}
+                          className="group relative"
+                        >
                           <NavLink
                             to={item.stage === 'done' ? `/p/${item.id}/report` : item.stage === 'analyzing_market' ? `/p/${item.id}/market` : `/p/${item.id}`}
                             end
                             onClick={onNavigate}
                             className={({ isActive }) =>
                               cn(
-                                'flex h-11 items-center gap-2.5 rounded-lg pr-11 pl-3 text-sm transition-colors',
+                                'flex h-10 items-center gap-2.5 rounded-lg pr-10 pl-3 text-sm transition-colors',
                                 isActive || active?.params.id === item.id
                                   ? 'bg-surface-2 font-medium text-ink'
                                   : 'text-muted hover:bg-surface-2/70 hover:text-ink',
@@ -129,8 +146,9 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
                           >
                             <Trash2 size={14} />
                           </IconButton>
-                        </li>
+                        </motion.li>
                       ))}
+                    </AnimatePresence>
                   </ul>
                 </div>
               ),
@@ -138,19 +156,27 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
         )}
       </nav>
 
-      <div className="flex items-center gap-1 p-2 pb-[calc(env(safe-area-inset-bottom)+0.5rem)]">
-        <Button variant="ghost" size="sm" className="flex-1 justify-start" icon={<Settings size={15} />}
+      <div className="flex items-center gap-1 border-t border-line p-2 pb-[calc(env(safe-area-inset-bottom)+0.5rem)]">
+        {/* Profile + settings (FRONTEND_GUIDE §3.9): sign-out lives in the settings sheet. */}
+        <button
+          type="button"
+          title={t.nav.settings}
           onClick={() => {
             onNavigate?.(); // close the mobile drawer so the settings sheet is not stacked on it
             setSettingsOpen(true);
           }}
+          className="flex min-w-0 flex-1 items-center gap-2.5 rounded-lg px-2 py-1.5 text-left transition-colors hover:bg-surface-2"
         >
-          {t.nav.settings}
-        </Button>
-        <ThemeToggle />
+          <UserAvatar size={30} />
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-[13px] font-medium">{user?.name ?? t.nav.settings}</span>
+            <span className="block truncate text-[11.5px] text-muted">{user?.email}</span>
+          </span>
+          <Settings size={15} className="shrink-0 text-subtle" aria-hidden />
+        </button>
         {items.length > 0 && (
-          <IconButton label={t.nav.clearAll} onClick={clearAll} className="hover:text-danger">
-            <Trash2 size={17} />
+          <IconButton label={t.nav.clearAll} size="sm" onClick={clearAll} className="hover:text-danger">
+            <Trash2 size={15} />
           </IconButton>
         )}
       </div>
@@ -165,19 +191,18 @@ export function SidebarRail({ onExpand }: { onExpand: () => void }) {
   const navigate = useNavigate();
   return (
     <div className="flex h-full flex-col items-center gap-1 py-3">
-      <IconButton label={t.nav.expand} onClick={onExpand} className="mb-1">
-        <PanelLeftOpen size={19} />
-      </IconButton>
-      <IconButton label={t.nav.newChat} onClick={() => navigate('/')} className="bg-brand !text-brand-ink hover:bg-brand-hover">
+      <IconButton label={t.nav.newChat} onClick={() => navigate('/')} className="!bg-[#1c7f86] !text-white hover:!bg-[#176a70]">
         <Plus size={18} />
       </IconButton>
       <IconButton label={t.nav.search} onClick={onExpand}>
         <Search size={18} />
       </IconButton>
-      <div className="mt-auto flex flex-col gap-1 pb-[env(safe-area-inset-bottom)]">
-        <ThemeToggle />
+      <IconButton label={t.nav.monitoring} onClick={() => navigate('/monitoring')}>
+        <LineChart size={18} />
+      </IconButton>
+      <div className="mt-auto border-t border-line pt-2 pb-[env(safe-area-inset-bottom)]">
         <IconButton label={t.nav.settings} onClick={() => setSettingsOpen(true)}>
-          <Settings size={18} />
+          <UserAvatar size={28} />
         </IconButton>
       </div>
     </div>

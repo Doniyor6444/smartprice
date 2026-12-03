@@ -1,6 +1,5 @@
 import { Monitor, Moon, RefreshCw, Sun, Trash2, Wifi, WifiOff } from 'lucide-react';
-import { api } from '@/api';
-import { useChatHistory } from '@/contexts/HistoryContext';
+import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useLayout } from '@/contexts/LayoutContext';
 import { usePreferences } from '@/contexts/PreferencesContext';
@@ -9,11 +8,12 @@ import { clearAppStorage } from '@/utils/storage';
 import { Button } from '../ui/Button';
 import { Segmented, Switch } from '../ui/Controls';
 import { Dialog } from '../ui/Dialog';
+import { ProfileSection } from './ProfileSection';
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="border-t border-line py-4 first:border-t-0 first:pt-1">
-      <h3 className="mb-3 text-[13px] font-semibold text-muted">{title}</h3>
+      <h3 className="mb-3 text-xs font-semibold tracking-wide text-subtle uppercase">{title}</h3>
       <div className="space-y-3">{children}</div>
     </section>
   );
@@ -24,19 +24,22 @@ export function SettingsDialog() {
   const { t } = useLanguage();
   const { preference, setPreference } = useTheme();
   const { enterToSend, update } = usePreferences();
-  const { clear } = useChatHistory();
+  const { logout } = useAuth();
   const close = () => setSettingsOpen(false);
 
-  const resetAll = () => {
+  const resetAll = async () => {
     if (!window.confirm(t.settings.resetConfirm)) return;
-    api().resetSession();
-    clear();
+    await logout().catch(() => undefined);
     clearAppStorage();
-    window.location.assign('/');
+    window.location.assign('/login');
   };
 
   return (
     <Dialog open={settingsOpen} onClose={close} title={t.settings.title} closeLabel={t.common.close}>
+      <Section title={t.profile.title}>
+        <ProfileSection onLoggedOut={close} />
+      </Section>
+
       <Section title={t.settings.appearance}>
         <div>
           <p className="mb-2 text-sm font-medium">{t.settings.theme}</p>

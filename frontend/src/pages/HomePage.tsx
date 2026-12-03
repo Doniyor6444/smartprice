@@ -1,12 +1,20 @@
 import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import { api, ApiFailure } from '@/api';
 import { ChatInput, type ChatInputHandle } from '@/components/chat/ChatInput';
+import { RobotIntro } from '@/components/brand/RobotIntro';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { useChatHistory } from '@/contexts/HistoryContext';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useToast } from '@/contexts/ToastContext';
 
-/** Entry screen (FRONTEND_GUIDE §6.1): one question, one field. A product name creates the product and opens the chat. */
+const rise = {
+  hidden: { opacity: 0, y: 12 },
+  show: (i: number) => ({ opacity: 1, y: 0, transition: { delay: 0.05 + i * 0.06, duration: 0.45, ease: [0.22, 1, 0.36, 1] as const } }),
+};
+
+/** Entry screen (FRONTEND_GUIDE §6.1): a product name creates the product and opens the chat. */
 export function HomePage() {
   const { t } = useLanguage();
   const notify = useToast();
@@ -14,12 +22,12 @@ export function HomePage() {
   const { upsert } = useChatHistory();
   const [creating, setCreating] = useState(false);
   const input = useRef<ChatInputHandle>(null);
+  const isPhone = useMediaQuery('(max-width: 639px)');
 
   const create = async (name: string) => {
     if (creating) return;
     setCreating(true);
     try {
-      await api().ensureSession();
       const product = await api().createProduct(name);
       upsert({ id: product.id, name: product.name, stage: product.stage });
       navigate(`/p/${product.id}`);
@@ -31,12 +39,21 @@ export function HomePage() {
 
   return (
     <div className="scroll-thin flex-1 overflow-y-auto">
-      {/* Phones: content starts near the top so the field stays above the keyboard. Wider screens: centred. */}
-      <div className="mx-auto flex min-h-full w-full max-w-xl flex-col px-5 pt-[calc(env(safe-area-inset-top)+5.5rem)] pb-8 sm:justify-center sm:px-6 sm:py-16">
-        <h1 className="text-[44px] leading-[1.02] font-extrabold tracking-[-0.035em] text-balance sm:text-[64px]">{t.welcome.title}</h1>
-        <p className="mt-4 max-w-md text-base leading-relaxed text-pretty text-muted">{t.welcome.subtitle}</p>
+      <div className="mx-auto flex min-h-full w-full max-w-2xl flex-col justify-center px-4 py-10 sm:px-6 sm:py-16">
+        <motion.div initial="hidden" animate="show" className="flex flex-col items-center text-center">
+          {/* Animated brand robot: shown only before the chat starts, plays its exit while the chat is created. */}
+          <div className="relative mb-5">
+            <RobotIntro size={isPhone ? 190 : 240} leaving={creating} />
+          </div>
+          <motion.p custom={1} variants={rise} className="mb-3 rounded-full bg-brand-soft px-3 py-1 text-xs font-semibold text-brand-text">
+            {t.welcome.eyebrow}
+          </motion.p>
+          <motion.h1 custom={2} variants={rise} className="text-[28px] leading-[1.15] font-bold tracking-tight text-balance sm:text-[40px]">
+            {t.welcome.title}
+          </motion.h1>
+        </motion.div>
 
-        <div className="mt-7">
+        <motion.div initial="hidden" animate="show" custom={4} variants={rise} className="mt-8">
           <ChatInput
             ref={input}
             size="lg"
@@ -48,21 +65,8 @@ export function HomePage() {
             placeholder={t.welcome.placeholder}
             submitLabel={t.welcome.start}
           />
-        </div>
+        </motion.div>
 
-        <div className="mt-5 flex flex-wrap gap-2">
-          {t.welcome.examples.map((example) => (
-            <button
-              key={example}
-              type="button"
-              disabled={creating}
-              onClick={() => create(example)}
-              className="h-10 rounded-full bg-surface px-4 text-sm text-ink shadow-card transition-transform active:scale-[0.97] disabled:opacity-50"
-            >
-              {example}
-            </button>
-          ))}
-        </div>
       </div>
     </div>
   );

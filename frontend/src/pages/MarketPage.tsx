@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import { AlertTriangle, ArrowLeft, Search } from 'lucide-react';
 import { api, ApiFailure, isAbort, watchJob, type Job } from '@/api';
 import { Button } from '@/components/ui/Button';
@@ -83,16 +84,26 @@ export function MarketPage() {
     <div className="flex flex-1 items-center justify-center p-6">
       <div className="w-full max-w-md text-center">
         <div className="relative mx-auto mb-8 size-24">
-          {!error && <span className="absolute inset-3 animate-ping rounded-full bg-brand/40 [animation-duration:1.8s]" aria-hidden />}
-          <span className="absolute inset-3 flex items-center justify-center rounded-full bg-brand text-brand-ink">
+          <motion.span
+            className="absolute inset-0 rounded-full bg-brand/15"
+            animate={{ scale: [1, 1.35, 1], opacity: [0.6, 0, 0.6] }}
+            transition={{ duration: 2.2, repeat: Infinity, ease: 'easeOut' }}
+            aria-hidden
+          />
+          <span className="absolute inset-3 flex items-center justify-center rounded-full bg-brand text-brand-ink shadow-card">
             {error ? <AlertTriangle size={30} /> : <Search size={30} />}
           </span>
         </div>
-        <h1 className="text-[28px] font-extrabold tracking-[-0.02em]">{t.market.title}</h1>
+        <h1 className="text-2xl font-bold tracking-tight">{t.market.title}</h1>
 
         <div className="mt-6" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress} aria-label={t.market.title}>
           <div className="h-2.5 overflow-hidden rounded-full bg-surface-3">
-            <div className="h-full rounded-full bg-brand transition-[width] duration-500" style={{ width: `${Math.max(2, progress)}%` }} />
+            <motion.div
+              className="h-full rounded-full bg-brand"
+              initial={{ width: '2%' }}
+              animate={{ width: `${Math.max(2, progress)}%` }}
+              transition={{ type: 'spring', duration: 0.8, bounce: 0 }}
+            />
           </div>
           <div className="mt-2 flex justify-between text-sm text-muted">
             <span className="truncate">{job?.step ?? t.common.loading}</span>

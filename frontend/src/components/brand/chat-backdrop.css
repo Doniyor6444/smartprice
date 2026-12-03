@@ -1,0 +1,44 @@
+/* Chat-area backdrop. Theme via html.dark (same as the rest of the app). */
+.cb {
+  --cb-ink: #0d3a3f;
+  --cb-pulse: #00b386;
+  --cb-op: 0.2;
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  /* clean centre for the chat, grid shows toward the edges */
+  -webkit-mask: radial-gradient(ellipse 70% 65% at 50% 45%, transparent 30%, #000 95%);
+  mask: radial-gradient(ellipse 70% 65% at 50% 45%, transparent 30%, #000 95%);
+}
+.dark .cb {
+  --cb-ink: #b4c8d0;
+  --cb-pulse: #00ffbf;
+  --cb-op: 0.16;
+}
+
+.cb-net {
+  position: absolute;
+  inset: -84px 0 0;
+  opacity: var(--cb-op);
+  /* lines take the ink colour; a soft mint band travels across them */
+  background: linear-gradient(105deg, var(--cb-ink) 0 40%, var(--cb-pulse) 50%, var(--cb-ink) 60% 100%);
+  background-size: 300% 100%;
+  -webkit-mask: url('/bg-hex.svg') 0 0 / 48.497px 84px repeat;
+  mask: url('/bg-hex.svg') 0 0 / 48.497px 84px repeat;
+  animation: cb-pulse 14s linear infinite, cb-drift 24s ease-in-out infinite;
+}
+
+@keyframes cb-pulse {
+  from { background-position: 100% 0; }
+  to { background-position: 0% 0; }
+}
+@keyframes cb-drift {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 42px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cb-net { animation: none; }
+}

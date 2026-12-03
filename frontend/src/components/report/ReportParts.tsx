@@ -1,16 +1,17 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { AlertTriangle, CircleCheck, CircleX, ExternalLink, Landmark, Send, ShoppingBag, Star, TriangleAlert } from 'lucide-react';
-import { api, type Lever, type OfficialPrice, type Verdict, type BrandStats, type ExcludedShop, type PriceCheck, type Report, type Scenario, type Shop, type Warning } from '@/api';
+import { motion } from 'framer-motion';
+import { AlertTriangle, ExternalLink, Send, ShoppingBag, Star } from 'lucide-react';
+import { api, type PriceCheck, type Report, type Scenario, type Shop, type Warning } from '@/api';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { cn } from '@/utils/cn';
-import { groupDigits, money, orDash, percent, shortDate } from '@/utils/format';
+import { groupDigits, money, orDash, percent } from '@/utils/format';
 
 export function Card({ children, className, title, action }: { children: ReactNode; className?: string; title?: ReactNode; action?: ReactNode }) {
   return (
-    <section className={cn('rounded-3xl bg-surface p-4 shadow-card sm:p-6', className)}>
+    <section className={cn('rounded-2xl border border-line bg-surface p-4 shadow-card sm:p-5', className)}>
       {title && (
         <div className="mb-4 flex items-center justify-between gap-3">
-          <h2 className="text-[15px] font-semibold tracking-tight">{title}</h2>
+          <h2 className="text-xs font-semibold tracking-wide text-subtle uppercase">{title}</h2>
           {action}
         </div>
       )}
@@ -33,110 +34,72 @@ export function WarningBanner({ warnings }: { warnings: Warning[] }) {
   );
 }
 
-const VERDICT_TONE = {
-  profitable: { icon: CircleCheck, text: 'text-brand-text', bar: 'bg-brand' },
-  thin: { icon: TriangleAlert, text: 'text-warn-ink', bar: 'bg-amber-400' },
-  loss: { icon: CircleX, text: 'text-danger', bar: 'bg-danger' },
-} as const;
-
-/** The decision, before any figure: is this product worth selling at what the market pays. */
-export function VerdictCard({ verdict }: { verdict?: Verdict | null }) {
-  const { t } = useLanguage();
-  if (!verdict) return null;
-  const tone = VERDICT_TONE[verdict.status];
-  const Icon = tone.icon;
+function Stat({ label, value, tone }: { label: string; value: string; tone?: 'loss' | 'gain' }) {
   return (
-    <section className="relative overflow-hidden rounded-3xl bg-surface p-5 pl-6 shadow-card sm:p-7 sm:pl-8">
-      <span className={cn('absolute inset-y-0 left-0 w-1.5', tone.bar)} aria-hidden />
-      <h2 className={cn('flex items-center gap-2 text-[28px] leading-none font-extrabold tracking-[-0.02em] sm:text-[36px]', tone.text)}>
-        <Icon size={28} strokeWidth={2.4} aria-hidden />
-        {verdict.title}
-      </h2>
-      <p className="mt-3 text-base leading-relaxed sm:text-[15px]">{verdict.text}</p>
-      {verdict.offers !== null && <p className="mt-2 text-[13px] text-subtle">{t.report.verdictBasis(verdict.offers)}</p>}
-    </section>
+    <div className="flex items-baseline justify-between gap-3 py-1.5 text-sm">
+      <span className="text-muted">{label}</span>
+      <span className={cn('font-semibold num', tone === 'loss' && 'text-danger')}>{value}</span>
+    </div>
   );
 }
 
-/** What would raise the profit: each line carries its own arithmetic, the gain is shown where it is one figure. */
-export function LeversCard({ levers }: { levers?: Lever[] }) {
-  const { t } = useLanguage();
-  if (!levers?.length) return null;
-  return (
-    <Card title={t.report.levers}>
-      <ul className="divide-y divide-line">
-        {levers.map((lever) => (
-          <li key={lever.kind} className="py-3 first:pt-0 last:pb-0">
-            <p className="text-[15px] leading-relaxed">{lever.text}</p>
-            {lever.gainPerMonth !== null && lever.gainPerMonth > 0 && (
-              <p className="mt-1.5 inline-block rounded-full bg-brand-soft px-2.5 py-1 text-[13px] font-semibold text-brand-text">
-                {t.report.leverGain(money(lever.gainPerMonth, t))}
-              </p>
-            )}
-          </li>
-        ))}
-      </ul>
-    </Card>
-  );
-}
-
-/**
- * The answer first: the recommended price is the one mint block on the page (mint = your price).
- * Unit cost and the market figure sit under it as two plain columns.
- */
+/** Unit cost · market · recommended price (FRONTEND_GUIDE §6.7). */
 export function SummaryCards({ report, unit }: { report: Report; unit: string }) {
   const { t } = useLanguage();
   const { calculation: calc, market, recommendation: rec } = report;
-  const facts = rec
-    ? [
-        [t.report.margin, percent(rec.marginPercent)],
-        [t.report.profitPerUnit, groupDigits(rec.profitPerUnit)],
-        [t.report.profitPerMonth, orDash(rec.profitPerMonth, groupDigits)],
-        [t.report.breakEven, orDash(rec.breakEvenVolume, (v) => `${groupDigits(v)} ${unit}`)],
-      ]
-    : [];
   return (
-    <div className="space-y-3 sm:space-y-4">
-      {rec && (
-        <section className="rounded-3xl bg-brand p-5 text-brand-ink shadow-[0_18px_40px_-18px_rgb(0_200_150/0.7)] sm:p-7">
-          <h2 className="text-sm font-semibold">{t.report.recommended}</h2>
-          <p className="mt-1 text-[48px] leading-none font-extrabold tracking-[-0.04em] num sm:text-[72px]">
-            {groupDigits(rec.price)}
-            <span className="ml-2 text-lg font-semibold tracking-normal sm:text-2xl">{t.meta.currency}</span>
+    <div className="grid gap-3 sm:gap-4 md:grid-cols-3">
+      <Card title={t.report.unitCost(unit)}>
+        <p className="text-[28px] leading-none font-bold tracking-tight num">
+          {groupDigits(calc.unitCost)} <span className="text-base font-semibold text-muted">{t.meta.currency}</span>
+        </p>
+        <div className="mt-4 divide-y divide-line">
+          <Stat label={t.report.variable} value={groupDigits(calc.variablePerUnit)} />
+          <Stat label={t.report.fixed} value={groupDigits(calc.fixedPerUnit)} />
+        </div>
+      </Card>
+
+      {market.stats && (
+        <Card title={t.report.market(market.stats.count)}>
+          <p className="text-[28px] leading-none font-bold tracking-tight num">
+            {groupDigits(market.stats.median)} <span className="text-base font-semibold text-muted">{t.meta.currency}</span>
           </p>
-          <dl className="mt-5 grid grid-cols-2 gap-x-4 gap-y-3 border-t border-brand-ink/15 pt-4 text-sm sm:grid-cols-4">
-            {facts.map(([label, value]) => (
-              <div key={label}>
-                <dt className="text-[13px] text-brand-ink/70">{label}</dt>
-                <dd className="mt-0.5 text-base font-bold num">{value}</dd>
-              </div>
-            ))}
+          <p className="mt-1 text-xs text-muted">{t.report.median}</p>
+          <div className="mt-3 divide-y divide-line">
+            <Stat label={t.report.min} value={groupDigits(market.stats.min)} />
+            <Stat label={t.report.max} value={groupDigits(market.stats.max)} />
+          </div>
+        </Card>
+      )}
+
+      {rec && (
+        <section className={cn('max-md:order-first rounded-2xl bg-brand p-5 text-brand-ink shadow-card', !market.stats && 'md:col-span-2')}>
+          <h2 className="mb-4 flex items-center gap-1.5 text-xs font-semibold tracking-wide text-brand-ink/70 uppercase">
+            <Star size={13} className="fill-current text-brand-ink" aria-hidden /> {t.report.recommended}
+          </h2>
+          <p className="text-[34px] leading-none font-bold tracking-tight num">
+            {groupDigits(rec.price)} <span className="text-base font-semibold text-brand-ink/75">{t.meta.currency}</span>
+          </p>
+          <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
+            <div>
+              <dt className="text-xs text-brand-ink/65">{t.report.margin}</dt>
+              <dd className="font-semibold num">{percent(rec.marginPercent)}</dd>
+            </div>
+            <div>
+              <dt className="text-xs text-brand-ink/65">{t.report.profitPerUnit}</dt>
+              <dd className="font-semibold num">{groupDigits(rec.profitPerUnit)}</dd>
+            </div>
+            <div>
+              <dt className="text-xs text-brand-ink/65">{t.report.profitPerMonth}</dt>
+              <dd className="font-semibold num">{orDash(rec.profitPerMonth, groupDigits)}</dd>
+            </div>
+            <div>
+              <dt className="text-xs text-brand-ink/65">{t.report.breakEven}</dt>
+              <dd className="font-semibold num">{orDash(rec.breakEvenVolume, (v) => `${groupDigits(v)} ${unit}`)}</dd>
+            </div>
           </dl>
         </section>
       )}
-
-      <div className={cn('grid gap-3 sm:gap-4', market.stats && 'grid-cols-2')}>
-        <section className="rounded-3xl bg-hero p-4 text-hero-ink shadow-card sm:p-6">
-          <h2 className="text-[13px] text-hero-ink/70">{t.report.unitCost(unit)}</h2>
-          <p className="mt-1 text-2xl leading-tight font-bold tracking-tight num sm:text-[32px]">{groupDigits(calc.unitCost)}</p>
-          <p className="mt-2 text-xs leading-relaxed text-hero-ink/60 num">
-            {t.report.variable} {groupDigits(calc.variablePerUnit)}
-            <br />
-            {t.report.fixed} {groupDigits(calc.fixedPerUnit)}
-          </p>
-        </section>
-        {market.stats && (
-          <section className="rounded-3xl bg-surface p-4 shadow-card sm:p-6">
-            <h2 className="text-[13px] text-muted">{t.report.market(market.stats.count)}</h2>
-            <p className="mt-1 text-2xl leading-tight font-bold tracking-tight num sm:text-[32px]">{groupDigits(market.stats.median)}</p>
-            <p className="mt-2 text-xs leading-relaxed text-muted num">
-              {t.report.min} {groupDigits(market.stats.min)}
-              <br />
-              {t.report.max} {groupDigits(market.stats.max)}
-            </p>
-          </section>
-        )}
-      </div>
     </div>
   );
 }
@@ -257,8 +220,8 @@ export function PriceSlider({ productId, report, unit }: { productId: string; re
         onChange={(e) => setPrice(Number(e.target.value))}
         aria-label={t.report.tryPrice}
         aria-valuetext={money(price, t)}
-        className="mt-4 h-2 w-full cursor-pointer appearance-none rounded-full touch-pan-y"
-        style={{ background: `linear-gradient(to right, var(--brand-text) ${fill}%, var(--surface-3) ${fill}%)` }}
+        className="mt-4 h-2 w-full cursor-pointer appearance-none rounded-full"
+        style={{ background: `linear-gradient(to right, var(--brand) ${fill}%, var(--surface-3) ${fill}%)` }}
       />
       <div className="mt-1.5 flex justify-between text-xs text-subtle num">
         <span>{groupDigits(min)}</span>
@@ -278,30 +241,21 @@ export function PriceSlider({ productId, report, unit }: { productId: string; re
         ))}
       </dl>
       {result && (result.position || result.cheaperThanPercent !== null || result.rank !== null) && (
-        <p className="mt-3 text-center text-[13px] leading-relaxed text-muted">
+        <p className="mt-3 text-center text-[13px] text-muted">
           {[
             result.position && `${t.report.position}: ${t.positions[result.position]}`,
             result.cheaperThanPercent !== null && t.report.cheaperThan(result.cheaperThanPercent),
             result.rank !== null && t.report.rank(result.rank),
           ]
             .filter(Boolean)
-            .join(', ')}
+            .join(' · ')}
         </p>
       )}
     </Card>
   );
 }
 
-/** Under a price that was restated for the product's unit: what the offer itself says ("36 000 / 50 kg"). */
-function ListedPrice({ shop }: { shop: Shop }) {
-  const { t } = useLanguage();
-  if (shop.listedPrice === undefined) return null;
-  return <span className="block text-[11px] font-normal text-subtle">{t.report.listedAs(groupDigits(shop.listedPrice), shop.unit ?? '')}</span>;
-}
-
 function SourceBadge({ shop }: { shop: Shop }) {
-  // A marketplace offer is already named after its site: do not print the site twice.
-  if (shop.sourceName && shop.name.toLowerCase() === shop.sourceName.toLowerCase()) return null;
   const Icon = shop.source === 'telegram' ? Send : ShoppingBag;
   return (
     <span className="inline-flex max-w-full items-center gap-1 text-xs text-muted">
@@ -311,126 +265,17 @@ function SourceBadge({ shop }: { shop: Shop }) {
   );
 }
 
-/** Brand, condition and variant of one offer as small chips; nothing when the offer carries none. */
-function Attributes({ shop, onBrand }: { shop: Shop; onBrand?: boolean }) {
-  const { t } = useLanguage();
-  const condition = shop.condition === 'new' ? t.report.conditionNew : shop.condition === 'used' ? t.report.conditionUsed : null;
-  if (!shop.brand && !condition && !shop.details) return null;
-  const chip = 'rounded-md px-1.5 py-0.5 text-[11px] leading-4';
-  return (
-    <span className="flex min-w-0 flex-wrap items-center gap-1">
-      {shop.brand && <span className={cn(chip, 'font-semibold', onBrand ? 'bg-black/10' : 'bg-brand-soft text-brand-text')}>{shop.brand}</span>}
-      {condition && <span className={cn(chip, shop.condition === 'used' ? 'bg-warn-bg text-warn-ink' : 'bg-surface-3 text-muted')}>{condition}</span>}
-      {shop.details && <span className="min-w-0 truncate text-xs text-muted">{shop.details}</span>}
-    </span>
-  );
-}
-
-/** The sentence that says what the market figures were computed from. */
-export function MarketBasis({ text }: { text?: string }) {
-  if (!text) return null;
-  return <p className="px-1 text-sm leading-relaxed text-muted">{text}</p>;
-}
-
-/** The statistics committee's own figure for the product: the one number here that nobody advertised. */
-export function OfficialNote({ official }: { official?: OfficialPrice | null }) {
-  const { t } = useLanguage();
-  if (!official) return null;
-  return (
-    <p className="flex items-start gap-3 rounded-2xl bg-surface p-4 text-sm leading-relaxed shadow-card">
-      <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-surface-2 text-ink" aria-hidden>
-        <Landmark size={17} />
-      </span>
-      <span className="min-w-0">
-        <span className="block text-[13px] text-muted">{t.report.official}</span>
-        <span className="block text-base font-bold whitespace-nowrap">
-          {money(official.price, t)}
-          {official.unit && <span className="font-semibold text-muted"> / {official.unit}</span>}
-        </span>
-        <span className="block text-[13px] text-muted">
-          {[official.name, official.region, t.report.officialSource, shortDate(official.date)].filter(Boolean).join(', ')}
-        </span>
-      </span>
-    </p>
-  );
-}
-
-/** Lowest, typical and highest price per brand among the counted offers. */
-export function BrandsCard({ brands }: { brands?: BrandStats[] }) {
-  const { t } = useLanguage();
-  if (!brands || brands.length < 2) return null;
-  const top = Math.max(...brands.map((b) => b.max));
-  return (
-    <Card title={t.report.brands}>
-      <ul className="space-y-3">
-        {brands.map((brand) => (
-          <li key={brand.name}>
-            <div className="flex items-baseline justify-between gap-3 text-sm">
-              <span className="min-w-0 truncate font-semibold">
-                {brand.name} <span className="text-xs font-normal text-subtle">{t.report.brandCount(brand.count)}</span>
-              </span>
-              <span className="shrink-0 font-semibold num">{groupDigits(brand.median)}</span>
-            </div>
-            <div className="relative mt-1.5 h-1.5 rounded-full bg-surface-3" aria-hidden>
-              <span
-                className="absolute inset-y-0 rounded-full bg-brand"
-                style={{ left: `${(brand.min / top) * 100}%`, width: `${Math.max(1.5, ((brand.max - brand.min) / top) * 100)}%` }}
-              />
-            </div>
-            <div className="mt-1 flex justify-between text-xs text-muted num">
-              <span>{t.report.min}: {groupDigits(brand.min)}</span>
-              <span>{t.report.max}: {groupDigits(brand.max)}</span>
-            </div>
-          </li>
-        ))}
-      </ul>
-    </Card>
-  );
-}
-
-/** Offers that were found but not counted, each with its reason; collapsed until asked for. */
-export function ExcludedList({ excluded }: { excluded?: ExcludedShop[] }) {
-  const { t } = useLanguage();
-  const [open, setOpen] = useState(false);
-  if (!excluded?.length) return null;
-  return (
-    <Card
-      title={t.report.excluded(excluded.length)}
-      action={
-        <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} className="text-xs font-medium text-brand-text hover:underline">
-          {open ? t.report.hide : t.report.show}
-        </button>
-      }
-    >
-      {open && (
-        <ul className="scroll-thin max-h-[360px] divide-y divide-line overflow-y-auto rounded-xl border border-line">
-          {excluded.map((shop, index) => (
-            <li key={index + shop.name + shop.price} className="flex items-center gap-3 px-3 py-2.5">
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-medium">{shop.name}</p>
-                {shop.title && <p className="truncate text-xs text-muted">{shop.title}</p>}
-                <Attributes shop={shop} />
-                <p className="mt-0.5 text-xs text-warn-ink">{shop.reasonText}</p>
-              </div>
-              <span className="shrink-0 text-sm font-semibold text-muted num">{groupDigits(shop.price)}</span>
-              {shop.url && (
-                <a href={shop.url} target="_blank" rel="noopener noreferrer" aria-label={t.report.open} className="shrink-0 p-1.5 text-subtle hover:text-brand-text">
-                  <ExternalLink size={15} />
-                </a>
-              )}
-            </li>
-          ))}
-        </ul>
-      )}
-    </Card>
-  );
-}
-
 /** Competitor listings with the highlighted "You" row (cards on phones). */
 export function ShopsTable({ shops }: { shops: Shop[] }) {
   const { t } = useLanguage();
   const youRow = useRef<HTMLElement | null>(null);
-  const ordered = useMemo(() => shops, [shops]);
+  const [condition, setCondition] = useState<'all' | 'new' | 'used'>('all');
+  const hasCondition = shops.some((s) => s.condition);
+  const ordered = useMemo(() => shops.filter((s) => s.isYou || condition === 'all' || s.condition === condition), [shops, condition]);
+  /** Brand · details, and the original price when it was converted to the product unit. */
+  const meta = (shop: Shop) => [shop.brand, shop.details].filter(Boolean).join(' · ');
+  const listed = (shop: Shop) =>
+    shop.listedPrice && shop.unit && shop.listedPrice !== shop.price ? t.report.listed(groupDigits(shop.listedPrice), shop.unit) : null;
 
   useEffect(() => {
     // Bring the user's position into view inside the list (not the page).
@@ -442,6 +287,25 @@ export function ShopsTable({ shops }: { shops: Shop[] }) {
   if (!shops.length) return null;
   return (
     <Card title={t.report.shops} action={<span className="text-xs text-subtle num">{shops.filter((s) => !s.isYou).length}</span>}>
+      <p className="-mt-2 mb-3 text-xs text-muted">{t.report.shopsNote}</p>
+      {hasCondition && (
+        <div className="mb-3 flex gap-1.5" role="group" aria-label={t.report.shops}>
+          {(['all', 'new', 'used'] as const).map((c) => (
+            <button
+              key={c}
+              type="button"
+              aria-pressed={condition === c}
+              onClick={() => setCondition(c)}
+              className={cn(
+                'h-7 rounded-full border px-3 text-xs font-medium transition-colors',
+                condition === c ? 'border-[#1c7f86] bg-[#1c7f86] text-white' : 'border-line-strong text-muted hover:text-ink',
+              )}
+            >
+              {t.report.condition[c]}
+            </button>
+          ))}
+        </div>
+      )}
       <div data-shops-scroll className="scroll-thin relative max-h-[480px] overflow-y-auto rounded-xl border border-line">
         {/* phones: cards */}
         <ul className="divide-y divide-line md:hidden">
@@ -449,7 +313,7 @@ export function ShopsTable({ shops }: { shops: Shop[] }) {
             <li
               key={shop.rank + shop.name + shop.price}
               ref={shop.isYou ? (el) => void (youRow.current = el) : undefined}
-              className={cn('flex items-center gap-3 px-3 py-3', shop.isYou && 'bg-brand text-brand-ink')}
+              className={cn('flex items-center gap-3 px-3 py-2.5', shop.isYou && 'bg-brand text-brand-ink')}
             >
               <span className={cn('w-7 shrink-0 text-xs num', shop.isYou ? 'text-brand-ink/80' : 'text-subtle')}>{shop.rank}</span>
               <div className="min-w-0 flex-1">
@@ -457,14 +321,14 @@ export function ShopsTable({ shops }: { shops: Shop[] }) {
                 {!shop.isYou && (
                   <>
                     {shop.title && <p className="truncate text-xs text-muted">{shop.title}</p>}
-                    <Attributes shop={shop} />
+                    {meta(shop) && <p className="truncate text-xs text-subtle">{meta(shop)}</p>}
                     <SourceBadge shop={shop} />
                   </>
                 )}
               </div>
               <span className="shrink-0 text-right text-sm font-semibold num">
                 {groupDigits(shop.price)}
-                <ListedPrice shop={shop} />
+                {listed(shop) && <span className="block text-[11px] font-normal text-subtle">{listed(shop)}</span>}
               </span>
               {shop.url && (
                 <a href={shop.url} target="_blank" rel="noopener noreferrer" aria-label={t.report.open} className="shrink-0 p-1.5 text-subtle hover:text-brand-text">
@@ -490,17 +354,17 @@ export function ShopsTable({ shops }: { shops: Shop[] }) {
               <tr
                 key={shop.rank + shop.name + shop.price}
                 ref={shop.isYou ? (el) => void (youRow.current = el) : undefined}
-                className={cn('border-t border-line', shop.isYou ? 'bg-brand font-semibold text-brand-ink' : 'hover:bg-surface-2')}
+                className={cn('border-t border-line', shop.isYou ? 'bg-brand font-semibold text-brand-ink' : 'hover:bg-surface-2/60')}
               >
                 <td className="px-3 py-2 num">{shop.isYou ? '▶' : shop.rank}</td>
                 <td className="max-w-[180px] truncate px-3 py-2">{shop.isYou ? t.report.you : shop.name}</td>
-                <td className="max-w-[300px] px-3 py-2">
-                  <p className="truncate text-muted">{shop.title ?? ''}</p>
-                  {!shop.isYou && <Attributes shop={shop} />}
+                <td className="max-w-[260px] px-3 py-2 text-muted">
+                  <span className="block truncate">{shop.title ?? ''}</span>
+                  {!shop.isYou && meta(shop) && <span className="block truncate text-xs text-subtle">{meta(shop)}</span>}
                 </td>
                 <td className="px-3 py-2 text-right font-semibold num">
                   {groupDigits(shop.price)}
-                  <ListedPrice shop={shop} />
+                  {listed(shop) && <span className="block text-[11px] font-normal text-subtle">{listed(shop)}</span>}
                 </td>
                 <td className="px-3 py-2">
                   {shop.url ? (
@@ -518,3 +382,9 @@ export function ShopsTable({ shops }: { shops: Shop[] }) {
     </Card>
   );
 }
+
+export const fadeUp = {
+  hidden: { opacity: 0, y: 10 },
+  show: (i: number) => ({ opacity: 1, y: 0, transition: { delay: i * 0.05, duration: 0.4, ease: [0.22, 1, 0.36, 1] as const } }),
+};
+export const MotionBlock = motion.div;

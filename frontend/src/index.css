@@ -1,49 +1,44 @@
 @import 'tailwindcss';
-@import '@fontsource-variable/onest/wght.css';
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/*
- * Design tokens. Components use the semantic names (bg-surface, text-muted, …), never raw colours.
- * The page is a soft pearl white; cards, fields and the sidebar are pure white and lifted by a soft layered shadow.
- * Colour carries meaning: mint = the action to take and "your price"; dark = your cost; amber = warning; red = loss.
- */
+/* Design tokens. Components use the semantic names (bg-surface, text-muted, …), never raw colours. */
 :root {
-  --bg: #f6f7f4;
+  --bg: #f5f6f3;
   --surface: #ffffff;
-  --surface-2: #f1f3ef;
-  --surface-3: #e6e9e4;
-  --border: #eceee9;
-  --border-strong: #dcdfd9;
-  --ink: #14201b;
-  --muted: #5b6660;
-  --subtle: #8a948f;
+  --surface-2: #eef0ec;
+  --surface-3: #e4e7e2;
+  --border: #e1e4df;
+  --border-strong: #cdd2cb;
+  --ink: #111814;
+  --muted: #5d6862;
+  --subtle: #8b958f;
   /* Brand: rgb(0, 255, 191). Text on it is dark — white on this mint is unreadable. */
   --brand: rgb(0 255 191);
   --brand-hover: rgb(0 232 174);
-  --brand-soft: rgb(0 255 191 / 0.14);
+  --brand-soft: rgb(0 255 191 / 0.16);
   --brand-ink: #04241b;
   /* Same hue, darkened: pure mint text on white has 1.4:1 contrast and cannot be read. */
-  --brand-text: rgb(0 122 92);
-  --hero: #14201b;
+  --brand-text: rgb(0 128 96);
+  --hero: #131c18;
   --hero-ink: #f3f6f4;
-  --warn-bg: #fff6df;
+  --warn-bg: #fdf3dc;
   --warn-ink: #7a5208;
   --danger: #c2372f;
-  --danger-soft: #fdecea;
+  --danger-soft: #fbe9e7;
   --focus: rgb(0 168 126);
-  --shadow: 0 0 0 1px rgb(20 32 27 / 0.03), 0 1px 2px rgb(20 32 27 / 0.04), 0 10px 28px -10px rgb(20 32 27 / 0.1);
-  --shadow-lg: 0 2px 6px rgb(20 32 27 / 0.06), 0 24px 56px -16px rgb(20 32 27 / 0.24);
+  --shadow: 0 1px 2px rgb(16 24 20 / 0.04), 0 4px 16px -4px rgb(16 24 20 / 0.08);
+  --shadow-lg: 0 24px 64px -16px rgb(16 24 20 / 0.28);
   color-scheme: light;
 }
 
 .dark {
   --bg: #0c0f0e;
-  --surface: #151a18;
-  --surface-2: #1c2320;
-  --surface-3: #272f2b;
-  --border: #242b28;
-  --border-strong: #343d39;
+  --surface: #131816;
+  --surface-2: #1a201d;
+  --surface-3: #232a26;
+  --border: #222926;
+  --border-strong: #303834;
   --ink: #e9eeeb;
   --muted: #9aa6a0;
   --subtle: #6d7873;
@@ -52,20 +47,20 @@
   --brand-soft: rgb(0 255 191 / 0.12);
   --brand-ink: #04241b;
   --brand-text: rgb(0 255 191);
-  --hero: #1b2420;
+  --hero: #18211d;
   --hero-ink: #f3f6f4;
   --warn-bg: #2a2112;
   --warn-ink: #e8c27a;
   --danger: #ef6b61;
   --danger-soft: #2e1715;
   --focus: rgb(0 255 191);
-  --shadow: 0 0 0 1px rgb(255 255 255 / 0.06), 0 10px 28px -10px rgb(0 0 0 / 0.5);
-  --shadow-lg: 0 24px 56px -16px rgb(0 0 0 / 0.7);
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 4px 16px -4px rgb(0 0 0 / 0.4);
+  --shadow-lg: 0 24px 64px -16px rgb(0 0 0 / 0.7);
   color-scheme: dark;
 }
 
 @theme inline {
-  --font-sans: 'Onest Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --color-bg: var(--bg);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
@@ -88,125 +83,63 @@
   --color-danger-soft: var(--danger-soft);
   --shadow-card: var(--shadow);
   --shadow-pop: var(--shadow-lg);
-
-  /* Motion answers an action: something arrived, opened or was confirmed. Nothing moves on its own. */
-  --animate-in: enter 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  --animate-fade: fade 160ms ease-out both;
-  --animate-sheet: sheet 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  --animate-drawer: drawer 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  --animate-pop: pop 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  --animate-breathe: breathe 1.4s ease-in-out infinite;
-  --animate-shimmer: shimmer 1.8s linear infinite;
-
-  @keyframes enter {
-    from { opacity: 0; transform: translateY(6px); }
-  }
-  @keyframes fade {
-    from { opacity: 0; }
-  }
-  @keyframes sheet {
-    from { transform: translateY(100%); }
-  }
-  @keyframes drawer {
-    from { transform: translateX(-100%); }
-  }
-  @keyframes pop {
-    from { opacity: 0; transform: scale(0.97) translateY(6px); }
-  }
-  @keyframes breathe {
-    0%, 100% { opacity: 0.45; transform: scale(0.7); }
-    50% { opacity: 1; transform: scale(1); }
-  }
-  @keyframes shimmer {
-    from { background-position: 100% 0; }
-    to { background-position: -100% 0; }
-  }
 }
 
 @layer base {
-  html,
-  body,
-  #root {
-    height: 100%;
-  }
+html,
+body,
+#root {
+  height: 100%;
+}
 
-  body {
-    background: var(--bg);
-    color: var(--ink);
-    font-family: var(--font-sans);
-    -webkit-font-smoothing: antialiased;
-    -webkit-tap-highlight-color: transparent;
-    text-size-adjust: 100%;
-    overflow: hidden;
-    overscroll-behavior: none;
-  }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-feature-settings: 'cv11', 'ss01';
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overflow: hidden;
+}
 
-  /* Phones zoom the page when a focused field is smaller than 16px; keep every field at 16px there. */
-  @media (max-width: 639px) {
-    input,
-    textarea,
-    select {
-      font-size: 16px !important;
-    }
-  }
+/* Smooth theme switch, only while the class is toggling (see ThemeContext). */
+/* Theme switch as one movement (ThemeContext): the new page is revealed in a circle, no cross-fade. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+.theme-transition,
+.theme-transition * {
+  transition: background-color 220ms ease, border-color 220ms ease, color 220ms ease !important;
+}
 
-  /*
-   * Theme switch (see ThemeContext). The new theme is revealed in a growing circle over a snapshot of the
-   * old one, so the default cross-fade of the two snapshots is switched off.
-   */
-  ::view-transition-old(root),
-  ::view-transition-new(root) {
-    animation: none;
-    mix-blend-mode: normal;
-  }
-  /* Fallback where view transitions are missing: fade the colours, only while the class is toggling. */
-  .theme-transition,
-  .theme-transition * {
-    transition: background-color 220ms ease, border-color 220ms ease, color 220ms ease, box-shadow 220ms ease !important;
-  }
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
 
-  /* "Thinking" label: a band of brighter text travels across it. Solid colour when motion is reduced. */
-  .text-shimmer {
-    color: var(--muted);
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .text-shimmer {
-      background: linear-gradient(90deg, var(--subtle) 0%, var(--subtle) 35%, var(--ink) 50%, var(--subtle) 65%, var(--subtle) 100%);
-      background-size: 200% 100%;
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-      animation: var(--animate-shimmer);
-    }
-  }
+.num {
+  font-variant-numeric: tabular-nums;
+}
 
-  :focus-visible {
-    outline: 2px solid var(--focus);
-    outline-offset: 2px;
-    border-radius: 8px;
-  }
+.scroll-thin {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
 
-  /* Figures line up in columns only where there are columns; elsewhere tabular digits leave gaps around "1". */
-  table .num,
-  .tnum {
-    font-variant-numeric: tabular-nums;
-  }
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
 
-  .scroll-thin {
-    scrollbar-width: thin;
-    scrollbar-color: var(--border-strong) transparent;
-  }
+input[type='range'] {
+  accent-color: var(--brand);
+}
 
-  .no-scrollbar {
-    scrollbar-width: none;
-  }
-  .no-scrollbar::-webkit-scrollbar {
-    display: none;
-  }
-
-  input[type='range'] {
-    accent-color: var(--brand-text);
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -215,5 +148,24 @@
   *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* Report print / "Save as PDF" (FRONTEND_GUIDE §3.7): only the page content, no app chrome. */
+@media print {
+  header,
+  aside,
+  nav,
+  .cb {
+    display: none !important;
+  }
+  html,
+  body,
+  #root,
+  main,
+  .scroll-thin {
+    height: auto !important;
+    overflow: visible !important;
+    background: #fff !important;
   }
 }
