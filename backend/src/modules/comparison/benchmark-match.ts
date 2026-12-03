@@ -74,3 +74,16 @@ function parsed(name: string): Parsed {
   }
   return hit;
 }
+
+const plainWords = (text: string) => text.toLowerCase().replace(/[‘’ʻʼ`´]/g, "'").split(/[^\p{L}\p{N}']+/u).filter(Boolean);
+
+/**
+ * The monitored products a general name covers: "non" is every kind of bread whose name has the word
+ * (tandir non, obi non, ...), in catalogue order. For the administrator's view only: a seller's own
+ * comparison stays with matchBenchmark, which refuses to pick one kind for them.
+ */
+export function relatedBenchmarks(name: string, catalogue: Array<{ id: string; names: string[] }>): string[] {
+  const query = plainWords(name);
+  if (query.length === 0 || query.length > 3 || query.some((word) => word.length < 2)) return [];
+  return catalogue.filter((entry) => entry.names.some((candidate) => { const words = plainWords(candidate); return query.every((word) => words.includes(word)); })).map((entry) => entry.id);
+}

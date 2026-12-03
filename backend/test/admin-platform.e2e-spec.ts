@@ -90,12 +90,26 @@ describe('the administrator sees what the platform\'s own sellers entered, and o
     expect(summary.alerts).toBe(alerts.length);
   });
 
+  it('takes a general name ("non") for the kinds of it in the catalogue, and a word the catalogue does not know for nothing', async () => {
+    const seller = bearer(await client.newUser());
+    await product('non', 3000, seller);
+    await product('Salom', 100, seller);
+    const entries = (await client.get('/admin/market/entries', admin)).body.entries;
+    // Compared with the first kind in the catalogue, and said so; the unknown word has nothing beside it.
+    expect(entries.find((e: any) => e.name === 'non')).toMatchObject({ benchmark: { id: 'tandir-non', name: 'Tandir non' }, marketMedian: 4340 });
+    expect(entries.find((e: any) => e.name === 'Salom')).toMatchObject({ benchmark: null, marketMedian: null });
+    // Every kind of bread is now in the catalogue the administrator sees; still nothing but what was entered.
+    const bread = (await client.get('/admin/market/products?category=bread', admin)).body.products.map((p: any) => p.id);
+    expect(bread).toEqual(['tandir-non', 'obi-non', 'patir-non', 'buxanka-non-oq', 'buxanka-non-qora']);
+    expect((await client.get('/admin/market/categories', admin)).body.categories.map((c: any) => c.id)).toEqual(['bread', 'utilities']);
+  });
+
   it('shows the whole reference market again when the restriction is switched off, and is closed to sellers', async () => {
     config.ADMIN_PLATFORM_ONLY = false;
     try {
       expect((await client.get('/admin/market/products', admin)).body.total).toBe(499);
       expect((await client.get('/admin/market/categories', admin)).body.categories).toHaveLength(25);
-      expect((await client.get('/admin/market/entries', admin)).body.entries).toHaveLength(2);
+      expect((await client.get('/admin/market/entries', admin)).body.entries).toHaveLength(4);
     } finally {
       config.ADMIN_PLATFORM_ONLY = true;
     }

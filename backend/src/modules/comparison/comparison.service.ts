@@ -15,7 +15,7 @@ import { assessPrice, LegalAssessment } from '../legal/price-rules';
 import { computeStats } from '../market/stats';
 import { MonitoringService } from '../monitoring/monitoring.service';
 import { OrganizationService } from '../organization/organization.service';
-import { matchBenchmark } from './benchmark-match';
+import { matchBenchmark, relatedBenchmarks } from './benchmark-match';
 import { buildComparison, ComparisonInput, PriceRow, PriceRowKey } from './comparison';
 
 export const benchmarkSchema = z.object({ monitoredProductId: z.string().trim().min(1).max(80).nullable() });
@@ -41,8 +41,12 @@ export interface PlatformEntry {
   id: string;
   name: string;
   createdAt: Date;
-  /** The monitored product it is compared with; null when the catalogue has none like it. */
+  /**
+   * The monitored product it is compared with; null when the catalogue has none like it. For a general
+   * name ("non") it is the first kind in the catalogue, and `related` lists every kind the name covers.
+   */
   benchmark: { id: string; name: string; unit: string; category: string } | null;
+  related: string[];
   /** A monopolist is named (it is the regulator's business); an ordinary seller never is. */
   seller: { kind: 'monopolist' | 'entrepreneur'; name: string | null; stir: string | null; monopolyStatus: string | null };
   region: string | null;
@@ -210,7 +214,10 @@ export class ComparisonService {
     const views = new Map<string, Awaited<ReturnType<MonitoringService['benchmark']>>>();
     const entries: PlatformEntry[] = [];
     for (const product of products) {
-      const benchmarkId = product.benchmarkChosen ? product.benchmarkId : match(product.name);
+      const exact = product.benchmarkChosen ? product.benchmarkId : match(product.name);
+      // A general name the strict matching will not pin to one kind still tells the administrator what it is about.
+      const related = exact || product.benchmarkChosen ? [] : relatedBenchmarks(product.name, names);
+      const benchmarkId = exact ?? related[0] ?? null;
       if (benchmarkId && !views.has(benchmarkId)) views.set(benchmarkId, await this.monitoring.benchmark(benchmarkId, 1, locale));
       const view = benchmarkId ? views.get(benchmarkId) ?? null : null;
       const last = view?.months.at(-1);
@@ -227,6 +234,7 @@ export class ComparisonService {
         name: product.name,
         createdAt: product.createdAt,
         benchmark: view ? { id: view.product.id, name: view.product.name, unit: view.product.unit, category: view.product.category } : null,
+        related,
         seller: { kind: monopolist ? 'monopolist' : 'entrepreneur', name: monopolist ? organization.name : null, stir: monopolist ? organization.stir : null, monopolyStatus: monopolist ? organization.monopolyStatus : null },
         region: product.region,
         monthlyVolume: product.monthlyVolume,
@@ -247,7 +255,7 @@ export class ComparisonService {
   async scope(entries?: PlatformEntry[]): Promise<string[] | null> {
     if (!this.config.ADMIN_PLATFORM_ONLY) return null;
     const list = entries ?? (await this.entries('uz'));
-    return [...new Set(list.map((entry) => entry.benchmark?.id).filter((id): id is string => Boolean(id)))];
+    return [...new Set(list.flatMap((entry) => [entry.benchmark?.id, ...entry.related]).filter((id): id is string => Boolean(id)))];
   }
 
   /** Per monitored product: how many of the platform's sellers entered it, and the middle of their costs and prices. */
