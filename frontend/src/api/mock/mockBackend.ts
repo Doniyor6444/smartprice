@@ -6,7 +6,6 @@
  * (fixtures/report.json, 54 real listings). Only bookkeeping that the backend normally does for the
  * user's own inputs (cost list, per-unit cost) is simulated here so the panels respond to edits.
  */
-import sessionFixture from '@fixtures/session.json';
 import productCreatedFixture from '@fixtures/product-created.json';
 import reportFixture from '@fixtures/report.json';
 import chatStream from '@fixtures/chat-stream.txt?raw';
@@ -14,6 +13,10 @@ import { ApiFailure } from '../errors';
 import { getApiLocale } from '../locale';
 import type { TokenStore } from '../tokens';
 import type * as T from '../types';
+
+/** The greeting the recorded demo session started with (fixtures/session.json before sign-in replaced it). */
+const DEMO_GREETING = 'Assalomu alaykum! Men SmartPrice AI man. Qaysi mahsulot narxini hisoblaymiz?';
+const DEMO_EXAMPLES = ['Uy sharoitida tort', 'Erkaklar futbolkasi', 'Somsa'];
 
 const DB_KEY = 'smp.demo.db';
 const USER_KEY = 'smp.demo.user';
@@ -245,7 +248,7 @@ export function createMockBackend(tokens: TokenStore): T.Backend {
     devLogin: (email) => signIn(email),
     async getMe() {
       await wait(150);
-      return { user: requireUser(), greeting: (sessionFixture as { greeting: string }).greeting, examples: (sessionFixture as { examples: string[] }).examples };
+      return { user: requireUser(), greeting: DEMO_GREETING, examples: DEMO_EXAMPLES };
     },
     async onboard(input) {
       await wait(400);

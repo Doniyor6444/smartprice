@@ -45,7 +45,11 @@ docker compose --profile https up -d --build
 curl https://<DOMAIN>/api/v1/health       # {"status":"ok","database":true,"redis":true,"ai":true}
 ```
 
-Domen hali yo'q bo'lsa: `.env` da `API_BIND=0.0.0.0` qilib, `--profile https` siz ko'taring. API `http://<server-ip>:4000` da ochiladi. Bu faqat sinov uchun: HTTPS siz brauzer HTTPS saytdan (frontend) so'rov yuborishga ruxsat bermaydi.
+`.env` ga `COMPOSE_PROFILES=https` yozib qo'ysangiz, keyingi safar oddiy `docker compose up -d` ham Caddy ni birga ko'taradi.
+
+**Domen hali yo'q bo'lsa**, sertifikatni IP manzil bilan ham olish mumkin: `sslip.io` xizmati `173-212-228-139.sslip.io` ko'rinishidagi nomni o'sha IP ga yo'naltiradi. `.env` da `DOMAIN=<ip-chiziqcha-bilan>.sslip.io` yozing; Caddy Let's Encrypt sertifikatini o'zi oladi. O'z domeningiz paydo bo'lganda faqat `DOMAIN` ni almashtirasiz.
+
+HTTPS umuman kerak bo'lmasa (faqat sinov): `.env` da `API_BIND=0.0.0.0`, `--profile https` siz. API `http://<server-ip>:4000` da ochiladi, lekin HTTPS saytdagi frontend unga so'rov yubora olmaydi.
 
 ### `backend/.env` da serverda o'zgartiriladiganlar
 
@@ -54,6 +58,7 @@ Domen hali yo'q bo'lsa: `.env` da `API_BIND=0.0.0.0` qilib, `--profile https` si
 | `CORS_ORIGIN` | Frontend manzili, masalan `https://smartprice.uz` (`*` qoldirmang) |
 | `OPENROUTER_API_KEY` | OpenRouter kaliti (`sk-or-v1-...`), balansda mablag' bo'lishi kerak (pastga qarang) |
 | `CATALOG_USE_AI` | `true` qilinsa katalog e'lonlarini AI tekshiradi (aniqroq; har kecha balansdan sarflaydi) |
+| `MONITORING_SEED_MOCK` | Demo server uchun `true`: bozor kuzatuvi jadvallari joriy oygacha mock ma'lumot bilan to'ldirib turiladi. Haqiqiy narxlar yig'iladigan serverda `false` (standart) — yoqilsa jadvallarni almashtiradi |
 
 `DATABASE_URL`, `REDIS_URL`, `PORT`, `TRUST_PROXY`, `RUN_WORKER_IN_API` ni compose fayli o'zi beradi; `.env` dagi qiymatlari Docker ichida e'tiborga olinmaydi.
 
@@ -123,5 +128,26 @@ Barcha AI so'rovlari OpenRouter orqali ketadi (`OPENROUTER_API_KEY`, https://ope
 
 - `.env` fayllari gitga kirmaydi; serverda `chmod 600`.
 - PostgreSQL va Redis tashqariga ochilmagan (faqat Docker ichki tarmog'i).
+- API porti (4000) faqat serverning o'zidan ochiq; tashqaridan faqat Caddy orqali (80, 443) kiriladi. Aks holda mijoz `X-Forwarded-For` ni o'zi yozib, IP bo'yicha cheklovni aylanib o'tishi mumkin.
+- Serverda `ufw` (22, 80, 443 ochiq) va `fail2ban` (SSH parolini tanlashdan himoya) yoqing. SSH ga parol bilan emas, kalit bilan kiring.
+
+## Zaxira nusxa
+
+Bazaning kunlik nusxasi: `/usr/local/bin/smp-backup` (cron, har kuni 03:30) `pg_dump` ni `/root/backups/smp-<sana>.sql.gz` ga yozadi va 7 kundan eskisini o'chiradi. Tiklash:
+
+```bash
+zcat /root/backups/smp-2026-11-15.sql.gz | docker compose exec -T db psql -U smp -d smp
+```
+
+## Chet eldagi serverda OLX va NarxStat
+
+Bu ikki manba chet el IP sidan ochilmaydi (yuqoriga qarang). Ularni O'zbekistondagi kompyuterda yig'ib, serverga ko'chirish mumkin:
+
+```bash
+cd backend && npm run refresh && npm run refresh -- catalog && cd ..   # shu kompyuterda yig'ish (katalog AI balansidan sarflaydi)
+SERVER=root@<server-ip> scripts/sync-to-server.sh                      # serverga ko'chirish
+```
+
+Skript hech narsani o'chirmaydi: bor e'lonni yangilaydi, yo'g'ini qo'shadi. Haftada bir marta yetadi.
 - Cheklovlar: bitta sessiyaga daqiqada 240 so'rov, bitta IP dan soatiga 120 ta yangi sessiya (`SESSIONS_PER_IP_PER_HOUR`). Ikkinchisi AI kreditini skript bilan tugatishdan himoya qiladi.
 - Login yo'q: sessiya identifikatorini bilgan odam o'sha sessiya ma'lumotini ko'radi. Identifikator tasodifiy, lekin haqiqiy mijozlar bilan ishlashdan oldin login qo'shish kerak.

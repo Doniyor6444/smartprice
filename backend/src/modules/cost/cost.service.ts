@@ -5,7 +5,7 @@ import { CostCategory, costShape, CostShape, money } from '../../common/domain';
 import { AppError } from '../../common/errors';
 import { newId } from '../../common/ids';
 import { PrismaService } from '../../common/prisma.service';
-import { KnowledgeService } from '../knowledge/knowledge.service';
+import { QuestionService } from '../knowledge/question.service';
 import { ProductService } from '../product/product.service';
 
 export const createCostSchema = costShape;
@@ -60,7 +60,7 @@ export class CostService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly products: ProductService,
-    private readonly knowledge: KnowledgeService,
+    private readonly questions: QuestionService,
   ) {}
 
   async list(productId: string) {
@@ -72,14 +72,15 @@ export class CostService {
     return {
       confirmed: dtos.filter((c) => c.status === 'confirmed'),
       suggested: dtos.filter((c) => c.status === 'suggested'),
-      missingCategories: this.knowledge.missingRequiredCategories(product.businessType, product.addressedCategories),
+      missingCategories: this.questions.missingCategories(product),
     };
   }
 
   /** A cost stated by the user (or read from their words by the assistant): counted immediately. */
-  async addConfirmed(productId: string, input: CostShape, source: 'user' | 'ai' = 'user'): Promise<CostDto> {
+  async addConfirmed(productId: string, input: CostShape, source: 'user' | 'ai' = 'user', settlesCategory = true): Promise<CostDto> {
     const cost = await this.prisma.cost.create({ data: { ...toRow(input), id: newId('cst'), productId, source, status: 'confirmed' } });
-    await this.afterChange(productId, [input.category]);
+    // The answer to one template question (flour) leaves the others of its category (yeast) open.
+    await this.afterChange(productId, settlesCategory ? [input.category] : []);
     return toCostDto(cost);
   }
 
@@ -137,8 +138,8 @@ export class CostService {
     return this.list(productId);
   }
 
-  async update(sessionId: string, costId: string, input: z.infer<typeof updateCostSchema>): Promise<CostDto> {
-    const cost = await this.getOwned(sessionId, costId);
+  async update(userId: string, costId: string, input: z.infer<typeof updateCostSchema>): Promise<CostDto> {
+    const cost = await this.getOwned(userId, costId);
     const merged = costShape.safeParse({ ...toCostDto(cost), ...input });
     if (!merged.success) {
       const details = merged.error.issues.map((i) => ({ field: i.path.join('.'), message: i.message }));
@@ -149,14 +150,14 @@ export class CostService {
     return toCostDto(updated);
   }
 
-  async remove(sessionId: string, costId: string): Promise<void> {
-    const cost = await this.getOwned(sessionId, costId);
+  async remove(userId: string, costId: string): Promise<void> {
+    const cost = await this.getOwned(userId, costId);
     await this.prisma.cost.delete({ where: { id: costId } });
     await this.products.refreshStage(cost.productId);
   }
 
-  private async getOwned(sessionId: string, costId: string): Promise<Cost> {
-    const cost = await this.prisma.cost.findFirst({ where: { id: costId, product: { sessionId } } });
+  private async getOwned(userId: string, costId: string): Promise<Cost> {
+    const cost = await this.prisma.cost.findFirst({ where: { id: costId, product: { userId } } });
     if (!cost) throw AppError.notFound('COST_NOT_FOUND');
     return cost;
   }

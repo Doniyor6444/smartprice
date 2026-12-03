@@ -30,6 +30,8 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { useToast } from '@/contexts/ToastContext';
 
 export interface UiMessage {
+  /** Never changes, unlike `id`, which the server assigns when the reply is complete. React keys use this. */
+  key: string;
   id: string;
   role: 'user' | 'assistant';
   content: string;
@@ -56,6 +58,11 @@ export type LoadState = 'loading' | 'ready' | 'error';
 const EMPTY_COSTS: CostList = { confirmed: [], suggested: [], missingCategories: [] };
 const tmpId = () => `tmp_${Math.random().toString(36).slice(2, 10)}`;
 const nowIso = () => new Date().toISOString();
+/** Identity of a message that exists only in the interface until the server stores it. */
+const local = () => {
+  const id = tmpId();
+  return { key: id, id, createdAt: nowIso() };
+};
 
 export function useProductChat(productId: string) {
   const { t } = useLanguage();
@@ -117,7 +124,7 @@ export function useProductChat(productId: string) {
         api().getCalculation(productId),
       ]);
       if (!alive.current) return;
-      const restored: UiMessage[] = m.messages.map((msg) => ({ ...msg }));
+      const restored: UiMessage[] = m.messages.map((msg) => ({ ...msg, key: msg.id }));
       // Pending suggestions survive a reload: re-attach the card to the last assistant message.
       if (c.suggested.length) {
         const lastAssistant = [...restored].reverse().find((x) => x.role === 'assistant');
@@ -183,8 +190,8 @@ export function useProductChat(productId: string) {
       const replyId = tmpId();
       setMessages((list) => [
         ...list,
-        ...('message' in body ? [{ id: tmpId(), role: 'user' as const, content: body.message, createdAt: nowIso() }] : []),
-        { id: replyId, role: 'assistant', content: '', createdAt: nowIso(), streaming: true },
+        ...('message' in body ? [{ ...local(), role: 'user' as const, content: body.message }] : []),
+        { key: replyId, id: replyId, role: 'assistant', content: '', createdAt: nowIso(), streaming: true },
       ]);
       setStreaming(true);
       const abort = new AbortController();
@@ -246,6 +253,8 @@ export function useProductChat(productId: string) {
         streamingRef.current = false;
         if (alive.current) {
           patchMessage(currentId, { streaming: false, activity: undefined });
+          // A reply that ended with nothing to show (aborted, or only an event) leaves no empty bubble behind.
+          setMessages((list) => list.filter((m) => m.id !== currentId || m.content || m.failed || m.suggestions?.length || m.costsAdded?.length || m.preview));
           setStreaming(false);
           if (costsChanged) refreshCosts().catch(() => undefined);
           refreshQuestions();
@@ -278,9 +287,11 @@ export function useProductChat(productId: string) {
   // ---------- suggestions (FRONTEND_GUIDE §6.4) ----------
   const confirmSuggestions = useCallback(
     async (messageId: string, rows: { id: string; accepted: boolean; amount?: number }[]) => {
+      let pendingLeft = 0;
       try {
         const list = await api().confirmCosts(productId, rows);
         setCosts(list);
+        pendingLeft = list.suggested.length;
         patchMessage(messageId, { suggestionsDone: true });
         const [calc, p] = await Promise.all([api().getCalculation(productId), api().getProduct(productId)]);
         setCalculation(calc);
@@ -289,9 +300,9 @@ export function useProductChat(productId: string) {
         fail(error);
         throw error;
       }
-      // The assistant goes on to the next question by itself (FRONTEND_API §3 "costs_confirmed").
-      // Demo mode replays a recorded conversation, so it does not take this signal.
-      if (apiMode() === 'live') stream({ event: 'costs_confirmed' });
+      // Once nothing is left to confirm, the assistant goes on to the next question by itself
+      // (FRONTEND_API §3 "costs_confirmed"). Demo mode replays a recorded conversation, so it does not take this signal.
+      if (apiMode() === 'live' && pendingLeft === 0) stream({ event: 'costs_confirmed' });
     },
     [fail, productId, stream],
   );
@@ -414,10 +425,9 @@ export function useProductChat(productId: string) {
         setMessages((m) => [
           ...m,
           {
-            id: tmpId(),
+            ...local(),
             role: 'assistant',
             local: true,
-            createdAt: nowIso(),
             content: job.found === 0 || fromFile.length === 0 ? t.costs.uploadNone : t.costs.uploadFound(fromFile.length),
             suggestions: fromFile.length ? fromFile : undefined,
             suggestionsSource: 'file',

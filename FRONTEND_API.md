@@ -11,9 +11,14 @@ Bu hujjat ishlab turgan backenddan olingan javoblarga mos. Har bir endpoint avto
 ```js
 const API = 'http://localhost:4000/api/v1';
 
-// 1. Sessiya (bir marta, keyin localStorage da saqlang)
-const { sessionId, greeting } = await fetch(`${API}/sessions`, { method: 'POST' }).then((r) => r.json());
-const headers = { 'Content-Type': 'application/json', 'X-Session-Id': sessionId, 'Accept-Language': 'uz' };
+// 1. Kirish: Google tugmasi bergan ID tokenni backendga yuboring ("1. Kirish" bo'limiga qarang)
+const session = await fetch(`${API}/auth/google`, {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ idToken: googleCredential }),
+}).then((r) => r.json());
+// session.user.onboardingRequired === true bo'lsa avval POST /me/onboarding
+const headers = { 'Content-Type': 'application/json', Authorization: `Bearer ${session.accessToken}`, 'Accept-Language': 'uz' };
 
 // 2. Mahsulot
 const product = await fetch(`${API}/products`, { method: 'POST', headers, body: JSON.stringify({ name: 'Futbolka' }) }).then((r) => r.json());
@@ -27,14 +32,14 @@ const report = await fetch(`${API}/products/${product.id}/report`, { headers }).
 
 | Mavzu | Qoida |
 |---|---|
-| Sessiya | `POST /sessions` dan olingan `sessionId` har so'rovda `X-Session-Id` sarlavhasida yuboriladi. Login yo'q. |
+| Kirish | Anonim sessiya yo'q. Foydalanuvchi Google orqali kiradi; har so'rovda `Authorization: Bearer <accessToken>` yuboriladi. `/auth/google`, `/auth/refresh`, `/auth/logout`, `/health` dan boshqa hamma endpoint token talab qiladi. |
 | Til | `Accept-Language: uz` (standart), `uz-Cyrl` yoki `ru`. Xabarlar, yorliqlar va chat javoblari shu tilda qaytadi. |
 | Pul | So'm, **butun son** (`125000`). `125 000 so'm` ko'rinishiga frontend keltiradi. |
 | Foiz | Son: `25` = 25%. |
 | Sana | ISO 8601, UTC (`2026-11-14T21:01:09.477Z`). |
 | `null` | "Ma'lumot yo'q" degani (masalan, bozor topilmasa `position: null`). Har doim tekshiring. |
-| CORS | Ruxsat etilgan sarlavhalar: `Content-Type`, `X-Session-Id`, `Accept-Language`. |
-| Cheklov | Bitta sessiyaga daqiqada 240 so'rov; bitta IP dan soatiga 120 ta yangi sessiya. Oshsa `429` (`RATE_LIMITED`). Sessiyani bir marta oching va `localStorage` da saqlang, har sahifa yuklanishida yangisini ochmang. |
+| CORS | Ruxsat etilgan sarlavhalar: `Content-Type`, `Authorization`, `Accept-Language`. |
+| Cheklov | Bitta foydalanuvchiga daqiqada 240 so'rov; bitta IP dan soatiga 60 ta **muvaffaqiyatsiz** kirish urinishi (muvaffaqiyatli kirishlar sanalmaydi). Oshsa `429` (`RATE_LIMITED`). Tokenlarni saqlang, har sahifa yuklanishida qayta kirmang. |
 
 ### Xato formati
 
@@ -61,8 +66,18 @@ Validatsiya xatosida maydonlar ro'yxati ham keladi:
 | 400 | `VALIDATION_ERROR` | Kiritilgan ma'lumot noto'g'ri (`details` bilan) |
 | 400 | `RATES_TOO_HIGH` | Soliq + komissiya 100% ga yetdi |
 | 400 | `FILE_REQUIRED`, `FILE_TYPE_NOT_ALLOWED` | Fayl yuklashda |
-| 401 | `SESSION_REQUIRED`, `SESSION_INVALID` | Sarlavha yo'q yoki sessiya topilmadi → yangi sessiya oching |
-| 404 | `PRODUCT_NOT_FOUND`, `COST_NOT_FOUND`, `JOB_NOT_FOUND` | Topilmadi yoki boshqa sessiyaniki |
+| 400 | `ORGANIZATION_REQUIRED`, `STIR_INVALID` | Ro'yxatdan o'tishda: yuridik shaxs ma'lumoti yo'q; STIR 9 raqam emas |
+| 401 | `AUTH_REQUIRED` | `Authorization` sarlavhasi yo'q → kirish ekraniga |
+| 401 | `TOKEN_EXPIRED` | Access token muddati tugadi → `POST /auth/refresh`, keyin so'rovni takrorlang |
+| 401 | `TOKEN_INVALID` | Token yaroqsiz yoki refresh token eskirgan → kirish ekraniga |
+| 401 | `GOOGLE_TOKEN_INVALID` | Google tokeni tasdiqlanmadi |
+| 403 | `ONBOARDING_REQUIRED` | Hisob turi tanlanmagan → ro'yxatdan o'tish ekraniga |
+| 403 | `USER_BLOCKED` | Hisob bloklangan → xabarni ko'rsating, tokenlarni o'chiring |
+| 403 | `FORBIDDEN` | Bu rolga ruxsat yo'q |
+| 403 | `USE_ADMIN_PANEL` | Administrator emaili bilan asosiy ilovaga kirilmaydi |
+| 409 | `ALREADY_ONBOARDED`, `STIR_TAKEN` | Hisob turi allaqachon tanlangan; bu STIR boshqa hisobda |
+| 409 | `ACCOUNT_CONFLICT` | Bu email boshqa Google hisobiga bog'langan |
+| 404 | `PRODUCT_NOT_FOUND`, `COST_NOT_FOUND`, `JOB_NOT_FOUND`, `ORGANIZATION_NOT_FOUND` | Topilmadi yoki boshqa foydalanuvchiniki |
 | 409 | `MARKET_NOT_READY` | Bitta ham tasdiqlangan xarajat yo'q |
 | 413 | `FILE_TOO_LARGE` | Fayl 10 MB dan katta |
 | 429 | `RATE_LIMITED` | Juda ko'p so'rov |
@@ -74,7 +89,9 @@ Validatsiya xatosida maydonlar ro'yxati ham keladi:
 
 | Ekran | Endpointlar |
 |---|---|
-| Kirish | `POST /sessions` |
+| Kirish | `POST /auth/google`, `GET /auth/me`, `POST /auth/refresh`, `POST /auth/logout` |
+| Ro'yxatdan o'tish (bir marta) | `POST /me/onboarding` |
+| Profil | `GET /auth/me`, `PATCH /me/organization` |
 | Mahsulot kiritish | `POST /products` |
 | Suhbat | `POST /products/:id/chat` (SSE), `GET /products/:id/messages` |
 | Xarajatlar paneli | `GET /products/:id/costs`, `POST .../costs`, `POST .../costs/confirm`, `POST .../costs/skip`, `PATCH/DELETE /costs/:costId`, `GET .../calculation` |
@@ -84,21 +101,179 @@ Validatsiya xatosida maydonlar ro'yxati ham keladi:
 
 ---
 
-## 1. Sessiya
+## 1. Kirish va ro'yxatdan o'tish
 
-### `POST /sessions`
+Oqim:
 
-Input: yo'q. Output `201`:
+```
+Google tugmasi → idToken → POST /auth/google → tokenlar + user
+user.onboardingRequired = true bo'lsa → "Hisob turi" ekrani → POST /me/onboarding
+keyin har so'rovda: Authorization: Bearer <accessToken>
+401 TOKEN_EXPIRED → POST /auth/refresh → so'rovni bir marta takrorlash
+```
+
+### Google tugmasi
+
+[Google Identity Services](https://developers.google.com/identity/gsi/web) ishlatiladi. Client ID backend egasidan olinadi (`VITE_GOOGLE_CLIENT_ID`); Google Cloud Console'da frontend domeni va `http://localhost:5173` "Authorized JavaScript origins" ga qo'shilgan bo'lishi kerak.
+
+```html
+<script src="https://accounts.google.com/gsi/client" async></script>
+```
+
+```js
+google.accounts.id.initialize({
+  client_id: import.meta.env.VITE_GOOGLE_CLIENT_ID,
+  callback: ({ credential }) => signIn(credential), // credential = idToken
+});
+google.accounts.id.renderButton(document.getElementById('google-button'), { theme: 'outline', size: 'large' });
+```
+
+### `POST /auth/google`
+
+Input: `{ "idToken": "<Google bergan credential>" }`. Output `200`:
 
 ```json
 {
-  "sessionId": "ses_38yq6gkoxwciv",
+  "accessToken": "<JWT, 15 daqiqa>",
+  "refreshToken": "<30 kun>",
+  "expiresIn": 900,
+  "user": {
+    "id": "usr_218xax9ma0aht",
+    "email": "demo@example.uz",
+    "name": "Demo Korxona",
+    "avatarUrl": null,
+    "role": "user",
+    "accountType": null,
+    "onboardingRequired": true,
+    "organization": null
+  }
+}
+```
+
+- Birinchi kirishda hisob o'zi yaratiladi. Alohida "ro'yxatdan o'tish" so'rovi yo'q.
+- `accountType`: `null` (hali tanlanmagan), `"entrepreneur"` (tadbirkor) yoki `"legal_entity"` (yuridik shaxs).
+- Xatolar: `401 GOOGLE_TOKEN_INVALID`, `403 USER_BLOCKED`, `403 USE_ADMIN_PANEL`, `409 ACCOUNT_CONFLICT`.
+
+### Tokenlarni saqlash va yangilash
+
+Ikkala tokenni `localStorage` da saqlang. Access token 15 daqiqa yashaydi; muddati tugaganda API `401 TOKEN_EXPIRED` qaytaradi.
+
+```js
+async function api(path, options = {}, retried = false) {
+  const response = await fetch(`${API}${path}`, {
+    ...options,
+    headers: { 'Content-Type': 'application/json', 'Accept-Language': lang, ...options.headers, Authorization: `Bearer ${tokens.accessToken}` },
+  });
+  if (response.status === 401 && !retried) {
+    const { error } = await response.clone().json();
+    if (error.code === 'TOKEN_EXPIRED' && (await refreshTokens())) return api(path, options, true);
+    signOutLocally(); // AUTH_REQUIRED, TOKEN_INVALID yoki refresh ham o'tmadi → kirish ekrani
+  }
+  return response;
+}
+
+let refreshing = null; // bir vaqtda bitta yangilash: bir nechta so'rov bir paytda 401 olsa ham
+function refreshTokens() {
+  refreshing ??= fetch(`${API}/auth/refresh`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ refreshToken: tokens.refreshToken }),
+  })
+    .then(async (r) => (r.ok ? (saveTokens(await r.json()), true) : false))
+    .finally(() => (refreshing = null));
+  return refreshing;
+}
+```
+
+Muhim: har yangilashda **refresh token ham almashadi**, yangisini saqlang. Eski refresh token 30 soniyadan keyin qayta ishlatilsa, xavfsizlik uchun foydalanuvchining barcha qurilmalardagi kirishi bekor qilinadi.
+
+Fayl yuklashda (`FormData`) `Content-Type` ni qo'ymang, faqat `Authorization` yuboring. SSE oqimlari (`/chat`, `/jobs/:id/stream`) ham `fetch` bilan o'qiladi, chunki `EventSource` sarlavha yubora olmaydi.
+
+### `POST /auth/refresh`
+
+Input: `{ "refreshToken": "..." }`. Output `200`: `/auth/google` bilan bir xil shakl (yangi juftlik va `user`). Xato: `401 TOKEN_INVALID` → kirish ekrani; `403 USER_BLOCKED`.
+
+### `POST /auth/logout`
+
+Input: `{ "refreshToken": "..." }`. Output `204`, tana yo'q. Keyin tokenlarni `localStorage` dan o'chiring.
+
+### `GET /auth/me`
+
+Ilova ochilganda chaqiring: foydalanuvchi, tashkiloti va boshlang'ich ekran matnlari. Output `200`:
+
+```json
+{
+  "user": {
+    "id": "usr_218xax9ma0aht",
+    "email": "demo@example.uz",
+    "name": "Demo Korxona",
+    "avatarUrl": null,
+    "role": "user",
+    "accountType": "legal_entity",
+    "onboardingRequired": false,
+    "organization": {
+      "id": "org_2qmaoou1ssig4",
+      "name": "Demo Sement Zavodi AJ",
+      "stir": "200000015",
+      "region": "Toshkent viloyati",
+      "activity": "Sement ishlab chiqarish",
+      "monopolyStatus": "confirmed",
+      "isMonopolist": true,
+      "registryMatch": { "name": "Demo Sement Zavodi AJ", "market": "Portlandsement" }
+    }
+  },
   "greeting": "Assalomu alaykum! Men SmartPrice AI man. Qaysi mahsulot narxini hisoblaymiz?",
   "examples": ["Uy sharoitida tort", "Erkaklar futbolkasi", "Somsa"]
 }
 ```
 
-`greeting` — kirish ekranidagi yozuv, `examples` — input ostidagi tezkor tugmalar.
+`greeting` — boshlang'ich ekrandagi yozuv, `examples` — input ostidagi tezkor tugmalar (`Accept-Language` tilida).
+
+### `POST /me/onboarding` — hisob turi (bir marta)
+
+`user.onboardingRequired === true` bo'lsa boshqa hech narsa ishlamaydi (`403 ONBOARDING_REQUIRED`), shuning uchun kirishdan keyin darhol shu ekranni ko'rsating.
+
+Ekran: ikki karta — **Tadbirkor** va **Yuridik shaxs**. Yuridik shaxs tanlansa forma ochiladi: tashkilot nomi (majburiy), STIR (majburiy, 9 raqam; bo'shliq va chiziqcha bilan yozsa ham bo'ladi), hudud va faoliyat turi (ixtiyoriy).
+
+Input:
+
+```json
+{ "accountType": "entrepreneur" }
+```
+
+yoki
+
+```json
+{
+  "accountType": "legal_entity",
+  "organization": { "name": "Demo Sement Zavodi AJ", "stir": "200 000 015", "region": "Toshkent viloyati", "activity": "Sement ishlab chiqarish" }
+}
+```
+
+Output `200`: `{ "user": { ... } }` — `GET /auth/me` dagi `user` bilan bir xil shakl.
+
+Xatolar: `400 ORGANIZATION_REQUIRED`, `400 STIR_INVALID`, `409 STIR_TAKEN`, `409 ALREADY_ONBOARDED`. Hisob turi keyin o'zgartirilmaydi.
+
+### Monopolist holati
+
+STIR ustun mavqeli korxonalar reyestrida topilsa, tashkilot administrator tasdig'ini kutadi.
+
+| `organization.monopolyStatus` | Ma'nosi | Ko'rsatish |
+|---|---|---|
+| `none` | Oddiy yuridik shaxs | Hech narsa |
+| `pending` | Reyestrda topildi, administrator ko'rib chiqmoqda | "Monopolist maqomi tekshirilmoqda" belgisi; ilova odatdagidek ishlaydi |
+| `confirmed` | Monopolist (`isMonopolist: true`) | "Monopolist" belgisi; keyingi bosqichlarda narx tartibga solish bo'limlari shu holatda ochiladi |
+| `rejected` | Administrator rad etdi | Hech narsa |
+
+Mantiq uchun faqat `isMonopolist` dan foydalaning. Sinov uchun reyestrdagi STIR lar: `200000001` … `200000025` (mock ma'lumot).
+
+### `PATCH /me/organization`
+
+Yuridik shaxs o'z nomi, hududi va faoliyatini o'zgartiradi. Input (hammasi ixtiyoriy): `{ "name": "...", "region": "...", "activity": "..." }`. STIR o'zgarmaydi. Output `200`: `organization` obyekti. Tadbirkor uchun `404 ORGANIZATION_NOT_FOUND`.
+
+### Admin panel
+
+Admin panel shu domenda alohida yo'lda (`/admin`), o'z dizayni bilan. Uning API si alohida hujjatda: `ADMIN_API.md`.
 
 ---
 
@@ -144,6 +319,16 @@ Output `201`: `Product` + chatning birinchi savoli:
 
 `firstMessage` ni chat oynasida assistentning birinchi xabari sifatida ko'rsating.
 
+### `GET /products` — mahsulotlarim
+
+Kirgan foydalanuvchining mahsulotlari, yangilari tepada (ko'pi bilan 200 ta).
+
+```json
+{ "products": [ { "id": "prd_...", "name": "Tandir non", "stage": "collecting_costs", "costTemplate": "bakery" } ] }
+```
+
+Har element to'liq `Product` obyekti. Mahsulot bo'lmasa `products: []`.
+
 ### `GET /products/:id`
 
 Output `200`: `Product`.
@@ -157,6 +342,46 @@ Input (hammasi ixtiyoriy):
 ```
 
 Output `200`: yangilangan `Product`.
+
+`costTemplate` ni ham shu yerda o'zgartirish mumkin (`GET /cost-templates` dagi `id`, yoki `null`). Noma'lum `id` → `400 VALIDATION_ERROR`. Tur qo'lda o'zgartirilsa, AI shu mahsulot uchun yozgan savollar o'rniga tanlangan tur savollari so'raladi va savollar boshidan boshlanadi (yozilgan xarajatlar o'chmaydi).
+
+### Mahsulot turi va savollar (2026-12-03)
+
+`Product` da yangi maydon: `"costTemplate": "bakery" | null` — faoliyat turi (non va qandolat, sement ishlab chiqarish, kiyim savdosi, elektr energiyasi va h.k., jami 24 ta). Backend uni mahsulot nomidan aniqlaydi; chat savollari shunga qarab beriladi.
+
+Savollar qayerdan keladi:
+
+1. **AI topadi.** Mahsulot yaratilganda model aynan shu mahsulot uchun 3–8 ta xarajat nomini topadi (asal uchun: asalari oilasi, shakar, banka); backend har biridan savol tuzadi (`«Мука»: сколько сумов уходит на единицу товара?`). Hozir faqat rus tilida yoqilgan (`Accept-Language: ru`): lokal model o'zbekcha nomlarni sifatsiz yozadi, shuning uchun o'zbekchada 2-band ishlaydi. Savollar yaratilgan tilda qoladi.
+2. **Tur shabloni.** Model javob bermasa, shu tur uchun tayyor savollar so'raladi (uch tilda).
+3. **Umumiy ro'yxat.** Yuqoridagilar qamramagan xarajatlar (ijara, soliq, yetkazib berish) har doim oxirida so'raladi.
+
+Savolni har doim backend beradi va javobni o'zi yozib boradi; chat hodisalari (3-bo'lim) o'zgarmagan. Bu rejim server sozlamasiga bog'liq (`CHAT_MODE`); o'chiq bo'lsa `costTemplate` har doim `null` va suhbat avvalgidek ishlaydi.
+
+#### `GET /cost-templates`
+
+Turlar ro'yxati (foydalanuvchi turni qo'lda tuzatishi uchun).
+
+```json
+{ "templates": [{ "id": "bakery", "name": "Non va qandolat", "businessType": "production" }] }
+```
+
+#### `GET /products/:id/questions`
+
+Savollar bo'yicha holat — progress chizig'i uchun. Faqat majburiy savollar sanaladi.
+
+```json
+{
+  "template": { "id": "bakery", "name": "Non va qandolat", "businessType": "production" },
+  "generatedByAi": true,
+  "answered": 3,
+  "total": 8,
+  "current": { "key": "q4", "name": "Упаковка", "question": "«Упаковка»: сколько сумов уходит на единицу товара?", "hint": "Разделите месячный расход на количество, проданное за месяц, — получится сумма на единицу." }
+}
+```
+
+`template: null` — mahsulot hech bir turga tushmadi. `current: null` — barcha majburiy savollar yopilgan. O'lchov birligi va oylik hajm savollari bu hisobga kirmaydi (ular `Product.unit` va `monthlyVolume` da ko'rinadi). Har chat javobidan (`done` hodisasi) keyin qayta so'rang.
+
+Foydalanuvchi javobi misollari, backend hammasini tushunadi: `45 ming`, `1,2 mln`, `yo'q` (bunday xarajat yo'q), `bilmayman` (maslahat va bor bo'lsa rasmiy narx qaytadi), `250 gramm, kilosi 7500` (summani backend o'zi hisoblaydi: 1 875 so'm).
 
 ---
 
@@ -172,16 +397,27 @@ Input:
 
 `message`: 1–2000 belgi. Noto'g'ri bo'lsa oqim ochilmaydi, oddiy JSON xato (`400`) qaytadi.
 
+Foydalanuvchi checkbox kartasidagi takliflarni tasdiqlagandan keyin (`POST /costs/confirm` muvaffaqiyatli bo'lgach) `message` o'rniga hodisa yuboriladi. Shunda AI o'zi davom etib keyingi savolni beradi, foydalanuvchi xabari saqlanmaydi va ko'rsatilmaydi:
+
+```json
+{ "event": "costs_confirmed" }
+```
+
+`message` va `event` dan faqat bittasi yuboriladi.
+
 Javob: `Content-Type: text/event-stream`. Har hodisa `event:` va `data:` (JSON) qatorlaridan iborat, hodisalar bo'sh qator bilan ajratiladi.
 
 | `event` | `data` | Frontend nima qiladi |
 |---|---|---|
 | `token` | `{ "text": "Rahmat, " }` | Matnni joriy xabar pufagiga qo'shadi |
+| `reset` | `{}` | Joriy xabar pufagidagi matnni tozalaydi: shu paytgacha kelgan matn javob emas edi, haqiqiy javob keyin keladi |
+| `activity` | `{ "kind": "web" }` | AI hali yozmayapti, lekin ishlayapti: kutish belgisida shu qadam nomini ko'rsatadi. `kind`: `web` (internetdan narx qidiryapti), `reference` (rasmiy narxlarni tekshiryapti), `suggest` (xarajatlar ro'yxatini tayyorlayapti), `calc` (tannarxni hisoblayapti), `save` (aytilganini yozib olyapti), `market` (bozor tahlilini boshlayapti). Ixtiyoriy: e'tiborsiz qoldirilsa oddiy "o'ylayapman" belgisi qoladi |
 | `cost_added` | `{ "cost": Cost }` | Xarajatlar ro'yxatiga qo'shadi, `GET /calculation` ni yangilaydi |
 | `suggestions` | `{ "items": Cost[] }` | Checkbox kartasini ko'rsatadi |
 | `product_updated` | `{ "product": Product }` | Mahsulot ma'lumotini yangilaydi |
 | `stage` | `{ "stage": "ready_for_market" }` | "Bozorni tahlil qilish" tugmasini ajratib ko'rsatadi |
 | `market_started` | `{ "jobId": "job_..." }` | Kutish ekraniga o'tadi, vazifani kuzatadi |
+| `market_preview` | `{ "found": 14, "stats": { "min", "median", "average", "max", "count" }, "offers": [{ "title", "shop", "site", "price", "url" }] }` | AI mahsulotni internetdan tekshirdi: chat ichida "Internetdan topildi" kartasini ko'rsatadi (narx oralig'i va havolali 12 tagacha e'lon). Ixtiyoriy: e'tiborsiz qoldirilsa ham AI natijani matnda aytadi |
 | `done` | `{ "messageId": "msg_..." }` | Oqim tugadi, inputni ochadi |
 | `error` | `{ "code": "AI_UNAVAILABLE", "message": "..." }` | Xabarni ko'rsatadi, "Qayta yuborish" tugmasi. `error` dan keyin `done` kelmaydi |
 
@@ -374,7 +610,7 @@ Output `202`:
 ```
 
 - `status: "done"` — narxlar bazada tayyor edi, darhol `GET /report` ni chaqiring.
-- `status: "queued"` — jonli qidiruv boshlandi (odatda 5–40 soniya), vazifani kuzating.
+- `status: "queued"` — jonli qidiruv boshlandi (odatda 10–40 soniya, eng ko'pi 75): internet qidiruvi, OLX va Telegram kanallar. Vazifani kuzating.
 
 Chat orqali boshlansa (`market_started` hodisasi), bu endpointni chaqirish shart emas.
 
@@ -418,9 +654,24 @@ Output `200`:
       "sourceName": "@qoqon_ishlab_chiqarish_bozor",
       "url": "https://t.me/Qoqon_ishlab_chiqarish_bozor/56644",
       "collectedAt": "2026-11-14T21:01:09.477Z",
+      "brand": "Samsung",
+      "condition": "new",
+      "details": "8/256 GB, qora",
       "isYou": false
     },
     { "rank": 27, "name": "Siz", "price": 87500, "isYou": true }
+  ],
+  "basis": {
+    "found": 34,
+    "counted": 20,
+    "excluded": { "duplicate": 4, "unit": 0, "used": 10, "outlier": 0, "costBand": 0 },
+    "sources": [{ "name": "OLX", "count": 15 }, { "name": "asaxiy.uz", "count": 4 }, { "name": "@asaxiyuz", "count": 1 }],
+    "text": "O'rtacha narx 20 ta e'londan hisoblandi (OLX 15, asaxiy.uz 4, @asaxiyuz 1). 14 ta e'lon hisobga olinmadi: takror, ishlatilgan yoki narxi bozordan keskin farq qiladiganlar."
+  },
+  "official": null,
+  "brands": [{ "name": "Samsung", "min": 4800000, "median": 5000000, "average": 4973333, "max": 5120000, "count": 3 }],
+  "excluded": [
+    { "rank": 1, "name": "Sotuvchi", "title": "Samsung A55 ideal", "price": 2500000, "sourceName": "olx.uz", "url": "https://...", "condition": "used", "isYou": false, "reason": "used", "reasonText": "Ishlatilgan mahsulot" }
   ],
   "collectedFrom": "2026-11-14T21:01:09.323Z",
   "collectedTo": "2026-11-14T21:01:09.502Z"
@@ -435,7 +686,14 @@ Output `200`:
 | `insufficient` | 3 tadan kam e'lon topildi | `null` | `[]` |
 
 - `shops` narx bo'yicha o'sish tartibida. `isYou: true` qatori — tavsiya narx bilan sizning o'rningiz (faqat `rank`, `name`, `price`, `isYou` maydonlari bor).
-- `source`: `telegram` yoki `site`. `url` — e'lonning o'ziga havola.
+- `source`: `telegram` yoki `site`. `url` — e'lonning o'ziga havola. Internet qidiruvidan topilgan e'lonlarda `sourceName` sayt nomi (`asaxiy.uz`, `texnomart.uz`, ...).
+- `brand`, `condition` (`new` / `used` / `null`), `details` (model, o'lcham, hajm, rang) — e'londa yozilgan bo'lsa to'ldiriladi, aks holda `null`. Jadvalda alohida ustun qilib ko'rsating.
+- **`basis` — o'rtacha narx nimaga asoslangani.** `text` ni statistikaning ostida ko'rsating (tanlangan tilda tayyor gap). `found` — jami topilgan, `counted` — hisobga olingan, `excluded` — nega olinmagani bo'yicha sonlar, `sources` — qaysi manbadan nechta.
+- **`brands`** — hisobga olingan e'lonlar brend bo'yicha: har brendning eng past, o'rta va eng yuqori narxi. "Brendlar bo'yicha narx" jadvali yoki diagrammasi uchun. Brend yozilmagan mahsulotlarda `[]`.
+- **`official`** — Statistika qo'mitasining rasmiy o'rtacha chakana narxi, agar qo'mita aynan shu mahsulotni kuzatsa (guruch, un, shakar, go'sht, tuxum, yog' va boshqa asosiy mahsulotlar); aks holda `null`. Bozor holatidan qat'i nazar keladi (`status` = `insufficient` bo'lsa ham). Namuna: `{ "name": "Guruch", "price": 14999, "unit": "kg", "region": "", "date": "2026-11-11", "comparable": 14999, "source": "narx.stat.uz", "text": "Rasmiy o'rtacha chakana narx: Guruch 14 999 so'm / kg (Statistika qo'mitasi, 2026-11-11)." }`. `comparable` — shu narx foydalanuvchi sotadigan o'lchov birligida (o'lchovlar bir-biriga o'tmasa `null`). Alohida blokda ko'rsating: bu e'lon emas, davlat statistikasi.
+- **O'lchov birligi** — hamma narx mahsulot sotiladigan birlikka keltiriladi (`product.unit`): 50 kg qop 36 000 so'm bo'lsa va mahsulot kg da sotilsa, `price` = 720 bo'ladi, e'londagi asl narx `listedPrice` da (36 000), e'lon birligi `unit` da ("50 kg"). `listedPrice` bor qatorda narx ostiga "e'londa: 36 000 / 50 kg" deb yozing. Boshqa narsani o'lchaydigan birlikdagi e'lonlar (dona sotiladigan mahsulotga kg narxi) hisobga olinmaydi (`reason` = `unit`).
+- **`excluded`** — topilgan, lekin hisobga olinmagan e'lonlar; har birida `reason` (`duplicate`, `unit`, `used`, `outlier`, `cost_band`) va tayyor `reasonText`. "Hisobga olinmagan e'lonlar" degan yig'iladigan ro'yxatda ko'rsating: foydalanuvchi hamma topilganni ko'radi va nega chiqarilganini biladi.
+- Ishlatilgan (b/u) mahsulotlar yangilaridan alohida bozor: yangi e'lonlar 3 tadan ko'p bo'lsa, ishlatilganlar `excluded` ga o'tadi.
 - Bu **sotuv narxlari** (raqobatchi tannarxini bilib bo'lmaydi). Ulgurji narxlar va bozordan keskin chetga chiqqan narxlar jadvalga kiritilmaydi.
 
 ---
@@ -470,6 +728,38 @@ Natija ekrani uchun hammasi bitta so'rovda. Bozor tahlilisiz ham ishlaydi. Outpu
   "warnings": []
 }
 ```
+
+Hisobotda yana ikkita maydon bor. Ikkalasini dastur hisoblaydi (AI emas), matnlar tanlangan tilda tayyor keladi:
+
+```json
+{
+  "verdict": {
+    "status": "profitable",
+    "basis": "market",
+    "price": 4061400,
+    "marginPercent": 21.2,
+    "profitPerUnit": 861400,
+    "profitPerMonth": 17228000,
+    "offers": 40,
+    "title": "Foydali",
+    "text": "Bozorning odatdagi narxi 4 061 400 so'm. Shu narxda har bir sotuvdan 861 400 so'm, oyiga 17 228 000 so'm qoladi (marja 21.2%)."
+  },
+  "levers": [
+    { "kind": "cut_cost", "gainPerMonth": 6400000, "text": "Eng katta xarajatingiz: Xomashyo (tannarxning 100%). Uni 10% arzonlashtirsangiz, har bir donadan 320 000 so'm, oyiga 6 400 000 so'm ko'proq qoladi." }
+  ]
+}
+```
+
+| Maydon | Izoh |
+|---|---|
+| `verdict.status` | `profitable` (marja 15% va undan yuqori), `thin` (0–15%), `loss` (manfiy). Bozorning odatdagi narxida (median) hisoblanadi |
+| `verdict.basis` | `market`: bozor mediani bo'yicha; `recommended`: bozor ma'lumoti yetarli emas, tavsiya narx bo'yicha (`offers` = `null`) |
+| `verdict.title`, `verdict.text` | Ekranning eng tepasida ko'rsatiladi: sarlavha va bir-ikki gapli izoh |
+| `levers[].kind` | `min_price` (zarar qilmaslik uchun eng past narx), `cut_cost` (eng katta xarajatni 10% kamaytirish), `more_volume` (25% ko'proq sotish), `break_even` (zararsizlik hajmi) |
+| `levers[].gainPerMonth` | Shu qadam oyiga qancha qo'shimcha foyda berishi; bitta raqam bilan aytib bo'lmasa `null` |
+
+Xarajat kiritilmagan bo'lsa `verdict` = `null`, `levers` = `[]`.
+
 
 `recommendation`:
 
@@ -516,6 +806,72 @@ Input: `{ "price": 95000 }`. Output `200`:
 
 ---
 
+## Bozor kuzatuvi (2026-12-03)
+
+O'zbekistonda keng tarqalgan 499 ta mahsulot va xizmatning oyma-oy narxlari. Har bir kirgan foydalanuvchi ko'ra oladi. Bu yerda **hech bir sotuvchining nomi chiqmaydi**: faqat eng past, median va eng yuqori narx hamda rasmiy narx. Hozircha ma'lumot mock; API o'zgarmaydi.
+
+Nom va birlik `Accept-Language` tilida keladi. Narxlar so'mda, butun son.
+
+### `GET /monitoring/categories`
+
+```json
+{ "categories": [ { "id": "bread", "name": "Non va un mahsulotlari", "products": 19 } ] }
+```
+
+25 ta kategoriya, katalog tartibida.
+
+### `GET /monitoring/products`
+
+Parametrlar (hammasi ixtiyoriy): `q` — nom bo'yicha qidiruv (uch tilning istalganida), `category` — kategoriya `id` si, `priceBasis` — `tariff` yoki `statistics`, `page` (1 dan), `pageSize` (standart 50, ko'pi bilan 100).
+
+```json
+{
+  "total": 499, "page": 1, "pageSize": 50, "month": "2026-12",
+  "products": [
+    {
+      "id": "tandir-non", "name": "Tandir non", "unit": "dona", "category": "bread", "priceBasis": "statistics",
+      "price": { "min": 4210, "median": 4340, "max": 4460, "sellers": 3 },
+      "officialPrice": 4470,
+      "changePercent": 0
+    }
+  ]
+}
+```
+
+| Maydon | Ma'nosi |
+|---|---|
+| `month` | Narxlar qaysi oyga tegishli (eng oxirgi oy) |
+| `price` | Shu oydagi eng past, median, eng yuqori narx va sotuvchilar soni. **`null` bo'lishi mumkin** (pastga qarang) |
+| `priceBasis` | `tariff` — davlat belgilagan tarif; `statistics` — davlat e'lon qiladigan o'rtacha narx; `null` — rasmiy narx yo'q |
+| `officialPrice` | Rasmiy narx yoki `null` |
+| `changePercent` | Median narxning oldingi oyga nisbatan o'zgarishi, foizda; solishtirib bo'lmasa `null` |
+
+**Bozor raqamlari kimdan olinadi.** Faqat nomsiz tadbirkorlar narxidan; monopolist narxi bu yerga umuman kirmaydi. Biror oyda mahsulotni 3 tadan kam tadbirkor sotgan bo'lsa, raqam ko'rsatilmaydi (aks holda bu bitta sotuvchining o'z narxi bo'lib qolardi): ro'yxatda `price: null`, `changePercent: null`. Tarifli mahsulotlarda (gaz, elektr, suv va h.k.) doim shunday — ularda faqat `officialPrice` (tarif) ko'rsating:
+
+```json
+{ "id": "tabiiy-gaz-aholi-1-m3", "name": "Tabiiy gaz aholi 1 m3", "unit": "m3", "category": "utilities", "priceBasis": "tariff", "price": null, "officialPrice": 1500, "changePercent": null }
+```
+
+### `GET /monitoring/products/:id`
+
+Parametr: `months` — nechta oxirgi oy, 1 dan 24 gacha, standart 4.
+
+```json
+{
+  "product": { "id": "kartoshka-1-kg", "name": "Kartoshka 1 kg", "unit": "kg", "category": "produce", "priceBasis": "statistics" },
+  "months": [
+    { "month": "2026-09", "min": 4630, "median": 4770, "max": 5140, "average": 4794, "sellers": 5, "officialPrice": 4730 },
+    { "month": "2026-10", "min": 4780, "median": 4980, "max": 5450, "average": 5018, "sellers": 5, "officialPrice": 4970 }
+  ]
+}
+```
+
+- Raqam yo'q oyda `min`, `median`, `max`, `average` — `null`, `sellers` — `0`; `officialPrice` ham `null` bo'lishi mumkin. Grafikda bunday nuqtani chizmang (chiziq uzilsin), nol deb ko'rsatmang.
+- So'ralganidan kam oy qaytishi mumkin: ma'lumot 12 oylik bo'lsa, `months=24` ham 12 ta oy beradi. Oylar sonini javobdagi massiv uzunligidan oling.
+- Oxirgi oy — yetarlicha sotuvchi hisobot bergan eng so'nggi oy.
+
+Diagramma uchun: X o'qida oylar, median chiziq, `min`–`max` oralig'i yarim shaffof soha, rasmiy narx punktir chiziq. Topilmasa `404 MONITORED_PRODUCT_NOT_FOUND`; noto'g'ri parametr `400 VALIDATION_ERROR`.
+
 ## 8. Fayl yuklash
 
 ### `POST /products/:id/upload`
@@ -526,7 +882,7 @@ Input: `multipart/form-data`, maydon nomi `file`. Turlari: `xlsx`, `csv`, `pdf`,
 const form = new FormData();
 form.append('file', fileInput.files[0]);
 // Content-Type ni qo'lda qo'ymang, brauzer o'zi belgilaydi
-const { jobId } = await fetch(`${API}/products/${id}/upload`, { method: 'POST', headers: { 'X-Session-Id': sessionId }, body: form }).then((r) => r.json());
+const { jobId } = await fetch(`${API}/products/${id}/upload`, { method: 'POST', headers: { Authorization: `Bearer ${tokens.accessToken}` }, body: form }).then((r) => r.json());
 ```
 
 Output `202`: `{ "jobId": "job_...", "status": "queued" }`
@@ -539,14 +895,14 @@ Eslatma: `xlsx` va `csv` AI siz ham o'qiladi. `pdf` va rasmlar uchun AI kaliti k
 
 ## 9. Xizmat endpointlari
 
-- `GET /health` → `{ "status": "ok", "database": true, "redis": true, "ai": true }`. `ai: false` — AI kaliti sozlanmagan, zaxira rejim ishlayapti.
+- `GET /health` → `{ "status": "ok", "database": true, "redis": true, "ai": true, "aiProviders": [{ "name": "ollama", "ok": true }, { "name": "openrouter", "ok": true }] }`. `ai: false` — hech bir AI xizmati sozlanmagan, zaxira rejim ishlayapti. `aiProviders` — xizmatlar so'raladigan tartibda; `ok: false` — hozir javob bermayapti (masalan, lokal model turgan kompyuter o'chiq), so'rovlar keyingisiga o'tadi.
 - `GET /docs` (prefikssiz: `http://localhost:4000/docs`) — Swagger.
 
 ---
 
 ## 10. Tavsiya etilgan oqim
 
-1. **Kirish:** `POST /sessions` → `greeting` va input. `sessionId` ni saqlang; `401` kelsa yangisini oching.
+1. **Kirish:** Google tugmasi → `POST /auth/google`. Tokenlarni saqlang. `onboardingRequired` bo'lsa → `POST /me/onboarding`. Keyingi ochilishlarda `GET /auth/me` (`greeting`, `examples`).
 2. **Mahsulot:** foydalanuvchi nom yozadi → `POST /products` → `firstMessage` chatda chiqadi.
 3. **Suhbat:** har xabar `POST /chat`. `cost_added` va `suggestions` hodisalarida o'ng paneldagi xarajatlar va tannarxni yangilang (`GET /calculation`).
 4. **Checkbox kartasi:** `suggestions` kelganda ko'rsating. "Tasdiqlash" → `POST /costs/confirm`. Keyin foydalanuvchi suhbatni davom ettiradi.
@@ -560,7 +916,8 @@ Real API dan yozib olingan javoblar (mahsulot: "Futbolka", 54 ta real e'lon):
 
 | Fayl | Endpoint |
 |---|---|
-| `session.json` | `POST /sessions` |
+| `sign-in.json` | `POST /auth/google` (tokenlar yashirilgan) |
+| `me.json` | `GET /auth/me` |
 | `product-created.json`, `product.json` | `POST /products`, `GET /products/:id` |
 | `chat-stream.txt` | `POST /chat` — 5 ta xabarning SSE oqimi |
 | `messages.json` | `GET /messages` |

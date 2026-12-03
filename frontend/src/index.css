@@ -103,6 +103,12 @@ body {
 }
 
 /* Smooth theme switch, only while the class is toggling (see ThemeContext). */
+/* Theme switch as one movement (ThemeContext): the new page is revealed in a circle, no cross-fade. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
 .theme-transition,
 .theme-transition * {
   transition: background-color 220ms ease, border-color 220ms ease, color 220ms ease !important;

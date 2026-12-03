@@ -8,6 +8,7 @@ import { useFeedback } from '@/hooks/useFeedback';
 import type { UiMessage } from '@/hooks/useProductChat';
 import { cn } from '@/utils/cn';
 import { costRate } from '@/utils/format';
+import { useRevealedText } from '@/hooks/useRevealedText';
 import { RichText } from '@/utils/richText';
 import { Logo } from '../layout/Logo';
 import { IconButton } from '../ui/Button';
@@ -69,6 +70,9 @@ interface MessageBubbleProps {
 
 export const MessageBubble = memo(function MessageBubble({ message, unit, onResend, onConfirmSuggestions }: MessageBubbleProps) {
   const { t } = useLanguage();
+  // Streamed text is shown at an even pace; history and user messages come back whole.
+  const { shown, revealing } = useRevealedText(message.content, Boolean(message.streaming));
+  const writing = Boolean(message.streaming) || revealing;
 
   if (message.role === 'user') {
     return (
@@ -109,14 +113,14 @@ export const MessageBubble = memo(function MessageBubble({ message, unit, onRese
               <TypingIndicator label={message.activity ? t.chat.activity[message.activity] : t.chat.thinking} />
             ) : (
               <div className="break-words">
-                <RichText text={message.content} />
-                {message.streaming && <span className="ml-0.5 inline-block h-4 w-[2px] translate-y-0.5 animate-pulse bg-brand" aria-hidden />}
+                <RichText text={shown} />
+                {writing && <span className="ml-0.5 inline-block h-4 w-[2px] translate-y-0.5 animate-pulse bg-brand" aria-hidden />}
               </div>
             )}
           </div>
         )}
 
-        {message.costsAdded && message.costsAdded.length > 0 && (
+        {!revealing && message.costsAdded && message.costsAdded.length > 0 && (
           <ul className="mt-2 flex flex-wrap gap-1.5" aria-label={t.chat.costAdded}>
             {message.costsAdded.map((cost) => (
               <motion.li
@@ -135,7 +139,7 @@ export const MessageBubble = memo(function MessageBubble({ message, unit, onRese
 
         {message.preview && <MarketPreviewCard preview={message.preview} />}
 
-        {message.suggestions && message.suggestions.length > 0 && (
+        {!revealing && message.suggestions && message.suggestions.length > 0 && (
           <SuggestionCard
             items={message.suggestions}
             source={message.suggestionsSource ?? 'ai'}
@@ -161,7 +165,7 @@ export const MessageBubble = memo(function MessageBubble({ message, unit, onRese
           </div>
         )}
 
-        {!message.streaming && message.content && !message.failed && <Actions message={message} />}
+        {!writing && message.content && !message.failed && <Actions message={message} />}
       </div>
     </motion.div>
   );

@@ -26,7 +26,7 @@ Node.js 22+, PostgreSQL 14+ (`pg_trgm` kengaytmasi bilan), Redis 6+.
 
 ```bash
 cd backend
-cp .env.example .env          # DATABASE_URL, TEST_DATABASE_URL va OPENROUTER_API_KEY ni to'ldiring
+cp .env.example .env          # DATABASE_URL, TEST_DATABASE_URL, OPENROUTER_API_KEY, GOOGLE_CLIENT_ID, JWT_SECRET, ADMIN_EMAIL/ADMIN_PASSWORD
 npm install
 npm run migrate               # jadvallarni yaratadi
 npm run build
@@ -68,9 +68,9 @@ Server o'zi yig'adi, qo'lda hech narsa ishga tushirish shart emas. Worker (yoki 
 | Qachon | Nima | Qayerdan |
 |---|---|---|
 | Har kuni 07:00 | Valyuta kursi, rasmiy o'rtacha narxlar, birja kotirovkalari | Markaziy bank, NarxStat, UZEX |
-| Har kecha 02:00 | `backend/data/catalog.json` dagi 185 ta mahsulot bo'yicha e'lonlar | OLX va `sources.json` dagi barcha Telegram kanallar |
+| Har kecha 02:00 | `backend/data/catalog.json` dagi 413 ta mahsulot (14 toifa) bo'yicha e'lonlar | OLX va `sources.json` dagi 20 ta Telegram kanal |
 
-Katalogda yo'q mahsulot foydalanuvchi so'raganda jonli qidiriladi va natija bazada qoladi. Vaqtlar va boshqa sozlamalar `.env` da (`REFERENCE_CRON`, `CATALOG_CRON`, `CATALOG_USE_AI`).
+Katalogda yo'q mahsulot (brend va modelli tovarlar ham) foydalanuvchi so'raganda jonli qidiriladi: internet qidiruvi, OLX va Telegram kanallar. Natija bazada qoladi. Vaqtlar va boshqa sozlamalar `.env` da (`REFERENCE_CRON`, `CATALOG_CRON`, `CATALOG_USE_AI`).
 
 Qo'lda bir marta ishga tushirish:
 
@@ -78,8 +78,14 @@ Qo'lda bir marta ishga tushirish:
 npm run refresh                          # rasmiy narxlar va kurs
 npm run refresh -- catalog               # butun katalog
 npm run refresh -- catalog tort sement   # faqat shu mahsulotlar
+npm run refresh -- catalog --category=food,sport   # faqat shu toifalar
+npm run refresh -- catalog --ai-max=2000  # shu yig'ishda AI ko'pi bilan 2000 e'lon o'qiydi (standart: CATALOG_AI_MAX_OFFERS)
+npm run refresh -- catalog --rejudge      # bazadagi e'lonlarni ham qayta o'qiydi (saralash qoidalari o'zgarganda)
+npm run refresh -- catalog --web tort     # har mahsulotni internetdan ham qidiradi (har qidiruv pullik)
 npm run collect -- "tort" "somsa"        # katalogda yo'q istalgan mahsulot (AI bilan)
 ```
+
+Katalog yig'ishda AI xarajati cheklangan: `CATALOG_USE_AI=true` bo'lsa ham bitta yig'ishda model `CATALOG_AI_MAX_OFFERS` tadan ortiq e'lon o'qimaydi (o'lchov: 1000 e'lon taxminan 0.25 USD). Limit tugagach yig'ish qoidalar bilan davom etadi; mahsulotlar toifalar bo'yicha navbatma-navbat olinadi, shuning uchun limit hamma toifaga teng taqsimlanadi. Modelga faqat mahsulot nomi sarlavhada yoki birinchi qatorlarda uchraydigan e'lonlar beriladi.
 
 Mahsulot qo'shish: `backend/data/catalog.json` ga `"nom|русское название"` qatori. Telegram kanal qo'shish: `backend/data/sources.json` ga `{ "channel": "kanal_nomi", "title": "Ko'rinadigan nom" }`. Qaysi manbalardan yig'ish mumkin va qaysilaridan mumkin emasligi: `docs/SOURCES.md`.
 
@@ -94,3 +100,9 @@ Mahsulot qo'shish: `backend/data/catalog.json` ga `"nom|русское назв�
 | `npm run fixtures` | `fixtures/` ni ishlab turgan API dan qayta yozib oladi |
 | `npm run refresh` | Jadvaldagi yig'ishni qo'lda bir marta bajaradi (rasmiy narxlar yoki katalog) |
 | `npm run collect` | Berilgan mahsulotlar bo'yicha e'lonlarni AI bilan yig'adi |
+| `npm run enrich` | Bazadagi e'lonlarga marka, holat (yangi/ishlatilgan) va variantni AI bilan to'ldiradi (bir marta; AI balansidan sarflaydi) |
+| `scripts/sync-to-server.sh` | Shu kompyuterda yig'ilgan e'lon va NarxStat narxlarini serverga ko'chiradi (`DEPLOY.md`) |
+
+## Kirish va hujjatlar
+
+Foydalanuvchilar Google orqali kiradi, administrator email va parol bilan (`/admin`). Frontend jamoasi uchun: `FRONTEND_API.md` (asosiy ilova, "1. Kirish va ro'yxatdan o'tish" dan boshlang) va `ADMIN_API.md` (admin panel). Ichki tuzilish: `ARCHITECTURE.md`, 11-bo'lim.

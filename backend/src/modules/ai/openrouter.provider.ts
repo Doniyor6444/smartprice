@@ -15,6 +15,8 @@ const DEFAULT_MODELS: Record<AiTier, string[]> = {
 const COOLDOWN_MS = 120_000;
 /** A model that has not started answering by then is treated as busy. */
 const FIRST_RESPONSE_TIMEOUT_MS = 15_000;
+/** A web search runs before the model starts writing, and the answer is not streamed, so it gets longer. */
+const WEB_SEARCH_TIMEOUT_MS = 40_000;
 const MAX_OUTPUT_TOKENS = 16_000;
 const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
 
@@ -25,7 +27,7 @@ interface ToolCall {
 }
 type ReasoningDetail = Record<string, unknown>;
 type ContentPart =
-  | { type: 'text'; text: string }
+  | { type: 'text'; text: string; cache_control?: { type: 'ephemeral' } }
   | { type: 'image_url'; image_url: { url: string } }
   | { type: 'file'; file: { filename: string; file_data: string } };
 type Message =
@@ -47,7 +49,10 @@ interface StreamChunk {
 
 interface Completion {
   error?: { code?: number | string; message?: string };
-  choices?: { finish_reason?: string | null; message?: { content?: string | null } }[];
+  choices?: {
+    finish_reason?: string | null;
+    message?: { content?: string | null; annotations?: { type?: string; url_citation?: { url?: string; title?: string } }[] };
+  }[];
 }
 
 interface Round {
@@ -108,13 +113,14 @@ export class OpenRouterProvider implements AiProvider {
     mayRetry: () => boolean,
     attempt: (model: string, signal: AbortSignal, started: () => void) => Promise<T>,
     prefer?: string,
+    firstResponseMs = FIRST_RESPONSE_TIMEOUT_MS,
   ): Promise<T> {
     // With every model cooling down this fails at once, so callers fall back to their rule-based path without a wait.
     let lastError: unknown = new AiError('every configured model is busy or unavailable', this.name);
     const models = this.models(tier);
     for (const model of prefer ? [prefer, ...models.filter((m) => m !== prefer)] : models) {
       const slow = new AbortController();
-      const timer = setTimeout(() => slow.abort(new Error(`no response in ${FIRST_RESPONSE_TIMEOUT_MS} ms`)), FIRST_RESPONSE_TIMEOUT_MS);
+      const timer = setTimeout(() => slow.abort(new Error(`no response in ${firstResponseMs} ms`)), firstResponseMs);
       try {
         return await attempt(model, signal ? AbortSignal.any([signal, slow.signal]) : slow.signal, () => clearTimeout(timer));
       } catch (error) {
@@ -135,7 +141,7 @@ export class OpenRouterProvider implements AiProvider {
     const response = await fetch(`${this.baseUrl}/chat/completions`, {
       method: 'POST',
       headers: { Authorization: `Bearer ${this.config.OPENROUTER_API_KEY}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...body, ...(this.sendsReasoning ? { reasoning: { effort: 'low' } } : {}) }),
+      body: JSON.stringify({ ...(this.sendsReasoning ? { reasoning: { effort: 'low' } } : {}), ...body }),
       signal,
     });
     if (!response.ok) throw new ApiError(response.status, errorText(await response.text().catch(() => '')));
@@ -148,7 +154,15 @@ export class OpenRouterProvider implements AiProvider {
       function: { name: tool.name, description: tool.description, parameters: jsonSchemaOf(tool.schema) },
     }));
     const messages: Message[] = [
-      { role: 'system', content: params.system },
+      params.systemStatic
+        ? {
+            role: 'system',
+            content: [
+              { type: 'text', text: params.systemStatic, cache_control: { type: 'ephemeral' } },
+              { type: 'text', text: params.system },
+            ],
+          }
+        : { role: 'system', content: params.system },
       ...params.messages.map((m): Message => ({ role: m.role, content: m.content })),
     ];
     let text = '';
@@ -157,9 +171,19 @@ export class OpenRouterProvider implements AiProvider {
     let current: string | undefined;
     let roundShown = false;
 
+    let firstRound = true;
     const runRound = async (model: string, signal: AbortSignal, started: () => void): Promise<Round> => {
       const response = await this.post(
-        { model, messages, tools: tools.length ? tools : undefined, max_tokens: MAX_OUTPUT_TOKENS, stream: true },
+        {
+          model,
+          messages,
+          tools: tools.length ? tools : undefined,
+          max_tokens: MAX_OUTPUT_TOKENS,
+          stream: true,
+          // Measured on the fast tier: without the thinking phase the first words arrive in ~0.7 s instead of ~2.5 s.
+          ...(params.tier === 'fast' && this.sendsReasoning ? { reasoning: { enabled: false } } : {}),
+          ...(params.toolFirst && firstRound && tools.length ? { tool_choice: 'required' } : {}),
+        },
         signal,
       );
       const round: Round = { text: '', toolCalls: [], reasoning: [] };
@@ -196,7 +220,16 @@ export class OpenRouterProvider implements AiProvider {
       for (let round = 0; round < MAX_TOOL_ROUNDS; round++) {
         roundShown = false;
         const result = await this.withModels(params.tier, params.signal, () => !roundShown, runRound, current);
+        firstRound = false;
         if (result.toolCalls.length === 0) return text;
+        const discard = () => {
+          if (!result.text) return;
+          text = text.slice(0, text.length - result.text.length);
+          params.onDiscard?.();
+        };
+        // A reply written alongside tools that only record things can stand; anything else is thinking aloud.
+        const mayFinish = Boolean(result.text && params.canFinishAfter);
+        if (!mayFinish) discard();
 
         messages.push({
           role: 'assistant',
@@ -204,9 +237,14 @@ export class OpenRouterProvider implements AiProvider {
           tool_calls: result.toolCalls,
           ...(result.reasoning.length ? { reasoning_details: result.reasoning } : {}),
         });
+        let finished = mayFinish;
         for (const call of result.toolCalls) {
-          messages.push({ role: 'tool', tool_call_id: call.id, content: await this.runToolCall(params, call) });
+          const output = await this.runToolCall(params, call);
+          messages.push({ role: 'tool', tool_call_id: call.id, content: output });
+          if (finished && !params.canFinishAfter?.(call.function.name, output, result.text)) finished = false;
         }
+        if (finished) return text;
+        if (mayFinish) discard();
       }
       return text;
     } catch (error) {
@@ -249,15 +287,31 @@ export class OpenRouterProvider implements AiProvider {
 
     try {
       // An empty or malformed answer from one model is a reason to ask the next, exactly like an outage.
-      return await this.withModels(params.tier, params.signal, () => true, async (model, signal) => {
-        const response = await this.post({ model, messages, response_format: responseFormat, max_tokens: MAX_OUTPUT_TOKENS }, signal);
-        const body = (await response.json()) as Completion;
-        if (body.error) throw new ApiError(Number(body.error.code) || 502, body.error.message ?? 'provider error');
-        const choice = body.choices?.[0];
-        const raw = choice?.message?.content;
-        if (!raw) throw new AiError(`model returned no output (finish reason: ${choice?.finish_reason ?? 'unknown'})`, this.name);
-        return params.schema.parse(parseJson(raw));
-      });
+      // OpenRouter's web plugin: search results (Exa index) are placed before the model, which then answers from them.
+      const web = params.webSearch ? { plugins: [{ id: 'web', engine: 'exa', max_results: params.webSearch.maxResults }] } : {};
+      return await this.withModels(
+        params.tier,
+        params.signal,
+        () => true,
+        async (model, signal) => {
+          const response = await this.post({ model, messages, response_format: responseFormat, max_tokens: MAX_OUTPUT_TOKENS, ...web }, signal);
+          const body = (await response.json()) as Completion;
+          if (body.error) throw new ApiError(Number(body.error.code) || 502, body.error.message ?? 'provider error');
+          const choice = body.choices?.[0];
+          const raw = choice?.message?.content;
+          if (!raw) throw new AiError(`model returned no output (finish reason: ${choice?.finish_reason ?? 'unknown'})`, this.name);
+          const data = params.schema.parse(parseJson(raw));
+          params.onSources?.(
+            (choice?.message?.annotations ?? [])
+              .map((a) => a.url_citation)
+              .filter((c): c is { url: string; title?: string } => typeof c?.url === 'string')
+              .map((c) => ({ url: c.url, title: c.title ?? '' })),
+          );
+          return data;
+        },
+        params.preferModel,
+        params.webSearch ? WEB_SEARCH_TIMEOUT_MS : undefined,
+      );
     } catch (error) {
       throw toAiError(error, this.name);
     }

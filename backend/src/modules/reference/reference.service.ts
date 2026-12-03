@@ -15,6 +15,16 @@ export interface ReferenceHit {
   date: string;
 }
 
+/** The statistics committee's average retail price for a product it tracks. */
+export interface OfficialPrice {
+  name: string;
+  price: number;
+  unit: string | null;
+  /** Empty string for the whole country. */
+  region: string;
+  date: string;
+}
+
 export interface RefreshSummary {
   rates: number | string;
   narxstat: number | string;
@@ -108,6 +118,28 @@ export class ReferenceService {
   }
 
   /**
+   * The official average retail price for the product, when the statistics committee tracks exactly this
+   * product: the region's figure if the seller's region is known and published, otherwise the national one.
+   * Matching is strict (whole words), because a wrong official price is worse than none.
+   */
+  async official(productName: string, region?: string | null): Promise<OfficialPrice | null> {
+    const rows = await this.prisma.$queryRaw<{ name: string; price: bigint; unit: string | null; region: string; observedOn: Date }[]>`
+      SELECT DISTINCT ON (item_code, region) name, price, unit, region, observed_on AS "observedOn"
+      FROM reference_prices
+      WHERE source = 'narxstat'
+      ORDER BY item_code, region, observed_on DESC`;
+    const matching = rows.filter((row) => tracksProduct(productName, row.name));
+    if (matching.length === 0) return null;
+    // Several tracked items can fit a short name ("un": first grade and top grade): the plainest name is the common one.
+    const name = [...new Set(matching.map((row) => row.name))].sort((a, b) => a.length - b.length)[0];
+    const regionWord = normalizeName(region ?? '').split(' ')[0] ?? '';
+    const ofItem = matching.filter((row) => row.name === name);
+    const row = (regionWord.length >= 3 && ofItem.find((r) => normalizeName(r.region).startsWith(regionWord))) || ofItem.find((r) => r.region === '') || null;
+    if (!row) return null;
+    return { name: row.name, price: Number(row.price), unit: row.unit, region: row.region, date: row.observedOn.toISOString().slice(0, 10) };
+  }
+
+  /**
    * Latest benchmark prices whose name matches the query: the national figure and, when a region
    * is given, that region's figure. Best matches first.
    */
@@ -138,4 +170,20 @@ export class ReferenceService {
       date: row.observedOn.toISOString().slice(0, 10),
     }));
   }
+}
+
+/** Endings a tracked item's word may carry beyond the product's own word ("un" / "uni", "baliq" / "baliqlar"). */
+const MAX_SUFFIX = 3;
+
+/**
+ * Whether an officially tracked item is the product itself: every word of the product name has to be a word
+ * of the item name (give or take an ending). "tort" matches nothing; "guruch" matches "Guruch"; "qizil olma"
+ * does not match "Olma", since the committee's figure is for apples in general.
+ */
+export function tracksProduct(productName: string, itemName: string): boolean {
+  const words = (text: string) => normalizeName(text).split(' ').filter((word) => word.length >= 2 && !/^\d+$/.test(word));
+  const product = words(productName);
+  const item = words(itemName);
+  if (product.length === 0) return false;
+  return product.every((word) => item.some((other) => other === word || (other.startsWith(word) && other.length - word.length <= MAX_SUFFIX)));
 }

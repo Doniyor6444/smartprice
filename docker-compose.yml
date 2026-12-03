@@ -3,8 +3,14 @@
 #   .env          - shu papkada: POSTGRES_PASSWORD, DOMAIN, API_PORT (namuna: .env.example)
 #   backend/.env  - AI kalitlari va ilova sozlamalari (namuna: backend/.env.example)
 # HTTPS bilan (domen kerak):  docker compose --profile https up -d --build
+# Jurnallar cheklangan: aks holda oylar davomida disk to'ladi.
+x-logging: &logging
+  driver: json-file
+  options: { max-size: "20m", max-file: "5" }
+
 x-backend: &backend
   build: ./backend
+  logging: *logging
   env_file: ./backend/.env
   restart: unless-stopped
   environment: &backend-env
@@ -21,6 +27,7 @@ services:
   db:
     image: postgres:17
     restart: unless-stopped
+    logging: *logging
     environment:
       POSTGRES_USER: smp
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD ni .env ga yozing}
@@ -37,6 +44,7 @@ services:
   redis:
     image: redis:7-alpine
     restart: unless-stopped
+    logging: *logging
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 3s
@@ -70,6 +78,7 @@ services:
     image: caddy:2-alpine
     profiles: ["https"]
     restart: unless-stopped
+    logging: *logging
     environment:
       DOMAIN: ${DOMAIN:-localhost}
     ports:

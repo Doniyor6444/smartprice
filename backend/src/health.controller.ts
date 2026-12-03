@@ -22,6 +22,6 @@ export class HealthController {
     ]);
     const ok = database && redis;
     if (!ok) reply.status(HttpStatus.SERVICE_UNAVAILABLE);
-    return { status: ok ? 'ok' : 'degraded', database, redis, ai: this.ai.available };
+    return { status: ok ? 'ok' : 'degraded', database, redis, ai: this.ai.available, aiProviders: this.ai.status() };
   }
 }

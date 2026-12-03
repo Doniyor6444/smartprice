@@ -15,6 +15,9 @@
     "migrate": "prisma migrate deploy",
     "collect": "node dist/scripts/collect.js",
     "refresh": "node dist/scripts/refresh.js",
+    "enrich": "node dist/scripts/enrich.js",
+    "seed:mock": "node dist/scripts/seed-monitoring.js",
+    "admin:create": "node dist/scripts/admin-create.js",
     "loadtest": "node dist/scripts/loadtest.js",
     "fixtures": "node dist/scripts/capture-fixtures.js"
   },
@@ -48,6 +51,7 @@
     "dotenv": "^18.0.10",
     "exceljs": "^4.4.0",
     "ioredis": "^6.0.0",
+    "jose": "^5.10.0",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2",
     "zod": "^4.6.7"

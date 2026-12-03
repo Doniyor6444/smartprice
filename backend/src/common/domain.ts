@@ -27,7 +27,8 @@ export type CostPer = (typeof COST_PERS)[number];
 export type Stage = (typeof STAGES)[number];
 
 /** Whole so'm. Upper bound keeps arithmetic far inside the safe-integer range. */
-export const money = z.number().int().min(0).max(1_000_000_000_000);
+export const MAX_MONEY = 1_000_000_000_000;
+export const money = z.number().int().min(0).max(MAX_MONEY);
 export const percent = z.number().min(0).max(100);
 
 /**

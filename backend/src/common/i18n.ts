@@ -11,13 +11,54 @@ export function parseLocale(header: string | undefined): Locale {
 }
 
 const messages = {
-  SESSION_REQUIRED: {
-    uz: 'X-Session-Id sarlavhasi kerak',
-    'uz-Cyrl': 'X-Session-Id сарлавҳаси керак',
-    ru: 'Нужен заголовок X-Session-Id',
+  AUTH_REQUIRED: { uz: 'Tizimga kirish kerak', 'uz-Cyrl': 'Тизимга кириш керак', ru: 'Нужно войти в систему' },
+  TOKEN_INVALID: { uz: "Kirish tokeni yaroqsiz. Qayta kiring", 'uz-Cyrl': 'Кириш токени яроқсиз. Қайта киринг', ru: 'Недействительный токен. Войдите заново' },
+  TOKEN_EXPIRED: { uz: 'Kirish tokeni muddati tugagan', 'uz-Cyrl': 'Кириш токени муддати тугаган', ru: 'Срок действия токена истёк' },
+  GOOGLE_TOKEN_INVALID: {
+    uz: "Google orqali kirish tasdiqlanmadi. Qayta urinib ko'ring",
+    'uz-Cyrl': 'Google орқали кириш тасдиқланмади. Қайта уриниб кўринг',
+    ru: 'Вход через Google не подтверждён. Попробуйте ещё раз',
   },
-  SESSION_INVALID: { uz: 'Sessiya topilmadi', 'uz-Cyrl': 'Сессия топилмади', ru: 'Сессия не найдена' },
+  CREDENTIALS_INVALID: { uz: "Email yoki parol noto'g'ri", 'uz-Cyrl': 'Email ёки пароль нотўғри', ru: 'Неверный email или пароль' },
+  USER_BLOCKED: { uz: 'Hisobingiz bloklangan', 'uz-Cyrl': 'Ҳисобингиз блокланган', ru: 'Ваш аккаунт заблокирован' },
+  FORBIDDEN: { uz: "Bu amalga ruxsat yo'q", 'uz-Cyrl': 'Бу амалга рухсат йўқ', ru: 'Нет доступа к этому действию' },
+  ONBOARDING_REQUIRED: {
+    uz: 'Avval hisob turini tanlang: tadbirkor yoki yuridik shaxs',
+    'uz-Cyrl': 'Аввал ҳисоб турини танланг: тадбиркор ёки юридик шахс',
+    ru: 'Сначала выберите тип аккаунта: предприниматель или юридическое лицо',
+  },
+  ALREADY_ONBOARDED: { uz: 'Hisob turi allaqachon tanlangan', 'uz-Cyrl': 'Ҳисоб тури аллақачон танланган', ru: 'Тип аккаунта уже выбран' },
+  ORGANIZATION_REQUIRED: {
+    uz: "Yuridik shaxs uchun tashkilot nomi va STIR kerak",
+    'uz-Cyrl': 'Юридик шахс учун ташкилот номи ва СТИР керак',
+    ru: 'Для юридического лица нужны название организации и ИНН',
+  },
+  STIR_INVALID: { uz: "STIR 9 ta raqamdan iborat bo'lishi kerak", 'uz-Cyrl': 'СТИР 9 та рақамдан иборат бўлиши керак', ru: 'ИНН должен состоять из 9 цифр' },
+  STIR_TAKEN: {
+    uz: "Bu STIR bilan tashkilot allaqachon ro'yxatdan o'tgan",
+    'uz-Cyrl': 'Бу СТИР билан ташкилот аллақачон рўйхатдан ўтган',
+    ru: 'Организация с таким ИНН уже зарегистрирована',
+  },
+  USE_ADMIN_PANEL: {
+    uz: 'Bu hisob administratorga tegishli. Admin panel orqali kiring',
+    'uz-Cyrl': 'Бу ҳисоб администраторга тегишли. Админ панел орқали киринг',
+    ru: 'Это аккаунт администратора. Войдите через админ-панель',
+  },
+  MONOPOLY_STATUS_UNCHANGED: {
+    uz: 'Tashkilot allaqachon shu holatda',
+    'uz-Cyrl': 'Ташкилот аллақачон шу ҳолатда',
+    ru: 'Организация уже в этом статусе',
+  },
+  ACCOUNT_CONFLICT: {
+    uz: "Bu email boshqa Google hisobiga bog'langan. Avvalgi Google hisobingiz bilan kiring",
+    'uz-Cyrl': 'Бу email бошқа Google ҳисобига боғланган. Аввалги Google ҳисобингиз билан киринг',
+    ru: 'Этот email привязан к другому аккаунту Google. Войдите прежним аккаунтом Google',
+  },
+  USER_NOT_FOUND: { uz: 'Foydalanuvchi topilmadi', 'uz-Cyrl': 'Фойдаланувчи топилмади', ru: 'Пользователь не найден' },
+  ORGANIZATION_NOT_FOUND: { uz: 'Tashkilot topilmadi', 'uz-Cyrl': 'Ташкилот топилмади', ru: 'Организация не найдена' },
   PRODUCT_NOT_FOUND: { uz: 'Mahsulot topilmadi', 'uz-Cyrl': 'Маҳсулот топилмади', ru: 'Товар не найден' },
+  MONITORED_PRODUCT_NOT_FOUND: { uz: 'Kuzatuvdagi mahsulot topilmadi', 'uz-Cyrl': 'Кузатувдаги маҳсулот топилмади', ru: 'Товар в мониторинге не найден' },
+  MONOPOLIST_NOT_FOUND: { uz: 'Monopolist topilmadi', 'uz-Cyrl': 'Монополист топилмади', ru: 'Монополист не найден' },
   COST_NOT_FOUND: { uz: 'Xarajat topilmadi', 'uz-Cyrl': 'Харажат топилмади', ru: 'Расход не найден' },
   JOB_NOT_FOUND: { uz: 'Vazifa topilmadi', 'uz-Cyrl': 'Вазифа топилмади', ru: 'Задача не найдена' },
   VALIDATION_ERROR: {
@@ -102,6 +143,7 @@ const messages = {
   SCENARIO_MARKET: { uz: "Bozor o'rtachasi", 'uz-Cyrl': 'Бозор ўртачаси', ru: 'Средняя по рынку' },
   SCENARIO_PREMIUM: { uz: 'Premium', 'uz-Cyrl': 'Премиум', ru: 'Премиум' },
   YOU: { uz: 'Siz', 'uz-Cyrl': 'Сиз', ru: 'Вы' },
+  UNIT_DEFAULT: { uz: 'dona', 'uz-Cyrl': 'дона', ru: 'шт.' },
   CAT_material: { uz: 'Xomashyo', 'uz-Cyrl': 'Хомашё', ru: 'Сырьё' },
   CAT_packaging: { uz: 'Qadoq', 'uz-Cyrl': 'Қадоқ', ru: 'Упаковка' },
   CAT_labor: { uz: 'Mehnat', 'uz-Cyrl': 'Меҳнат', ru: 'Труд' },

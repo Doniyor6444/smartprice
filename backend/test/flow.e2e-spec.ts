@@ -1,7 +1,7 @@
 import { newId } from '../src/common/ids';
 import { CollectorService } from '../src/modules/collector/collector.service';
 import type { RawListing, SourceAdapter } from '../src/modules/collector/types';
-import { createClient, TestClient } from './helpers';
+import { parseSse, createClient, TestClient } from './helpers';
 
 const names = (events: { event: string }[]) => events.map((e) => e.event);
 
@@ -28,7 +28,7 @@ describe('conversation with a scripted model, market from stored offers, report'
 
   beforeAll(async () => {
     api = await createClient();
-    api.fake.onExtract('normalize_product', () => ({ normalizedName: 'tort', category: 'Qandolat', searchQueries: ['tort', 'торт'] }));
+    api.fake.onExtract('normalize_product', () => ({ normalizedName: 'tort', brand: null, category: 'Qandolat', searchQueries: ['tort', 'торт'] }));
     const { body } = await api.send('POST', '/products', { name: 'Uy sharoitida tort 1 kg' });
     productId = body.id;
     expect(body.category).toBe('Qandolat');
@@ -62,13 +62,15 @@ describe('conversation with a scripted model, market from stored offers, report'
 
   it('gives the model its rules, the current state and a history that starts with the user', async () => {
     const call = api.fake.chatCalls[0];
+    // The fixed rules travel separately from the per-turn state so that providers can cache them.
+    call.system = `${call.systemStatic}\n${call.system}`;
     expect(call.system).toContain('Never work out a unit cost');
     expect(call.system).toContain('decline politely');
     expect(call.system).toContain('Logistics');
     expect(call.system).toContain('Product: Uy sharoitida tort 1 kg');
     expect(call.system).toContain('Reply in Uzbek in Latin script');
     expect(call.messages[0].role).toBe('user');
-    expect(call.tools.map((t) => t.name)).toEqual(['set_product_details', 'add_cost', 'suggest_costs', 'skip_cost_category', 'lookup_reference_price', 'get_calculation', 'start_market_analysis']);
+    expect(call.tools.map((t) => t.name)).toEqual(['set_product_details', 'add_cost', 'suggest_costs', 'skip_cost_category', 'lookup_reference_price', 'check_product_online', 'nothing_to_record', 'get_calculation', 'start_market_analysis']);
   });
 
   it('shows AI suggestions as checkboxes that do not count until confirmed', async () => {
@@ -107,6 +109,53 @@ describe('conversation with a scripted model, market from stored offers, report'
 
     const unknown = await api.send('POST', `/products/${productId}/costs/confirm`, { items: [{ id: 'cst_nope', accepted: true }] });
     expect(unknown.status).toBe(404);
+  });
+
+  it('goes on to the next question when the interface reports that suggestions were confirmed', async () => {
+    const before = (await api.get(`/products/${productId}/messages`)).body.messages.length;
+    api.fake.enqueueChat([{ text: 'Rahmat, yozib oldim. Qadoqqa qancha ketadi?' }]);
+    const events = parseSse((await api.send('POST', `/products/${productId}/chat`, { event: 'costs_confirmed' })).raw);
+    expect(names(events)).toEqual(['token', 'done']);
+
+    // The model is told what happened; no user message is stored or shown for it.
+    const call = api.fake.chatCalls[api.fake.chatCalls.length - 1];
+    expect(call.messages[call.messages.length - 1]).toMatchObject({ role: 'user', content: expect.stringContaining('Note from the application') });
+    const { messages } = (await api.get(`/products/${productId}/messages`)).body;
+    expect(messages).toHaveLength(before + 1);
+    expect(messages[messages.length - 1]).toMatchObject({ role: 'assistant', content: 'Rahmat, yozib oldim. Qadoqqa qancha ketadi?' });
+
+    const both = await api.send('POST', `/products/${productId}/chat`, { message: 'salom', event: 'costs_confirmed' });
+    expect(both.status).toBe(400);
+  });
+
+  it('reports what the assistant is doing while a tool runs', async () => {
+    api.fake.enqueueChat([{ tool: 'get_calculation', input: {} }, { text: "Tannarx 57 000 so'm." }]);
+    const events = parseSse((await api.send('POST', `/products/${productId}/chat`, { message: 'tannarx?' })).raw);
+    expect(names(events)).toEqual(['activity', 'token', 'done']);
+    expect(events[0].data).toEqual({ kind: 'calc' });
+  });
+
+  it('takes back text written before a tool whose result the answer depends on', async () => {
+    api.fake.enqueueChat([{ text: 'Hozir qarab beraman. ' }, { tool: 'get_calculation', input: {} }, { text: "Tannarx 57 000 so'm." }]);
+    const events = await api.chat(productId, 'tannarx qancha?');
+    expect(names(events)).toEqual(['token', 'reset', 'token', 'done']);
+    const { messages } = (await api.get(`/products/${productId}/messages`)).body;
+    expect(messages[messages.length - 1].content).toBe("Tannarx 57 000 so'm.");
+  });
+
+  it('takes back the model\'s English note to itself written before it records a cost', async () => {
+    api.fake.enqueueChat([
+      { text: "The user gave a flour cost directly. I'll record it as a material cost." },
+      { tool: 'add_cost', input: { name: 'Un', category: 'material', type: 'variable', amount: 1_875, per: 'unit' } },
+      { text: "Yozib oldim: un — 1 875 so'm." },
+    ]);
+    const events = await api.chat(productId, 'un 250 gramm, kilosi 7500');
+    expect(names(events)).toContain('reset');
+    const { messages } = (await api.get(`/products/${productId}/messages`)).body;
+    expect(messages[messages.length - 1].content).toBe("Yozib oldim: un — 1 875 so'm.");
+    // The later tests count on the product's costs as they were.
+    const added = events.find((e) => e.event === 'cost_added')!.data.cost.id;
+    expect((await api.send('DELETE', `/costs/${added}`)).status).toBeLessThan(300);
   });
 
   it('does not start market analysis while required costs are missing', async () => {
@@ -170,7 +219,10 @@ describe('conversation with a scripted model, market from stored offers, report'
   it('builds the full report', async () => {
     const { status, body } = await api.get(`/products/${productId}/report`);
     expect(status).toBe(200);
-    expect(Object.keys(body)).toEqual(['product', 'calculation', 'market', 'recommendation', 'scenarios', 'warnings']);
+    expect(Object.keys(body)).toEqual(['product', 'calculation', 'market', 'verdict', 'levers', 'recommendation', 'scenarios', 'warnings']);
+    expect(['profitable', 'thin', 'loss']).toContain(body.verdict.status);
+    expect(body.verdict.text).toContain("so'm");
+    expect(body.levers.map((l: { kind: string }) => l.kind)).toContain('cut_cost');
     expect(body.product).toMatchObject({ id: productId, stage: 'done' });
     expect(body.calculation.unitCost).toBe(57_000);
     expect(body.market.stats.median).toBe(150_000);
@@ -296,9 +348,9 @@ describe('live market collection job', () => {
   });
   const adapter = (name: string, search: SourceAdapter['search']): SourceAdapter => ({ name, type: 'site', search });
 
-  async function readyProduct(name: string) {
+  async function readyProduct(name: string, cost = 80_000) {
     const { body } = await api.send('POST', '/products', { name, unit: 'dona', monthlyVolume: 100 });
-    await api.send('POST', `/products/${body.id}/costs`, { name: 'Xarid', category: 'material', type: 'variable', amount: 80_000, per: 'unit' });
+    await api.send('POST', `/products/${body.id}/costs`, { name: 'Xarid', category: 'material', type: 'variable', amount: cost, per: 'unit' });
     return body.id as string;
   }
 
@@ -371,11 +423,11 @@ describe('live market collection job', () => {
   it('uses the model verdicts when a model is available', async () => {
     api.fake.onExtract('judge_listings', () => ({
       items: [
-        { index: 0, match: true, price: 10, currency: 'USD', unit: 'dona', isWholesale: false },
-        { index: 1, match: true, price: 140_000, currency: 'UZS', unit: 'dona', isWholesale: false },
-        { index: 2, match: true, price: null, currency: 'UZS', unit: null, isWholesale: false },
-        { index: 3, match: false, price: 150_000, currency: 'UZS', unit: 'dona', isWholesale: false },
-        { index: 4, match: true, price: 999, currency: 'UZS', unit: 'dona', isWholesale: false },
+        { index: 0, match: true, price: 10, currency: 'USD', unit: 'dona', isWholesale: false, brand: null, condition: 'unknown', details: null },
+        { index: 1, match: true, price: 140_000, currency: 'UZS', unit: 'dona', isWholesale: false, brand: null, condition: 'unknown', details: null },
+        { index: 2, match: true, price: null, currency: 'UZS', unit: null, isWholesale: false, brand: null, condition: 'unknown', details: null },
+        { index: 3, match: false, price: 150_000, currency: 'UZS', unit: 'dona', isWholesale: false, brand: null, condition: 'unknown', details: null },
+        { index: 4, match: true, price: 999, currency: 'UZS', unit: 'dona', isWholesale: false, brand: null, condition: 'unknown', details: null },
       ],
     }));
     collector.useAdapters([
@@ -393,6 +445,72 @@ describe('live market collection job', () => {
     const market = (await api.get(`/products/${productId}/market`)).body;
     // $10 × 12 800; the structured 135 000 outranks the model's 999; unmatched and unpriced offers are dropped.
     expect(market.shops.filter((s: { isYou: boolean }) => !s.isYou).map((s: { price: number }) => s.price)).toEqual([128_000, 135_000, 140_000]);
+    api.fake.reset();
+  });
+
+  it('finds a branded product on the open web, keeps links the search returned, and explains the figures', async () => {
+    const offers = [
+      { title: 'Samsung Galaxy A55 8/256 qora', shop: 'Asaxiy', price: 4_800_000, currency: 'UZS', url: 'https://asaxiy.test/a55', note: 'yangi' },
+      { title: 'Samsung Galaxy A55 8/256', shop: 'Texnomart', price: 5_000_000, currency: 'UZS', url: 'https://www.texnomart.test/a55' },
+      { title: 'Samsung Galaxy A55 5G', shop: 'Alifshop', price: 400, currency: 'USD', url: 'https://alifshop.test/a55' },
+      { title: 'Samsung A55 ideal', shop: 'Sotuvchi', price: 2_500_000, currency: 'UZS', url: 'https://bozor.test/list', note: 'ishlatilgan' },
+      { title: 'Samsung A55 karobka bor', shop: 'Sotuvchi 2', price: 2_700_000, currency: 'UZS', url: 'https://bozor.test/list' },
+      { title: 'Samsung Galaxy A55', shop: 'Uydirma', price: 1_000_000, currency: 'UZS', url: 'https://not-in-results.test/a55' },
+    ];
+    api.fake.onExtract('web_prices', (params) => {
+      expect(params.webSearch).toEqual({ maxResults: 10 });
+      params.onSources?.(['https://asaxiy.test/a55', 'https://texnomart.test/x', 'https://alifshop.test/a55', 'https://bozor.test/list'].map((url) => ({ url, title: '' })));
+      return { offers };
+    });
+    api.fake.onExtract('judge_listings', (params) => {
+      const given = JSON.parse(params.prompt.split('Offers:\n')[1]) as { index: number; title: string }[];
+      return {
+        items: given.map(({ index, title }) => ({
+          index,
+          match: true,
+          price: null,
+          currency: 'UZS',
+          unit: 'dona',
+          isWholesale: false,
+          brand: 'Samsung',
+          condition: /ideal|karobka/.test(title) ? 'used' : 'new',
+          details: '8/256 GB',
+        })),
+      };
+    });
+    collector.useAdapters([]);
+    const productId = await readyProduct('Samsung Galaxy A55', 4_200_000);
+    // The web lookup starts when the product is created; the analysis either finds its offers stored or joins the same search.
+    const { body } = await api.send('POST', `/products/${productId}/market/analyze`);
+    await api.waitForJob(body.jobId);
+
+    const market = (await api.get(`/products/${productId}/market`)).body;
+    expect(market.status).toBe('ready');
+    // The invented link is dropped; $400 is priced at the stored rate; the two used phones are listed but not counted.
+    const rows = market.shops.filter((s: { isYou: boolean }) => !s.isYou);
+    expect(rows.map((s: { price: number }) => s.price)).toEqual([4_800_000, 5_000_000, 5_120_000]);
+    expect(rows[0]).toMatchObject({ name: 'Asaxiy', sourceName: 'asaxiy.test', brand: 'Samsung', condition: 'new', details: '8/256 GB', url: 'https://asaxiy.test/a55' });
+    expect(market.excluded.map((e: { price: number; reason: string; url: string }) => [e.price, e.reason, e.url])).toEqual([
+      [2_500_000, 'used', 'https://bozor.test/list'],
+      [2_700_000, 'used', 'https://bozor.test/list'],
+    ]);
+    expect(market.excluded[0].reasonText).toBe('Ishlatilgan mahsulot');
+    expect(market.basis).toMatchObject({ found: 5, counted: 3, excluded: { duplicate: 0, used: 2, outlier: 0, costBand: 0 } });
+    expect(market.basis.text).toContain("O'rtacha narx 3 ta e'londan hisoblandi");
+    expect(market.brands).toEqual([{ name: 'Samsung', min: 4_800_000, median: 5_000_000, average: 4_973_333, max: 5_120_000, count: 3 }]);
+    api.fake.reset();
+  });
+
+  it('does not answer a different model number from stored offers', async () => {
+    const searches: string[] = [];
+    api.fake.onExtract('web_prices', (params) => (searches.push(params.prompt), { offers: [] }));
+    collector.useAdapters([]);
+    const productId = await readyProduct('Samsung Galaxy A35', 3_500_000);
+    const { body } = await api.send('POST', `/products/${productId}/market/analyze`);
+    expect(body.status).toBe('queued'); // the stored A55 offers are another product
+    await api.waitForJob(body.jobId);
+    expect((await api.get(`/products/${productId}/market`)).body.status).toBe('insufficient');
+    expect(searches.length).toBeGreaterThan(0);
     api.fake.reset();
   });
 
@@ -434,7 +552,7 @@ describe('file upload', () => {
   const upload = async (filename: string, content: Buffer | string, type = 'text/csv') => {
     const form = new FormData();
     form.append('file', new Blob([typeof content === 'string' ? content : new Uint8Array(content)], { type }), filename);
-    const response = await fetch(`${api.baseUrl}/products/${productId}/upload`, { method: 'POST', headers: { 'x-session-id': api.sessionId }, body: form });
+    const response = await fetch(`${api.baseUrl}/products/${productId}/upload`, { method: 'POST', headers: { authorization: `Bearer ${api.accessToken}` }, body: form });
     return { status: response.status, body: (await response.json()) as any };
   };
 

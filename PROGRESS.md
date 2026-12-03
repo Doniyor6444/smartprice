@@ -1,6 +1,97 @@
 # PROGRESS — SmartPrice AI backend
 
-Oxirgi yangilanish: 2026-11-15. Davom ettirish uchun: shu faylni, keyin `git log` ni o'qing.
+Oxirgi yangilanish: 2026-12-03. Davom ettirish uchun: shu faylni, keyin `git log` ni o'qing.
+
+## 2026-12-03: yangi yo'nalish — AI for market monitoring (8 bosqich)
+
+Egasining topshirig'i (`~/Documents/claude uchun.odt`): Google orqali kirish va rollar, monopolistni ajratish, lokal LLM (Ollama `qwen3:8b`, Tailscale orqali), ~500 mahsulotli mock data, qonuniy narx qoidalari (VM 722-son 29.12.2023 va VM 54-son 05.02.1999), raqobatchilar va davlat narxi bilan taqqoslash (grafik va jadval uchun API), admin panel va regulyator ko'rinishi, lokal model uchun internet qidiruvi, frontend uchun md hujjatlar. Faqat backend. Har bosqich: dizayn (`docs/superpowers/specs/`) → egasining tasdig'i → reja (`docs/superpowers/plans/`) → kod va testlar.
+
+| # | Bosqich | Holat |
+|---|---|---|
+| 1 | Auth va RBAC | **Bajarildi** (pastda) |
+| 2 | Ollama provayderi, mahsulot turiga qarab savollar | **Bajarildi**, haqiqiy `qwen3:8b` bilan sinaldi (pastda) |
+| 3 | Mock data (~500 mahsulot, oyma-oy narxlar) | **Bajarildi** (2026-12-03), pastda |
+| 4 | Qonuniy tannarx va narx qoidalari | Boshlanmagan |
+| 5 | Taqqoslash API (raqobatchilar, davlat narxi, marja, foyda va zarar) | Boshlanmagan |
+| 6 | Admin panel diagrammalari va regulyator API | **Qisman**: regulyator API tayyor (3-bosqich bilan birga); anonim tadbirkorlar diagrammalari qolgan |
+| 7 | Lokal model uchun internet qidiruvi | Boshlanmagan |
+| 8 | Frontend uchun yakuniy md va API hujjati | Har bosqichda to'ldirib boriladi |
+
+Egasining qarorlari: anonim sessiya yo'q; admin panel o'sha domenda `/admin` yo'lida, alohida UX/UI, email va parol bilan; monopolist = STIR reyestrda + admin tasdig'i; yangi ochiq repo `github.com/Doniyor6444/smartprice` (`origin`; eski repo `old-origin`).
+
+### 2-bosqich: lokal model va mahsulotga qarab savollar (bajarildi)
+
+Dizayn: `docs/superpowers/specs/2026-12-03-local-llm-guided-chat-design.md`. Arxitektura: `ARCHITECTURE.md` 12-bo'lim. Frontend uchun: `FRONTEND_API.md` "Mahsulot turi va savollar".
+
+- `OllamaProvider` (`/api/chat`, `think: false`, JSON sxema), provayderlar zanjiri `AI_PROVIDERS=ollama,openrouter`, tez voz kechish (60 s), `/health` da `aiProviders`.
+- 24 ta faoliyat turi shabloni (`backend/data/cost-templates.json`), nomdan tur aniqlash (kalit so'zlar, noaniq bo'lsa model).
+- Egasining qarori (2026-12-03): **savolni AI yozsin.** Mahsulot yaratilganda model shu mahsulot uchun savollarni yozadi (`generate_cost_questions`); shablon unga namuna va zaxira. Savolni navbat bilan kod beradi, javobni kod yozadi.
+- "250 gramm, kilosi 7500" kabi javobdan model faqat sonlarni ajratadi, hisobni kod qiladi.
+- Yo'l-yo'lakay tuzatildi: qoidaga asoslangan zaxira suhbat kirillcha "нет", "да", "йўқ" ni tushunmas edi (`\b` faqat lotin harflarini biladi).
+
+Tekshiruv (shu kompyuterda): `npm run lint` toza, `npm run build` o'tdi, `npm test` 359 / 359, `npm run test:e2e` 105 / 105. Mustaqil tekshiruvdan keyin tuzatildi: model aytgan har bir son foydalanuvchi xabarida bo'lishi shart (o'ylab topilgan summa yozilmaydi); "45.000" endi 45 000 deb o'qiladi; "3 kun", "2 ishchi", "10%", "100$", "kuniga 50 ming" summa sifatida yozilmaydi; "oyiga 3 mln" oylik xarajat bo'lib yoziladi; qo'lda kiritilgan xarajat o'z kategoriyasidagi savollarni yopadi; sekin javob Ollama'ni 60 soniyaga o'chirib qo'ymaydi (faqat ulanish xatosi). Qurilgan server soxta Ollama serveriga ulanib ishga tushirildi: `/health` → `ollama ok`, mahsulot yaratildi, AI yozgan savollar bilan suhbat, `200 gramm, kilosi 12000` → 2 400 so'm yozildi.
+
+**Haqiqiy `qwen3:8b` bilan sinov (2026-12-03, noutbuk `win-or9ehquth8q`, Tailscale `100.64.238.76:11434`, ~46 token/s):**
+
+| O'lchov | Natija |
+|---|---|
+| Murakkab javobni o'qish ("250 грамм, килограмм по 7500", "1,8 метр, метри 35 минг", "200 gramm, kilosi 12000") | 3 tilda to'g'ri, 1,0–1,5 s |
+| "bunaqa xarajatim yo'q", "такого расхода нет" | to'g'ri o'tkazib yuborildi, 0,4–0,5 s |
+| "oyiga 2 mln", "в месяц 6 млн" | oylik xarajat bo'lib yozildi, 0,7 s |
+| Oddiy javob ("35 ming", "билмайман", "йўқ") | modelsiz, 0,0 s |
+| Mahsulot yaratish, rus tili (AI xarajat nomlarini topadi) | 6,5 s |
+| Mahsulot yaratish, o'zbek tili (shablon) | 1,4–2,3 s |
+| Model birinchi marta yuklanganda | 35 s gacha (keyin `OLLAMA_KEEP_ALIVE=30m` xotirada ushlab turadi) |
+
+**Model sifati bo'yicha xulosa.** `qwen3:8b` o'zbekcha to'liq savol yoza olmaydi: bitta ma'nosiz gapni 6 marta takrorladi ("Bir bosh tog' asali yasash uchun necha so'mlik tayyor asal ketadi?"). Faqat xarajat nomlarini so'raganda: rus tilida yaxshi ("Сахар для кормления пчёл", "Стеклянные банки с крышкой", "Работа пасечника"), o'zbekchada yaroqsiz ("Ko'ylak uchun poyiz", "sifatli qaytma", "шифер ҳужуми", ba'zan inglizcha). Shuning uchun:
+
+- Model endi faqat **qisqa xarajat nomlarini** topadi; savol gapini kod tuzadi (`«Мука»: сколько сумов уходит на единицу товара?`). Takror, mahsulot nomining o'zi, boshqa alifbodagi nom rad etiladi; 3 tadan kam qolsa shablon so'raladi.
+- Standart sozlama `AI_QUESTION_LOCALES=ru`: AI nomlari faqat rus tilida ishlatiladi, o'zbekchada (lotin va kirill) qo'lda yozilgan 24 ta shablon so'raladi. O'zbekchada ham yoqish: `AI_QUESTION_LOCALES=ru,uz,uz-Cyrl` (sifat yuqoridagidek bo'ladi).
+
+**Tekshirilmagan:** serverga chiqarilmagan (production server Tailscale tarmog'ida emas); OpenRouter zaxirasiga o'tish haqiqiy kalit bilan sinalmagan (faqat testlarda); bir vaqtda bir nechta foydalanuvchi bilan noutbukdagi model tezligi o'lchanmagan.
+
+Ma'lum cheklovlar: AI topgan xarajat nomlari yaratilgan tilda qoladi (til almashtirilsa tarjima qilinmaydi); so'z bilan yozilgan sonlar ("bir yarim metr") o'qilmaydi, jami summa so'raladi; mahsulot yaratish ketma-ket 2–3 model chaqiruvini kutadi; bir vaqtda yuborilgan ikki xabar bitta javobni ikki marta yozishi mumkin; shablon almashtirilganda avval yozilgan xarajatlar qoladi; lokal model uchun internet qidiruvi 7-bosqichda.
+
+### 1-bosqich: Auth va RBAC (bajarildi)
+
+- **Kirish:** `POST /auth/google` (Google ID token → access JWT 15 daqiqa + almashinuvchi refresh token 30 kun), `/auth/refresh`, `/auth/logout`, `GET /auth/me`. `POST /sessions` va `X-Session-Id` olib tashlandi; hamma mahsulot yo'llari `Authorization: Bearer` talab qiladi.
+- **Ro'yxatdan o'tish:** `POST /me/onboarding` — tadbirkor yoki yuridik shaxs (nom + STIR). STIR reyestrda (`data/dominant-entities.json`, 25 ta o'ylab topilgan "Demo ..." korxona, STIR `200000001`–`200000025`) bo'lsa `pending`.
+- **Admin:** `POST /admin/auth/login`, foydalanuvchilar ro'yxati va bloklash, tashkilotlar, monopolistni tasdiqlash yoki rad etish, reyestr. Birinchi admin `.env` dan (`ADMIN_EMAIL`, `ADMIN_PASSWORD`); `npm run admin:create`.
+- **Demo zaxirasi:** `AUTH_DEV_LOGIN=true` + `AUTH_DEV_LOGIN_KEY` bilan `POST /auth/dev-login` (standart o'chiq, admin tokeni bermaydi). `npm run fixtures` va `npm run loadtest` endi shu orqali kiradi.
+- **Baza:** `users`, `organizations`, `dominant_entities`, `refresh_tokens`; `products.user_id`. Eski `sessions` va egasiz mahsulotlar o'chirilmadi.
+- **Hujjatlar:** `FRONTEND_API.md` (1-bo'lim qayta yozildi), yangi `ADMIN_API.md`, `ARCHITECTURE.md` 11-bo'lim.
+
+Tekshiruv (shu kompyuterda): `npm run lint` toza, `npm run build` o'tdi, `npm test` 234 / 234, `npm run test:e2e` 78 / 78. Mustaqil tekshiruvdan keyin tuzatildi: boshqa Google hisobi mavjud hisob emaili bilan kira olmaydi (`ACCOUNT_CONFLICT`); `AUTH_IDENTITY=fake` productionda rad etiladi; kirish limiti faqat muvaffaqiyatsiz urinishlarni sanaydi; Google tekshiruvchisi lokal imzolangan tokenlar bilan sinaldi (`aud`, `iss`, `email_verified`, muddat, begona kalit). Qurilgan server 4001-portda ishga tushirilib, curl bilan to'liq oqim sinaldi: dev-login → ro'yxatdan o'tmasdan mahsulot `403` → yuridik shaxs (STIR reyestrda) `pending` → mahsulot yaratildi → admin kirdi → monopolistni tasdiqladi → `GET /auth/me` da `isMonopolist: true`; sotuvchi `/admin/users` da `403`.
+
+**Tekshirilmagan:** haqiqiy Google tokeni bilan kirish (`GOOGLE_CLIENT_ID` hali yo'q; tekshiruvchi faqat lokal kalit bilan sinalgan, Google'ning o'z kalitlari bilan emas).
+
+**Keyinga qoldirilgan mayda kamchiliklar:** bloklash paytida uchib ketayotgan so'rov keshni qayta yozsa, bloklangan foydalanuvchi 60 soniyagacha ishlashi mumkin; bir vaqtda ikki marta birinchi kirish `500` berishi mumkin; almashgan refresh token 30 soniya ichida bir necha marta ishlatilishi mumkin; ism va rasm keyingi kirishlarda yangilanmaydi; eski refresh tokenlar bazadan tozalanmaydi. Hal qilinmagan savollar: istalgan foydalanuvchi istalgan STIR ni egallashi mumkin (egalik isboti yo'q, admin bo'shata olmaydi); tadbirkor keyin yuridik shaxsga o'ta olmaydi. Serverga chiqarilmagan: production serverda hali eski (sessiyali) versiya ishlayapti va hozirgi frontend (`frontend/`) yangi backend bilan ishlamaydi, to kirish ekrani qo'shilmaguncha. Chiqarishda serverdagi `backend/.env` ga `JWT_SECRET`, `GOOGLE_CLIENT_ID`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` qo'shilishi shart (JWT_SECRET siz production ishga tushmaydi).
+
+### 3-bosqich: mock ma'lumot va bozor kuzatuvi (bajarildi, 2026-12-03)
+
+- **Katalog:** `backend/data/mock-market.json` — 25 kategoriya, 499 mahsulot va xizmat, nomlari o'zbek (lotin, kirill) va rus tilida. 55 tasini reyestrdagi monopolistlar ishlab chiqaradi, 24 tasi davlat tarifi, 56 tasida davlat e'lon qiladigan o'rtacha narx bor. Narxlar taxminiy, statistika emas.
+- **Sotuvchilar:** reyestrdagi 25 monopolist (nomi bilan) va 72 nomsiz tadbirkor.
+- **Narxlar:** 12 oy, 24 300 qator (mahsulot × sotuvchi × oy): narx, tannarx, sotilgan hajm. Yillik o'sish 6–14%, meva-sabzavotda mavsumiylik, tarifda pog'onali o'zgarish. Har ishga tushirishda bir xil natija.
+- **Ataylab qo'yilgan 6 ta holat** (oxirgi 4 oyda): sement, shakar, un — keskin o'sish; gaz, benzin, issiq suv — rasmiy narxdan yuqori. Jami 18 ta ogohlantirish.
+- **API:** `/monitoring/categories`, `/monitoring/products`, `/monitoring/products/:id` (hamma uchun, nomsiz); `/admin/regulator/summary`, `/alerts`, `/monopolists`, `/monopolists/:id`, `/products/:id` (admin). Standart davr oxirgi 4 oy, `months=1..24`.
+- **Shu bosqichda qo'shimcha:** `GET /products` (mahsulotlarim); erkin suhbatda modelning o'ziga yozgan inglizcha eslatmasi javob bo'lib ketmaydigan qilindi (serverdagi jonli sinovda topildi).
+- **Mustaqil tekshiruvdan keyin tuzatildi:** sotuvchiga ko'rinadigan bozor raqamlari endi faqat nomsiz tadbirkorlardan va kamida 3 sotuvchi bo'lganda (ilgari tarifli mahsulotda monopolistning aniq narxi ko'rinib qolardi); tushib qolgan oy ustidan sakrash ham `sharp_rise` beradi; "oxirgi oy" yetarlicha to'lgan oy bo'yicha; `MONITORING_SEED_MOCK` standart `false`, yoqilganda eskirgan mock'ni o'zi yangilaydi; mock'da ekilgan qoidabuzarlik tannarxni ko'tarmaydi; ikki mahsulot birligi `kg` ga to'g'rilandi.
+- **Testlar:** 382 unit, 125 e2e.
+- **Server:** `CHAT_MODE=guided` yoqildi (savollarni ilova beradi, model javobni o'qiydi); Tailscale o'rnatildi, lekin hisobga kirish egadan kutilmoqda — ungacha server noutbukdagi modelni ko'rmaydi va OpenRouter bilan ishlaydi.
+
+Cheklovlar: ma'lumot mock; ogohlantirish chegaralari (15%, 5%) vaqtinchalik, qonuniy qoidalar 4-bosqichda; "regulyator" alohida rol emas, admin hisobi bilan kiriladi; mock faqat `MONITORING_SEED_MOCK=true` muhitda o'zi yangilanadi. Keyinga qoldirilgan mayda ishlar: `q` dagi `%`/`_` belgilari va nol bayt (500 o'rniga 400), ogohlantirishlar ro'yxatini sahifalash, haqiqiy hajm uchun `(product_id, month)` indeksi va so'rovlarni yengillashtirish, mavsumiylikni mahsulot darajasida berish.
+
+## 2026-11-16: ma'lumot aniqligi, katalog, interfeys
+
+**Bozor raqamlari aniqroq.** E'lon narxlari mahsulot sotiladigan o'lchov birligiga keltiriladi (`backend/src/common/units.ts`): 50 kg qop 36 000 so'm → 720 so'm/kg; dona sotiladigan mahsulotga kg yoki komplekt narxi solishtirilmaydi; birligi yozilmagan e'lon birligi ma'lum e'lonlar (yoki rasmiy narx) darajasidan 4 baravardan ortiq farq qilsa chiqariladi. Statistika qo'mitasi kuzatadigan mahsulotlarda rasmiy o'rtacha chakana narx alohida ko'rsatiladi (`market.official`). Sinov (real ma'lumot): "sement, 50 kg qop" da 7 ta kg narxi qop narxlaridan ajratildi; "guruch, kg" da rasmiy narx 14 999 so'm/kg, FixPrice ning 950 g lik qadog'i 21 053 so'm/kg ga keltirildi.
+
+**Katalog 185 → 413 mahsulot, 14 toifa** (yangi: sport, agro, pets, business, textile, gifts), Telegram kanallar 18 → 20. Bu kompyuterdagi baza: 8 874 → 11 633 e'lon (9 837 tasi AI tekshirgan), 190 → 286 mahsulot (yig'ish davom etmoqda edi). Serverga ko'chirildi: 12 064 e'lon.
+
+**AI xarajati o'lchovi (muhim).** Katalog e'lonlarini o'qish: 1000 e'lon ≈ 0.25 USD (Gemini Flash-Lite, matn 350 belgigacha qisqartirilgan holda ham). Birinchi urinishda oziq-ovqat toifasini to'liq qayta o'qish 8 daqiqada 1.32 USD sarfladi (taxmindan 3 baravar ko'p: Telegram postlari uzun, e'lonlarning ~90% i rad etiladi), yig'ish to'xtatildi. Shundan keyin qo'shildi: (1) modelga faqat mahsulot nomi sarlavha yoki birinchi 200 belgida uchraydigan e'lonlar beriladi (o'lchov: 31% tejaydi); (2) `CATALOG_AI_MAX_OFFERS` — bitta yig'ishda model o'qiydigan e'lonlar chegarasi (standart 500, serverda 200), tugagach yig'ish qoidalar bilan davom etadi; (3) mahsulotlar toifalar bo'yicha navbatma-navbat olinadi. Cheklangan yig'ish: 3 000 e'lon = 0.79 USD. Ogohlantirish: `CATALOG_USE_AI=true` bilan chegarasiz yangi katalogni serverda ishga tushirish bir kechada butun oylik limitni sarflashi mumkin edi.
+
+**Chat.** `activity` hodisasi: AI yozishdan oldin nima qilayotgani (internetdan qidirish, yozib olish). Frontendda javob bir tekis chiqadi, mavzu View Transitions bilan almashadi.
+
+**Ochiq.** Serverda bu kompyuterdagi qayta o'qish rad etgan 53 ta OLX e'loni qolgan (pitsa 21, somsa 8, non 6…): sinxronlash hech narsa o'chirmaydi, o'chirish foydalanuvchi qarori. Yangi mahsulotlarning bir qismi faqat qoidalar bilan yig'ilgan (tekshirilmagan); ular keyingi yig'ishlarda limit doirasida tekshiriladi.
 
 ## Holat
 
@@ -72,15 +163,44 @@ Shu kuni avtomatik yig'ish qo'shildi: rasmiy narxlar (Markaziy bank, NarxStat, U
 
 ## Server (2026-11-15)
 
-Contabo VPS da Docker Compose bilan ishlayapti, API `http://<server-ip>:4000` da ochiq (HTTPS va domen yo'q). Bazaga shu kompyuterdan 7 557 e'lon va 550 NarxStat qatori ko'chirildi; `CATALOG_USE_AI=true`.
+Contabo VPS (6 vCPU, 12 GB), Docker Compose. API: `https://173-212-228-139.sslip.io/api/v1` (Caddy, Let's Encrypt sertifikati; o'z domeni yo'q, `sslip.io` nomi ishlatilgan). 4000-port tashqaridan yopiq. `CATALOG_USE_AI=true`. `ufw`, `fail2ban`, kunlik zaxira nusxa (`/root/backups`, 7 kun) yoqilgan.
 
-Shu serverdan manbalar: CBU, UZEX va Telegram ishlaydi; `narx.stat.uz` ulanmaydi; OLX 403 qaytaradi. Oqibati: serverda OLX e'lonlari va NarxStat narxlari yangilanmaydi, foydalanuvchi katalogda yo'q mahsulot so'rasa jonli qidiruv faqat Telegram kanallardan topadi. Tafsilot: `DEPLOY.md`.
+Bazaga shu kompyuterdan 7 557 e'lon va 550 NarxStat qatori ko'chirildi (`scripts/sync-to-server.sh`).
+
+Shu serverdan manbalar: CBU, UZEX va Telegram ishlaydi; `narx.stat.uz` ulanmaydi; OLX 403 qaytaradi. Oqibati: serverda OLX e'lonlari va NarxStat narxlari o'zi yangilanmaydi (ko'chirish skripti bilan yangilanadi), foydalanuvchi katalogda yo'q mahsulot so'rasa jonli qidiruv faqat Telegram kanallardan topadi. Tafsilot: `DEPLOY.md`.
+
+### Tezlik (serverda o'lchangan, O'zbekistondan, tarmoq kechikishi ~140 ms)
+
+| So'rov | Oldin | Keyin |
+|---|---|---|
+| `POST /products` (yangi nom) | 3,7 s | 2,0 s |
+| `POST /products` (oldin so'ralgan nom) | 3,7 s | 0,19 s |
+| `GET /report` (birinchi marta) | 3,4 s | 2,2 s |
+| `GET /report` (takror) | 3,4 s | 0,15 s |
+| Qolgan endpointlar | 0,15–0,3 s | o'zgarmadi |
+| Chat: xarajat kartasi / matn boshlanishi | 1,6–1,9 s / 3,4 s | o'zgarmadi |
+
+Qilingan: mahsulot nomini normallashtirish natijasi Redis da 30 kun saqlanadi; hisobot maslahati tez model bilan yoziladi, 24 soat keshlanadi, parallel so'rovlar bitta AI chaqiruvini bo'lishadi; javoblar siqiladi (SSE dan tashqari).
+
+Chat tezlashmadi: xarajat yozilgan har xabar ikki AI bosqichi (tool chaqiruvi, keyin matn), har biri 1–1,9 s. Model sozlamasi bilan qisqarmaydi (Sonnet da reasoning ni o'chirib bo'lmaydi, Haiku tezroq emas); qisqartirish uchun chat siklini qayta qurish kerak.
+
+## Internetdan real vaqtda qidirish (2026-11-16)
+
+- **Internet qidiruvi** (`collector/web-search.ts`): mahsulot OpenRouter web qidiruvi (Exa) orqali ikki ibora bilan (o'zbekcha va ruscha) qidiriladi, model sahifalardagi narxlarni o'qiydi. Havolasi qidiruv qaytargan saytlarga tegishli bo'lmagan e'lon tashlanadi. Natija 6 soat keshlanadi. Bir mahsulot taxminan 2 sent.
+- **Qachon ishlaydi:** mahsulot yaratilganda fonda (natija hakamdan o'tib bazaga yoziladi), chatning birinchi javobida (`check_product_online` vositasi, `market_preview` hodisasi) va jonli bozor tahlilida. Tungi katalogda ishlamaydi.
+- **E'lon maydonlari:** `brand`, `condition` (new/used), `details`. Eski 7 562 e'lon `npm run enrich` bilan to'ldirildi (serverda: 2 723 tasida marka, 3 535 tasida variant).
+- **Bozor javobi:** `basis` (nechta e'londan, qaysi manbadan, nechta va nega chiqarilgan), `brands` (brend bo'yicha narx), `excluded` (hisobga olinmagan e'lonlar sababi bilan). Ishlatilgan mahsulotlar yangilaridan alohida.
+- **Brend va model:** brend aytilgan mahsulot faqat shu brend e'lonlari bilan solishtiriladi; model raqami boshqa e'lonlar aralashmaydi (A55 ≠ A35).
+
+Serverda sinalgan (`https://173-212-228-139.sslip.io`): Artel televizor (Texnomart, Prom.uz, Elso, OLX; 10 e'lon), Nike Air Force 1 (OLX, Wildberries, Glotr; 17), Artel muzlatgich (Texnomart, Mytech, OLX; 27), Nutella 350 g (3), bolalar velosipedi 16" (16), do'ppi (22). Chatning birinchi javobi 5–9 s, bozor tahlili 1–7 s (mahsulot yaratilgandan keyin qidiruv fonda tugagan bo'lsa bir zumda).
+
+Ma'lum kamchiliklar: OLX xususiy e'lonlarida holat ko'pincha yozilmagan, shuning uchun yangi va ishlatilgan narxlar aralashishi mumkin; kam uchraydigan brendli oziq-ovqatda 3–5 e'lon topiladi; bir brendning turli modellari (Artel muzlatgichning hammasi) bitta o'rtachaga kiradi.
 
 ## Tekshirilmagan
 
 0. **Avtomatik yig'ish.** Butun katalogning ikkinchi (bosqichma-bosqich) yurishi va uning xarajati o'lchanmagan; jadval vaqti kelganda o'zi ishga tushishi kuzatilmagan.
 
-1. **Docker (qisman tekshirildi).** Serverda `docker compose up -d --build` ishladi: to'rtta konteyner yondi, migratsiyalar qo'llandi, `health` hammasiga `true` qaytardi. HTTPS profili (Caddy) sinalmagan. Bu kompyuterda Docker ga ruxsat yo'q (`permission denied` on docker.sock). `docker compose config` sintaksisni qabul qildi, lekin konteynerlar ishga tushirilmagan. Xususan `USER node` ostida `prisma migrate deploy` ishlashi tekshirilmagan.
+1. **Docker (qisman tekshirildi).** Serverda `docker compose up -d --build` ishladi: to'rtta konteyner yondi, migratsiyalar qo'llandi, `health` hammasiga `true` qaytardi. HTTPS profili (Caddy) ham ishladi. Bu kompyuterda Docker ga ruxsat yo'q (`permission denied` on docker.sock). `docker compose config` sintaksisni qabul qildi, lekin konteynerlar ishga tushirilmagan. Xususan `USER node` ostida `prisma migrate deploy` ishlashi tekshirilmagan.
 2. **AI hakam bilan to'liq bozor yig'ish (`npm run collect`).** Bazadagi 567 e'lon AI siz saralangan. Bitta jonli yig'ishda AI hakamning bir to'plami bo'sh javob qaytardi va qoidalarga o'tildi; sababi aniqlanmagan (endi bunday holda keyingi model sinaladi, tugash sababi logga yoziladi).
 3. **OpenRouter modellari orasida avtomatik o'tish real nosozlikda.** Band yoki limitdagi modeldan keyingisiga o'tish faqat unit testlarda (soxta 429) tekshirilgan; real sinovda birinchi model har doim javob berdi.
 

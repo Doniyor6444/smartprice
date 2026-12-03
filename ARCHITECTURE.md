@@ -14,7 +14,7 @@ Frontend (React)
 └──────┬───────┘               └──────┬───────┘
        │                              │
        ▼                              ▼
-  PostgreSQL ◀──────────────────── Redis (BullMQ navbati, sessiya keshi, limit)
+  PostgreSQL ◀──────────────────── Redis (BullMQ navbati, foydalanuvchi keshi, limit)
                                       │
                     AI (OpenRouter), OLX, Telegram kanallar
 ```
@@ -33,7 +33,7 @@ Frontend (React)
 | AI ishlamay qoldi yoki kalit yo'q | Har AI qadamining qoidaga asoslangan zaxirasi bor (5-bo'lim) |
 | Bitta manba yiqildi | Manbalar parallel va mustaqil; xato faqat logga yoziladi |
 | Tashqi xizmat osilib qoldi | Har chaqiruvda vaqt chegarasi: AI 30 s, manba 10 s, butun qidiruv 45 s |
-| Ko'p so'rov | Sessiya bo'yicha limit (240/daq), worker parallelligi 4 |
+| Ko'p so'rov | Foydalanuvchi bo'yicha limit (240/daq), worker parallelligi 4 |
 | Hisoblash | Sof funksiya, bazaga so'rovdan tashqari ~1 ms |
 
 O'lchangan natija (50 parallel foydalanuvchi, 4300 so'rov, bitta jarayon): 1785 so'rov/s, xatosiz; `/health` p95 24 ms, `/calculation` p95 38 ms, `/price-check` p95 37 ms.
@@ -43,9 +43,13 @@ O'lchangan natija (50 parallel foydalanuvchi, 4300 so'rov, bitta jarayon): 1785 
 ```
 backend/src/
 ├── main.ts, worker.ts, bootstrap.ts, app.module.ts, health.controller.ts
-├── common/        config, xatolar, i18n (uz / uz-Cyrl / ru), sessiya guard, SSE, translit
+├── common/        config, xatolar, i18n (uz / uz-Cyrl / ru), SSE, translit
+│   └── auth/      AuthGuard, RolesGuard, OnboardedGuard, @Roles, @UserId, rollar ro'yxati, IP limiti
 ├── modules/
-│   ├── session/       POST /sessions
+│   ├── auth/          kirish: Google (IdentityProvider interfeysi ortida), tokenlar, parol xeshi
+│   ├── user/          foydalanuvchi, DTO, guardlar uchun qisqa kesh
+│   ├── organization/  yuridik shaxs, STIR, ustun mavqeli korxonalar reyestri (mock), monopolist holati
+│   ├── admin/         /admin/*: admin kirishi, foydalanuvchilar, tashkilotlar, monopolist qarori
 │   ├── product/       mahsulot CRUD, bosqich (stage) mantiqi, nom normalizatori
 │   ├── cost/          xarajat CRUD, tasdiqlash, "bunday xarajat yo'q"
 │   ├── calculation/   tannarx, marja, zararsizlik (sof funksiyalar)
@@ -161,7 +165,7 @@ Suhbatdagi AI `lookup_reference_price` tooli orqali rasmiy narxlarni so'raydi (m
 
 ## 8. Ma'lumotlar bazasi
 
-`sessions`, `products`, `costs`, `messages`, `listings`, `market_results`, `jobs`, `reference_prices`, `exchange_rates` (`prisma/schema.prisma`).
+`users`, `organizations`, `dominant_entities`, `refresh_tokens`, `sessions` (eski, faqat tarix uchun), `products`, `costs`, `messages`, `listings`, `market_results`, `jobs`, `reference_prices`, `exchange_rates` (`prisma/schema.prisma`).
 
 - Pul: so'm, `BIGINT`.
 - `listings.product_key` va `title` bo'yicha trigram indeks (`pg_trgm`); `url` unikal.
@@ -171,7 +175,7 @@ Suhbatdagi AI `lookup_reference_price` tooli orqali rasmiy narxlarni so'raydi (m
 ## 9. Xavfsizlik
 
 - AI kalitlari faqat `.env` da; frontendga chiqmaydi, repoga kirmaydi.
-- Har mahsulot, xarajat va vazifa sessiyaga bog'langan; begona sessiya `404` oladi.
+- Har mahsulot, xarajat va vazifa foydalanuvchiga bog'langan; begona foydalanuvchi `404` oladi. Kirish va rollar: 11-bo'lim.
 - Fayl: tur va hajm tekshiriladi, diskdagi nom serverda yaratiladi, o'qilgach o'chiriladi.
 - Kirish ma'lumoti Zod bilan tekshiriladi; pul 0 … 10¹² oralig'idagi butun son.
 
@@ -179,7 +183,79 @@ Suhbatdagi AI `lookup_reference_price` tooli orqali rasmiy narxlarni so'raydi (m
 
 | Tur | Soni | Nimani qamraydi |
 |---|---|---|
-| Unit (`npm test`) | 137 | Formulalar, statistika, tavsiya, narx parser, adapterlar (saqlangan real javoblarda), translit |
-| e2e (`npm run test:e2e`) | 45 | Har endpoint haqiqiy HTTP orqali: CRUD, validatsiya, begona sessiya, SSE chat, zaxira chat, fon vazifalari, hisobot, fayl yuklash, uch til |
+| Unit (`npm test`) | 224 | Formulalar, statistika, tavsiya, narx parser, adapterlar (saqlangan real javoblarda), translit |
+| e2e (`npm run test:e2e`) | 75 | Har endpoint haqiqiy HTTP orqali: kirish, tokenlar, ro'yxatdan o'tish, rollar, admin, CRUD, validatsiya, begona foydalanuvchi, SSE chat, zaxira chat, fon vazifalari, hisobot, fayl yuklash, uch til |
 
-e2e testlar alohida bazada (`TEST_DATABASE_URL`), soxta AI provayder va soxta manbalar bilan, tarmoqsiz ishlaydi.
+e2e testlar alohida bazada (`TEST_DATABASE_URL`), soxta AI provayder, soxta Google tekshiruvchisi va soxta manbalar bilan, tarmoqsiz ishlaydi.
+
+## 11. Kirish, rollar va monopolist (2026-12-03)
+
+Anonim sessiya yo'q. Dizayn: `docs/superpowers/specs/2026-12-03-auth-rbac-design.md`.
+
+```
+Sotuvchi:  Google tugmasi → idToken → POST /auth/google → access JWT (15 daq) + refresh token (30 kun)
+Admin:     POST /admin/auth/login (email + parol) → xuddi shunday tokenlar, role = admin
+Har so'rov: Authorization: Bearer → AuthGuard → RolesGuard (@Roles) → OnboardedGuard
+```
+
+| Qism | Qanday ishlaydi |
+|---|---|
+| Kirish usuli | `IdentityProvider` interfeysi (`auth/identity/`). Hozir Google (`jose`, Google JWKS, `aud` = `GOOGLE_CLIENT_ID`); testlarda soxta provayder (`AUTH_IDENTITY=fake`, productionda server ishga tushmaydi). Yangi usul (OneID, E-imzo) = yangi sinf va `AuthModule` da bitta qator |
+| Access token | JWT, HS256, `JWT_SECRET`. Rol va bloklanganlik tokendan emas, bazadan olinadi (Redis da 60 s kesh, o'zgarishda tozalanadi), shuning uchun bloklash keyingi so'rovdayoq ishlaydi |
+| Refresh token | Tasodifiy satr, bazada faqat SHA-256 xeshi. Har yangilashda almashadi; almashgan token 30 s ichida yana kelsa yangi juftlik beriladi (ikki oyna), keyinroq kelsa foydalanuvchining barcha tokenlari bekor qilinadi |
+| Rollar | `common/auth/roles.ts` dagi bitta ro'yxat (`user`, `admin`). Yangi rol shu yerga qo'shiladi va `@Roles('...')` bilan ishlatiladi |
+| Hisob turi | Birinchi kirishdan keyin bir marta: `entrepreneur` yoki `legal_entity` (`POST /me/onboarding`). Tanlanmaguncha mahsulot yo'llari `403 ONBOARDING_REQUIRED` |
+| Monopolist | Yuridik shaxs STIR i `dominant_entities` reyestrida (hozir `data/dominant-entities.json`, mock) topilsa `pending`; admin `confirmed` yoki `rejected` qiladi (qaytariladigan, kim va qachon yoziladi). Kod bitta savol beradi: `OrganizationService.isMonopolist(userId)` |
+| Admin | Alohida hisob: faqat email va parol (scrypt), faqat `/admin/*`. Birinchi admin `ADMIN_EMAIL` / `ADMIN_PASSWORD` dan yaratiladi; `npm run admin:create` |
+| Demo zaxirasi | `AUTH_DEV_LOGIN=true` bo'lsa `POST /auth/dev-login { email, key }` Google'siz sotuvchi tokenini beradi. Standart o'chiq, `AUTH_DEV_LOGIN_KEY` talab qiladi, admin tokenini hech qachon bermaydi |
+| Hisobni bog'lash | Odamni Google `sub` i aniqlaydi. Email faqat hali `sub` siz hisobni (dev-login ochgan) topadi; shunda hisob egasiga o'tadi va eski tokenlar bekor qilinadi. Boshqa `sub` mavjud hisob emailini aytsa `409 ACCOUNT_CONFLICT` |
+| Cheklovlar | Muvaffaqiyatsiz kirish urinishlari: bitta IP dan soatiga `LOGIN_ATTEMPTS_PER_IP_PER_HOUR` (60); so'rovlar: foydalanuvchiga daqiqada 240 |
+
+Yangi modullar (`auth`, `user`, `organization`, `admin`) alohida Nest modullari; eski xususiyatlar hozircha `AppModule` da, tegilganda ko'chiriladi.
+
+## 12. Lokal model va boshqariladigan suhbat (2026-12-03)
+
+| Mavzu | Qaror |
+|---|---|
+| Provayderlar | `AI_PROVIDERS` (masalan `ollama,openrouter`) tartibida so'raladi. Har biri `AiProvider` interfeysini bajaradi; yangi xizmat = bitta sinf va `buildProviders` da bitta qator |
+| Ollama | `OllamaProvider`: Ollama'ning o'z `/api/chat` yo'li, `think: false` (o'ylash rejimi javobni bir necha baravar sekinlashtiradi), tuzilgan javob `format` dagi JSON sxema bilan, Zod tekshiradi, sxemaga tushmasa bir marta qayta so'raydi |
+| Tez voz kechish | So'rovdan oldin `/api/version` 3 soniyada tekshiriladi (oxirgi 30 soniyada javob bergan bo'lsa tekshirilmaydi). Ulanish rad etilsa yoki uzilsa provayder 60 soniya chetlab o'tiladi; vaqt tugashi (sekin javob) buni keltirib chiqarmaydi |
+| Vaqt chegarasi | Har provayderning o'z chegarasi (`OLLAMA_TIMEOUT_MS`, `AI_TIMEOUT_MS`): sekin birinchi provayder keyingisining vaqtini yemaydi |
+| Lokal model qila olmaydigan ish | Internet qidiruvi, rasm va PDF: `OllamaProvider` darhol rad etadi, so'rov keyingi provayderga o'tadi |
+| Suhbat rejimi | `CHAT_MODE=auto|guided|free`. `auto`: birinchi provayder Ollama bo'lsa `guided`. `free` — avvalgi rejim (katta model vositalar bilan o'zi boshqaradi) |
+| Boshqariladigan suhbat | Savolni kod beradi, model faqat (1) mahsulot turini aniqlaydi, (2) shu mahsulot uchun xarajat nomlarini topadi (savol gapini kod tuzadi; `AI_QUESTION_LOCALES`, standart `ru`, chunki `qwen3:8b` o'zbekchada sifatsiz), (3) murakkab javobdan miqdor va narxni ajratadi. Ko'paytirish va birlik almashtirish kodda (`answer-reader.ts`); solishtirib bo'lmaydigan birliklarda hech narsa yozilmaydi, jami summa so'raladi. Modelga ishonilmaydi: u qaytargan har bir son foydalanuvchi xabarida yozilgan bo'lishi shart; foiz, valyuta, kunlik/haftalik/yillik summa yozilmaydi |
+| Savollar manbai | `QuestionService`: mahsulotning o'z savollari (`products.cost_questions`, AI yozgan) → tur shabloni (`data/cost-templates.json`, 24 tur, uch tilda) → umumiy checklist (shablon qamramagan kategoriyalar). Shablon savoli kaliti bilan (`answered_components`), umumiy savol kategoriyasi bilan yopiladi |
+| Yangi tur qo'shish | `cost-templates.json` ga yozuv (kalit so'zlar va komponentlar); kod o'zgarmaydi. Fayl `gen_templates.py` kabi skript bilan ham, qo'lda ham tahrirlanadi; yuklashda Zod tekshiradi |
+
+## 13. Bozor kuzatuvi va mock ma'lumot (2026-12-03)
+
+`modules/monitoring` — keng tarqalgan mahsulot va xizmatlarning oyma-oy narxlari. Ikki xil o'quvchi bor:
+
+| Kim | Yo'l | Nimani ko'radi |
+|---|---|---|
+| Har bir kirgan foydalanuvchi | `/monitoring/*` | Bozor: eng past, median, eng yuqori narx va rasmiy narx. Sotuvchi nomi yo'q |
+| Admin (regulyator) | `/admin/regulator/*` | Monopolistlar nomi bilan, narxi oyma-oy, ogohlantirishlar. Tadbirkorlar faqat nomsiz bozor narxi sifatida |
+
+Fayllar:
+
+| Fayl | Vazifasi |
+|---|---|
+| `data/mock-market.json` | Katalog: 25 kategoriya, 499 mahsulot (uch tilda nom, birlik, taxminiy narx, xarajat shabloni, rasmiy narx turi, ishlab chiqaruvchi monopolistlar) |
+| `mock-market.ts` | Sof funksiya `buildMockMarket`: katalogdan sotuvchilar (25 monopolist reyestrdan + 72 nomsiz tadbirkor), oylik narxlar, rasmiy narxlar. Tasodifiylik mahsulot va sotuvchi `id` sidan hisoblanadi, shuning uchun har safar bir xil natija chiqadi |
+| `alerts.ts` | Sof funksiya `detectAlerts`: bir oyda 15% va undan ko'p o'sish, rasmiy narxdan 5% dan ko'p yuqori narx |
+| `monitoring.service.ts` | `seed` (jadvallarni to'ldiradi) va o'qish so'rovlari |
+| `monitoring.controller.ts`, `regulator.controller.ts` | HTTP yo'llari |
+
+Jadvallar: `monitored_products`, `monitored_sellers`, `monitored_prices` (mahsulot × sotuvchi × oy: narx, tannarx, sotilgan hajm), `monitored_official_prices`. Foydalanuvchilarning haqiqiy mahsulotlari (`products`) bilan aralashmaydi.
+
+Qoidalar:
+
+- **O'qiydigan kod ma'lumot mock ekanini bilmaydi.** Haqiqiy yig'ilgan narxlar shu jadvallarga yozilsa, API o'zgarmaydi.
+- **Anonimlik so'rov darajasida:** `/monitoring` javoblari faqat agregat (SQL `min`, `max`, `percentile_cont`); tadbirkor nomi hech bir javobga tushmaydi, testlar buni tekshiradi.
+- **Ogohlantirish — signal, hukm emas.** Qonuniy chegaralar (VM 722-son, 54-son) 4-bosqichda alohida qoidalar sifatida qo'shiladi.
+- **Mock ichida ataylab qo'yilgan 6 ta holat** bor (sement, shakar, un, gaz, benzin, issiq suv), hammasi oxirgi 4 oy ichida; regulyator ekrani bo'sh ko'rinmasligi va testlar aniq raqamlarni tekshira olishi uchun.
+- `MONITORING_SEED_MOCK=true` bo'lsa (faqat demo muhitda; standart `false`), server ishga tushganda va har 6 soatda tekshiradi: jadvallar bo'sh yoki ma'lumot joriy oydan orqada bo'lsa, joriy oygacha 12 oylik mock bilan **qayta to'ldiradi** (`refreshMock`). Bir nechta jarayon bir vaqtda ishga tushsa ham bittasi to'ldiradi (`pg_advisory_xact_lock`). Haqiqiy narxlar yig'iladigan muhitda bu sozlama o'chiq turishi shart — u jadvallarni almashtiradi. Qo'lda: `npm run seed:mock -- --until=2026-12 --months=12` (kamida 4 oy).
+- Sotuvchilarga ko'rsatiladigan bozor raqamlari faqat nomsiz tadbirkorlar narxidan olinadi va guruhda kamida 3 sotuvchi bo'lsagina chiqadi; monopolist narxi faqat regulyator yo'llarida. Shu sabab tarifli mahsulotda sotuvchi faqat rasmiy tarifni ko'radi.
+- "Oxirgi oy" — eng to'la oydagi yozuvlarning kamida yarmi kelgan eng so'nggi oy: bitta sotuvchining erta kelgan raqami barcha ekranlarni bo'sh oyga surib yubormaydi.
+- Keskin o'sish narxi bor oxirgi oyga nisbatan o'lchanadi (oy tushib qolsa ham sakrash ko'rinadi). Mock'da ekilgan qoidabuzarliklarda tannarx narx bilan birga ko'tarilmaydi — 4-bosqichdagi rentabellik tekshiruvi ularni ko'ra oladi.
+- Oy solishtirishda sana matn sifatida uzatiladi va bazada `::date` ga aylantiriladi; JS `Date` yuborilsa, sessiya vaqt mintaqasi tufayli birinchi oy tushib qoladi.

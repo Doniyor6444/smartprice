@@ -19,7 +19,7 @@ export async function createApp(): Promise<NestFastifyApplication> {
   });
   const config = app.get<AppConfig>(APP_CONFIG);
 
-  // Clients often send `Content-Type: application/json` on POSTs that have no body (e.g. POST /sessions).
+  // Clients often send `Content-Type: application/json` on POSTs that have no body (e.g. POST /products/:id/market/analyze).
   // Fastify rejects that by default; treat an empty JSON body as an empty object instead.
   const fastify = app.getHttpAdapter().getInstance();
   fastify.addContentTypeParser('application/json', { parseAs: 'string' }, (_request, body, done) => {
@@ -33,7 +33,7 @@ export async function createApp(): Promise<NestFastifyApplication> {
   await app.register(multipart, { limits: { fileSize: MAX_FILE_BYTES, files: 1 } });
   app.enableCors({
     origin: config.CORS_ORIGIN === '*' ? true : config.CORS_ORIGIN.split(',').map((o) => o.trim()),
-    allowedHeaders: ['Content-Type', 'X-Session-Id', 'Accept-Language'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'Accept-Language'],
     methods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
   });
   app.setGlobalPrefix(API_PREFIX);

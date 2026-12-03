@@ -10,8 +10,14 @@ Object.assign(process.env, {
   AI_PROVIDER: 'fake',
   RUN_WORKER_IN_API: 'true',
   SCHEDULER_ENABLED: 'false',
+  MONITORING_SEED_MOCK: 'false',
   RATE_LIMIT_PER_MINUTE: '100000',
-  SESSIONS_PER_IP_PER_HOUR: '100000',
+  LOGIN_ATTEMPTS_PER_IP_PER_HOUR: '100000',
+  AUTH_IDENTITY: 'fake',
+  AUTH_DEV_LOGIN: 'false',
+  AUTH_DEV_LOGIN_KEY: 'test-dev-login-key',
+  ADMIN_EMAIL: 'admin@test.uz',
+  ADMIN_PASSWORD: 'test-admin-password',
   UPLOAD_DIR: 'uploads-test',
 });
 process.chdir(path.resolve(__dirname, '..'));

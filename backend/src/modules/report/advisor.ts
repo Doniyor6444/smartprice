@@ -22,6 +22,8 @@ export interface AdviceFacts {
 const LANGUAGE: Record<Locale, string> = { uz: 'Uzbek (Latin script)', 'uz-Cyrl': 'Uzbek (Cyrillic script)', ru: 'Russian' };
 const schema = z.object({ summary: z.string() });
 
+/** The same figures give the same advice; a day is long enough for a seller who comes back to the report. */
+const CACHE_TTL_SECONDS = 24 * 3600;
 const CURRENCY: Record<Locale, string> = { uz: "so'm", 'uz-Cyrl': 'сўм', ru: 'сум' };
 
 const SYSTEM = `You are a pricing advisor for small-business owners in Uzbekistan.
@@ -79,6 +81,8 @@ export function usesOnlyKnownNumbers(text: string, facts: AdviceFacts): boolean 
 @Injectable()
 export class Advisor {
   private readonly logger = new Logger(Advisor.name);
+  /** Summaries being written right now, so parallel requests for the same report share one model call. */
+  private readonly inFlight = new Map<string, Promise<string>>();
 
   constructor(
     private readonly ai: AiService,
@@ -93,10 +97,19 @@ export class Advisor {
     const cached = await this.redis.getJson<string>(cacheKey);
     if (cached) return cached;
 
+    const running = this.inFlight.get(cacheKey);
+    if (running) return running;
+    const task = this.write(facts, locale, timeoutMs, cacheKey, fallback).finally(() => this.inFlight.delete(cacheKey));
+    this.inFlight.set(cacheKey, task);
+    return task;
+  }
+
+  private async write(facts: AdviceFacts, locale: Locale, timeoutMs: number, cacheKey: string, fallback: string): Promise<string> {
     try {
       const { summary } = await this.ai.extract({
         task: 'advise',
-        tier: 'main',
+        // Two or three sentences over given figures: the fast tier writes them well and answers sooner.
+        tier: 'fast',
         system: SYSTEM,
         prompt: `Write in ${LANGUAGE[locale]}. Money is in Uzbek so'm; write the currency as "${CURRENCY[locale]}" and group thousands with a space (87 500).\nFacts:\n${JSON.stringify(facts)}`,
         schema,
@@ -107,7 +120,7 @@ export class Advisor {
         this.logger.warn('advisor text used a figure that was not computed; using the template');
         return fallback;
       }
-      await this.redis.setJson(cacheKey, text, 3600);
+      await this.redis.setJson(cacheKey, text, CACHE_TTL_SECONDS);
       return text;
     } catch {
       return fallback;

@@ -7,6 +7,83 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+/// A person who signs in: a seller through Google, an administrator with a password.
+model User {
+  id           String    @id
+  /// Lower-case.
+  email        String    @unique
+  name         String
+  avatarUrl    String?   @map("avatar_url")
+  /// "user" or "admin".
+  role         String    @default("user")
+  googleSub    String?   @unique @map("google_sub")
+  passwordHash String?   @map("password_hash")
+  /// Chosen once at onboarding: "entrepreneur" or "legal_entity". Null until then.
+  accountType  String?   @map("account_type")
+  blocked      Boolean   @default(false)
+  createdAt    DateTime  @default(now()) @map("created_at")
+  lastLoginAt  DateTime? @map("last_login_at")
+
+  organization  Organization?
+  products      Product[]
+  refreshTokens RefreshToken[]
+
+  @@map("users")
+}
+
+/// The legal entity a user represents. Only confirmed dominant entities are treated as monopolists.
+model Organization {
+  id             String    @id
+  userId         String    @unique @map("user_id")
+  name           String
+  /// Taxpayer number, nine digits.
+  stir           String    @unique
+  region         String?
+  activity       String?
+  /// "none", "pending" (found in the registry, waiting for an administrator), "confirmed" or "rejected".
+  monopolyStatus String    @default("none") @map("monopoly_status")
+  /// The registry row the STIR matched at onboarding.
+  registryStir   String?   @map("registry_stir")
+  reviewedBy     String?   @map("reviewed_by")
+  reviewedAt     DateTime? @map("reviewed_at")
+  reviewNote     String?   @map("review_note")
+  createdAt      DateTime  @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([monopolyStatus])
+  @@map("organizations")
+}
+
+/// Registry of natural monopolies and entities with a dominant market position (mock data for now).
+model DominantEntity {
+  stir   String  @id
+  name   String
+  market String
+  region String?
+  source String
+
+  @@map("dominant_entities")
+}
+
+/// A refresh token, stored only as a SHA-256 hash.
+model RefreshToken {
+  id        String    @id
+  userId    String    @map("user_id")
+  tokenHash String    @unique @map("token_hash")
+  expiresAt DateTime  @map("expires_at")
+  /// Set when the token was exchanged for a new pair.
+  rotatedAt DateTime? @map("rotated_at")
+  revokedAt DateTime? @map("revoked_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("refresh_tokens")
+}
+
+/// Anonymous sessions from before sign-in existed. Kept so old products are not lost.
 model Session {
   id        String    @id
   createdAt DateTime  @default(now()) @map("created_at")
@@ -17,9 +94,13 @@ model Session {
 
 model Product {
   id                  String   @id
-  sessionId           String   @map("session_id")
+  /// Set only on products created before sign-in existed.
+  sessionId           String?  @map("session_id")
+  userId              String?  @map("user_id")
   name                String
   normalizedName      String?  @map("normalized_name")
+  /// Brand the seller named, when the product is a branded one.
+  brand            String?
   category            String?
   searchQueries       String[] @default([]) @map("search_queries")
   businessType        String?  @map("business_type")
@@ -31,15 +112,23 @@ model Product {
   commissionPercent   Float    @default(0) @map("commission_percent")
   defectPercent       Float    @default(0) @map("defect_percent")
   addressedCategories String[] @default([]) @map("addressed_categories")
+  /// Id of the entry in data/cost-templates.json whose questions this product is asked; null = general checklist only.
+  costTemplate        String?  @map("cost_template")
+  /// Keys of the template's questions already answered or declined.
+  answeredComponents  String[] @default([]) @map("answered_components")
+  /// Cost questions a model wrote for this product, in the seller's language; asked instead of the template's.
+  costQuestions       Json?    @map("cost_questions")
   createdAt           DateTime @default(now()) @map("created_at")
 
-  session      Session       @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  session      Session?      @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  user         User?         @relation(fields: [userId], references: [id], onDelete: Cascade)
   costs        Cost[]
   messages     Message[]
   jobs         Job[]
   marketResult MarketResult?
 
   @@index([sessionId])
+  @@index([userId])
   @@map("products")
 }
 
@@ -91,6 +180,12 @@ model Listing {
   verified    Boolean  @default(true)
   url         String   @unique
   region      String?
+  /// Brand or maker named in the offer.
+  brand       String?
+  /// "new" or "used" when the offer says so.
+  condition   String?
+  /// Variant as the offer states it: model, size, volume, colour.
+  details     String?
   collectedAt DateTime @default(now()) @map("collected_at")
 
   @@index([productKey])
@@ -154,4 +249,79 @@ model Job {
 
   @@index([productId])
   @@map("jobs")
+}
+
+/// MOCK DATA for market monitoring: a good or service whose price is followed month by month.
+/// Filled from data/mock-market.json by MonitoringService.seed; real collected data will replace it.
+model MonitoredProduct {
+  id           String  @id
+  category     String
+  nameUz       String  @map("name_uz")
+  nameCyrl     String  @map("name_cyrl")
+  nameRu       String  @map("name_ru")
+  unitUz       String  @map("unit_uz")
+  unitCyrl     String  @map("unit_cyrl")
+  unitRu       String  @map("unit_ru")
+  costTemplate String  @map("cost_template")
+  /// "tariff" (the state sets the price), "statistics" (the state publishes an average) or null.
+  priceBasis   String? @map("price_basis")
+  basePrice    BigInt  @map("base_price")
+  /// Order in the catalogue file.
+  position     Int
+
+  prices   MonitoredPrice[]
+  official MonitoredOfficialPrice[]
+
+  @@index([category])
+  @@map("monitored_products")
+}
+
+/// MOCK DATA: who sells monitored products. Monopolists come from the dominant-entity registry and are
+/// named; entrepreneurs are never shown by name.
+model MonitoredSeller {
+  id     String  @id
+  /// "monopolist" or "entrepreneur".
+  kind   String
+  name   String
+  stir   String? @unique
+  region String
+  market String?
+
+  prices MonitoredPrice[]
+
+  @@index([kind])
+  @@map("monitored_sellers")
+}
+
+/// MOCK DATA: one seller's price for one product in one month.
+model MonitoredPrice {
+  productId String   @map("product_id")
+  sellerId  String   @map("seller_id")
+  /// First day of the month.
+  month     DateTime @db.Date
+  price     BigInt
+  unitCost  BigInt   @map("unit_cost")
+  /// Units sold in the month.
+  volume    Int
+
+  product MonitoredProduct @relation(fields: [productId], references: [id], onDelete: Cascade)
+  seller  MonitoredSeller  @relation(fields: [sellerId], references: [id], onDelete: Cascade)
+
+  @@id([productId, sellerId, month])
+  @@index([sellerId, month])
+  @@index([month])
+  @@map("monitored_prices")
+}
+
+/// MOCK DATA: the official price of a product in a month, a tariff or a published average.
+model MonitoredOfficialPrice {
+  productId String   @map("product_id")
+  month     DateTime @db.Date
+  price     BigInt
+  basis     String
+
+  product MonitoredProduct @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@id([productId, month])
+  @@map("monitored_official_prices")
 }

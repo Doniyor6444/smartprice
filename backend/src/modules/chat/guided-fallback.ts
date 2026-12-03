@@ -1,6 +1,7 @@
 import type { Locale } from '../../common/i18n';
+import { MAX_MONEY } from '../../common/domain';
 import { parsePrice } from '../collector/price-parser';
-import type { LocalizedChecklistItem } from '../knowledge/knowledge.service';
+import type { CostQuestion } from '../knowledge/cost-template.service';
 
 /**
  * Rule-based conversation used when no language model can answer (no key, outage, quota).
@@ -13,23 +14,25 @@ export interface GuideState {
   monthlyVolume: number | null;
   stage: string;
   unitCost: number;
-  pending: LocalizedChecklistItem[];
+  pending: CostQuestion[];
   awaitingSuggestions: number;
 }
 
 export type GuideAction =
   | { type: 'set_unit'; unit: string }
   | { type: 'set_volume'; monthlyVolume: number }
-  | { type: 'add_cost'; item: LocalizedChecklistItem; amount: number }
-  | { type: 'skip'; item: LocalizedChecklistItem }
+  | { type: 'add_cost'; item: CostQuestion; amount: number; note?: string; per?: 'month' }
+  | { type: 'skip'; item: CostQuestion }
+  | { type: 'unsure'; item: CostQuestion }
   | { type: 'start_market' }
   | { type: 'none' };
 
 type Topic = 'unit' | 'volume' | 'suggestions' | 'cost' | 'market';
 
-const NO = /^(yo'?q|yoq|йўқ|йук|нет|no|kerak emas|керак эмас|не нужно|mavjud emas)\b/i;
-const YES = /^(ha|xa|ҳа|да|yes|ok|mayli|майли|boshla|бошла|хорошо|давай|albatta|албатта)\b/i;
-const UNSURE = /(bilmayman|bilmadim|bilmasam|билмайман|билмадим|не знаю|не уверен|qancha bo'ladi|yordam ber|помоги|подскаж)/i;
+// `\b` knows only Latin letters, so the end of a Cyrillic word is checked with a lookahead.
+export const NO = /^(yo'?q|yoq|йўқ|йук|нет|no|kerak emas|керак эмас|не нужно|mavjud emas)(?![\p{L}'])/iu;
+export const YES = /^(ha|xa|ҳа|да|yes|ok|mayli|майли|boshla|бошла|хорошо|давай|albatta|албатта)(?![\p{L}'])/iu;
+export const UNSURE = /(bilmayman|bilmadim|bilmasam|билмайман|билмадим|не знаю|не уверен|qancha bo'ladi|yordam ber|помоги|подскаж)/i;
 
 /** What the previous question was about, derived from the state alone (the guide always asks in this order). */
 export function currentTopic(state: GuideState): Topic {
@@ -40,14 +43,27 @@ export function currentTopic(state: GuideState): Topic {
   return 'market';
 }
 
-/** Reads an amount such as "45 ming", "1,2 mln", "45 000" or "45000". */
+/** A period other than a month: a figure given per day, week or year is not what any question asks for. */
+export const OTHER_PERIOD = /(kuniga|kunlik|bir kunda|haftasiga|haftalik|yiliga|yillik|\d\s*(oyda|kunda|yilda)|кунига|ҳафтасига|йилига|в день|за день|в сутки|в неделю|за неделю|в год|за год|ежедневно|еженедельно)/i;
+
+/** "45.000", "1.500.000", "45,000": dots or commas that separate thousands, not decimals. */
+const GROUPED = /^\d{1,3}(?:[.,]\d{3})+$/;
+
+/** One written number as a value: "45 000", "45.000", "1,2", "7500". */
+export function parseNumber(raw: string): number | null {
+  const compact = raw.replace(/[   ]/g, '');
+  const value = Number(GROUPED.test(compact) ? compact.replace(/[.,]/g, '') : compact.replace(',', '.'));
+  return Number.isFinite(value) ? value : null;
+}
+
+/** Reads an amount such as "45 ming", "1,2 mln", "45 000", "45.000" or "45000". Null beyond what a cost may be. */
 export function parseAmount(text: string): number | null {
-  const priced = parsePrice(text);
-  if (priced && priced.currency === 'UZS') return Math.round(priced.price);
-  const bare = text.match(/\d[\d \u00a0]*(?:[.,]\d+)?/);
-  if (!bare) return null;
-  const value = Number(bare[0].replace(/[ \u00a0]/g, '').replace(',', '.'));
-  return Number.isFinite(value) && value > 0 ? Math.round(value) : null;
+  const bare = text.match(/\d[\d  ]*(?:[.,]\d+)*/);
+  // The price parser reads "45.000" as forty-five; a number grouped in thousands is taken whole instead.
+  const grouped = bare !== null && GROUPED.test(bare[0].replace(/[  ]/g, ''));
+  const priced = grouped ? null : parsePrice(text);
+  const value = priced && priced.currency === 'UZS' ? priced.price : bare ? parseNumber(bare[0]) : null;
+  return value !== null && value > 0 && Math.round(value) <= MAX_MONEY ? Math.round(value) : null;
 }
 
 export function decide(message: string, state: GuideState): GuideAction {
@@ -59,6 +75,8 @@ export function decide(message: string, state: GuideState): GuideAction {
     return unit ? { type: 'set_unit', unit: unit.toLowerCase() } : { type: 'none' };
   }
   if (topic === 'volume') {
+    // "kuniga 100 ta" or "100-150" is not a monthly figure; dividing the fixed costs by it would be wrong.
+    if (OTHER_PERIOD.test(text) || (text.match(/\d[\d  ]*(?:[.,]\d+)*/g) ?? []).length !== 1) return { type: 'none' };
     const amount = parseAmount(text);
     return amount && amount <= 100_000_000 ? { type: 'set_volume', monthlyVolume: amount } : { type: 'none' };
   }
@@ -73,7 +91,7 @@ export function decide(message: string, state: GuideState): GuideAction {
   return { type: 'none' };
 }
 
-const som = (value: number) => Math.round(value).toLocaleString('ru-RU').replace(/\u00a0|\u202f/g, ' ');
+export const som = (value: number) => Math.round(value).toLocaleString('ru-RU').replace(/\u00a0|\u202f/g, ' ');
 
 const TEXT = {
   uz: {
@@ -129,7 +147,8 @@ export function reply(message: string, action: GuideAction, before: GuideState, 
   const text = TEXT[locale];
   const parts: string[] = [];
 
-  if (action.type === 'add_cost') parts.push(text.saved(action.item.name, action.amount));
+  if (action.type === 'unsure') return text.hint(action.item.hint);
+  if (action.type === 'add_cost') parts.push(action.note ? text.saved(action.item.name, action.amount).replace(/\.$/, ` (${action.note}).`) : text.saved(action.item.name, action.amount));
   else if (action.type === 'skip') parts.push(text.skipped);
   else if (action.type === 'start_market') return text.started;
   else if (action.type === 'none') {

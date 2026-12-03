@@ -16,6 +16,16 @@ Qoida: manbaning `robots.txt` fayli va foydalanish shartlari avtomatik o'qishga 
 
 Telegram kanallar ro'yxati `backend/data/sources.json` da. Rasmiy kanallar (`@uzexuz`, `@statistika_rasmiy`, `@centralbankuzbekistan`) qo'shilmagan: ulardagi ma'lumot yuqoridagi saytlardan tuzilgan holda olinadi.
 
+### Internet qidiruvi (real vaqtda)
+
+Foydalanuvchi bozor tahlilini boshlaganda va chatda mahsulot nomini aytganda tizim mahsulotni internetdan qidiradi: `backend/src/modules/collector/web-search.ts`. Qidiruv OpenRouter ning web qidiruvi (Exa qidiruv indeksi) orqali ketadi; model topilgan sahifalardagi narxlarni o'qiydi. Shu sabab:
+
+- istalgan mahsulot topiladi, brend va modelli tovarlar ham (masalan "Samsung Galaxy A55 8/256");
+- server qayerda turishidan qat'i nazar ishlaydi (OLX ni to'g'ridan-to'g'ri ocha olmaydigan chet el serverida ham);
+- ilova do'kon saytlarini o'zi aylanmaydi: qidiruv tizimining tayyor indeksidan foydalanadi, shuning uchun quyidagi "taqiqlangan" ro'yxatdagi saytlarning `robots.txt` qoidalari buzilmaydi.
+
+Himoya: model javobidagi har bir havola qidiruv qaytargan saytlardan biriga tegishli bo'lishi shart, aks holda e'lon tashlab yuboriladi (o'ylab topilgan havola o'tmaydi). Keyin har bir e'lonni "hakam" model mahsulotga mosligini tekshiradi. Natija 6 soat keshlanadi. Narxi: bir qidiruv taxminan 1 sent. Tungi katalog yig'ishda ishlatilmaydi (413 mahsulot × har kecha qimmat); kerak bo'lsa `npm run refresh -- catalog --web <mahsulot>` bilan qo'lda yoqiladi.
+
 ## Yig'ish taqiqlangan manbalar
 
 | Manba | Sabab |
@@ -46,3 +56,18 @@ Glotr va Prom.uz da qidiruv yopiq, lekin toifa sahifalari `robots.txt` bo'yicha 
 | 1688, Alibaba, Made-in-China, IndiaMART va boshqa B2B | Import tannarxi uchun; qidiruvlari botlarga yopiq va himoyalangan. Tekshirilmagan. |
 | Jahon birjalari (CME, ICE, LME), World Bank, FAO, IMF | Jahon xomashyo narxlari. World Bank va IMF ochiq fayl va API beradi; ulanmagan. |
 | Xarid UzEx, E-Tender, Cooperation.uz | Davlat xaridlari; tender qiymati chakana narx bilan solishtirib bo'lmaydi. Ulanmagan. |
+
+## Rasmiy narx bozor tahlilida
+
+Statistika qo'mitasi kuzatadigan 37 ta asosiy mahsulot (non, un, guruch, shakar, go'sht, tuxum, yog', sabzavotlar, yoqilg'i) uchun bozor tahlilida rasmiy o'rtacha chakana narx alohida ko'rsatiladi (`market.official`). Moslik qat'iy: mahsulot nomidagi har bir so'z rasmiy nomda bo'lishi kerak ("guruch" → "Guruch", lekin "qizil olma" → mos emas), chunki noto'g'ri rasmiy narx umuman yo'qligidan yomon. Viloyat ma'lum bo'lsa shu viloyat narxi, bo'lmasa respublika bo'yicha narx olinadi.
+
+Rasmiy narx e'lonlarni saralashda tayanch bo'lib ham xizmat qiladi: o'lchov birligi yozilmagan e'lonning narxi rasmiy narxdan 4 baravardan ortiq farq qilsa, u boshqa miqdor uchun yozilgan deb hisobga olinmaydi.
+
+## O'lchov birliklari
+
+E'lonlar har xil birlikda yoziladi: kg, 50 kg qop, tonna, 10 dona. Bozor tahlilida hamma narx foydalanuvchi mahsulotini sotadigan birlikka keltiriladi (`backend/src/common/units.ts`): 50 kg qop 36 000 so'm → 720 so'm/kg. Qoidalar:
+
+- Birliklar bir xil narsani o'lchasa (og'irlik, hajm, uzunlik, yuza, dona), narx qayta hisoblanadi; asl narx `listedPrice` da saqlanadi.
+- Dona sotiladigan mahsulotga kg yoki komplekt narxi solishtirilmaydi (`reason` = `unit`).
+- Birligi yozilmagan e'lon o'z narxida olinadi, lekin birligi ma'lum e'lonlar (yoki rasmiy narx) ko'rsatgan darajadan 4 baravardan ortiq farq qilsa chiqarib tashlanadi: masalan kg narxlari orasidagi qop narxi.
+
