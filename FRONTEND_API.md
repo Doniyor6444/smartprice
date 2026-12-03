@@ -2,8 +2,9 @@
 
 Bu hujjat ishlab turgan backenddan olingan javoblarga mos. Har bir endpoint avtomatik testdan o'tgan.
 
-- **Asosiy manzil:** `http://localhost:4000/api/v1`
-- **Swagger (jonli hujjat):** `http://localhost:4000/docs`
+- **Asosiy manzil (server):** `https://173-212-228-139.sslip.io/api/v1` (zaxira nom: `https://173-212-228-139.nip.io/api/v1`); lokalda `http://localhost:4000/api/v1`
+- **Swagger (jonli hujjat):** `https://173-212-228-139.sslip.io/docs`; OpenAPI fayli: `docs/openapi.json`
+- **Qisqa yo'riqnoma va hamma endpointlar ro'yxati:** `FRONTEND_HANDOFF.md`
 - **Tayyor namuna javoblar:** `fixtures/` papkasi (real API dan olingan, MSW uchun)
 
 ## Tez boshlash

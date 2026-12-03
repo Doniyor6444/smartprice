@@ -1,0 +1,1668 @@
+{
+ "openapi": "3.0.0",
+ "paths": {
+  "/api/v1/health": {
+   "get": {
+    "operationId": "HealthController_check",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "tags": [
+     "health"
+    ]
+   }
+  },
+  "/api/v1/products": {
+   "post": {
+    "operationId": "ProductController_create",
+    "parameters": [],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+         },
+         "businessType": {
+          "type": "string",
+          "enum": [
+           "production",
+           "trade",
+           "service",
+           "contract"
+          ]
+         },
+         "unit": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 30
+         },
+         "monthlyVolume": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000000
+         },
+         "region": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+         }
+        },
+        "required": [
+         "name"
+        ],
+        "additionalProperties": false
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "summary": "Create a product; only `name` is required",
+    "tags": [
+     "product"
+    ]
+   },
+   "get": {
+    "operationId": "ProductController_list",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "summary": "My products, newest first",
+    "tags": [
+     "product"
+    ]
+   }
+  },
+  "/api/v1/products/{id}": {
+   "get": {
+    "operationId": "ProductController_get",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "product"
+    ]
+   },
+   "patch": {
+    "operationId": "ProductController_update",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "businessType": {
+          "type": "string",
+          "enum": [
+           "production",
+           "trade",
+           "service",
+           "contract"
+          ]
+         },
+         "unit": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 30
+         },
+         "monthlyVolume": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000000
+         },
+         "region": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+         },
+         "costTemplate": {
+          "anyOf": [
+           {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+           },
+           {
+            "type": "null"
+           }
+          ]
+         },
+         "rates": {
+          "type": "object",
+          "properties": {
+           "taxPercent": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+           },
+           "commissionPercent": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+           },
+           "defectPercent": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+           }
+          },
+          "additionalProperties": false
+         }
+        },
+        "additionalProperties": false
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "product"
+    ]
+   }
+  },
+  "/api/v1/products/{id}/questions": {
+   "get": {
+    "operationId": "ProductController_progress",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "summary": "Progress through the cost questions: the template in use, how many required questions are settled, and the current one",
+    "tags": [
+     "product"
+    ]
+   }
+  },
+  "/api/v1/cost-templates": {
+   "get": {
+    "operationId": "CostTemplateController_list",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "summary": "Kinds of business the cost questions are tailored to; use an id as `costTemplate` on a product",
+    "tags": [
+     "product"
+    ]
+   }
+  },
+  "/api/v1/products/{id}/costs": {
+   "get": {
+    "operationId": "CostController_list",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "cost"
+    ]
+   },
+   "post": {
+    "operationId": "CostController_create",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+         },
+         "category": {
+          "type": "string",
+          "enum": [
+           "material",
+           "packaging",
+           "labor",
+           "logistics",
+           "rent",
+           "utilities",
+           "marketing",
+           "equipment",
+           "tax",
+           "commission",
+           "other"
+          ]
+         },
+         "type": {
+          "type": "string",
+          "enum": [
+           "variable",
+           "fixed"
+          ]
+         },
+         "amount": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000000
+         },
+         "per": {
+          "type": "string",
+          "enum": [
+           "unit",
+           "batch",
+           "month"
+          ]
+         },
+         "batchSize": {
+          "anyOf": [
+           {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000000
+           },
+           {
+            "type": "null"
+           }
+          ]
+         },
+         "hint": {
+          "anyOf": [
+           {
+            "type": "string",
+            "maxLength": 300
+           },
+           {
+            "type": "null"
+           }
+          ]
+         }
+        },
+        "required": [
+         "name",
+         "category",
+         "type",
+         "amount",
+         "per"
+        ],
+        "additionalProperties": false
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "cost"
+    ]
+   }
+  },
+  "/api/v1/products/{id}/costs/confirm": {
+   "post": {
+    "operationId": "CostController_confirm",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "items": {
+          "minItems": 1,
+          "maxItems": 100,
+          "type": "array",
+          "items": {
+           "type": "object",
+           "properties": {
+            "id": {
+             "type": "string",
+             "minLength": 1
+            },
+            "accepted": {
+             "type": "boolean"
+            },
+            "amount": {
+             "type": "integer",
+             "minimum": 0,
+             "maximum": 1000000000000
+            }
+           },
+           "required": [
+            "id",
+            "accepted"
+           ],
+           "additionalProperties": false
+          }
+         }
+        },
+        "required": [
+         "items"
+        ],
+        "additionalProperties": false
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "summary": "Accept or reject AI-suggested costs (the checkbox step)",
+    "tags": [
+     "cost"
+    ]
+   }
+  },
+  "/api/v1/products/{id}/costs/skip": {
+   "post": {
+    "operationId": "CostController_skip",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "category": {
+          "type": "string",
+          "enum": [
+           "material",
+           "packaging",
+           "labor",
+           "logistics",
+           "rent",
+           "utilities",
+           "marketing",
+           "equipment",
+           "tax",
+           "commission",
+           "other"
+          ]
+         }
+        },
+        "required": [
+         "category"
+        ],
+        "additionalProperties": false
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "summary": "Mark a cost category as not applicable to this business",
+    "tags": [
+     "cost"
+    ]
+   }
+  },
+  "/api/v1/costs/{costId}": {
+   "patch": {
+    "operationId": "CostController_update",
+    "parameters": [
+     {
+      "name": "costId",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+         },
+         "category": {
+          "type": "string",
+          "enum": [
+           "material",
+           "packaging",
+           "labor",
+           "logistics",
+           "rent",
+           "utilities",
+           "marketing",
+           "equipment",
+           "tax",
+           "commission",
+           "other"
+          ]
+         },
+         "type": {
+          "type": "string",
+          "enum": [
+           "variable",
+           "fixed"
+          ]
+         },
+         "amount": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000000
+         },
+         "per": {
+          "type": "string",
+          "enum": [
+           "unit",
+           "batch",
+           "month"
+          ]
+         },
+         "batchSize": {
+          "anyOf": [
+           {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000000
+           },
+           {
+            "type": "null"
+           }
+          ]
+         }
+        },
+        "additionalProperties": false
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "cost"
+    ]
+   },
+   "delete": {
+    "operationId": "CostController_remove",
+    "parameters": [
+     {
+      "name": "costId",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "cost"
+    ]
+   }
+  },
+  "/api/v1/products/{id}/chat": {
+   "post": {
+    "description": "Events: token, reset, activity, cost_added, suggestions, product_updated, stage, market_started, done, error. See FRONTEND_API.md.",
+    "operationId": "ChatController_send",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+         },
+         "event": {
+          "description": "Sent instead of a message after the user confirmed the suggested costs; the assistant goes on to the next question",
+          "type": "string",
+          "enum": [
+           "costs_confirmed"
+          ]
+         }
+        },
+        "additionalProperties": false
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "summary": "Send a message; the answer is a server-sent-event stream",
+    "tags": [
+     "chat"
+    ]
+   }
+  },
+  "/api/v1/products/{id}/messages": {
+   "get": {
+    "operationId": "ChatController_messages",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "chat"
+    ]
+   }
+  },
+  "/api/v1/products/{id}/calculation": {
+   "get": {
+    "operationId": "ReportController_calculation",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "summary": "Unit cost from confirmed costs",
+    "tags": [
+     "report"
+    ]
+   }
+  },
+  "/api/v1/products/{id}/price-check": {
+   "post": {
+    "operationId": "ReportController_priceCheck",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "price": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000000000
+         }
+        },
+        "required": [
+         "price"
+        ],
+        "additionalProperties": false
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "summary": "Margin, profit and market position for a chosen price (no AI, safe to call from a slider)",
+    "tags": [
+     "report"
+    ]
+   }
+  },
+  "/api/v1/products/{id}/market/analyze": {
+   "post": {
+    "operationId": "ReportController_analyze",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "202": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "summary": "Start market analysis; returns a job (already `done` when stored offers suffice)",
+    "tags": [
+     "report"
+    ]
+   }
+  },
+  "/api/v1/products/{id}/market": {
+   "get": {
+    "operationId": "ReportController_marketView",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "report"
+    ]
+   }
+  },
+  "/api/v1/products/{id}/report": {
+   "get": {
+    "operationId": "ReportController_report",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "summary": "Everything the result screen needs in one response",
+    "tags": [
+     "report"
+    ]
+   }
+  },
+  "/api/v1/products/{id}/comparison": {
+   "get": {
+    "operationId": "ComparisonController_comparison",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "months",
+      "required": false,
+      "in": "query",
+      "description": "1..24, default 4",
+      "schema": {}
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "summary": "The product next to the market and the official price month by month, a table of prices, a profit curve, a recommendation and the legal check",
+    "tags": [
+     "comparison"
+    ]
+   }
+  },
+  "/api/v1/products/{id}/comparison/check": {
+   "post": {
+    "operationId": "ComparisonController_check",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "price": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000000000
+         }
+        },
+        "required": [
+         "price"
+        ],
+        "additionalProperties": false
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "summary": "Margin, distance from the market and the official price, and the legal check for one price (no AI; safe to call from a slider)",
+    "tags": [
+     "comparison"
+    ]
+   }
+  },
+  "/api/v1/products/{id}/benchmark": {
+   "put": {
+    "operationId": "ComparisonController_choose",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "monitoredProductId": {
+          "anyOf": [
+           {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+           },
+           {
+            "type": "null"
+           }
+          ]
+         }
+        },
+        "required": [
+         "monitoredProductId"
+        ],
+        "additionalProperties": false
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "summary": "Choose the monitored product to compare with (null = none)",
+    "tags": [
+     "comparison"
+    ]
+   },
+   "delete": {
+    "operationId": "ComparisonController_reset",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "summary": "Go back to matching the benchmark by the product name",
+    "tags": [
+     "comparison"
+    ]
+   }
+  },
+  "/api/v1/admin/market/overview": {
+   "get": {
+    "operationId": "AdminMarketController_overview",
+    "parameters": [
+     {
+      "name": "months",
+      "required": false,
+      "in": "query",
+      "description": "1..24, default 4",
+      "schema": {}
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "summary": "Unnamed sellers: price index by category, biggest movers, sellers by region, and what real sellers entered on the platform",
+    "tags": [
+     "admin: market"
+    ]
+   }
+  },
+  "/api/v1/products/{id}/upload": {
+   "post": {
+    "operationId": "UploadController_upload",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "type": "object",
+        "required": [
+         "file"
+        ],
+        "properties": {
+         "file": {
+          "type": "string",
+          "format": "binary"
+         }
+        }
+       }
+      }
+     }
+    },
+    "responses": {
+     "202": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "summary": "Upload an expense file (xlsx, csv, pdf, jpg, png; up to 10 MB). Costs found in it become suggestions.",
+    "tags": [
+     "upload"
+    ]
+   }
+  },
+  "/api/v1/jobs/{jobId}": {
+   "get": {
+    "operationId": "JobController_get",
+    "parameters": [
+     {
+      "name": "jobId",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "tags": [
+     "job"
+    ]
+   }
+  },
+  "/api/v1/jobs/{jobId}/stream": {
+   "get": {
+    "operationId": "JobController_stream",
+    "parameters": [
+     {
+      "name": "jobId",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "summary": "Server-sent events: `progress` until the job ends, then `done` or `failed`",
+    "tags": [
+     "job"
+    ]
+   }
+  },
+  "/api/v1/auth/google": {
+   "post": {
+    "operationId": "AuthController_google",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "summary": "Exchange a Google ID token for an access token and a refresh token",
+    "tags": [
+     "auth"
+    ]
+   }
+  },
+  "/api/v1/auth/refresh": {
+   "post": {
+    "operationId": "AuthController_refresh",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "summary": "Exchange a refresh token for a new pair; the old refresh token stops working",
+    "tags": [
+     "auth"
+    ]
+   }
+  },
+  "/api/v1/auth/logout": {
+   "post": {
+    "operationId": "AuthController_logout",
+    "parameters": [],
+    "responses": {
+     "204": {
+      "description": ""
+     }
+    },
+    "summary": "Sign out: the refresh token stops working",
+    "tags": [
+     "auth"
+    ]
+   }
+  },
+  "/api/v1/auth/dev-login": {
+   "post": {
+    "operationId": "AuthController_devLogin",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "summary": "Demo fallback, only when AUTH_DEV_LOGIN is on: sign a seller in without Google",
+    "tags": [
+     "auth"
+    ]
+   }
+  },
+  "/api/v1/auth/me": {
+   "get": {
+    "operationId": "AuthController_me",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "summary": "The signed-in user, their organization and monopolist status, and the greeting for the start screen",
+    "tags": [
+     "auth"
+    ]
+   }
+  },
+  "/api/v1/me/onboarding": {
+   "post": {
+    "operationId": "MeController_onboarding",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "summary": "Choose the account type once: entrepreneur, or legal entity with its name and STIR",
+    "tags": [
+     "me"
+    ]
+   }
+  },
+  "/api/v1/me/organization": {
+   "patch": {
+    "operationId": "MeController_updateOrganization",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "summary": "Change the organization's name, region or activity (the STIR cannot be changed)",
+    "tags": [
+     "me"
+    ]
+   }
+  },
+  "/api/v1/admin/auth/login": {
+   "post": {
+    "operationId": "AdminAuthController_login",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "summary": "Administrator sign-in with email and password; refresh and sign-out use /auth/refresh and /auth/logout",
+    "tags": [
+     "admin"
+    ]
+   }
+  },
+  "/api/v1/admin/users": {
+   "get": {
+    "operationId": "AdminUsersController_list",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "summary": "Users, newest first. Filters: role, accountType, q (email or name); page, pageSize (max 100)",
+    "tags": [
+     "admin"
+    ]
+   }
+  },
+  "/api/v1/admin/users/{id}": {
+   "patch": {
+    "operationId": "AdminUsersController_update",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "summary": "Block or unblock a seller. Blocking signs them out everywhere at once",
+    "tags": [
+     "admin"
+    ]
+   }
+  },
+  "/api/v1/admin/organizations": {
+   "get": {
+    "operationId": "AdminOrganizationsController_list",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "summary": "Legal entities, newest first. Filters: monopolyStatus, q (name or STIR); page, pageSize",
+    "tags": [
+     "admin"
+    ]
+   }
+  },
+  "/api/v1/admin/organizations/{id}/monopoly": {
+   "post": {
+    "operationId": "AdminOrganizationsController_decide",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "summary": "Confirm or reject the organization as a monopolist; the decision can be reversed later",
+    "tags": [
+     "admin"
+    ]
+   }
+  },
+  "/api/v1/admin/dominant-entities": {
+   "get": {
+    "operationId": "AdminOrganizationsController_dominantEntities",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "summary": "The registry of dominant entities that STIRs are checked against (mock data)",
+    "tags": [
+     "admin"
+    ]
+   }
+  },
+  "/api/v1/monitoring/categories": {
+   "get": {
+    "operationId": "MonitoringController_categories",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "summary": "Categories of monitored goods and services with the number of products in each",
+    "tags": [
+     "monitoring"
+    ]
+   }
+  },
+  "/api/v1/monitoring/products": {
+   "get": {
+    "operationId": "MonitoringController_products",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "summary": "Monitored products with the latest month's prices. Filters: q, category, priceBasis; page, pageSize (max 100)",
+    "tags": [
+     "monitoring"
+    ]
+   }
+  },
+  "/api/v1/monitoring/products/{id}": {
+   "get": {
+    "operationId": "MonitoringController_product",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "summary": "One product month by month: lowest, median and highest price, official price. months = 1..24, default 4",
+    "tags": [
+     "monitoring"
+    ]
+   }
+  },
+  "/api/v1/admin/regulator/summary": {
+   "get": {
+    "operationId": "RegulatorController_summary",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "summary": "Counts for the months shown: monopolists, their products, alerts in total and by month",
+    "tags": [
+     "admin"
+    ]
+   }
+  },
+  "/api/v1/admin/regulator/alerts": {
+   "get": {
+    "operationId": "RegulatorController_alerts",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "summary": "Months where a monopolist's price rose 15% or more, or stood over 5% above the official price. Filter: kind",
+    "tags": [
+     "admin"
+    ]
+   }
+  },
+  "/api/v1/admin/regulator/monopolists": {
+   "get": {
+    "operationId": "RegulatorController_monopolists",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "summary": "Monopolists with the number of their products and alerts; those with alerts first",
+    "tags": [
+     "admin"
+    ]
+   }
+  },
+  "/api/v1/admin/regulator/monopolists/{id}": {
+   "get": {
+    "operationId": "RegulatorController_monopolist",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "summary": "One monopolist: each product's price by month beside the official price and the market median",
+    "tags": [
+     "admin"
+    ]
+   }
+  },
+  "/api/v1/admin/regulator/products/{id}": {
+   "get": {
+    "operationId": "RegulatorController_product",
+    "parameters": [
+     {
+      "name": "id",
+      "required": true,
+      "in": "path",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": ""
+     }
+    },
+    "security": [
+     {
+      "bearer": []
+     }
+    ],
+    "summary": "One product: every monopolist that sells it by month, the official price and the unnamed market band",
+    "tags": [
+     "admin"
+    ]
+   }
+  }
+ },
+ "info": {
+  "title": "SmartPrice AI API",
+  "description": "See FRONTEND_API.md for the full contract and examples.",
+  "version": "1.0",
+  "contact": {}
+ },
+ "tags": [],
+ "servers": [],
+ "components": {
+  "schemas": {}
+ }
+}
