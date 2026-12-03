@@ -75,10 +75,11 @@ Tekshiruv (shu kompyuterda): `npm run lint` toza, `npm run build` o'tdi, `npm te
 - **Ataylab qo'yilgan 6 ta holat** (oxirgi 4 oyda): sement, shakar, un — keskin o'sish; gaz, benzin, issiq suv — rasmiy narxdan yuqori. Jami 18 ta ogohlantirish.
 - **API:** `/monitoring/categories`, `/monitoring/products`, `/monitoring/products/:id` (hamma uchun, nomsiz); `/admin/regulator/summary`, `/alerts`, `/monopolists`, `/monopolists/:id`, `/products/:id` (admin). Standart davr oxirgi 4 oy, `months=1..24`.
 - **Shu bosqichda qo'shimcha:** `GET /products` (mahsulotlarim); erkin suhbatda modelning o'ziga yozgan inglizcha eslatmasi javob bo'lib ketmaydigan qilindi (serverdagi jonli sinovda topildi).
-- **Testlar:** 378 unit, 121 e2e.
+- **Mustaqil tekshiruvdan keyin tuzatildi:** sotuvchiga ko'rinadigan bozor raqamlari endi faqat nomsiz tadbirkorlardan va kamida 3 sotuvchi bo'lganda (ilgari tarifli mahsulotda monopolistning aniq narxi ko'rinib qolardi); tushib qolgan oy ustidan sakrash ham `sharp_rise` beradi; "oxirgi oy" yetarlicha to'lgan oy bo'yicha; `MONITORING_SEED_MOCK` standart `false`, yoqilganda eskirgan mock'ni o'zi yangilaydi; mock'da ekilgan qoidabuzarlik tannarxni ko'tarmaydi; ikki mahsulot birligi `kg` ga to'g'rilandi.
+- **Testlar:** 382 unit, 125 e2e.
 - **Server:** `CHAT_MODE=guided` yoqildi (savollarni ilova beradi, model javobni o'qiydi); Tailscale o'rnatildi, lekin hisobga kirish egadan kutilmoqda — ungacha server noutbukdagi modelni ko'rmaydi va OpenRouter bilan ishlaydi.
 
-Cheklovlar: ma'lumot mock; ogohlantirish chegaralari (15%, 5%) vaqtinchalik, qonuniy qoidalar 4-bosqichda; "regulyator" alohida rol emas, admin hisobi bilan kiriladi; avtomatik to'ldirish joriy oygacha, oy o'tgach yangilash uchun `npm run seed:mock`.
+Cheklovlar: ma'lumot mock; ogohlantirish chegaralari (15%, 5%) vaqtinchalik, qonuniy qoidalar 4-bosqichda; "regulyator" alohida rol emas, admin hisobi bilan kiriladi; mock faqat `MONITORING_SEED_MOCK=true` muhitda o'zi yangilanadi. Keyinga qoldirilgan mayda ishlar: `q` dagi `%`/`_` belgilari va nol bayt (500 o'rniga 400), ogohlantirishlar ro'yxatini sahifalash, haqiqiy hajm uchun `(product_id, month)` indeksi va so'rovlarni yengillashtirish, mavsumiylikni mahsulot darajasida berish.
 
 ## 2026-11-16: ma'lumot aniqligi, katalog, interfeys
 

@@ -250,7 +250,8 @@ const body = [
   li('Ogohlantirish ikki xil (`alerts.ts`): bir oyda 15% va undan ko\'p o\'sish; rasmiy narxdan 5% dan ko\'p yuqori narx. Bu signal, qonuniy xulosa emas — qonuniy chegaralar keyingi bosqichda qo\'shiladi.'),
   li('Mock ichida ataylab 6 ta holat qo\'yilgan (sement, shakar, un, gaz, benzin, issiq suv), hammasi oxirgi 4 oyda.'),
   li('O\'qiydigan kod ma\'lumot mock ekanini bilmaydi. Haqiqiy narxlar shu jadvallarga yozilsa, API o\'zgarmaydi.'),
-  li('Server ishga tushganda jadvallar bo\'sh bo\'lsa, o\'zi to\'ldiradi (`MONITORING_SEED_MOCK`). Qayta to\'ldirish: `npm run seed:mock`.'),
+  li('`MONITORING_SEED_MOCK=true` bo\'lsa (faqat demo muhit, standart `false`), server jadvallar bo\'sh yoki ma\'lumot joriy oydan orqada qolganda ularni mock bilan qayta to\'ldiradi. Haqiqiy narxlar yig\'iladigan muhitda o\'chiq turadi. Qo\'lda: `npm run seed:mock`.'),
+  li('Sotuvchiga ko\'rinadigan bozor raqamlari faqat nomsiz tadbirkorlar narxidan va guruhda kamida 3 sotuvchi bo\'lganda chiqadi; monopolist narxi faqat regulyator yo\'llarida.'),
 
   h1('14. Ma\'lumotlar bazasi'),
   ...table([34, 66], ['Jadval', 'Nima saqlanadi'], [
@@ -277,7 +278,7 @@ const body = [
     ['`OPENROUTER_API_KEY`, `OPENROUTER_MODEL_*`', 'Bulut modellari'],
     ['`CHAT_MODE`', '`guided`, `free` yoki `auto`'],
     ['`AI_QUESTION_LOCALES`', 'Qaysi tillarda model xarajat nomlarini topadi (standart `ru`)'],
-    ['`MONITORING_SEED_MOCK`', 'Bo\'sh kuzatuv jadvallarini mock bilan to\'ldirish'],
+    ['`MONITORING_SEED_MOCK`', 'Demo: kuzatuv jadvallarini joriy oygacha mock bilan to\'ldirib turish (standart `false`)'],
     ['`RUN_WORKER_IN_API`, `SCHEDULER_ENABLED`', 'Workerni API ichida ishlatish; jadval bo\'yicha yig\'ish'],
     ['`AUTH_DEV_LOGIN`, `AUTH_DEV_LOGIN_KEY`', 'Sinov uchun Google siz kirish'],
   ]),

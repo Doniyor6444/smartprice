@@ -274,6 +274,10 @@ Parametrlar: `months`, `kind` (`sharp_rise` yoki `above_official`, ixtiyoriy). Y
 }
 ```
 
+- `previousPrice` — narxi bor oxirgi oldingi oy narxi (o'rtada oy tushib qolgan bo'lsa ham); bunday oy bo'lmasa `null`.
+- `officialPrice` — rasmiy narxi yo'q mahsulotda `null`.
+- Ro'yxat sahifalanmagan: davrdagi barcha ogohlantirishlar bitta javobda keladi.
+
 ### `GET /admin/regulator/monopolists`
 
 Ogohlantirishi borlar tepada.
@@ -314,6 +318,9 @@ Bitta monopolistning har bir mahsuloti bo'yicha oyma-oy narx. `prices`, `officia
 ```
 
 - `prices` — monopolist narxi. `official` — rasmiy narx. `market` — boshqa (nomsiz) sotuvchilarning median narxi; tarifli mahsulotda boshqa sotuvchi yo'q, shuning uchun `null`.
+- Uchala massiv ham `months` bilan bir xil uzunlikda; istalgan katak `null` bo'lishi mumkin (o'sha oyda raqam yo'q). Grafikda bunday nuqta chizilmaydi.
+- Oy tushib qolgan bo'lsa, keskin o'sish **narxi bor oxirgi oyga** nisbatan o'lchanadi: sentabr 60 900, oktabr yo'q, noyabr 121 800 bo'lsa, noyabrda `sharp_rise` chiqadi.
+- Ko'rsatilayotgan oylarda birorta narxi yo'q mahsulot ro'yxatga kirmaydi.
 - `changePercent` — davr boshidagi oydan oxirgi oygacha o'zgarish.
 - Ogohlantirishi bor mahsulotlar tepada.
 - Topilmasa: `404 MONOPOLIST_NOT_FOUND`.
@@ -324,15 +331,25 @@ Bitta mahsulotni sotadigan barcha monopolistlar yonma-yon, rasmiy narx va nomsiz
 
 ```json
 {
-  "product": { "id": "shakar-1-kg", "name": "Shakar 1 kg", "unit": "dona", "category": "staples", "priceBasis": "statistics" },
+  "product": { "id": "shakar-1-kg", "name": "Shakar 1 kg", "unit": "kg", "category": "staples", "priceBasis": "statistics" },
   "months": ["2026-09", "2026-10", "2026-11", "2026-12"],
   "sellers": [
     { "id": "mon-200000017", "name": "Demo Shakar Kombinati MChJ", "stir": "200000017", "market": "Shakar", "region": "Xorazm viloyati", "prices": [11400, 11400, 13600, 13400], "changePercent": 17.5, "alerts": [ { "month": "2026-11", "kind": "sharp_rise", "percent": 19.3 } ] }
   ],
   "official": [12800, 12800, 12700, 12600],
-  "market": [ { "min": 12500, "median": 13000, "max": 13600, "sellers": 5 } ]
+  "market": [
+    { "min": 12500, "median": 13000, "max": 13600, "sellers": 5 },
+    { "min": 12400, "median": 12800, "max": 13900, "sellers": 5 },
+    { "min": 12400, "median": 12900, "max": 13800, "sellers": 5 },
+    { "min": 12200, "median": 12500, "max": 13500, "sellers": 5 }
+  ]
 }
 ```
+
+(Misolda `sellers` ro'yxati qisqartirilgan: aslida bu mahsulotni ikki monopolist sotadi va birinchisida uchta ogohlantirish bor.)
+
+- `market` — har oy uchun bitta element, `months` bilan bir xil tartibda. Faqat nomsiz tadbirkorlar narxidan hisoblanadi; o'sha oyda ular 3 tadan kam bo'lsa, element `null`.
+- Ko'rsatilayotgan oylarda hech bir monopolist narx bermagan bo'lsa ham `404`.
 
 Mahsulotni hech bir monopolist sotmasa: `404 MONITORED_PRODUCT_NOT_FOUND`.
 
@@ -357,5 +374,7 @@ Mahsulotni hech bir monopolist sotmasa: `404 MONITORED_PRODUCT_NOT_FOUND`.
 | 401 | `TOKEN_EXPIRED` | `POST /auth/refresh`, keyin so'rovni takrorlash |
 | 403 | `FORBIDDEN` | Administrator emas, yoki administratorni bloklashga urinish |
 | 404 | `USER_NOT_FOUND`, `ORGANIZATION_NOT_FOUND` | |
+| 404 | `MONOPOLIST_NOT_FOUND` | Regulyator bo'limi: bunday monopolist yo'q |
+| 404 | `MONITORED_PRODUCT_NOT_FOUND` | Regulyator bo'limi: mahsulot yo'q yoki uni ko'rsatilayotgan oylarda hech bir monopolist sotmagan |
 | 409 | `MONOPOLY_STATUS_UNCHANGED` | Tashkilot allaqachon shu holatda |
 | 429 | `RATE_LIMITED` | Juda ko'p kirish urinishi |

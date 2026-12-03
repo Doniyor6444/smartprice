@@ -19,7 +19,12 @@ describe('alerts on a seller\'s monthly prices', () => {
       { month: '2026-10', kind: 'sharp_rise', percent: 30 },
       { month: '2026-10', kind: 'above_official', percent: 30 },
     ]);
-    expect(detectAlerts(months, [null, 1300, null, 2000], [null, null, null, null])).toEqual([]);
+    expect(detectAlerts(months, [null, 1300, null, null], [null, null, null, null])).toEqual([]);
+  });
+
+  it('measures a rise against the last month that had a price when a month is missing', () => {
+    expect(detectAlerts(months, [100, null, 130, 130], [null, null, null, null])).toEqual([{ month: '2026-11', kind: 'sharp_rise', percent: 30 }]);
+    expect(detectAlerts(months, [1000, 1000, null, 2000], [null, null, null, null])).toEqual([{ month: '2026-12', kind: 'sharp_rise', percent: 100 }]);
   });
 
   it('does not treat a fall or the first month as a rise', () => {

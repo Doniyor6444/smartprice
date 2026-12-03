@@ -781,9 +781,9 @@
     "ru": "Масло сливочное 1 кг"
    },
    "unit": {
-    "uz": "dona",
-    "uz-Cyrl": "дона",
-    "ru": "штука"
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
    },
    "basePrice": 120000,
    "template": "meat_dairy",
@@ -2333,9 +2333,9 @@
     "ru": "Сахар 1 кг"
    },
    "unit": {
-    "uz": "dona",
-    "uz-Cyrl": "дона",
-    "ru": "штука"
+    "uz": "kg",
+    "uz-Cyrl": "кг",
+    "ru": "кг"
    },
    "basePrice": 13000,
    "template": "grocery_trade",

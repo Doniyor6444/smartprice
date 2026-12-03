@@ -102,7 +102,7 @@ Xarajatlar jadvali:
 
 ### 3.8. Bozor kuzatuvi
 
-- Keng tarqalgan 499 ta mahsulot va xizmat katalogi: kategoriyalar (25 ta), qidiruv (uch tilda), "faqat tarifli" va "rasmiy narxi bor" filtrlari.
+- Keng tarqalgan 499 ta mahsulot va xizmat katalogi: kategoriyalar (25 ta), qidiruv (uch tilda), "davlat tarifi bor" va "statistik o'rtacha narxi bor" filtrlari (bir vaqtda bittasi). Tarifli mahsulotlarda bozor narxi ko'rsatilmaydi, faqat tarif.
 - Ro'yxatda har mahsulot uchun: oxirgi oydagi median narx, eng past va eng yuqori narx, rasmiy narx (bo'lsa), bir oydagi o'zgarish foizi (strelka bilan).
 - Mahsulot sahifasi: oyma-oy grafik (standart oxirgi 4 oy; 6 va 12 oyga almashtirish mumkin) — median chiziq, eng past–eng yuqori oraliq, rasmiy narx punktir chiziq.
 - Hech bir sotuvchining nomi ko'rsatilmaydi; API ham bermaydi.

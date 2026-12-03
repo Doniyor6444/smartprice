@@ -96,6 +96,9 @@ const PLANTED: Array<{ productId: string; stir: string; rise?: number; over?: nu
   { productId: 'issiq-suv-1-m3', stir: '200000007', over: 1.07, ago: [0] },
 ];
 
+/** The shortest period that still shows every planted violation. */
+export const MIN_MONTHS = 4;
+
 /** A repeatable stream of numbers in [0, 1) for one key. */
 function stream(key: string): () => number {
   let h = 1779033703 ^ key.length;
@@ -130,6 +133,7 @@ export function monthsUntil(until: string, count: number): string[] {
 }
 
 export function buildMockMarket(catalogue: MockCatalogue, registry: Array<{ stir: string; name: string; market?: string; region?: string | null }>, options: { until: string; months: number }): MockMarket {
+  if (options.months < MIN_MONTHS) throw new Error(`the mock market needs at least ${MIN_MONTHS} months: the planted violations sit in the last four`);
   const months = monthsUntil(options.until, options.months);
   const last = months.length - 1;
   const categoryOf = new Map(catalogue.categories.map((c) => [c.id, c]));
@@ -195,16 +199,19 @@ export function buildMockMarket(catalogue: MockCatalogue, registry: Array<{ stir
       const scale = between(own, 0.6, 1.4) * (monopolist ? 5000 : 1);
       const planted = PLANTED.find((p) => p.productId === product.id && `mon-${p.stir}` === seller.id);
 
+      // What the seller would charge without a planted violation; its costs follow this, not the violation.
+      const honest: number[] = [];
       const series = months.map((_, i) => {
         const tariff = product.priceBasis === 'tariff' ? officialByMonth[i] : null;
         let price = tariff ?? roundPrice(level[i] * offset * (1 + between(own, -1, 1) * (monopolist ? 0.003 : 0.015)));
+        honest.push(price);
         if (planted?.rise && i >= last - planted.ago[0]) price = roundPrice(price * planted.rise);
         if (planted?.over && planted.ago.includes(last - i)) price = roundPrice((officialByMonth[i] ?? price) * planted.over);
         return price;
       });
       series.forEach((price, i) => {
         const volume = Math.round((3e8 / price) ** 0.55 * scale * between(own, 0.9, 1.1));
-        prices.push({ productId: product.id, sellerId: seller.id, month: months[i], price, unitCost: Math.max(1, Math.min(price - 1, Math.round(price / (1 + margin)))), volume: Math.min(1_900_000_000, Math.max(1, volume)) });
+        prices.push({ productId: product.id, sellerId: seller.id, month: months[i], price, unitCost: Math.max(1, Math.min(price - 1, Math.round(honest[i] / (1 + margin)))), volume: Math.min(1_900_000_000, Math.max(1, volume)) });
       });
       if (monopolist) for (const alert of detectAlerts(months, series, officialByMonth)) anomalies.push({ productId: product.id, sellerId: seller.id, ...alert });
     }

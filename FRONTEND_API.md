@@ -841,10 +841,16 @@ Parametrlar (hammasi ixtiyoriy): `q` — nom bo'yicha qidiruv (uch tilning istal
 | Maydon | Ma'nosi |
 |---|---|
 | `month` | Narxlar qaysi oyga tegishli (eng oxirgi oy) |
-| `price` | Shu oydagi eng past, median, eng yuqori narx va sotuvchilar soni |
+| `price` | Shu oydagi eng past, median, eng yuqori narx va sotuvchilar soni. **`null` bo'lishi mumkin** (pastga qarang) |
 | `priceBasis` | `tariff` — davlat belgilagan tarif; `statistics` — davlat e'lon qiladigan o'rtacha narx; `null` — rasmiy narx yo'q |
 | `officialPrice` | Rasmiy narx yoki `null` |
-| `changePercent` | Median narxning oldingi oyga nisbatan o'zgarishi, foizda |
+| `changePercent` | Median narxning oldingi oyga nisbatan o'zgarishi, foizda; solishtirib bo'lmasa `null` |
+
+**Bozor raqamlari kimdan olinadi.** Faqat nomsiz tadbirkorlar narxidan; monopolist narxi bu yerga umuman kirmaydi. Biror oyda mahsulotni 3 tadan kam tadbirkor sotgan bo'lsa, raqam ko'rsatilmaydi (aks holda bu bitta sotuvchining o'z narxi bo'lib qolardi): ro'yxatda `price: null`, `changePercent: null`. Tarifli mahsulotlarda (gaz, elektr, suv va h.k.) doim shunday — ularda faqat `officialPrice` (tarif) ko'rsating:
+
+```json
+{ "id": "tabiiy-gaz-aholi-1-m3", "name": "Tabiiy gaz aholi 1 m3", "unit": "m3", "category": "utilities", "priceBasis": "tariff", "price": null, "officialPrice": 1500, "changePercent": null }
+```
 
 ### `GET /monitoring/products/:id`
 
@@ -859,6 +865,10 @@ Parametr: `months` — nechta oxirgi oy, 1 dan 24 gacha, standart 4.
   ]
 }
 ```
+
+- Raqam yo'q oyda `min`, `median`, `max`, `average` — `null`, `sellers` — `0`; `officialPrice` ham `null` bo'lishi mumkin. Grafikda bunday nuqtani chizmang (chiziq uzilsin), nol deb ko'rsatmang.
+- So'ralganidan kam oy qaytishi mumkin: ma'lumot 12 oylik bo'lsa, `months=24` ham 12 ta oy beradi. Oylar sonini javobdagi massiv uzunligidan oling.
+- Oxirgi oy — yetarlicha sotuvchi hisobot bergan eng so'nggi oy.
 
 Diagramma uchun: X o'qida oylar, median chiziq, `min`–`max` oralig'i yarim shaffof soha, rasmiy narx punktir chiziq. Topilmasa `404 MONITORED_PRODUCT_NOT_FOUND`; noto'g'ri parametr `400 VALIDATION_ERROR`.
 

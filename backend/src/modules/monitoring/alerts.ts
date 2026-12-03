@@ -7,7 +7,7 @@ export interface PriceAlert {
   /** YYYY-MM */
   month: string;
   kind: 'sharp_rise' | 'above_official';
-  /** How much: the rise over the month before, or the excess over the official price. */
+  /** How much: the rise over the last month that had a price, or the excess over the official price. */
   percent: number;
 }
 
@@ -19,13 +19,15 @@ const percent = (ratio: number) => Math.round((ratio - 1) * 1000) / 10;
  */
 export function detectAlerts(months: string[], prices: Array<number | null>, official: Array<number | null>): PriceAlert[] {
   const alerts: PriceAlert[] = [];
+  // The last price seen so far: a month without a figure must not hide a jump across it.
+  let before: number | null = null;
   months.forEach((month, i) => {
     const price = prices[i];
     if (price === null || price === undefined) return;
-    const before = i > 0 ? prices[i - 1] : null;
     if (before && price / before >= 1 + SHARP_RISE) alerts.push({ month, kind: 'sharp_rise', percent: percent(price / before) });
     const limit = official[i];
     if (limit && price / limit > 1 + ABOVE_OFFICIAL) alerts.push({ month, kind: 'above_official', percent: percent(price / limit) });
+    before = price;
   });
   return alerts;
 }

@@ -111,6 +111,21 @@ describe('mock market for monitoring', () => {
     }
   });
 
+  it('does not let a planted price rise carry the unit cost up with it', () => {
+    const rows = series('sement-m400-50-kg', 'mon-200000015');
+    const october = rows.findIndex((r) => r.month === '2026-10');
+    expect(rows[october].price / rows[october - 1].price).toBeGreaterThan(1.15);
+    expect(rows[october].unitCost / rows[october - 1].unitCost).toBeLessThan(1.05);
+  });
+
+  it('measures a product named by the kilogram in kilograms', () => {
+    expect(market.products.filter((p) => / 1 kg$/.test(p.name.uz) && p.unit.uz !== 'kg').map((p) => p.id)).toEqual([]);
+  });
+
+  it('refuses a period too short to hold the planted violations', () => {
+    expect(() => buildMockMarket(catalogue, registry, { until: '2026-12', months: 3 })).toThrow(/at least 4 months/);
+  });
+
   it('plants a few violations by monopolists inside the last four months', () => {
     expect(market.anomalies.length).toBeGreaterThanOrEqual(6);
     const lastFour = new Set(market.months.slice(-4));

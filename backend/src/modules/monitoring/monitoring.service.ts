@@ -1,4 +1,4 @@
-import { Inject, Injectable, Logger, OnModuleInit } from '@nestjs/common';
+import { Inject, Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { MonitoredProduct, MonitoredSeller, Prisma } from '@prisma/client';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -10,9 +10,20 @@ import { PrismaService } from '../../common/prisma.service';
 import { detectAlerts, PriceAlert } from './alerts';
 import { buildMockMarket, loadCatalogue, MockCategory, MockMarket, monthsUntil } from './mock-market';
 
+type Tx = Prisma.TransactionClient;
+
 /** How many months a screen shows unless it asks for more. */
 const DEFAULT_MONTHS = 4;
 const MAX_MONTHS = 24;
+/** Market figures are shown only when at least this many unnamed sellers stand behind them. */
+const MIN_SELLERS = 3;
+/** A month counts as reported once it holds at least this share of the busiest month's figures. */
+const MONTH_COVERAGE = 0.5;
+/** How many months of mock data are kept, and how often a running demo checks that it reaches the current month. */
+const MOCK_MONTHS = 12;
+const MOCK_CHECK_MS = 6 * 60 * 60 * 1000;
+/** Serialises everything that rewrites the monitoring tables (pg_advisory_xact_lock key). */
+const SEED_LOCK = 772_301;
 
 export const monthsQuerySchema = z.object({ months: z.coerce.number().int().min(1).max(MAX_MONTHS).default(DEFAULT_MONTHS) });
 export const productQuerySchema = z.object({
@@ -60,13 +71,14 @@ const sellerDto = (seller: MonitoredSeller) => ({ id: seller.id, name: seller.na
 /**
  * Market monitoring: prices of common goods and services month by month, for sellers (as anonymous
  * market figures) and for the regulator (monopolists by name, with alerts). The data is mock for now:
- * `seed` fills the tables from data/mock-market.json. Reading code does not know the data is mock, so
+ * `seed` and `refreshMock` fill the tables from data/mock-market.json. Reading code does not know the data is mock, so
  * real collected prices can take its place later without changing the API.
  */
 @Injectable()
-export class MonitoringService implements OnModuleInit {
+export class MonitoringService implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(MonitoringService.name);
   private categoryList: MockCategory[] | null = null;
+  private mockTimer: NodeJS.Timeout | null = null;
 
   constructor(
     @Inject(APP_CONFIG) private readonly config: AppConfig,
@@ -75,36 +87,73 @@ export class MonitoringService implements OnModuleInit {
 
   async onModuleInit(): Promise<void> {
     if (!this.config.MONITORING_SEED_MOCK) return;
-    try {
-      if ((await this.prisma.monitoredProduct.count()) > 0) return;
-      const market = await this.seed({ until: toMonth(new Date()), months: 12 });
-      this.logger.log(`Monitoring tables were empty: filled with mock data (${market.products.length} products, ${market.prices.length} prices, ${market.months[0]}..${market.months.at(-1)})`);
-    } catch (error) {
-      this.logger.error(`Mock monitoring data was not loaded: ${error instanceof Error ? error.message : String(error)}`);
-    }
+    const check = async () => {
+      try {
+        if (await this.refreshMock(toMonth(new Date()))) this.logger.log('Monitoring tables were empty or behind the current month: refilled with mock data');
+      } catch (error) {
+        this.logger.error(`Mock monitoring data was not loaded: ${error instanceof Error ? error.message : String(error)}`);
+      }
+    };
+    await check();
+    // A demo that stays up over the turn of a month moves its data forward by itself.
+    this.mockTimer = setInterval(() => void check(), MOCK_CHECK_MS);
+    this.mockTimer.unref();
+  }
+
+  onModuleDestroy(): void {
+    if (this.mockTimer) clearInterval(this.mockTimer);
   }
 
   /** Replaces everything in the monitoring tables with the mock market for the given months. */
   async seed(options: { until: string; months: number }): Promise<MockMarket> {
+    const market = this.mockMarket(options);
+    await this.rewrite(async (tx) => {
+      await this.fill(tx, market);
+    });
+    return market;
+  }
+
+  /**
+   * Refills the tables with mock data ending in `currentMonth` when they are empty or end earlier.
+   * Answers whether it did. Several instances may call it at once: one refills, the others find it done.
+   */
+  async refreshMock(currentMonth: string): Promise<boolean> {
+    return this.rewrite(async (tx) => {
+      const { last } = await this.reported(tx);
+      if (last !== null && last >= currentMonth) return false;
+      await this.fill(tx, this.mockMarket({ until: currentMonth, months: MOCK_MONTHS }));
+      return true;
+    });
+  }
+
+  private mockMarket(options: { until: string; months: number }): MockMarket {
     const registry = z.array(z.object({ stir: z.string(), name: z.string(), market: z.string().optional(), region: z.string().nullish() })).parse(JSON.parse(readFileSync(resolve(process.cwd(), this.config.DATA_DIR, 'dominant-entities.json'), 'utf8')));
-    const market = buildMockMarket(loadCatalogue(this.config.DATA_DIR), registry, options);
-    const chunks = <T>(rows: T[], size = 5000) => Array.from({ length: Math.ceil(rows.length / size) }, (_, i) => rows.slice(i * size, (i + 1) * size));
-    await this.prisma.$transaction(
+    return buildMockMarket(loadCatalogue(this.config.DATA_DIR), registry, options);
+  }
+
+  /** One writer at a time: a second one waits here and then sees what the first one committed. */
+  private rewrite<T>(work: (tx: Tx) => Promise<T>): Promise<T> {
+    return this.prisma.$transaction(
       async (tx) => {
-        await tx.monitoredPrice.deleteMany();
-        await tx.monitoredOfficialPrice.deleteMany();
-        await tx.monitoredSeller.deleteMany();
-        await tx.monitoredProduct.deleteMany();
-        await tx.monitoredProduct.createMany({
-          data: market.products.map((p, position) => ({ id: p.id, category: p.category, nameUz: p.name.uz, nameCyrl: p.name['uz-Cyrl'], nameRu: p.name.ru, unitUz: p.unit.uz, unitCyrl: p.unit['uz-Cyrl'], unitRu: p.unit.ru, costTemplate: p.template, priceBasis: p.priceBasis, basePrice: BigInt(p.basePrice), position })),
-        });
-        await tx.monitoredSeller.createMany({ data: market.sellers });
-        for (const rows of chunks(market.prices)) await tx.monitoredPrice.createMany({ data: rows.map((r) => ({ productId: r.productId, sellerId: r.sellerId, month: toDate(r.month), price: BigInt(r.price), unitCost: BigInt(r.unitCost), volume: r.volume })) });
-        await tx.monitoredOfficialPrice.createMany({ data: market.official.map((r) => ({ productId: r.productId, month: toDate(r.month), price: BigInt(r.price), basis: r.basis })) });
+        await tx.$executeRaw`SELECT pg_advisory_xact_lock(${SEED_LOCK})`;
+        return work(tx);
       },
       { timeout: 120_000, maxWait: 10_000 },
     );
-    return market;
+  }
+
+  private async fill(tx: Tx, market: MockMarket): Promise<void> {
+    const chunks = <T>(rows: T[], size = 5000) => Array.from({ length: Math.ceil(rows.length / size) }, (_, i) => rows.slice(i * size, (i + 1) * size));
+    await tx.monitoredPrice.deleteMany();
+    await tx.monitoredOfficialPrice.deleteMany();
+    await tx.monitoredSeller.deleteMany();
+    await tx.monitoredProduct.deleteMany();
+    await tx.monitoredProduct.createMany({
+      data: market.products.map((p, position) => ({ id: p.id, category: p.category, nameUz: p.name.uz, nameCyrl: p.name['uz-Cyrl'], nameRu: p.name.ru, unitUz: p.unit.uz, unitCyrl: p.unit['uz-Cyrl'], unitRu: p.unit.ru, costTemplate: p.template, priceBasis: p.priceBasis, basePrice: BigInt(p.basePrice), position })),
+    });
+    await tx.monitoredSeller.createMany({ data: market.sellers });
+    for (const rows of chunks(market.prices)) await tx.monitoredPrice.createMany({ data: rows.map((r) => ({ productId: r.productId, sellerId: r.sellerId, month: toDate(r.month), price: BigInt(r.price), unitCost: BigInt(r.unitCost), volume: r.volume })) });
+    await tx.monitoredOfficialPrice.createMany({ data: market.official.map((r) => ({ productId: r.productId, month: toDate(r.month), price: BigInt(r.price), basis: r.basis })) });
   }
 
   // ---- for every signed-in seller: the market without names ----
@@ -128,7 +177,7 @@ export class MonitoringService implements OnModuleInit {
     ]);
     const month = window.at(-1) ?? null;
     const ids = rows.map((r) => r.id);
-    const [stats, official] = month && ids.length ? await Promise.all([this.stats(window[0], ids, false), this.officialPrices(ids, [month])]) : [[], new Map<string, Array<number | null>>()];
+    const [stats, official] = month && ids.length ? await Promise.all([this.stats(window[0], ids), this.officialPrices(ids, [month])]) : [[], new Map<string, Array<number | null>>()];
     const at = (productId: string, m: string) => stats.find((s) => s.productId === productId && toMonth(s.month) === m);
     return {
       total,
@@ -152,7 +201,7 @@ export class MonitoringService implements OnModuleInit {
     const product = await this.prisma.monitoredProduct.findUnique({ where: { id } });
     if (!product) throw AppError.notFound('MONITORED_PRODUCT_NOT_FOUND');
     const window = await this.window(months);
-    const [stats, official] = window.length ? await Promise.all([this.stats(window[0], [id], false), this.officialPrices([id], window)]) : [[], new Map<string, Array<number | null>>()];
+    const [stats, official] = window.length ? await Promise.all([this.stats(window[0], [id]), this.officialPrices([id], window)]) : [[], new Map<string, Array<number | null>>()];
     return {
       product: productDto(product, locale),
       months: window.map((month, i) => {
@@ -183,7 +232,8 @@ export class MonitoringService implements OnModuleInit {
         .filter((alert) => !query.kind || alert.kind === query.kind)
         .map((alert) => {
           const i = window.indexOf(alert.month);
-          return { ...alert, product: productDto(row.product, locale), seller: sellerDto(row.seller), price: row.prices[i], previousPrice: i > 0 ? row.prices[i - 1] : row.before, officialPrice: row.official[i] };
+          const earlier = [row.before, ...row.prices.slice(0, i)].filter((v): v is number => v !== null);
+          return { ...alert, product: productDto(row.product, locale), seller: sellerDto(row.seller), price: row.prices[i], previousPrice: earlier.at(-1) ?? null, officialPrice: row.official[i] };
         }),
     );
     alerts.sort((a, b) => b.month.localeCompare(a.month) || b.percent - a.percent || a.product.id.localeCompare(b.product.id));
@@ -224,7 +274,7 @@ export class MonitoringService implements OnModuleInit {
   async regulatedProduct(id: string, months: number, locale: Locale) {
     const { window, rows } = await this.regulatorRows(months, { productId: id });
     if (rows.length === 0) throw AppError.notFound('MONITORED_PRODUCT_NOT_FOUND');
-    const band = window.length ? await this.stats(window[0], [id], true) : [];
+    const band = window.length ? await this.stats(window[0], [id]) : [];
     return {
       product: productDto(rows[0].product, locale),
       months: window,
@@ -243,16 +293,28 @@ export class MonitoringService implements OnModuleInit {
     return (this.categoryList ??= loadCatalogue(this.config.DATA_DIR).categories);
   }
 
-  /** The last `months` months that have data, oldest first. */
-  private async window(months: number): Promise<string[]> {
-    const edge = await this.prisma.monitoredPrice.aggregate({ _max: { month: true }, _min: { month: true } });
-    if (!edge._max.month || !edge._min.month) return [];
-    const first = toMonth(edge._min.month);
-    return monthsUntil(toMonth(edge._max.month), months).filter((month) => month >= first);
+  /** The first and the last month that count as reported, as YYYY-MM. */
+  private async reported(db: Tx | PrismaService = this.prisma): Promise<{ first: string | null; last: string | null }> {
+    const rows = await db.$queryRaw<Array<{ month: string; rows: number }>>`SELECT to_char(month, 'YYYY-MM') AS month, count(*)::int AS rows FROM monitored_prices GROUP BY month ORDER BY month`;
+    if (rows.length === 0) return { first: null, last: null };
+    // The newest month fills up as sellers report: until enough of them have, the screens stay on the month before.
+    const enough = Math.max(...rows.map((r) => r.rows)) * MONTH_COVERAGE;
+    return { first: rows[0].month, last: rows.filter((r) => r.rows >= enough).at(-1)!.month };
   }
 
-  /** Price statistics by product and month, from the given month (YYYY-MM) on. */
-  private stats(from: string, productIds: string[], entrepreneursOnly: boolean): Promise<MonthStats[]> {
+  /** The last `months` reported months, oldest first. */
+  private async window(months: number): Promise<string[]> {
+    const { first, last } = await this.reported();
+    if (!first || !last) return [];
+    return monthsUntil(last, months).filter((month) => month >= first);
+  }
+
+  /**
+   * Price statistics of the unnamed sellers by product and month, from the given month (YYYY-MM) on.
+   * A monopolist's price never enters them, and a group smaller than MIN_SELLERS is not reported at all:
+   * otherwise the figures would be somebody's own price.
+   */
+  private stats(from: string, productIds: string[]): Promise<MonthStats[]> {
     // The month goes in as text and the database casts it: a JS Date would be compared in the session's
     // time zone and, east of Greenwich, lose the first month.
     return this.prisma.$queryRaw<MonthStats[]>(Prisma.sql`
@@ -260,8 +322,9 @@ export class MonitoringService implements OnModuleInit {
              min(p.price)::float8 AS min, max(p.price)::float8 AS max, avg(p.price)::float8 AS average,
              (percentile_cont(0.5) WITHIN GROUP (ORDER BY p.price))::float8 AS median, count(*)::int AS sellers
       FROM monitored_prices p JOIN monitored_sellers s ON s.id = p.seller_id
-      WHERE p.month >= ${`${from}-01`}::date AND p.product_id = ANY(${productIds}::text[]) ${entrepreneursOnly ? Prisma.sql`AND s.kind = 'entrepreneur'` : Prisma.empty}
-      GROUP BY p.product_id, p.month`);
+      WHERE p.month >= ${`${from}-01`}::date AND p.product_id = ANY(${productIds}::text[]) AND s.kind = 'entrepreneur'
+      GROUP BY p.product_id, p.month
+      HAVING count(*) >= ${MIN_SELLERS}`);
   }
 
   /** Official prices by product, aligned with the given months. */
@@ -283,7 +346,7 @@ export class MonitoringService implements OnModuleInit {
     });
     const productIds = [...new Set(prices.map((p) => p.productId))];
     const extended = [before, ...window];
-    const [official, market] = productIds.length ? await Promise.all([this.officialPrices(productIds, extended), this.stats(window[0], productIds, true)]) : [new Map<string, Array<number | null>>(), []];
+    const [official, market] = productIds.length ? await Promise.all([this.officialPrices(productIds, extended), this.stats(window[0], productIds)]) : [new Map<string, Array<number | null>>(), []];
 
     const groups = new Map<string, typeof prices>();
     for (const price of prices) groups.set(`${price.productId}|${price.sellerId}`, [...(groups.get(`${price.productId}|${price.sellerId}`) ?? []), price]);
@@ -309,7 +372,9 @@ export class MonitoringService implements OnModuleInit {
         changePercent: change(shown.find((v) => v !== null), shown.at(-1)),
       };
     });
-    rows.sort((a, b) => a.product.position - b.product.position || a.seller.id.localeCompare(b.seller.id));
-    return { window, rows };
+    // The extra month is fetched only to measure a rise: a seller with nothing in the months shown is not listed.
+    const shown = rows.filter((row) => row.prices.some((price) => price !== null));
+    shown.sort((a, b) => a.product.position - b.product.position || a.seller.id.localeCompare(b.seller.id));
+    return { window, rows: shown };
   }
 }

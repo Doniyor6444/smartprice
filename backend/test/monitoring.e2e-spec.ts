@@ -1,3 +1,5 @@
+import { loadConfig } from '../src/common/config';
+import { PrismaService } from '../src/common/prisma.service';
 import { MonitoringService } from '../src/modules/monitoring/monitoring.service';
 import { TestClient, createClient } from './helpers';
 
@@ -74,6 +76,20 @@ describe('market monitoring on mock data', () => {
       expect(year.body.months).toHaveLength(12);
       expect(year.body.months[0].month).toBe('2026-01');
       expect((await client.get('/monitoring/products/divan')).body.months[0].officialPrice).toBeNull();
+    });
+
+    it('builds the market figures from the unnamed sellers only, so no single seller\'s price can be read off', async () => {
+      // A tariff has one seller, the monopolist: its price is not shown here, only the official tariff.
+      const gas = await client.get('/monitoring/products/tabiiy-gaz-aholi-1-m3');
+      expect(gas.body.months.map((m: { month: string }) => m.month)).toEqual(['2026-09', '2026-10', '2026-11', '2026-12']);
+      for (const month of gas.body.months) expect(month).toMatchObject({ min: null, median: null, max: null, average: null, sellers: 0, officialPrice: 1500 });
+      const listed = (await client.get('/monitoring/products?q=tabiiy')).body.products[0];
+      expect(listed).toMatchObject({ id: 'tabiiy-gaz-aholi-1-m3', price: null, changePercent: null, officialPrice: 1500 });
+      // Where a monopolist and traders both sell, the monopolist's price stays out of the figures.
+      const sugar = (await client.get('/monitoring/products/shakar-1-kg')).body.months[3];
+      const band = (await client.get('/admin/regulator/products/shakar-1-kg', admin)).body.market[3];
+      expect(sugar).toMatchObject({ min: band.min, median: band.median, max: band.max, sellers: band.sellers });
+      expect(sugar.min).toBeGreaterThan(11_400);
     });
 
     it('answers 404 for an unknown product, 400 for a bad query and 401 without a token', async () => {
@@ -168,6 +184,48 @@ describe('market monitoring on mock data', () => {
     it('gives product names in the administrator\'s language', async () => {
       const { body } = await client.get('/admin/regulator/monopolists/mon-200000015', { ...admin, 'accept-language': 'ru' });
       expect(body.products.find((p: { id: string }) => p.id === 'sement-m400-50-kg')).toMatchObject({ name: 'Цемент M400 50 кг', unit: 'мешок' });
+    });
+  });
+
+  describe('with gaps in the data', () => {
+    it('still reports a jump across a missing month and leaves out a seller with nothing in the months shown', async () => {
+      const prisma = client.app.get(PrismaService);
+      const key = { productId: 'sement-m500-50-kg', sellerId: 'mon-200000015' };
+      // One early figure for the next month does not move every screen to a month nobody else has reported yet.
+      await prisma.monitoredPrice.create({ data: { ...key, month: new Date('2027-01-01T00:00:00Z'), price: 70_000n, unitCost: 60_000n, volume: 10 } });
+      expect((await client.get('/admin/regulator/summary', admin)).body.months).toEqual(['2026-09', '2026-10', '2026-11', '2026-12']);
+      expect((await client.get('/monitoring/products?q=kartoshka')).body.month).toBe('2026-12');
+      await prisma.monitoredPrice.delete({ where: { productId_sellerId_month: { ...key, month: new Date('2026-11-01T00:00:00Z') } } });
+      await prisma.monitoredPrice.update({ where: { productId_sellerId_month: { ...key, month: new Date('2026-12-01T00:00:00Z') } }, data: { price: 121_800n } });
+      const page = (await client.get('/admin/regulator/monopolists/mon-200000015', admin)).body.products.find((p: { id: string }) => p.id === key.productId);
+      expect(page.prices.slice(1)).toEqual([60_900, null, 121_800]);
+      expect(page.alerts).toContainEqual({ month: '2026-12', kind: 'sharp_rise', percent: 100 });
+      const alert = (await client.get('/admin/regulator/alerts?kind=sharp_rise', admin)).body.alerts.find((a: any) => a.product.id === key.productId);
+      expect(alert).toMatchObject({ month: '2026-12', price: 121_800, previousPrice: 60_900 });
+
+      await prisma.monitoredPrice.deleteMany({ where: { sellerId: 'mon-200000025', month: new Date('2026-12-01T00:00:00Z') } });
+      const summary = (await client.get('/admin/regulator/summary?months=1', admin)).body;
+      expect(summary).toMatchObject({ monopolists: 24, products: 51 });
+      expect((await client.get('/admin/regulator/monopolists/mon-200000025?months=1', admin)).body.products).toEqual([]);
+      expect((await client.get('/admin/regulator/products/yengil-avtomobil-damas?months=1', admin)).status).toBe(404);
+    });
+  });
+
+  describe('keeping the mock data current', () => {
+    it('refills data that ends before the current month, once, even when two instances start together', async () => {
+      const monitoring = client.app.get(MonitoringService);
+      await monitoring.seed({ until: '2026-06', months: 12 });
+      expect((await client.get('/admin/regulator/summary', admin)).body.months.at(-1)).toBe('2026-06');
+      const results = await Promise.all([monitoring.refreshMock('2026-12'), monitoring.refreshMock('2026-12')]);
+      expect(results.filter(Boolean)).toHaveLength(1);
+      expect((await client.get('/admin/regulator/summary', admin)).body.months).toEqual(['2026-09', '2026-10', '2026-11', '2026-12']);
+      expect((await client.get('/monitoring/products')).body.total).toBe(499);
+      expect(await monitoring.refreshMock('2026-12')).toBe(false);
+    });
+
+    it('is off unless the environment asks for it', () => {
+      expect(loadConfig({ DATABASE_URL: 'x' }).MONITORING_SEED_MOCK).toBe(false);
+      expect(loadConfig({ DATABASE_URL: 'x', MONITORING_SEED_MOCK: 'true' }).MONITORING_SEED_MOCK).toBe(true);
     });
   });
 

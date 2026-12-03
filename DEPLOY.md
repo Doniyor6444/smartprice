@@ -58,6 +58,7 @@ HTTPS umuman kerak bo'lmasa (faqat sinov): `.env` da `API_BIND=0.0.0.0`, `--prof
 | `CORS_ORIGIN` | Frontend manzili, masalan `https://smartprice.uz` (`*` qoldirmang) |
 | `OPENROUTER_API_KEY` | OpenRouter kaliti (`sk-or-v1-...`), balansda mablag' bo'lishi kerak (pastga qarang) |
 | `CATALOG_USE_AI` | `true` qilinsa katalog e'lonlarini AI tekshiradi (aniqroq; har kecha balansdan sarflaydi) |
+| `MONITORING_SEED_MOCK` | Demo server uchun `true`: bozor kuzatuvi jadvallari joriy oygacha mock ma'lumot bilan to'ldirib turiladi. Haqiqiy narxlar yig'iladigan serverda `false` (standart) — yoqilsa jadvallarni almashtiradi |
 
 `DATABASE_URL`, `REDIS_URL`, `PORT`, `TRUST_PROXY`, `RUN_WORKER_IN_API` ni compose fayli o'zi beradi; `.env` dagi qiymatlari Docker ichida e'tiborga olinmaydi.
 
