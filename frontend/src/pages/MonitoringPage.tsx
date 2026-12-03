@@ -168,13 +168,14 @@ export function MonitoringPage() {
                     <span className="min-w-0">
                       <span className="block truncate text-sm font-medium">{p.name}</span>
                       <span className="block truncate text-xs text-muted">
-                        {p.unit} · {t.monitoring.sellers(p.price.sellers)}
+                        {p.unit}
+                        {p.price && <> · {t.monitoring.sellers(p.price.sellers)}</>}
                         {p.priceBasis && <> · {p.priceBasis === 'tariff' ? t.monitoring.basisTariff : t.monitoring.basisStatistics}</>}
                       </span>
                     </span>
-                    <span className="text-right text-sm font-semibold num">{groupDigits(p.price.median)}</span>
+                    <span className="text-right text-sm font-semibold num">{p.price ? groupDigits(p.price.median) : <span className="font-normal text-subtle">—</span>}</span>
                     <span className="hidden text-right text-[13px] text-muted num md:block">
-                      {groupDigits(p.price.min)} – {groupDigits(p.price.max)}
+                      {p.price ? `${groupDigits(p.price.min)} – ${groupDigits(p.price.max)}` : '—'}
                     </span>
                     <span className="hidden text-right text-[13px] num md:block">{p.officialPrice != null ? groupDigits(p.officialPrice) : '—'}</span>
                     <ChangeBadge value={p.changePercent} className="col-start-2 justify-self-end text-xs md:col-start-auto" />

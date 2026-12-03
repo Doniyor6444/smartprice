@@ -305,9 +305,10 @@ export interface MonitoredProduct {
   unit: string;
   category: string;
   priceBasis: PriceBasis;
-  price: { min: number; median: number; max: number; sellers: number };
+  /** null when fewer than 3 unnamed sellers reported this month, and always for tariff products. */
+  price: { min: number; median: number; max: number; sellers: number } | null;
   officialPrice: number | null;
-  changePercent: number;
+  changePercent: number | null;
 }
 export interface MonitoringPage {
   total: number;
@@ -318,7 +319,8 @@ export interface MonitoringPage {
 }
 export interface MonitoringHistory {
   product: Omit<MonitoredProduct, 'price' | 'officialPrice' | 'changePercent'>;
-  months: { month: string; min: number; median: number; max: number; average: number; sellers: number; officialPrice: number | null }[];
+  /** A month without enough sellers has null figures: the chart line breaks there, never drops to 0. */
+  months: { month: string; min: number | null; median: number | null; max: number | null; average: number | null; sellers: number; officialPrice: number | null }[];
 }
 export interface MonitoringQuery {
   q?: string;

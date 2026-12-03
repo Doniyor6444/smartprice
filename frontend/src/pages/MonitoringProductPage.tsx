@@ -19,6 +19,7 @@ import { groupDigits } from '@/utils/format';
 export const PERIODS = ['4', '6', '12'] as const;
 export type Period = (typeof PERIODS)[number];
 export const TEAL = '#1c7f86';
+const cell = (v: number | null) => (v != null ? groupDigits(v) : '—');
 export const GRAY = '#94a3b8';
 
 export function MonitoringProductPage() {
@@ -85,13 +86,14 @@ export function MonitoringProductPage() {
                     ariaLabel={`${data.product.name}: ${t.monitoring.median}`}
                     labels={labels}
                     series={[
-                      { key: 'median', label: t.monitoring.median, values: data.months.map((m) => m.median), color: TEAL, width: 3 },
+                      // Tariff products have no market figures: only the tariff line is drawn.
+                      ...(data.months.some((m) => m.median != null) ? [{ key: 'median', label: t.monitoring.median, values: data.months.map((m) => m.median), color: TEAL, width: 3 }] : []),
                       ...(official.some((v) => v != null) ? [{ key: 'official', label: t.monitoring.official, values: official, color: GRAY, dashed: true }] : []),
                     ]}
-                    band={{ label: t.monitoring.range, min: data.months.map((m) => m.min), max: data.months.map((m) => m.max), color: TEAL }}
+                    band={data.months.some((m) => m.min != null) ? { label: t.monitoring.range, min: data.months.map((m) => m.min), max: data.months.map((m) => m.max), color: TEAL } : undefined}
                     footer={(i) => {
                       const m = data.months[i];
-                      return m.officialPrice ? `${t.monitoring.official}: ${formatPercent(((m.median - m.officialPrice) / m.officialPrice) * 100, true)}` : null;
+                      return m.officialPrice && m.median != null ? `${t.monitoring.official}: ${formatPercent(((m.median - m.officialPrice) / m.officialPrice) * 100, true)}` : null;
                     }}
                   />
                 ) : (
@@ -111,11 +113,11 @@ export function MonitoringProductPage() {
                         {data.months.map((m, i) => (
                           <tr key={m.month} className="border-b border-line last:border-0">
                             <td className="py-2 pr-3 font-medium">{labels[i]}</td>
-                            <td className="py-2 pr-3 text-right num">{groupDigits(m.min)}</td>
-                            <td className="py-2 pr-3 text-right font-semibold num">{groupDigits(m.median)}</td>
-                            <td className="py-2 pr-3 text-right num">{groupDigits(m.average)}</td>
-                            <td className="py-2 pr-3 text-right num">{groupDigits(m.max)}</td>
-                            <td className="py-2 text-right num">{m.officialPrice != null ? groupDigits(m.officialPrice) : '—'}</td>
+                            <td className="py-2 pr-3 text-right num">{cell(m.min)}</td>
+                            <td className="py-2 pr-3 text-right font-semibold num">{cell(m.median)}</td>
+                            <td className="py-2 pr-3 text-right num">{cell(m.average)}</td>
+                            <td className="py-2 pr-3 text-right num">{cell(m.max)}</td>
+                            <td className="py-2 text-right num">{cell(m.officialPrice)}</td>
                           </tr>
                         ))}
                       </tbody>

@@ -443,7 +443,7 @@ export const uz = {
     sub: "O'zbekistonda keng tarqalgan mahsulot va xizmatlarning oyma-oy narxlari. Sotuvchilar nomi ko'rsatilmaydi.",
     search: 'Mahsulot qidirish',
     allCategories: 'Hammasi',
-    basis: { all: 'Barchasi', tariff: 'Tarifli', statistics: 'Rasmiy narxi bor' },
+    basis: { all: 'Barchasi', tariff: 'Davlat tarifi bor', statistics: "Statistik o'rtacha narxi bor" },
     month: (m: string) => `Narxlar: ${m}`,
     total: (n: number) => `${n} ta mahsulot`,
     median: 'Median',
